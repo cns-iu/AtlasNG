@@ -1,0 +1,20 @@
+// Compiles the published entry point the way a consuming app would, with no AtlasNG load paths.
+@use 'applications/kg-explorer/sass' as kge;
+
+.smoke {
+  @include kge.table-view-overrides(
+    (
+      link-color: red,
+    )
+  );
+  @include kge.filter-drawer-overrides(
+    (
+      heading-color: red,
+    )
+  );
+  @include kge.metadata-view-overrides(
+    (
+      version-control-offset: 4rem,
+    )
+  );
+}

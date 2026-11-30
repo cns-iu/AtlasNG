@@ -9,6 +9,13 @@
     "build": {
       "executor": "@nx/angular:package"
     },
+    "check-sass": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "sass --no-source-map --load-path=dist/libs --load-path=node_modules tools/sass-smoke/kg-explorer.scss > /dev/null"
+      }
+    },
     "build-storybook": {
       "dependsOn": [
         "...",

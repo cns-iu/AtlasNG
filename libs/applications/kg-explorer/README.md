@@ -360,6 +360,24 @@ Spacing, the link color, and the icon colors can be customized with these CSS va
 
 Colors and typography come from the active Material theme, so the page follows the WPP light and dark themes.
 
+## Token overrides
+
+Instead of setting the `--ang-kg-explorer-*` CSS variables by hand, use the `table-view-overrides`, `filter-drawer-overrides`, and `metadata-view-overrides` mixins from `@use '@atlasng/kg-explorer' as kge;`. Include one at the root of a stylesheet to change the view everywhere, or inside a selector to scope the change. Unknown token names are a compile-time error.
+
+```scss
+@use '@atlasng/kg-explorer' as kge;
+
+:root {
+  @include kge.metadata-view-overrides(
+    (
+      version-control-offset: 4rem,
+    )
+  );
+}
+```
+
+The available tokens for each view are listed in its [token file](src/sass/tokens).
+
 ## Development
 
 | Task      | Command                        |
