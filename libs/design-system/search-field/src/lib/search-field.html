@@ -1,6 +1,6 @@
 <mat-form-field class="ang-search-field--form-field" subscriptSizing="dynamic">
   <mat-icon matPrefix fontIcon="search" />
-  <mat-label>{{ label() }}</mat-label>
+  <mat-label>{{ text().label }}</mat-label>
   <input
     class="ang-search-field--input"
     matInput
@@ -25,7 +25,7 @@
       matSuffix
       angTrackClick
       type="button"
-      aria-label="Clear search"
+      [attr.aria-label]="text().clearLabel"
       (click)="clear()"
     >
       <mat-icon fontIcon="close" />
