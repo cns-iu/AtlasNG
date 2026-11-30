@@ -4,7 +4,7 @@
 <ang-scroll-area
   class="ang-kg-explorer-table-panel--scroll-area"
   orientation="vertical"
-  [disableFade]="options.disableScrollFade ?? false"
+  [disableFade]="!options.scrollFade"
 >
   <div class="ang-kg-explorer-table-panel--container">
     @if (!options.disableSearch || !options.disableResultsCounter) {

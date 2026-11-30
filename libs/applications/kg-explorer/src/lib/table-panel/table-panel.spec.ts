@@ -184,16 +184,16 @@ describe('KgExplorerTablePanel table end slot', () => {
     expect(screen.getByRole('table', { name: 'Results' })).toBeInTheDocument();
   });
 
-  it('turns off the scroll area fades when configured', async () => {
+  it('shows the scroll area fades only when configured', async () => {
     const { fixture, rerender } = await render(KgExplorerTablePanel<TestRow>, {
       inputs: { rows: ROWS, columns: COLUMNS, config: {} },
     });
     const scrollArea = fixture.debugElement.query(By.directive(ScrollArea)).componentInstance as ScrollArea;
 
-    expect(scrollArea.disableFade()).toBe(false);
-
-    await rerender({ inputs: { config: { disableScrollFade: true } }, partialUpdate: true });
     expect(scrollArea.disableFade()).toBe(true);
+
+    await rerender({ inputs: { config: { scrollFade: true } }, partialUpdate: true });
+    expect(scrollArea.disableFade()).toBe(false);
   });
 
   it('uses a configured table label', async () => {

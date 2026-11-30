@@ -154,7 +154,7 @@ Content projected into the table view, such as a footer, renders after the table
 | `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                 |
 | `resultsCounterPrefix`     | `Viewing`   | Text before the numbers of the results counter.                                                                     |
 | `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                 |
-| `disableScrollFade`        | `false`     | Turns off the fades at the top and bottom edges of the results' scroll area, for example above a dark footer.       |
+| `scrollFade`               | `false`     | Shows fades at the top and bottom edges of the results' scroll area.                                                |
 | `downloadFormats`          | none        | File formats of the download column. The column is only shown when this is set.                                     |
 | `downloadColumnLabel`      | `Download`  | Accessible name of the download column's header, which is visually empty.                                           |
 | `downloadLabel`            | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                                |
