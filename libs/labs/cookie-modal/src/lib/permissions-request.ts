@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { provideAnalyticsPermissionsRequestHandler } from '@atlasng/analytics/permissions';
 import { CookieModal, CookieModalData, CookieModalResult } from './cookie-modal';
 
-/** Index of the modal's Details tab, the only tab with category toggles and "Allow Selection". */
+/** Index of the modal's Details tab, the only tab with category toggles and "Allow selection". */
 const DETAILS_TAB_INDEX = 1;
 
 /**
