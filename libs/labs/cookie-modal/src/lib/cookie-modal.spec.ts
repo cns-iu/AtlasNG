@@ -50,7 +50,7 @@ describe('CookieModal', () => {
     await user.click(customizeButton);
 
     expect(screen.getByRole('tab', { name: 'Details', selected: true })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Allow Selection' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Allow selection' })).toBeVisible();
   });
 
   it('closes with allow-all permissions when allow all is clicked', async () => {
@@ -72,7 +72,7 @@ describe('CookieModal', () => {
     const preferencesSwitch = await screen.findByRole('switch', { name: 'Allow preferences cookies' });
     await user.click(preferencesSwitch);
 
-    const allowSelectionButton = screen.getByRole('button', { name: 'Allow Selection' });
+    const allowSelectionButton = screen.getByRole('button', { name: 'Allow selection' });
     await user.click(allowSelectionButton);
 
     const result = AnalyticsPermissions.DEFAULT.enableCategory(AnalyticsEventCategory.Preferences);

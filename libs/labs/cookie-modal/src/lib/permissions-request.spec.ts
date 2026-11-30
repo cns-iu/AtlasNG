@@ -71,7 +71,7 @@ describe('provideCookieModalPermissionsRequest', () => {
   it('grants the selection when the user allows it', async () => {
     const { manager, user } = await setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Allow Selection' }));
+    await user.click(await screen.findByRole('button', { name: 'Allow selection' }));
 
     await waitFor(() => {
       expect(manager.permissions().isCategoryEnabled(AnalyticsEventCategory.Marketing)).toBe(true);
