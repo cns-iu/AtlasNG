@@ -149,6 +149,7 @@ Content projected into the table view, such as a footer, renders after the table
 
 | Option                     | Default     | Description                                                                                                         |
 | -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| `pageHeading`              | none        | Page heading, rendered as a visually hidden h1 that names the page for screen readers and search engines.           |
 | `searchFields`             | all values  | Fields to search: row keys or computed fields. Defaults to every string, number, and array of them.                 |
 | `searchSuggestionField`    | row `title` | Field whose values are suggested below the search field.                                                            |
 | `disableSearchSuggestions` | `false`     | Turns the suggestions off.                                                                                          |
