@@ -5,12 +5,31 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
-import { AnyLink } from '@atlasng/common';
+import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, type AnyLinkCommand } from '@atlasng/common';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 import { HeaderShellNavigationItem } from '../header-shell';
 
 /** Supported social media IDs */
 const SOCIAL_MEDIA_IDS = ['linkedin', 'youtube', 'github', 'bluesky', 'instagram', 'facebook', 'x'];
+
+/** Matches a link only on its own page, not on its child routes. */
+const PAGE_OPTIONS: AnyLinkActiveOptions = { paths: 'exact' };
+
+/**
+ * Checks whether a link points at a fragment, such as `/about#contact-us`.
+ *
+ * @param link Link of a navigation item.
+ * @returns Whether the link has a fragment.
+ */
+function hasFragment(link: AnyLinkCommand): boolean {
+  if (typeof link === 'string') {
+    return link.includes('#');
+  } else if (link && 'command' in link) {
+    return !!link.fragment || hasFragment(link.command);
+  }
+
+  return !!link && 'fragment' in link && link.fragment !== null;
+}
 
 /**
  * Menu used for navigation interactions across breakpoints, apps, and brands.
@@ -24,6 +43,7 @@ const SOCIAL_MEDIA_IDS = ['linkedin', 'youtube', 'github', 'bluesky', 'instagram
     MatButtonModule,
     MatExpansionModule,
     AnyLink,
+    AnyLinkActive,
     SocialMediaButton,
     TrackClick,
   ],
@@ -46,4 +66,15 @@ export class NavigationMenu {
 
   /** Emits the navigation item whose link was activated, including links to the current page. */
   readonly linkClick = output<HeaderShellNavigationItem>();
+
+  /**
+   * Picks how an item's link is matched against the current page.
+   *
+   * @param item Navigation item.
+   * @returns Page matching, or `null` for a link to a fragment, which marks a spot on a page rather than a page, so
+   * links that differ only by fragment, such as `/about` and `/about#contact-us`, aren't current together.
+   */
+  protected activeOptions(item: HeaderShellNavigationItem): AnyLinkActiveOptions {
+    return hasFragment(item.link) ? null : PAGE_OPTIONS;
+  }
 }
