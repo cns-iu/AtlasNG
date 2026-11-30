@@ -1,3 +1,4 @@
+import type { KgExplorerResultsCounterParams } from '../table-view/config';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { KgExplorerTableToolbar } from './table-toolbar';
@@ -12,7 +13,6 @@ describe('KgExplorerTableToolbar', () => {
         count: 2,
         total: 3,
         suggestions: ['Heart atlas', 'Kidney atlas'],
-        config: { resultsCounterPrefix: 'Viewing' },
         ...inputs,
       },
     });
@@ -48,6 +48,20 @@ describe('KgExplorerTableToolbar', () => {
 
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(counter('Viewing 2 of 3')).not.toBeInTheDocument();
+  });
+
+  it('uses the resultsCounter message of the messages input', async () => {
+    await setup({
+      messages: { resultsCounter: ({ value, total }: KgExplorerResultsCounterParams) => `${value} sur ${total}` },
+    });
+
+    expect(counter('2 sur 3')).toBeInTheDocument();
+  });
+
+  it('prefers the deprecated resultsCounterPrefix over the messages', async () => {
+    await setup({ config: { resultsCounterPrefix: 'Showing' }, messages: { resultsCounter: () => 'Ignored' } });
+
+    expect(counter('Showing 2 of 3')).toBeInTheDocument();
   });
 
   it('uses a configured search label', async () => {

@@ -9,7 +9,9 @@ import {
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
-import { provideKgExplorerTableView } from './config';
+import { provideKgExplorerDownloadCellMessages } from '../download-cell/config';
+import { provideKgExplorerMessages } from '../i18n';
+import { provideKgExplorerTableView, provideKgExplorerTableViewMessages } from './config';
 import type { KgExplorerFilter } from '../models';
 import { kgExplorerLinkColumn, kgExplorerTextColumn } from '../utils/columns';
 import { KgExplorerTableView } from './table-view';
@@ -174,6 +176,46 @@ describe('KgExplorerTableView', () => {
     await setup({ config: { resultsCounterPrefix: 'Showing' } });
 
     expect(counter('Showing 3 of 3')).toBeInTheDocument();
+  });
+
+  it('uses the messages of the bundle', async () => {
+    await setup({}, true, [
+      provideKgExplorerMessages({
+        tableView: {
+          resultsCounter: ({ value, total }, { number }) => `${number(value)} von ${number(total)}`,
+          tableLabel: 'Ergebnisse',
+          downloadColumnLabel: 'Herunterladen',
+          filtersLabel: 'Filter',
+        },
+        downloadCell: { chooseFormatLabel: ({ name }) => `Format für ${name} wählen` },
+      }),
+    ]);
+
+    expect(counter('3 von 3')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Ergebnisse' })).toBeInTheDocument();
+    expect(await screen.findByRole('columnheader', { name: 'Herunterladen' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Filter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Format für ${ITEMS[0].title} wählen` })).toBeInTheDocument();
+  });
+
+  it('prefers the component providers over the bundle and the messages input over both', async () => {
+    await setup({ messages: { filtersLabel: 'Facets' } }, true, [
+      provideKgExplorerMessages({ tableView: { tableLabel: 'Bundle', filtersLabel: 'Bundle' } }),
+      provideKgExplorerTableViewMessages({ tableLabel: 'Provided', filtersLabel: 'Provided' }),
+      provideKgExplorerDownloadCellMessages({ chooseFormatTooltip: 'Pick a format' }),
+    ]);
+
+    expect(screen.getByRole('table', { name: 'Provided' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Facets' })).toBeInTheDocument();
+  });
+
+  it('prefers the deprecated download column label over the messages', async () => {
+    await setup({
+      config: { downloadFormats: [CSV_FILE_FORMAT], downloadColumnLabel: 'Files' },
+      messages: { downloadColumnLabel: 'Ignored' },
+    });
+
+    expect(await screen.findByRole('columnheader', { name: 'Files' })).toBeInTheDocument();
   });
 
   it('suggests row titles and disables suggestions through the config', async () => {

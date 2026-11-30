@@ -5,16 +5,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { of } from 'rxjs';
 import type { KgExplorerResolvedFilter, KgExplorerViewSetting } from '../models';
-import type { KgExplorerFilterDrawerConfig } from '../table-view/config';
 import { KgExplorerFilterDrawer } from './filter-drawer';
-
-const CONFIG: KgExplorerFilterDrawerConfig = {
-  filtersLabel: 'Filters',
-  clearFiltersLabel: 'Clear filters',
-  customizeViewLabel: 'Customize view',
-  resetViewLabel: 'Reset',
-  viewOptionsLabel: 'View',
-};
 
 const FILTERS: KgExplorerResolvedFilter[] = [
   { id: 'type', label: 'Type', options: [{ label: 'Dataset' }, { label: 'Collection' }], disableSearch: true },
@@ -44,7 +35,7 @@ describe('KgExplorerFilterDrawer', () => {
     const clearClick = vi.fn();
     const resetClick = vi.fn();
     const result = await render(KgExplorerFilterDrawer, {
-      inputs: { filters: FILTERS, config: CONFIG, ...inputs },
+      inputs: { filters: FILTERS, ...inputs },
       on: { selectionChange, clearClick, resetClick },
       providers: [{ provide: LOCATION, useValue: { href: '/' } }, ...providers],
     });
@@ -93,11 +84,36 @@ describe('KgExplorerFilterDrawer', () => {
     expect(screen.getByText('Supporting text')).toBeInTheDocument();
   });
 
-  it('uses the labels of the config', async () => {
+  it('uses the messages input', async () => {
     const { user } = await setup({
       viewToggleOptions: VIEW_OPTIONS,
       viewSettings: VIEW_SETTINGS,
       filterSelections: { type: [FILTERS[0].options[0]] },
+      messages: {
+        filtersLabel: 'Facets',
+        clearFiltersLabel: 'Clear all',
+        customizeViewLabel: 'Layout',
+        resetViewLabel: 'Restore',
+        viewOptionsLabel: 'Layouts',
+      },
+    });
+
+    await user.click(screen.getByRole('combobox', { name: 'Sort by' }));
+    await user.click(await screen.findByRole('option', { name: 'Date' }));
+
+    expect(screen.getByRole('heading', { name: 'Facets' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear all' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Layout' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Layouts' })).toBeInTheDocument();
+  });
+
+  it('prefers the deprecated labels of the config over the messages', async () => {
+    const { user } = await setup({
+      viewToggleOptions: VIEW_OPTIONS,
+      viewSettings: VIEW_SETTINGS,
+      filterSelections: { type: [FILTERS[0].options[0]] },
+      messages: { filtersLabel: 'Ignored', viewOptionsLabel: 'Ignored' },
       config: {
         filtersLabel: 'Facets',
         clearFiltersLabel: 'Clear all',
