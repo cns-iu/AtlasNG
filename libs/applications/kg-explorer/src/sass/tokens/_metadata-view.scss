@@ -5,6 +5,10 @@ $config: (
   tokens: (
     section-gap: 2.5rem,
     padding: 2.5rem,
+    column-gap: 3rem,
+    version-control-width: 30%,
+    version-control-min-width: 18.75rem,
+    version-control-max-width: 25rem,
     version-control-offset: 0rem,
     link-color: token-utils.sys-token(primary),
     icon-product-background-color: token-utils.ext-sys-slot(product, secondary),

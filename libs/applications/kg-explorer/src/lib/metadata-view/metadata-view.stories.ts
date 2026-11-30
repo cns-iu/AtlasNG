@@ -121,7 +121,7 @@ const meta: Meta<KgExplorerMetadataView> = {
   parameters: {
     design: {
       type: 'figma',
-      url: 'https://www.figma.com/design/bSpc6bQC5nGwDaWJfx7Cen/CNS-Projects-2026?node-id=3037-219946',
+      url: 'https://www.figma.com/design/BCEJn9KCIbBJ5MzqnojKQp/AtlasNG-Components?node-id=11229-18010',
     },
     layout: 'fullscreen',
   },
