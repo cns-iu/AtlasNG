@@ -222,6 +222,8 @@ Each button names its row for screen readers, for example "Download CSV for Hear
 
 Formats can be any type that extends `VersionControlFileFormat`, for example with a `url`; `(download)` emits the picked format object unchanged. `KgExplorerDownloadCellDefinition` is the same download button as an `ang-table` cell definition for use in your own tables, which requires a `labelFn` or `labelProp` in place of `downloadLabel`. Pair it with `KgExplorerDownloadHeaderCellDefinition`, which keeps the header visually empty but gives it the column `name`.
 
+The format menu is at most half the window tall, so it opens above or below its button without covering it, and longer lists scroll. Set `--ang-kg-explorer-download-cell-menu-container-color` (default `surface-container`), `--ang-kg-explorer-download-cell-option-label-color` (`on-surface`), or `--ang-kg-explorer-download-cell-option-description-color` (`on-surface-variant`) to change its colors.
+
 ### Known limitations
 
 The search bar, counter, and table share one scroll area, and the table grows to fit all of its rows. The search bar and the column headers are not sticky, so they scroll out of view in long result lists.
