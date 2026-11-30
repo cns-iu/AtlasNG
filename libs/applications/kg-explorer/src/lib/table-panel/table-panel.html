@@ -1,7 +1,11 @@
 @let matches = results();
 @let options = config();
 
-<ang-scroll-area class="ang-kg-explorer-table-panel--scroll-area" orientation="vertical">
+<ang-scroll-area
+  class="ang-kg-explorer-table-panel--scroll-area"
+  orientation="vertical"
+  [disableFade]="options.disableScrollFade ?? false"
+>
   <div class="ang-kg-explorer-table-panel--container">
     @if (!options.disableSearch || !options.disableResultsCounter) {
       <ang-kg-explorer-table-toolbar
@@ -28,7 +32,9 @@
     @if (!options.disableEndOfResults && matches.length > 0) {
       <ang-end-of-results-indicator class="ang-kg-explorer-table-panel--end" [count]="matches.length" />
     }
+  </div>
 
+  <div class="ang-kg-explorer-table-panel--projected">
     <ng-content />
   </div>
 </ang-scroll-area>

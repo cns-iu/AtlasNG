@@ -133,7 +133,7 @@ The filter drawer has no built-in trigger. Add a button that toggles `[(filtersO
 | `(download)`                                | Emits `{ item, format }` when a user downloads a row.                                                                                                                                                                                                                                     |
 | `(resetView)`                               | Emits when a user clicks "Reset" in the "Customize view" section, after the view toggle is set back to its first option and the view settings are cleared. The button is shown once the user changes the view toggle or a view setting, and hidden again while they match those defaults. |
 
-Content projected into the table view, such as a footer, renders after the table and the end-of-results indicator, and scrolls with them:
+Content projected into the table view, such as a footer, renders after the table and the end-of-results indicator, and scrolls with them. It spans the full width of the table panel, while the table stays within its 100rem maximum width:
 
 ```html
 <ang-kg-explorer-table-view [items]="items" [columns]="columns">
@@ -154,6 +154,7 @@ Content projected into the table view, such as a footer, renders after the table
 | `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                 |
 | `resultsCounterPrefix`     | `Viewing`   | Text before the numbers of the results counter.                                                                     |
 | `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                 |
+| `disableScrollFade`        | `false`     | Turns off the fades at the top and bottom edges of the results' scroll area, for example above a dark footer.       |
 | `downloadFormats`          | none        | File formats of the download column. The column is only shown when this is set.                                     |
 | `downloadColumnLabel`      | `Download`  | Accessible name of the download column's header, which is visually empty.                                           |
 | `downloadLabel`            | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                                |
