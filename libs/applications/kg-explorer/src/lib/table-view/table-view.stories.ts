@@ -374,6 +374,17 @@ export const FewResults: Story = {
   },
 };
 
+/** Organ tag longer than the filter menu's width. */
+const LONG_TAG = 'Cardiac muscle tissue of interatrial septum';
+
+export const LongFilterSelection: Story = {
+  args: {
+    items: SAMPLE_ITEMS.map((item, index) => (index % 3 === 0 ? { ...item, tags: [...item.tags, LONG_TAG] } : item)),
+    filtersOpen: true,
+    filterSelections: { organ: [{ label: LONG_TAG }] },
+  },
+};
+
 export const WithoutDownload: Story = {
   args: {
     config: { ...SAMPLE_CONFIG, downloadFormats: undefined },
