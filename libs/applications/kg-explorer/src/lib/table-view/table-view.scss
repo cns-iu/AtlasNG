@@ -25,9 +25,12 @@
 
   .ang-kg-explorer-table-view--sidenav {
     width: min(token-utils.slot(drawer-width, $config), 100%);
-    border-radius: 0;
     border-right: 1px solid token-utils.sys-slot(outline);
     background-color: token-utils.sys-slot(surface-container-low);
+
+    &.mat-drawer-side {
+      border-radius: 0;
+    }
   }
 
   .ang-kg-explorer-table-view--content {
