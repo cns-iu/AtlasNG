@@ -1,4 +1,4 @@
-// Compiles the published entry point the way a consuming app would, with no AtlasNG load paths.
+// Compiles the published entry point the way a consuming app would, resolving only its @atlasng/design-system dependency.
 @use 'applications/kg-explorer/sass' as kge;
 
 .smoke {

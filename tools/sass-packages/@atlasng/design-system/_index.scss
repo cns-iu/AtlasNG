@@ -1,0 +1,2 @@
+// Resolves `@use '@atlasng/design-system'` to source for in-repo builds; installed packages resolve it from node_modules.
+@forward '../../../../libs/design-system/src/sass';

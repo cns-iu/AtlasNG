@@ -10,7 +10,7 @@
   ],
   "lib": {
     "entryFile": "src/index.ts",
-    "styleIncludePaths": ["../../design-system/src/sass"]
+    "styleIncludePaths": ["../../design-system/src/sass", "../../../tools/sass-packages"]
   },
   "allowedNonPeerDependencies": ["^type-fest$"]
 }
