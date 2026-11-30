@@ -67,6 +67,7 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
       width: 100%;
       display: inline-flex;
       justify-content: space-between;
+      column-gap: 0.5rem;
     }
 
     .ang-search-list--label {

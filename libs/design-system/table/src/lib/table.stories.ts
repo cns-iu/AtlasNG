@@ -339,6 +339,22 @@ export const WithChips: StoryObj<Table<DigitalObject>> = {
   }),
 };
 
+/** Chips too long for their cell end in an ellipsis, and the chips after them wrap inside the cell. */
+export const WithLongChips: StoryObj<Table<DigitalObject>> = {
+  args: {
+    rows: [
+      { title: 'Heart', organs: ['Cardiac muscle tissue of interatrial septum', 'Lung', 'Heart'] },
+      { title: 'Respiratory system', organs: ['Lung', 'Respiratory system epithelial cell of bronchus'] },
+    ],
+    columns: [CHIP_COLUMNS[0], { ...CHIP_COLUMNS[1], minWidth: 212, maxWidth: 212 }],
+    rowHeight: 96,
+  },
+  render: (args) => ({
+    props: args,
+    template: `<ang-table style="max-height: 480px;" ${argsToTemplate(args)} />`,
+  }),
+};
+
 /** Summary row computed with default, custom, and disabled summary functions. */
 export const WithSummaryRow: Story = {
   args: {
