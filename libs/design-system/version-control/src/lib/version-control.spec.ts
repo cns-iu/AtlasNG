@@ -68,6 +68,14 @@ describe('VersionControl', () => {
     expect(selectedVersionChange).toHaveBeenCalledExactlyOnceWith(versions[1]);
   });
 
+  it('marks the version select panel with its own class', async () => {
+    const { user } = await setup();
+
+    await user.click(screen.getByRole('combobox', { name: 'Version' }));
+
+    expect(await screen.findByRole('listbox', { name: 'Version' })).toHaveClass('ang-version-control--version-panel');
+  });
+
   it('honors a supplied selected version', async () => {
     await setup(versions, versions[1]);
 

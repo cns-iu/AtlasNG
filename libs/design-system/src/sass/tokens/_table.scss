@@ -25,6 +25,8 @@ $config: (
     chip-cell-container-color: transparent,
     chip-cell-container-height: 32px,
     chip-cell-container-shape: token-utils.sys-token(corner-small),
+    chip-cell-gap: 0.25rem,
+    chip-cell-horizontal-padding: 0.5rem,
     chip-cell-text-color: token-utils.sys-token(on-surface-variant),
     chip-cell-text-font: token-utils.sys-token(label-large-font),
     chip-cell-text-line-height: token-utils.sys-token(label-large-line-height),

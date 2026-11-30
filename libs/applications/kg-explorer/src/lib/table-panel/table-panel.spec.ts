@@ -176,6 +176,22 @@ describe('KgExplorerTablePanel table end slot', () => {
     expect(screen.getByText('Table footer')).toBeInTheDocument();
   });
 
+  it('renders the page heading as a visually hidden h1', async () => {
+    await render(KgExplorerTablePanel<TestRow>, {
+      inputs: { rows: ROWS, columns: COLUMNS, config: { pageHeading: 'Knowledge Graph Explorer' } },
+    });
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Knowledge Graph Explorer' })).toHaveClass(
+      'cdk-visually-hidden',
+    );
+  });
+
+  it('renders no page heading by default', async () => {
+    await render(KgExplorerTablePanel<TestRow>, { inputs: { rows: ROWS, columns: COLUMNS, config: {} } });
+
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+  });
+
   it('names the table', async () => {
     await render(KgExplorerTablePanel<TestRow>, { inputs: { rows: ROWS, columns: COLUMNS, config: {} } });
 
