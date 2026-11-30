@@ -122,7 +122,7 @@ export function createConfigurationToken<TConfig extends object, const TDefaults
  * @param overrides Object whose defined properties replace the base values.
  * @returns A new object with the merged properties.
  */
-function mergeDefined<T extends object>(base: T, overrides: Partial<T> | null | undefined): T {
+export function mergeDefined<T extends object>(base: T, overrides: Partial<T> | null | undefined): T {
   const result = { ...base };
 
   if (overrides) {
