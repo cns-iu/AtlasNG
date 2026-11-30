@@ -1,6 +1,9 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import type { Provider } from '@angular/core';
 import { LOCATION } from '@atlasng/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { of } from 'rxjs';
 import type { KgExplorerResolvedFilter, KgExplorerViewSetting } from '../models';
 import type { KgExplorerFilterDrawerConfig } from '../table-view/config';
 import { KgExplorerFilterDrawer } from './filter-drawer';
@@ -35,7 +38,7 @@ const VIEW_SETTINGS: KgExplorerViewSetting[] = [
 ];
 
 describe('KgExplorerFilterDrawer', () => {
-  async function setup(inputs: Record<string, unknown> = {}) {
+  async function setup(inputs: Record<string, unknown> = {}, providers: Provider[] = []) {
     const user = userEvent.setup();
     const selectionChange = vi.fn();
     const clearClick = vi.fn();
@@ -43,7 +46,7 @@ describe('KgExplorerFilterDrawer', () => {
     const result = await render(KgExplorerFilterDrawer, {
       inputs: { filters: FILTERS, config: CONFIG, ...inputs },
       on: { selectionChange, clearClick, resetClick },
-      providers: [{ provide: LOCATION, useValue: { href: '/' } }],
+      providers: [{ provide: LOCATION, useValue: { href: '/' } }, ...providers],
     });
 
     return { ...result, user, selectionChange, clearClick, resetClick };
@@ -57,6 +60,19 @@ describe('KgExplorerFilterDrawer', () => {
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Type' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Organ' })).toBeInTheDocument();
+  });
+
+  it('titles the full-screen list with the filter dialog title', async () => {
+    const filters = [{ ...FILTERS[1], label: 'Organs', dialogTitle: 'Organ filters' }];
+    const narrow = {
+      provide: BreakpointObserver,
+      useValue: { observe: () => of({ matches: false, breakpoints: {} }) },
+    };
+    const { user } = await setup({ filters }, [narrow]);
+
+    await user.click(screen.getByRole('button', { name: 'Organs' }));
+
+    expect(screen.getByRole('dialog', { name: 'Organ filters' })).toBeInTheDocument();
   });
 
   it('hides the filters section without filters', async () => {
