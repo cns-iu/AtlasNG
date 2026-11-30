@@ -6,6 +6,7 @@
   <mat-form-field class="ang-version-control--version" subscriptSizing="dynamic">
     <mat-label>{{ versionLabel() }}</mat-label>
     <mat-select
+      panelClass="ang-version-control--version-panel"
       angTrackChange
       [angTrackChangeOn]="{ selectionChange: select.selectionChange }"
       [disabled]="versions().length < 2"
