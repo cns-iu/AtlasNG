@@ -1,5 +1,6 @@
 import { inject, InjectionToken, Provider } from '@angular/core';
 import { Simplify } from 'type-fest';
+import type { ProvidableToken } from './providable-token';
 import { InjectorOptions, resolveInjector } from './utils/injector';
 
 /**
@@ -27,19 +28,14 @@ export interface ConfigurationTokenOptions<TConfig extends object, TDefaults ext
 }
 
 /**
- * An Angular configuration token with methods for injection and provisioning.
+ * An Angular configuration token with methods for injection and provisioning. {@link ProvidableToken.inject} returns
+ * the configuration with defaults applied, and {@link ProvidableToken.provide} accepts the configuration or a factory
+ * that runs in an injection context, so it can `inject()` other services.
  */
-export interface ConfigurationToken<TConfig extends object, TDefaults extends Partial<TConfig>> {
-  /** Underlying Angular injection token. */
-  token: InjectionToken<TConfig>;
-  /** Injects the configuration with defaults applied, from the given injector or the current injection context. */
-  inject: (options?: InjectorOptions) => ConfigurationWithDefaults<TConfig, TDefaults>;
-  /**
-   * Creates a provider for configuration overrides. Accepts the configuration or a factory that runs in an injection
-   * context, so it can `inject()` other services such as a translation service.
-   */
-  provide: (config: TConfig | (() => TConfig)) => Provider;
-}
+export type ConfigurationToken<TConfig extends object, TDefaults extends Partial<TConfig>> = ProvidableToken<
+  TConfig,
+  ConfigurationWithDefaults<TConfig, TDefaults>
+>;
 
 /**
  * Resolves the configuration type a {@link ConfigurationToken} injects, i.e. its configuration with the defaulted
@@ -72,21 +68,44 @@ export function type<T>(): T {
 export function createConfigurationToken<TConfig extends object, const TDefaults extends Partial<TConfig>>(
   options: ConfigurationTokenOptions<TConfig, TDefaults>,
 ): ConfigurationToken<TConfig, TDefaults> {
-  const token = new InjectionToken<TConfig>(options.name);
+  return new ConfigurationTokenImpl(options);
+}
+
+/**
+ * Implementation of {@link ConfigurationToken}. Methods are arrow functions so they can be passed around unbound.
+ */
+class ConfigurationTokenImpl<TConfig extends object, TDefaults extends Partial<TConfig>> implements ConfigurationToken<
+  TConfig,
+  TDefaults
+> {
+  /** Underlying Angular injection token. */
+  readonly token: InjectionToken<TConfig>;
+  /** Options the token was created with. */
+  readonly #options: ConfigurationTokenOptions<TConfig, TDefaults>;
+
+  /**
+   * Creates the token.
+   *
+   * @param options Token name, complete configuration type witness, and defaults factory.
+   */
+  constructor(options: ConfigurationTokenOptions<TConfig, TDefaults>) {
+    this.token = new InjectionToken<TConfig>(options.name);
+    this.#options = options;
+  }
 
   /**
    * Injects and resolves the configuration associated with this token.
    *
-   * @param injectOptions Injector to read the configuration from. Required outside an injection context.
+   * @param options Injector to read the configuration from. Required outside an injection context.
    * @returns The configuration with defaults applied.
    */
-  function injectConfiguration(injectOptions?: InjectorOptions): ConfigurationWithDefaults<TConfig, TDefaults> {
-    const injector = resolveInjector(injectConfiguration, injectOptions);
-    const config = injector.get(token, null);
-    const result = mergeDefined<Partial<TConfig>>(options.defaults(), config);
-
-    return result as ConfigurationWithDefaults<TConfig, TDefaults>;
-  }
+  readonly inject = (options?: InjectorOptions): ConfigurationWithDefaults<TConfig, TDefaults> => {
+    const config = resolveInjector(this.inject, options).get(this.token, null);
+    return mergeDefined<Partial<TConfig>>(this.#options.defaults(), config) as ConfigurationWithDefaults<
+      TConfig,
+      TDefaults
+    >;
+  };
 
   /**
    * Creates a provider for this token.
@@ -94,10 +113,11 @@ export function createConfigurationToken<TConfig extends object, const TDefaults
    * @param config Configuration, or a factory run in an injection context that returns it.
    * @returns Provider for the token.
    */
-  function provideConfiguration(config: TConfig | (() => TConfig)): Provider {
+  readonly provide = (config: TConfig | (() => TConfig)): Provider => {
+    const { token } = this;
     const resolve = typeof config === 'function' ? config : () => config;
 
-    if (options.inherit) {
+    if (this.#options.inherit) {
       return {
         provide: token,
         useFactory: () => mergeDefined(inject(token, { optional: true, skipSelf: true }) ?? {}, resolve()) as TConfig,
@@ -105,12 +125,6 @@ export function createConfigurationToken<TConfig extends object, const TDefaults
     }
 
     return { provide: token, useFactory: resolve };
-  }
-
-  return {
-    token,
-    inject: injectConfiguration,
-    provide: provideConfiguration,
   };
 }
 

@@ -1,5 +1,6 @@
 import { computed, LOCALE_ID, type Signal } from '@angular/core';
 import { resolveInjector, type InjectorOptions } from './utils/injector';
+import type { MaybeSignalLike } from './utils/signals';
 
 /**
  * User-facing text: a string, or a function returning one.
@@ -7,7 +8,7 @@ import { resolveInjector, type InjectorOptions } from './utils/injector';
  * A `Signal<string>` is also a `LocalizedText`, and so is any function that reads signals. Components resolve texts inside
  * `computed()`, so text backed by signals, for example from a translation library, updates when the language changes.
  */
-export type LocalizedText = string | (() => string);
+export type LocalizedText = MaybeSignalLike<string>;
 
 /** Plural forms of a text, keyed by CLDR plural category. `other` is required as the fallback. */
 export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
@@ -135,10 +136,7 @@ export function computedMessage<TParams>(...args: unknown[]): Signal<string> {
     LocalizationContext | InjectorOptions | undefined,
   ];
 
-  const context =
-    options && 'locale' in options
-      ? options
-      : getLocalizationContext(resolveInjector(computedMessage, options).get(LOCALE_ID));
+  const context = injectLocalizationContextImpl(computedMessage, options);
 
   return computed(() => source?.() ?? message(params(), context));
 }
@@ -214,6 +212,26 @@ export function getLocalizationContext(locale: string): LocalizationContext {
  * @returns The localization context.
  */
 export function injectLocalizationContext(options?: InjectorOptions): LocalizationContext {
-  const injector = resolveInjector(injectLocalizationContext, options);
-  return getLocalizationContext(injector.get(LOCALE_ID));
+  return injectLocalizationContextImpl(injectLocalizationContext, options);
+}
+
+/**
+ * Returns the given localization context, or injects the context of the active `LOCALE_ID`.
+ *
+ * @param fn Public function to name in the error thrown outside an injection context.
+ * @param options Context to return as is, or the injector to read the locale from. Required outside an injection
+ *   context unless a context is given.
+ * @returns The localization context.
+ * @throws If neither a context nor an injector is given outside an injection context.
+ */
+function injectLocalizationContextImpl(
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- matches assertInInjectionContext
+  fn: Function,
+  options?: LocalizationContext | InjectorOptions,
+): LocalizationContext {
+  if (options && 'locale' in options) {
+    return options;
+  }
+
+  return getLocalizationContext(resolveInjector(fn, options).get(LOCALE_ID));
 }

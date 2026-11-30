@@ -18,6 +18,7 @@ export {
   type ConfigurationOf,
   type ConfigurationWithDefaults,
 } from './lib/configuration-token';
+export type { ProvidableToken } from './lib/providable-token';
 export {
   computedMessage,
   computedText,
