@@ -72,7 +72,7 @@ describe('NavigationMenu', () => {
 
     const separators = screen.getAllByRole('separator');
     expect(separators).toHaveLength(1);
-    expect(separators[0].nextElementSibling).toBe(screen.getByRole('link', { name: 'Contact Us' }));
+    expect(separators[0].nextElementSibling).toContainElement(screen.getByRole('link', { name: 'Contact Us' }));
   });
 
   it('renders default social buttons and adds email button when email is provided', async () => {
@@ -117,36 +117,47 @@ describe('NavigationMenu', () => {
       });
     }
 
-    function currentLinks(): string[] {
-      return screen
-        .getAllByRole('link')
-        .filter((link) => link.getAttribute('aria-current') === 'page')
-        .map((link) => link.textContent?.trim() ?? '');
+    function currentLinks(): Record<string, string | null> {
+      return Object.fromEntries(
+        screen
+          .getAllByRole('link')
+          .filter((link) => link.hasAttribute('aria-current'))
+          .map((link) => [link.textContent?.trim() ?? '', link.getAttribute('aria-current')]),
+      );
     }
 
     it('marks only the home link on the home page', async () => {
       await renderAt('https://example.com/');
 
-      expect(currentLinks()).toEqual(['Home']);
+      expect(currentLinks()).toEqual({ Home: 'page' });
       expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('ang-navigation-menu--link-active');
     });
 
-    it('marks a link on its child routes, but not the home link', async () => {
-      await renderAt('https://example.com/kg-explorer/metadata/1');
+    it('marks a link as the current page on its own page', async () => {
+      await renderAt('https://example.com/kg-explorer');
 
-      expect(currentLinks()).toEqual(['Knowledge Graph Explorer']);
+      expect(currentLinks()).toEqual({ 'Knowledge Graph Explorer': 'page' });
+    });
+
+    it('marks a link as the current section on its child routes, but not the home link', async () => {
+      await renderAt('https://example.com/kg-explorer/gene/1');
+
+      expect(currentLinks()).toEqual({ 'Knowledge Graph Explorer': 'true' });
+      expect(screen.getByRole('link', { name: 'Knowledge Graph Explorer' })).toHaveClass(
+        'ang-navigation-menu--link-active',
+      );
     });
 
     it('marks only one of two links that differ by fragment', async () => {
       await renderAt('https://example.com/about');
 
-      expect(currentLinks()).toEqual(['About']);
+      expect(currentLinks()).toEqual({ About: 'page' });
     });
 
     it('marks the link with the fragment of the current page', async () => {
       await renderAt('https://example.com/about#contact-us');
 
-      expect(currentLinks()).toEqual(['Contact us']);
+      expect(currentLinks()).toEqual({ 'Contact us': 'page' });
     });
 
     it('matches root links in every command form only on the home page', async () => {
@@ -158,7 +169,7 @@ describe('NavigationMenu', () => {
       ];
       await renderAt('https://example.com/about', roots);
 
-      expect(currentLinks()).toEqual([]);
+      expect(currentLinks()).toEqual({});
     });
   });
 });
