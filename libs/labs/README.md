@@ -22,3 +22,5 @@ Labs builds on `@atlasng/design-system`, so follow its [setup steps](../design-s
 | `@atlasng/labs/skip-to-content-button` | `SkipToContentButton`                                                                    |
 
 Token override mixins (`cookie-modal-overrides`, `header-shell-overrides`, and `skip-to-content-button-overrides`) are available through `@use '@atlasng/labs' as labs;`.
+
+`NavigationContainer` sets `--ang-header-shell-height` to the header shell's height (3.5rem) for the page content inside it, so sticky elements can stay below the header.

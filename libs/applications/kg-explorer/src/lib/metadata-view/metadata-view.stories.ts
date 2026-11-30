@@ -201,9 +201,6 @@ export const WithHeader: Story = {
         </main>
       </ang-navigation-container>
     `,
-    styles: [
-      `ang-header-shell {img{height: 100%;}}`,
-      `ang-kg-explorer-metadata-view {--ang-kg-explorer-metadata-view-version-control-offset: 3.5rem;}`,
-    ],
+    styles: [`ang-header-shell {img{height: 100%;}}`],
   }),
 };

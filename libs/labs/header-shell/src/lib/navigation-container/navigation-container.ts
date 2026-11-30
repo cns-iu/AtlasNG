@@ -9,6 +9,9 @@ import { NavigationMenu } from '../navigation-menu/navigation-menu';
  * Drawer container component containing the navigation menus.
  * Each drawer is a labelled `navigation` landmark; pass `leftMenuId` and `rightMenuId` to the
  * header buttons' `aria-controls`.
+ *
+ * Sets `--ang-header-shell-height` to the height of the header shell above it, so page content can
+ * keep sticky elements clear of the header.
  */
 @Component({
   selector: 'ang-navigation-container',

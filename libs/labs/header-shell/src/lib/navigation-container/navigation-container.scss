@@ -3,6 +3,8 @@
 @use 'tokens/header-shell' as *;
 
 :host {
+  --ang-header-shell-height: 3.5rem;
+
   @include mat.sidenav-overrides(
     (
       container-width: 20rem,
@@ -12,7 +14,7 @@
   );
 
   mat-drawer-content {
-    height: calc(100vh - 3.5rem);
+    height: calc(100vh - var(--ang-header-shell-height));
     display: flex;
     flex-direction: column;
   }
