@@ -83,15 +83,16 @@ filters: KgExplorerFilter<Dataset>[] = [
 ];
 ```
 
-| Property        | Description                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                              |
-| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option. |
-| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                             |
-| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.     |
-| `disableSearch` | Hides the search field of the filter's list.                                                                      |
-| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to "Search".                    |
-| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                          |
+| Property        | Description                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                               |
+| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option.  |
+| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                              |
+| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.      |
+| `disableSearch` | Hides the search field of the filter's list.                                                                       |
+| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to "Search".                     |
+| `dialogTitle`   | Title of the filter's full-screen list below 960px, such as "Organ filters". Defaults to the label plus "filters". |
+| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                           |
 
 - A row is shown when it matches every filter that has a selection; within one filter, any selected option is enough.
 - Filtering is applied by the search after the index is built, so changing a selection does not rebuild the index, and suggestions only come from rows that pass the filters. "Viewing X of Y" counts against all `items`.
@@ -222,6 +223,8 @@ Each button names its row for screen readers, for example "Download CSV for Hear
 
 Formats can be any type that extends `VersionControlFileFormat`, for example with a `url`; `(download)` emits the picked format object unchanged. `KgExplorerDownloadCellDefinition` is the same download button as an `ang-table` cell definition for use in your own tables, which requires a `labelFn` or `labelProp` in place of `downloadLabel`. Pair it with `KgExplorerDownloadHeaderCellDefinition`, which keeps the header visually empty but gives it the column `name`.
 
+The format menu is at most half the window tall, so it opens above or below its button without covering it, and longer lists scroll. Set `--ang-kg-explorer-download-cell-menu-container-color` (default `surface-container`), `--ang-kg-explorer-download-cell-option-label-color` (`on-surface`), or `--ang-kg-explorer-download-cell-option-description-color` (`on-surface-variant`) to change its colors.
+
 ### Known limitations
 
 The search bar, counter, and table share one scroll area, and the table grows to fit all of its rows. The search bar and the column headers are not sticky, so they scroll out of view in long result lists.
@@ -348,7 +351,7 @@ The page does not download files. Choosing a download option emits `download` wi
 - Below the `medium` breakpoint (960px), the page is a single column with 20px side padding, and the version control panel follows the first section.
 - From `medium` up, the version control panel is a 400px column beside the sections, with 40px padding. The layout is centered and at most 1600px wide.
 
-Spacing, the link color, and the icon colors can be customized with these CSS variables:
+Spacing, the link color, the icon colors, and the `MetadataChips` chips can be customized with these CSS variables:
 
 | Variable                                                        | Default                                          | Effect                                                                  |
 | --------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
@@ -358,6 +361,9 @@ Spacing, the link color, and the icon colors can be customized with these CSS va
 | `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                        | Color of the text links, including the breadcrumbs                      |
 | `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary` | Background of `product` icon circles                                    |
 | `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`    | Background of `organ` icon circles                                      |
+| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells      | Corner radius of `MetadataChips` chips                                  |
+| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                             | Background of `MetadataChips` chips                                     |
+| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                          | Label color of `MetadataChips` chips                                    |
 
 Colors and typography come from the active Material theme, so the page follows the WPP light and dark themes.
 
