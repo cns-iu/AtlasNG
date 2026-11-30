@@ -3,7 +3,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { EventScope } from '@atlasng/analytics';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnyLink, IdGenerator } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
 import { TextLink } from '@atlasng/design-system/links/text-link';
+import { COOKIE_MODAL_MESSAGES } from '../config';
 
 /**
  * Represents a single provider link shown in the cookie permissions list.
@@ -43,6 +45,13 @@ export class ProviderList {
    * Providers displayed in the list.
    */
   readonly providers = input<CookiePermissionProvider[]>([]);
+
+  /**
+   * Resolved cookie modal messages used by the list.
+   */
+  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+    exclude: ['allowCategoryLabel', 'disallowCategoryLabel'],
+  });
 
   /**
    * Generates unique IDs for list item accessibility attributes.

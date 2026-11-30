@@ -3,7 +3,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
-import { Meta, StoryObj } from '@storybook/angular';
+import { provideLabsMessages } from '@atlasng/labs/i18n';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
 import 'storybook/test';
 import { CookieModal, CookieModalData } from './cookie-modal';
 import { CookiePermissionProvidersByCategory } from './provider-list/provider-list';
@@ -70,6 +71,41 @@ const MANY_PROVIDERS: CookiePermissionProvidersByCategory = Object.fromEntries(
 
 export const ScrollingDetails: Story = {
   args: { activeTab: 1, providers: MANY_PROVIDERS },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open Cookie Modal' }));
+  },
+};
+
+export const Localized: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [
+        provideLabsMessages({
+          cookieModal: {
+            title: 'Datenschutzeinstellungen verwalten',
+            tabsLabel: 'Cookie-Einstellungen',
+            closeLabel: 'Cookie-Dialog schließen',
+            consentTabLabel: 'Einwilligung',
+            detailsTabLabel: 'Details',
+            consentSummary: 'Diese Website verwendet Cookies und ähnliche Technologien.',
+            consentDetails: '',
+            allowNecessaryLabel: 'Nur notwendige erlauben',
+            customizeLabel: 'Anpassen',
+            allowSelectionLabel: 'Auswahl erlauben',
+            allowAllLabel: 'Alle erlauben',
+            necessaryTitle: 'Notwendig',
+            preferencesTitle: 'Präferenzen',
+            statisticsTitle: 'Statistik',
+            marketingTitle: 'Marketing',
+            allowCategoryLabel: ({ title }) => `${title}-Cookies erlauben`,
+            disallowCategoryLabel: ({ title }) => `${title}-Cookies ablehnen`,
+            providerLinkLabel: 'Mehr über diesen Anbieter',
+            noProvidersText: 'Wir verwenden keine Cookies oder Technologien dieser Art',
+          },
+        }),
+      ],
+    }),
+  ],
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open Cookie Modal' }));
   },

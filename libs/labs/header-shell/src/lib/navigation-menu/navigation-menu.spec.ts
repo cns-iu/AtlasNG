@@ -1,7 +1,9 @@
 import { LOCATION } from '@atlasng/core';
+import { provideLabsMessages } from '@atlasng/labs/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import type { HeaderShellNavigationItem } from '../header-shell';
+import { provideNavigationMenuMessages } from './config';
 import { NavigationMenu } from './navigation-menu';
 
 const PAGE_ITEMS: HeaderShellNavigationItem[] = [
@@ -104,7 +106,16 @@ describe('NavigationMenu', () => {
   });
 
   it('groups the social media links under a label', async () => {
-    await render(NavigationMenu, { inputs: { socials: ['github'], socialsLabel: 'Follow us' } });
+    await render(NavigationMenu, { inputs: { socials: ['github'], email: 'info@example.com' } });
+
+    expect(screen.getByRole('group', { name: 'Social media links' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:info@example.com');
+  });
+
+  it('prefers the deprecated socialsLabel over all messages', async () => {
+    await render(NavigationMenu, {
+      inputs: { socials: ['github'], socialsLabel: 'Follow us', messages: { socialsLabel: 'Ignored' } },
+    });
 
     expect(screen.getByRole('group', { name: 'Follow us' })).toBeInTheDocument();
   });
@@ -172,5 +183,25 @@ describe('NavigationMenu', () => {
 
       expect(currentLinks()).toEqual({ Array: 'page' });
     });
+  });
+
+  it('uses the labs messages', async () => {
+    await render(NavigationMenu, {
+      inputs: { socials: ['github'], email: 'info@example.com' },
+      providers: [provideLabsMessages({ navigationMenu: { socialsLabel: 'Soziale Medien', emailLabel: 'E-Mail' } })],
+    });
+
+    expect(screen.getByRole('group', { name: 'Soziale Medien' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'E-Mail' })).toBeInTheDocument();
+  });
+
+  it('prefers the messages input over the navigation menu messages', async () => {
+    await render(NavigationMenu, {
+      inputs: { socials: ['github'], email: 'info@example.com', messages: { emailLabel: 'Courriel' } },
+      providers: [provideNavigationMenuMessages({ socialsLabel: 'Réseaux sociaux', emailLabel: 'E-mail' })],
+    });
+
+    expect(screen.getByRole('group', { name: 'Réseaux sociaux' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Courriel' })).toBeInTheDocument();
   });
 });

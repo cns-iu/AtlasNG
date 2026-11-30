@@ -7,7 +7,9 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { EventScope, provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
+import { injectMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import { COOKIE_MODAL_MESSAGES, type CookieModalMessages } from './config';
 import { CookiePermissions } from './cookie-permissions/cookie-permissions';
 import { CookiePermissionProvidersByCategory } from './provider-list/provider-list';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
@@ -32,17 +34,27 @@ export interface CookieModalData {
   logoSrc?: string;
 
   /**
-   * Accessible label for the optional logo.
+   * Accessible label for the optional logo, such as the site name. Takes precedence over the `logoAlt` message, which
+   * defaults to "Logo".
    */
   logoLabel?: string;
 
   /**
-   * Visually hidden dialog title, used as the dialog's accessible name. Defaults to "Manage your privacy preferences".
+   * Text of this modal, including its category list. Takes precedence over provided messages.
+   */
+  messages?: Partial<CookieModalMessages>;
+
+  /**
+   * Visually hidden dialog title, used as the dialog's accessible name. Takes precedence over all messages while set.
+   *
+   * @deprecated Use the `messages` data or `provideCookieModalMessages`.
    */
   title?: string;
 
   /**
-   * Accessible name of the tab list. Defaults to "Cookie settings".
+   * Accessible name of the tab list. Takes precedence over all messages while set.
+   *
+   * @deprecated Use the `messages` data or `provideCookieModalMessages`.
    */
   tabsLabel?: string;
 
@@ -64,6 +76,8 @@ export type CookieModalResult = AnalyticsPermissions | undefined;
 
 /**
  * Dialog component used to review and update cookie permissions.
+ *
+ * Localize the text with `provideCookieModalMessages`, `provideLabsMessages`, or the `messages` data.
  */
 @Component({
   selector: 'ang-cookie-modal',
@@ -82,7 +96,11 @@ export type CookieModalResult = AnalyticsPermissions | undefined;
   ],
   templateUrl: './cookie-modal.html',
   styleUrl: './cookie-modal.scss',
-  providers: [provideEventScope('cookie-modal')],
+  providers: [
+    provideEventScope('cookie-modal'),
+    // Provides the `messages` data to the whole modal, including the category list and provider links.
+    COOKIE_MODAL_MESSAGES.provide(() => inject<CookieModalData>(MAT_DIALOG_DATA).messages ?? {}),
+  ],
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ang-cookie-modal',
@@ -115,19 +133,13 @@ export class CookieModal {
   protected readonly logoSrc = this.data.logoSrc;
 
   /**
-   * Accessible label for the optional logo.
+   * Resolved messages. The `logoLabel` data and the deprecated `title` and `tabsLabel` data take precedence over the
+   * messages, which include the `messages` data.
    */
-  protected readonly logoLabel = this.data.logoLabel;
-
-  /**
-   * Visually hidden dialog title, used as the dialog's accessible name.
-   */
-  protected readonly title = this.data.title ?? 'Manage your privacy preferences';
-
-  /**
-   * Accessible name of the tab list.
-   */
-  protected readonly tabsLabel = this.data.tabsLabel ?? 'Cookie settings';
+  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+    overrides: () => ({ logoAlt: this.data.logoLabel, title: this.data.title, tabsLabel: this.data.tabsLabel }),
+    exclude: ['allowCategoryLabel', 'disallowCategoryLabel'],
+  });
 
   /**
    * Providers grouped by category for the permissions view.
