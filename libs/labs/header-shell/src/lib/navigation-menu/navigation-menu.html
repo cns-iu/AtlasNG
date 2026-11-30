@@ -4,25 +4,23 @@
       @if (item.divider) {
         <mat-divider class="ang-navigation-menu--divider" />
       }
-      <div angAnyLinkActive [angAnyLinkActiveOptions]="pageOptions" #page="angAnyLinkActive">
-        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- angAnyLink sets href, so the link is focusable and Enter fires click -->
-        <a
-          matButton
-          angTrackClick
-          class="ang-navigation-menu-link"
-          angAnyLinkActive="ang-navigation-menu--link-active"
-          [ariaCurrentWhenActive]="page.isActive() ? 'page' : true"
-          [angAnyLink]="item.link"
-          [angAnyLinkActiveOptions]="activeOptions(item)"
-          [target]="item.external ? '_blank' : undefined"
-          (click)="linkClick.emit(item)"
-        >
-          @if (item.icon) {
-            <mat-icon class="ang-navigation-menu-icon" [fontIcon]="item.icon" />
-          }
-          <span class="ang-navigation-menu-label">{{ item.label }}</span>
-        </a>
-      </div>
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- angAnyLink sets href, so the link is focusable and Enter fires click -->
+      <a
+        matButton
+        angTrackClick
+        class="ang-navigation-menu-link"
+        angAnyLinkActive="ang-navigation-menu--link-active"
+        ariaCurrentWhenActive="page"
+        [angAnyLink]="item.link"
+        [angAnyLinkActiveOptions]="activeOptions(item)"
+        [target]="item.external ? '_blank' : undefined"
+        (click)="linkClick.emit(item)"
+      >
+        @if (item.icon) {
+          <mat-icon class="ang-navigation-menu-icon" [fontIcon]="item.icon" />
+        }
+        <span class="ang-navigation-menu-label">{{ item.label }}</span>
+      </a>
     }
   </mat-accordion>
 

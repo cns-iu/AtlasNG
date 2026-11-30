@@ -72,7 +72,7 @@ describe('NavigationMenu', () => {
 
     const separators = screen.getAllByRole('separator');
     expect(separators).toHaveLength(1);
-    expect(separators[0].nextElementSibling).toContainElement(screen.getByRole('link', { name: 'Contact Us' }));
+    expect(separators[0].nextElementSibling).toBe(screen.getByRole('link', { name: 'Contact Us' }));
   });
 
   it('renders default social buttons and adds email button when email is provided', async () => {
@@ -139,37 +139,38 @@ describe('NavigationMenu', () => {
       expect(currentLinks()).toEqual({ 'Knowledge Graph Explorer': 'page' });
     });
 
-    it('marks a link as the current section on its child routes, but not the home link', async () => {
+    it('does not mark a link on its child routes', async () => {
       await renderAt('https://example.com/kg-explorer/gene/1');
 
-      expect(currentLinks()).toEqual({ 'Knowledge Graph Explorer': 'true' });
-      expect(screen.getByRole('link', { name: 'Knowledge Graph Explorer' })).toHaveClass(
+      expect(currentLinks()).toEqual({});
+      expect(screen.getByRole('link', { name: 'Knowledge Graph Explorer' })).not.toHaveClass(
         'ang-navigation-menu--link-active',
       );
     });
 
-    it('marks only one of two links that differ by fragment', async () => {
+    it('marks the page, not the fragment link, on its page', async () => {
       await renderAt('https://example.com/about');
 
       expect(currentLinks()).toEqual({ About: 'page' });
     });
 
-    it('marks the link with the fragment of the current page', async () => {
+    it('marks the page, not the fragment link, at the fragment', async () => {
       await renderAt('https://example.com/about#contact-us');
 
-      expect(currentLinks()).toEqual({ 'Contact us': 'page' });
+      expect(currentLinks()).toEqual({ About: 'page' });
     });
 
-    it('matches root links in every command form only on the home page', async () => {
-      const roots: HeaderShellNavigationItem[] = [
-        { id: 'array', label: 'Array', link: ['/'] },
-        { id: 'command', label: 'Command', link: { command: '' } },
-        { id: 'site', label: 'Site', link: 'https://example.com' },
+    it('never marks fragment links in any command form', async () => {
+      const links: HeaderShellNavigationItem[] = [
+        { id: 'string', label: 'String', link: '/about#contact-us' },
+        { id: 'command', label: 'Command', link: { command: '/about#contact-us' } },
+        { id: 'option', label: 'Option', link: { command: ['/about'], fragment: 'contact-us' } },
+        { id: 'array', label: 'Array', link: ['/about'] },
         { id: 'none', label: 'None' },
       ];
-      await renderAt('https://example.com/about', roots);
+      await renderAt('https://example.com/about#contact-us', links);
 
-      expect(currentLinks()).toEqual({});
+      expect(currentLinks()).toEqual({ Array: 'page' });
     });
   });
 });
