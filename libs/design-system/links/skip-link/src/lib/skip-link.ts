@@ -1,8 +1,18 @@
-import { Component, computed, DOCUMENT, inject, input, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, computed, DOCUMENT, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { SkipLinkTargetRegistry } from './skip-link-target';
+
+/**
+ * Removes a leading `#` from an id, so fragment-style values such as `#main` work too.
+ *
+ * @param value Id, with or without a leading `#`.
+ * @returns The id without a leading `#`.
+ */
+function stripLeadingHash(value: string | undefined): string | undefined {
+  return value?.replace(/^#/, '');
+}
 
 /**
  * Link that lets keyboard and assistive technology users skip straight to the page's main content.
@@ -18,29 +28,31 @@ import { SkipLinkTargetRegistry } from './skip-link-target';
   templateUrl: './skip-link.html',
   styleUrl: './skip-link.scss',
   providers: [provideEventScope('skip-link')],
-  encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ang-skip-link',
   },
 })
 export class SkipLink {
-  /** Id of the element to skip to. Takes precedence over the page's {@link SkipLinkTarget}. */
-  readonly anchorId = input<string>();
+  /**
+   * Id of the element to skip to, with or without a leading `#`. Takes precedence over the page's
+   * {@link SkipLinkTarget}.
+   */
+  readonly anchorId = input<string | undefined, string | undefined>(undefined, { transform: stripLeadingHash });
 
   /** Label for the link. */
   readonly label = input('Skip to main content');
 
+  /** Disables the link, even when it has a target. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
   /** Id of the element the link goes to, or `undefined` when there is none. */
   protected readonly targetId = computed(() => this.anchorId() || this.#targets.first()?.id);
 
-  /** Fragment link to the target, shown on hover and used when the link is copied. */
-  protected readonly href = computed(() => {
-    const id = this.targetId();
-    return id ? `#${id}` : null;
-  });
+  /** Whether the link is disabled, either by {@link SkipLink.disabled} or because it has no target. */
+  protected readonly resolvedDisabled = computed(() => this.disabled() || !this.targetId());
 
-  /** Whether the link is disabled because it has no target. */
-  protected readonly disabled = computed(() => !this.targetId());
+  /** Fragment link to the target, shown on hover and used when the link is copied, or `null` while disabled. */
+  protected readonly href = computed(() => (this.resolvedDisabled() ? null : `#${this.targetId()}`));
 
   /** Targets marked with {@link SkipLinkTarget}. */
   readonly #targets = inject(SkipLinkTargetRegistry);
@@ -61,7 +73,7 @@ export class SkipLink {
     event.preventDefault();
     const id = this.targetId();
     const target = id ? this.#document.getElementById(id) : null;
-    if (!target) {
+    if (this.disabled() || !target) {
       return;
     }
 

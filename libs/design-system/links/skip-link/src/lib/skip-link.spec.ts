@@ -36,6 +36,12 @@ describe('SkipLink', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '#page-main');
   });
 
+  it('removes a leading # from the anchor id', async () => {
+    await render(SkipLink, { inputs: { anchorId: '#page-main' } });
+
+    expect(screen.getByRole('link')).toHaveAttribute('href', '#page-main');
+  });
+
   it('links to the skip link target without an anchor id', async () => {
     await setup('<ang-skip-link /><main angSkipLinkTarget>Main content</main>');
     const main = screen.getByRole('main');
@@ -74,6 +80,22 @@ describe('SkipLink', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     await user.tab();
     expect(document.body).toHaveFocus();
+  });
+
+  it('is disabled and out of the tab order when disabled is set', async () => {
+    const { user } = await setup('<ang-skip-link disabled /><main angSkipLinkTarget>Main content</main>');
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    await user.tab();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('does not move focus when disabled is set', async () => {
+    await setup('<ang-skip-link disabled /><main angSkipLinkTarget>Main content</main>');
+
+    fireEvent.click(screen.getByText('Skip to main content'));
+
+    expect(screen.getByRole('main')).not.toHaveFocus();
   });
 
   it('follows targets as they are added and removed', async () => {

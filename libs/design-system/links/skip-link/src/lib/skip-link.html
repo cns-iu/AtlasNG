@@ -3,7 +3,7 @@
   angTrackClick
   class="ang-skip-link--link"
   [attr.href]="href()"
-  [disabled]="disabled()"
+  [disabled]="resolvedDisabled()"
   (click)="skip($event)"
 >
   {{ label() }}
