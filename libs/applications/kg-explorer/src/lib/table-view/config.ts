@@ -44,6 +44,11 @@ export interface KgExplorerTableViewConfig<
   TRow extends Row = Row,
   TFormat extends VersionControlFileFormat = VersionControlFileFormat,
 > {
+  /**
+   * Page heading, rendered as a visually hidden h1 at the top of the table panel, so it names the page for screen
+   * readers and search engines without changing the visual design. No heading is rendered when unset.
+   */
+  pageHeading?: string;
   /** Fields to search. Defaults to every string, number, and array of strings or numbers of a row. */
   searchFields?: readonly SearchFieldSpec<TRow>[];
   /** Field whose values are suggested below the search field. Defaults to the row's `title`. */
