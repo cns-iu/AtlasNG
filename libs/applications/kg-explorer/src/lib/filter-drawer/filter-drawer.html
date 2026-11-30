@@ -38,7 +38,9 @@
             (change)="setViewToggle($event.value)"
           >
             @for (option of viewToggleOptions(); track option.value) {
-              <mat-button-toggle [value]="option.value">{{ option.label }}</mat-button-toggle>
+              <mat-button-toggle class="ang-kg-explorer-filter-drawer--view-toggle-option" [value]="option.value">
+                {{ option.label }}
+              </mat-button-toggle>
             }
           </mat-button-toggle-group>
         }
@@ -80,6 +82,7 @@
             [options]="filter.options"
             [count]="filter.count"
             [disableSearch]="filter.disableSearch ?? false"
+            [searchLabel]="filter.searchLabel ?? 'Search'"
             [panelOffsetX]="filterPanelOffsetX"
             [selected]="selectionFor(filter)"
             (selectedChange)="selectionChange.emit({ filter, selected: $event })"
