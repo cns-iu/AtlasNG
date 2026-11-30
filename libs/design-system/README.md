@@ -47,6 +47,7 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/indicators/results-indicator`        | `ResultsIndicator`                                                        |
 | `@atlasng/design-system/indicators/skeleton`                 | `Skeleton`                                                                |
 | `@atlasng/design-system/links/link-snippet`                  | `LinkSnippet`                                                             |
+| `@atlasng/design-system/links/skip-link`                     | `SkipLink`, `SkipLinkTarget`                                              |
 | `@atlasng/design-system/links/text-link`                     | `TextLink`                                                                |
 | `@atlasng/design-system/search-field`                        | `SearchField`                                                             |
 | `@atlasng/design-system/search-list`                         | `SearchList`, `SearchListOption`                                          |
@@ -77,6 +78,7 @@ A few components with notable options:
 - **Notice:** highlights static page content in the `info` (default), `success`, `warning`, `critical`, or `unavailable` variant. The non-default variants use the extended level colors described below.
 - **Overline:** a short uppercase label above a heading, in the theme's `label-small` font, size, and line height at bold weight, with 0.3px letter spacing in every brand. Use `<ang-overline>`, or add `angOverline` to the element whose semantics fit, such as a heading or a `span` inside one. Write the text in sentence case so screen readers read words instead of letters. It defaults to the `primary` color; change it with `ds.overline-overrides((color: ...))`. HRA apps use `on-primary-container`, because HRA's light `primary` falls below 4.5:1 contrast on `surface-container` and darker surfaces.
 - **Separator wrap:** the `angSeparatorWrap` directive renders a string with a line break opportunity (`<wbr>`) after each run of separators, so URLs, IRIs, IDs, and file names wrap at readable points instead of overflowing. It breaks after `/`, `.`, `_`, `-`, `:`, `?`, `=`, `&`, and `#` by default; set `angSeparatorWrapCharacters` to a string of characters or a list of symbols to change them. Copied text matches the original string, and the directive adds no styles. `separatorWrapSegments` returns the same segments outside a template.
+- **Skip link:** `<ang-skip-link>` is hidden until it receives focus, then moves focus to the page's main content without leaving the current route. Mark that element with `angSkipLinkTarget`, usually on `<main>`; the directive gives it an id and `tabindex="-1"` when it needs them. When several targets are on the page, the link goes to the first one in the document. An explicit `anchorId` takes precedence, and with neither the link is disabled.
 - **Skeleton:** stands in for loading content as a `text` line (default), `circle`, or `rect`. Size it from the surrounding styles, and set `lines` to stack several text lines. It is hidden from assistive technology, so set `aria-busy` on the loading region.
 
 ## Icons
@@ -180,14 +182,14 @@ $config: (
 
 Include `ds.defaults()` once at your app root to apply every AtlasNG default style. New defaults are added to it, so apps pick them up without changes. Pass `$include` or `$exclude` with feature names to pick which ones apply:
 
-| Feature            | Applies                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| `mat-button`       | AtlasNG tokens for Angular Material buttons (`ds.mat-button-defaults()`)             |
-| `mat-form-field`   | AtlasNG tokens for Angular Material form fields (`ds.mat-form-field-defaults()`)     |
-| `mat-progress-bar` | AtlasNG tokens for Angular Material progress bars (`ds.mat-progress-bar-defaults()`) |
-| `mat-slider`       | AtlasNG tokens for Angular Material sliders (`ds.mat-slider-defaults()`)             |
-| `mat-tree`         | Transparent background for Angular Material trees (`ds.mat-tree-defaults()`)         |
-| `text-selection`   | Theme colors for selected text (`ds.text-selection-styles()`)                        |
+| Feature            | Applies                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `mat-button`       | AtlasNG tokens for Angular Material buttons, with one-line labels (`ds.mat-button-defaults()`) |
+| `mat-form-field`   | AtlasNG tokens for Angular Material form fields (`ds.mat-form-field-defaults()`)               |
+| `mat-progress-bar` | AtlasNG tokens for Angular Material progress bars (`ds.mat-progress-bar-defaults()`)           |
+| `mat-slider`       | AtlasNG tokens for Angular Material sliders (`ds.mat-slider-defaults()`)                       |
+| `mat-tree`         | Transparent background for Angular Material trees (`ds.mat-tree-defaults()`)                   |
+| `text-selection`   | Theme colors for selected text (`ds.text-selection-styles()`)                                  |
 
 ```scss
 @include ds.defaults($exclude: text-selection);

@@ -150,6 +150,15 @@
   .ang-multi-select-filter--chip-tray-leave {
     animation: ang-multi-select-filter--chip-tray-in 200ms cubic-bezier(0.3, 0, 0.8, 0.15) reverse;
   }
+
+  // Angular 22.2.0 and later remove an animate.leave class as soon as that element's own animation ends,
+  // even while its view waits on a longer leave animation inside it. A tray collapsing as the panel closes
+  // would keep the panel on the page with its leave class gone, replaying its open animation, so the tray
+  // only collapses while the panel stays open.
+  // https://github.com/cns-iu/AtlasNG/issues/503
+  .ang-multi-select-filter--panel-leave .ang-multi-select-filter--chip-tray-leave {
+    animation: none;
+  }
 }
 
 @keyframes ang-multi-select-filter--panel-in {
