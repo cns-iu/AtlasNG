@@ -156,6 +156,7 @@ function sampleFormatsFor(item: SampleItem): readonly VersionControlFileFormat[]
 
 /** Full filter drawer configuration shared by every story: breadcrumbs, heading, view options, and view settings. */
 const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
+  pageHeading: 'Knowledge Graph Explorer',
   downloadFormats: sampleFormatsFor,
   filterOptions: {
     breadcrumbs: [{ name: 'Home', command: '/' }, { name: 'Page', command: '/page' }, { name: 'App' }],
