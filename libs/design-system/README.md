@@ -22,41 +22,41 @@ The package's peer dependencies are `@angular/material`, `@angular/cdk`, `@angul
 
 Every component has its own secondary entry point, so you only bundle what you import.
 
-| Entry point                                                  | Exports                                                                   |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `@atlasng/design-system/buttons/breadcrumbs`                 | `Breadcrumbs`                                                             |
-| `@atlasng/design-system/buttons/help-button`                 | `HelpButton`                                                              |
-| `@atlasng/design-system/buttons/navigation-button`           | `NavigationButton`                                                        |
-| `@atlasng/design-system/buttons/navigation-toggle`           | `NavigationToggle`                                                        |
-| `@atlasng/design-system/buttons/social-media-button`         | `SocialMediaButton`, `provideSocialMediaButtons`                          |
-| `@atlasng/design-system/cards/basic-profile-card`            | `BasicProfileCard`                                                        |
-| `@atlasng/design-system/cards/brand-profile-card`            | `BrandProfileCard`, `BrandProfileCardAction`                              |
-| `@atlasng/design-system/content/content-header`              | `ContentHeader`                                                           |
-| `@atlasng/design-system/content/content-paragraph`           | `ContentParagraph`                                                        |
-| `@atlasng/design-system/content/content-section`             | `ContentSection`                                                          |
-| `@atlasng/design-system/content/heading`                     | `Heading`                                                                 |
-| `@atlasng/design-system/content/last-modified`               | `LastModified`, `LastModifiedDates`                                       |
-| `@atlasng/design-system/content/overline`                    | `Overline`                                                                |
-| `@atlasng/design-system/cookie-banner`                       | `CookieBanner`, `CookieBannerContainer`, and its content directives       |
-| `@atlasng/design-system/error-page`                          | `ErrorPage` and its content directives, `NotFoundPage`, `ServerErrorPage` |
-| `@atlasng/design-system/footer`                              | `Footer`, `FooterLogo`, `FooterAction`                                    |
-| `@atlasng/design-system/icons`                               | `provideAngIcons`, `AngIconsOptions`                                      |
-| `@atlasng/design-system/indicators/end-of-results-indicator` | `EndOfResultsIndicator`                                                   |
-| `@atlasng/design-system/indicators/no-results-indicator`     | `NoResultsIndicator`                                                      |
-| `@atlasng/design-system/indicators/notice`                   | `Notice`                                                                  |
-| `@atlasng/design-system/indicators/results-indicator`        | `ResultsIndicator`, `provideResultsIndicatorMessages`                     |
-| `@atlasng/design-system/indicators/skeleton`                 | `Skeleton`                                                                |
-| `@atlasng/design-system/links/link-snippet`                  | `LinkSnippet`                                                             |
-| `@atlasng/design-system/links/skip-link`                     | `SkipLink`, `SkipLinkTarget`                                              |
-| `@atlasng/design-system/links/text-link`                     | `TextLink`                                                                |
-| `@atlasng/design-system/search-field`                        | `SearchField`, `provideSearchFieldMessages`                               |
-| `@atlasng/design-system/search-list`                         | `SearchList`, `SearchListOption`                                          |
-| `@atlasng/design-system/separator-wrap`                      | `SeparatorWrap`, `separatorWrapSegments`                                  |
-| `@atlasng/design-system/snackbar`                            | `Snackbar`, `createSnackBarConfig`, `SnackBarConfig`, `SnackBarData`      |
-| `@atlasng/design-system/table`                               | `Table` and its column and template APIs                                  |
-| `@atlasng/design-system/table/columns`                       | Ready-made header, cell, and summary definitions                          |
-| `@atlasng/design-system/table-of-contents`                   | `TableOfContents`                                                         |
-| `@atlasng/design-system/youtube-player`                      | `YouTubePlayer`, `provideYouTubePlayerConfig`                             |
+| Entry point                                                  | Exports                                                                                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@atlasng/design-system/buttons/breadcrumbs`                 | `Breadcrumbs`, `provideBreadcrumbsMessages`                                                                                                |
+| `@atlasng/design-system/buttons/help-button`                 | `HelpButton`, `provideHelpButtonMessages`                                                                                                  |
+| `@atlasng/design-system/buttons/navigation-button`           | `NavigationButton`, `provideNavigationButtonMessages`                                                                                      |
+| `@atlasng/design-system/buttons/navigation-toggle`           | `NavigationToggle`                                                                                                                         |
+| `@atlasng/design-system/buttons/social-media-button`         | `SocialMediaButton`, `provideSocialMediaButtons`                                                                                           |
+| `@atlasng/design-system/cards/basic-profile-card`            | `BasicProfileCard`                                                                                                                         |
+| `@atlasng/design-system/cards/brand-profile-card`            | `BrandProfileCard`, `BrandProfileCardAction`                                                                                               |
+| `@atlasng/design-system/content/content-header`              | `ContentHeader`                                                                                                                            |
+| `@atlasng/design-system/content/content-paragraph`           | `ContentParagraph`                                                                                                                         |
+| `@atlasng/design-system/content/content-section`             | `ContentSection`                                                                                                                           |
+| `@atlasng/design-system/content/heading`                     | `Heading`                                                                                                                                  |
+| `@atlasng/design-system/content/last-modified`               | `LastModified`, `LastModifiedDates`, `provideLastModifiedMessages`                                                                         |
+| `@atlasng/design-system/content/overline`                    | `Overline`                                                                                                                                 |
+| `@atlasng/design-system/cookie-banner`                       | `CookieBanner`, `CookieBannerContainer`, and its content directives, `provideCookieBannerMessages`                                         |
+| `@atlasng/design-system/error-page`                          | `ErrorPage` and its content directives, `NotFoundPage`, `ServerErrorPage`, `provideNotFoundPageMessages`, `provideServerErrorPageMessages` |
+| `@atlasng/design-system/footer`                              | `Footer`, `FooterLogo`, `FooterAction`, `provideFooterMessages`                                                                            |
+| `@atlasng/design-system/icons`                               | `provideAngIcons`, `AngIconsOptions`                                                                                                       |
+| `@atlasng/design-system/indicators/end-of-results-indicator` | `EndOfResultsIndicator`, `provideEndOfResultsIndicatorMessages`                                                                            |
+| `@atlasng/design-system/indicators/no-results-indicator`     | `NoResultsIndicator`, `provideNoResultsIndicatorMessages`                                                                                  |
+| `@atlasng/design-system/indicators/notice`                   | `Notice`, `provideNoticeMessages`                                                                                                          |
+| `@atlasng/design-system/indicators/results-indicator`        | `ResultsIndicator`, `provideResultsIndicatorMessages`                                                                                      |
+| `@atlasng/design-system/indicators/skeleton`                 | `Skeleton`                                                                                                                                 |
+| `@atlasng/design-system/links/link-snippet`                  | `LinkSnippet`, `provideLinkSnippetMessages`                                                                                                |
+| `@atlasng/design-system/links/skip-link`                     | `SkipLink`, `SkipLinkTarget`, `provideSkipLinkMessages`                                                                                    |
+| `@atlasng/design-system/links/text-link`                     | `TextLink`                                                                                                                                 |
+| `@atlasng/design-system/search-field`                        | `SearchField`, `provideSearchFieldMessages`                                                                                                |
+| `@atlasng/design-system/search-list`                         | `SearchList`, `SearchListOption`, `provideSearchListMessages`                                                                              |
+| `@atlasng/design-system/separator-wrap`                      | `SeparatorWrap`, `separatorWrapSegments`                                                                                                   |
+| `@atlasng/design-system/snackbar`                            | `Snackbar`, `createSnackBarConfig`, `SnackBarConfig`, `SnackBarData`, `provideSnackbarMessages`                                            |
+| `@atlasng/design-system/table`                               | `Table` and its column and template APIs                                                                                                   |
+| `@atlasng/design-system/table/columns`                       | Ready-made header, cell, and summary definitions, `provideCheckboxColumnMessages`                                                          |
+| `@atlasng/design-system/table-of-contents`                   | `TableOfContents`, `provideTableOfContentsMessages`                                                                                        |
+| `@atlasng/design-system/youtube-player`                      | `YouTubePlayer`, `provideYouTubePlayerConfig`, `provideYouTubePlayerMessages`                                                              |
 
 Error codes are exported from `@atlasng/design-system/errors` as `DesignSystemErrorCode` and re-exported from `@atlasng/design-system`.
 
@@ -109,7 +109,9 @@ provideDesignSystemMessages(() =>
 );
 ```
 
-Text that is specific to one usage (content), such as the search field's `label` "Search organs", stays a regular input and takes precedence over messages. Label inputs that predate messages, such as the results indicator's `prefix`, `separator`, and `suffix`, are deprecated but still win over all messages while set.
+Every component with library-owned text has a `provideXxxMessages` provider and a `messages` input, except the snackbar, which takes a `closeLabel` option instead of an input, and the table's checkbox cells, which read their column config.
+
+Text that is specific to one usage (content), such as the search field's `label` "Search organs" or an `aria-label`, stays a regular input and takes precedence over messages. Label inputs that predate messages, such as the results indicator's `prefix`, `separator`, and `suffix`, are deprecated but still win over all messages while set.
 
 ## Icons
 

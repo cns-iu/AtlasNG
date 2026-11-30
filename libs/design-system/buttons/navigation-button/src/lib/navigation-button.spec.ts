@@ -1,5 +1,7 @@
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideNavigationButtonMessages } from './config';
 import { NavigationButton } from './navigation-button';
 
 describe('NavigationButton', () => {
@@ -43,11 +45,44 @@ describe('NavigationButton', () => {
     expect(link.closest('ang-navigation-button')).not.toHaveAttribute('aria-label');
   });
 
-  it('uses a custom new-tab hint', async () => {
-    await render('<ang-navigation-button link="/docs" newTabHint="Neuer Tab">Docs</ang-navigation-button>', {
-      imports: [NavigationButton],
-    });
+  it('prefers the deprecated new-tab hint input over all messages', async () => {
+    await render(
+      `<ang-navigation-button link="/docs" newTabHint="Neuer Tab" [messages]="{ newTabHint: 'Nouvel onglet' }">
+        Docs
+      </ang-navigation-button>`,
+      { imports: [NavigationButton], providers: [provideNavigationButtonMessages({ newTabHint: 'Nueva pestaña' })] },
+    );
 
     expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Neuer Tab');
+  });
+
+  it('uses the design-system messages', async () => {
+    await render('<ang-navigation-button link="/docs">Docs</ang-navigation-button>', {
+      imports: [NavigationButton],
+      providers: [provideDesignSystemMessages({ navigationButton: { newTabHint: 'Öffnet einen neuen Tab' } })],
+    });
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Öffnet einen neuen Tab');
+  });
+
+  it('prefers the navigation button messages over the design-system messages', async () => {
+    await render('<ang-navigation-button link="/docs">Docs</ang-navigation-button>', {
+      imports: [NavigationButton],
+      providers: [
+        provideDesignSystemMessages({ navigationButton: { newTabHint: 'Öffnet einen neuen Tab' } }),
+        provideNavigationButtonMessages({ newTabHint: 'Ouvre un nouvel onglet' }),
+      ],
+    });
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Ouvre un nouvel onglet');
+  });
+
+  it('prefers the messages input over provided messages', async () => {
+    await render(
+      `<ang-navigation-button link="/docs" [messages]="{ newTabHint: 'Nouvel onglet' }">Docs</ang-navigation-button>`,
+      { imports: [NavigationButton], providers: [provideNavigationButtonMessages({ newTabHint: 'Neuer Tab' })] },
+    );
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Nouvel onglet');
   });
 });

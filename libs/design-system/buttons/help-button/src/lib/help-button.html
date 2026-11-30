@@ -1,10 +1,12 @@
+@let text = resolvedMessages();
+
 @if (menu(); as menuRef) {
   <button
     type="button"
     matIconButton
     angTrackClick
-    [matTooltip]="tooltip()"
-    [attr.aria-label]="ariaLabel() ?? 'Open help menu'"
+    [matTooltip]="text.tooltip"
+    [attr.aria-label]="ariaLabel() ?? text.menuLabel"
     [attr.aria-describedby]="ariaDescribedby()"
     [matMenuTriggerFor]="menuRef"
   >
@@ -15,8 +17,8 @@
     matIconButton
     angTrackClick
     target="_blank"
-    [matTooltip]="tooltip()"
-    [attr.aria-label]="ariaLabel() ?? 'Open help page in a new tab'"
+    [matTooltip]="text.tooltip"
+    [attr.aria-label]="ariaLabel() ?? text.linkLabel"
     [attr.aria-describedby]="ariaDescribedby()"
     [angAnyLink]="link()"
   >

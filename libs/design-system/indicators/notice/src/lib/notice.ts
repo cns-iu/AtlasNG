@@ -2,25 +2,27 @@ import { Component, computed, inject, input } from '@angular/core';
 import { IdGenerator } from '@atlasng/common';
 import { MatIconModule } from '@angular/material/icon';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
+import { injectMessages } from '@atlasng/core';
+import { NOTICE_MESSAGES, type NoticeMessages } from './config';
 
 /** Visual and semantic tone of a notice. */
 export type NoticeVariant = 'info' | 'success' | 'warning' | 'critical' | 'unavailable';
 
-/** Icon shown for a notice variant and the label that names it for screen readers. */
+/** Icon shown for a notice variant and the message that names it for screen readers. */
 interface NoticeVariantConfig {
   /** Material icon name. */
   readonly icon: string;
-  /** Visually hidden text that announces the variant to screen readers. */
-  readonly label: string;
+  /** Message with the visually hidden text that announces the variant to screen readers. */
+  readonly label: keyof NoticeMessages;
 }
 
-/** Icon and screen-reader label for each notice variant. */
+/** Icon and screen-reader label message for each notice variant. */
 const VARIANT_CONFIGS: Record<NoticeVariant, NoticeVariantConfig> = {
-  info: { icon: 'info', label: 'Info' },
-  success: { icon: 'check_circle', label: 'Success' },
-  warning: { icon: 'warning', label: 'Warning' },
-  critical: { icon: 'dangerous', label: 'Critical' },
-  unavailable: { icon: 'warning', label: 'Unavailable' },
+  info: { icon: 'info', label: 'infoLabel' },
+  success: { icon: 'check_circle', label: 'successLabel' },
+  warning: { icon: 'warning', label: 'warningLabel' },
+  critical: { icon: 'dangerous', label: 'criticalLabel' },
+  unavailable: { icon: 'warning', label: 'unavailableLabel' },
 };
 
 /**
@@ -31,7 +33,8 @@ const VARIANT_CONFIGS: Record<NoticeVariant, NoticeVariantConfig> = {
  * convey the tone without relying on color. The host has the ARIA `note` role and is labelled
  * by the tagline when one is set. The notice
  * does not announce itself, so it suits content that is present when the page loads rather
- * than feedback to an action.
+ * than feedback to an action. Localize the variant names with `provideNoticeMessages`,
+ * `provideDesignSystemMessages`, or the `messages` input.
  */
 @Component({
   selector: 'ang-notice',
@@ -52,9 +55,18 @@ export class Notice {
   /** Optional title shown above the body. */
   readonly tagline = input<string>();
 
+  /** Text of this notice. Takes precedence over provided messages. */
+  readonly messages = input<Partial<NoticeMessages>>({});
+
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(NOTICE_MESSAGES, { overrides: this.messages });
+
   /** Id of the tagline, referenced by the host's `aria-labelledby`. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-notice--tagline');
 
   /** Icon and screen-reader label for the current variant. */
-  protected readonly config = computed(() => VARIANT_CONFIGS[this.variant()]);
+  protected readonly config = computed(() => {
+    const { icon, label } = VARIANT_CONFIGS[this.variant()];
+    return { icon, label: this.resolvedMessages()[label] };
+  });
 }

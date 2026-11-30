@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { screen } from '@testing-library/angular';
 import { headerContext, renderDefinition, ROW } from '../testing/render-definition';
 import { CheckboxHeaderCellDefinition } from './checkbox-header-cell';
+import { provideCheckboxColumnMessages } from './config';
 
 describe('CheckboxHeaderCellDefinition', () => {
   it('reflects an indeterminate selection state', async () => {
@@ -36,5 +38,26 @@ describe('CheckboxHeaderCellDefinition', () => {
     });
 
     expect(screen.getByRole('checkbox', { name: 'Select all people' })).toBeInTheDocument();
+  });
+
+  it('names the checkbox with the design-system messages', async () => {
+    const table = { rows: signal([ROW]), selected: signal([]) };
+    await renderDefinition(CheckboxHeaderCellDefinition, headerContext(), {
+      table,
+      providers: [provideDesignSystemMessages({ checkboxColumn: { selectAllLabel: 'Alle Zeilen auswählen' } })],
+    });
+
+    expect(screen.getByRole('checkbox', { name: 'Alle Zeilen auswählen' })).toBeInTheDocument();
+  });
+
+  it('prefers the configured label over the checkbox column messages', async () => {
+    const table = { rows: signal([ROW]), selected: signal([]) };
+    await renderDefinition(CheckboxHeaderCellDefinition, headerContext(), {
+      table,
+      config: { label: 'Select all organs' },
+      providers: [provideCheckboxColumnMessages({ selectAllLabel: 'Tout sélectionner' })],
+    });
+
+    expect(screen.getByRole('checkbox', { name: 'Select all organs' })).toBeInTheDocument();
   });
 });

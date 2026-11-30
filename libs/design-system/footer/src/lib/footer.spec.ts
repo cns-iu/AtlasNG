@@ -2,8 +2,10 @@ import { Component } from '@angular/core';
 import { MatIconRegistry } from '@angular/material/icon';
 import { FakeMatIconRegistry } from '@angular/material/icon/testing';
 import { AnyLink } from '@atlasng/common';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideFooterMessages } from './config';
 import { Footer, FooterAction, FooterLogo } from './footer';
 
 const SOCIALS = ['linkedin', 'youtube', 'instagram'];
@@ -168,7 +170,7 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Projected privacy policy' })).toBeInTheDocument();
   });
 
-  it('uses custom logo and social media labels', async () => {
+  it('uses custom logo labels and the deprecated social media label over all messages', async () => {
     await render(Footer, {
       inputs: {
         logoSrc: '/assets/wpp.svg',
@@ -176,11 +178,69 @@ describe('Footer', () => {
         socials: SOCIALS,
         logoLabel: 'WPP home',
         socialsLabel: 'Follow us',
+        messages: { logoLabel: () => 'Ignored', socialsLabel: 'Ignored' },
       },
-      providers: [{ provide: MatIconRegistry, useClass: FakeMatIconRegistry }],
+      providers: [
+        { provide: MatIconRegistry, useClass: FakeMatIconRegistry },
+        provideFooterMessages({ socialsLabel: 'Ignored' }),
+      ],
     });
 
     expect(screen.getByRole('link', { name: 'WPP home' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Follow us' })).toBeInTheDocument();
+  });
+
+  describe('messages', () => {
+    const inputs = { logoSrc: '/assets/wpp.svg', organization: 'WPP', socials: SOCIALS, copyrightYear: 2026 };
+    const iconRegistry = { provide: MatIconRegistry, useClass: FakeMatIconRegistry };
+
+    it('uses the design-system messages', async () => {
+      await render(Footer, {
+        inputs,
+        providers: [
+          iconRegistry,
+          provideDesignSystemMessages({
+            footer: {
+              logoLabel: ({ organization }) => `${organization} besuchen`,
+              logoAlt: 'Logo von WPP',
+              logoTooltip: 'Startseite',
+              socialsLabel: 'Soziale Medien',
+              privacyPreferencesLabel: 'Datenschutzeinstellungen',
+              privacyPolicyLabel: 'Datenschutzerklärung',
+              copyright: ({ year, organization }) => `© ${year} ${organization}. Alle Rechte vorbehalten.`,
+            },
+          }),
+        ],
+      });
+
+      expect(screen.getByRole('link', { name: 'WPP besuchen' })).toHaveAccessibleDescription('Startseite');
+      expect(screen.getByRole('img', { name: 'Logo von WPP' })).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Soziale Medien' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Datenschutzeinstellungen' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Datenschutzerklärung' })).toBeInTheDocument();
+      expect(screen.getByText('© 2026 WPP. Alle Rechte vorbehalten.')).toBeVisible();
+    });
+
+    it('prefers the footer messages over the design-system messages', async () => {
+      await render(Footer, {
+        inputs,
+        providers: [
+          iconRegistry,
+          provideDesignSystemMessages({ footer: { privacyPolicyLabel: 'Datenschutzerklärung' } }),
+          provideFooterMessages({ privacyPolicyLabel: 'Politique de confidentialité' }),
+        ],
+      });
+
+      expect(screen.getByRole('button', { name: 'Politique de confidentialité' })).toBeInTheDocument();
+    });
+
+    it('prefers the messages input over provided messages', async () => {
+      await render(Footer, {
+        inputs: { ...inputs, messages: { logoTooltip: 'Accueil' } },
+        providers: [iconRegistry, provideFooterMessages({ logoTooltip: 'Startseite' })],
+      });
+
+      expect(screen.getByRole('link', { name: 'Visit WPP' })).toHaveAccessibleDescription('Accueil');
+    });
   });
 });
