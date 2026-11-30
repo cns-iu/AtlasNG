@@ -39,6 +39,16 @@
     .mdc-evolution-chip__action--primary {
       padding-inline: token-utils.slot('chip-cell-horizontal-padding', $config);
     }
+
+    // Lets Material's label ellipsis apply to a chip wider than the cell.
+    .mat-mdc-chip {
+      max-width: 100%;
+    }
+  }
+
+  // The cell label is a flex item, so without this it grows to the widest chip instead of the column.
+  .datatable-body-cell-label:has(> &) {
+    min-width: 0;
   }
 
   .ang-table--chip-cell-item {
