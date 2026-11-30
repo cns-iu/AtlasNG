@@ -80,7 +80,7 @@ function renderHeaderShell(actions = ''): Meta<HeaderShell & WithMenuItems>['ren
 }
 
 const meta: Meta<HeaderShell & WithMenuItems> = {
-  title: 'Labs/Header Shell',
+  title: 'Design System/Header Shell',
   component: HeaderShell,
   parameters: {
     design: {

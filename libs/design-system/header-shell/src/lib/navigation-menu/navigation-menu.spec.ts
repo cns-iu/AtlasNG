@@ -18,7 +18,7 @@ describe('NavigationMenu', () => {
     });
 
     const linkLabels = Array.from(
-      container.querySelectorAll('.ang-navigation-menu-link .ang-navigation-menu-label'),
+      container.querySelectorAll('.ang-navigation-menu--link .ang-navigation-menu--label'),
     ).map((label) => label.textContent?.trim());
 
     expect(linkLabels).toEqual(['Home', 'About']);
@@ -34,7 +34,7 @@ describe('NavigationMenu', () => {
       },
     });
 
-    const icons = container.querySelectorAll('.ang-navigation-menu-icon');
+    const icons = container.querySelectorAll('.ang-navigation-menu--icon');
     expect(icons.length).toBe(1);
   });
 

@@ -18,6 +18,5 @@ Labs builds on `@atlasng/design-system`, so follow its [setup steps](../design-s
 | ------------------------------ | ---------------------------------------------------------------------------------------- |
 | `@atlasng/labs/cookie-modal`   | `CookieModal`, its data and provider types, and `provideCookieModalPermissionsRequest()` |
 | `@atlasng/labs/grid-container` | `GridContainer`                                                                          |
-| `@atlasng/labs/header-shell`   | `HeaderShell`, `HeaderShellAction`, `NavigationMenu`, `NavigationContainer`              |
 
-Token override mixins (`cookie-modal-overrides` and `header-shell-overrides`) are available through `@use '@atlasng/labs' as labs;`.
+The `cookie-modal-overrides` token override mixin is available through `@use '@atlasng/labs' as labs;`.

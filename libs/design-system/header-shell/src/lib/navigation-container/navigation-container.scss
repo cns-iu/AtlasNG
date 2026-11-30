@@ -24,7 +24,7 @@
     border-style: solid;
     border-width: 0 1px 0 0;
 
-    &.right {
+    &.ang-navigation-container--right {
       --ang-drawer-background-color: #{token-utils.slot(menu-container-color-right, $config)};
       border-width: 0 0 0 1px;
     }
