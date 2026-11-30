@@ -1,6 +1,15 @@
+import { LOCATION } from '@atlasng/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import type { HeaderShellNavigationItem } from '../header-shell';
 import { NavigationMenu } from './navigation-menu';
+
+const PAGE_ITEMS: HeaderShellNavigationItem[] = [
+  { id: 'home', label: 'Home', link: '/' },
+  { id: 'kge', label: 'Knowledge Graph Explorer', link: '/kg-explorer' },
+  { id: 'about', label: 'About', link: '/about' },
+  { id: 'contact', label: 'Contact us', link: { command: '/about', fragment: 'contact-us' } },
+];
 
 describe('NavigationMenu', () => {
   it('should create', () => {
@@ -98,5 +107,58 @@ describe('NavigationMenu', () => {
     await render(NavigationMenu, { inputs: { socials: ['github'], socialsLabel: 'Follow us' } });
 
     expect(screen.getByRole('group', { name: 'Follow us' })).toBeInTheDocument();
+  });
+
+  describe('current page', () => {
+    async function renderAt(href: string, navigationItems = PAGE_ITEMS) {
+      await render(NavigationMenu, {
+        inputs: { navigationItems },
+        providers: [{ provide: LOCATION, useValue: { href } }],
+      });
+    }
+
+    function currentLinks(): string[] {
+      return screen
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'page')
+        .map((link) => link.textContent?.trim() ?? '');
+    }
+
+    it('marks only the home link on the home page', async () => {
+      await renderAt('https://example.com/');
+
+      expect(currentLinks()).toEqual(['Home']);
+      expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('ang-navigation-menu--link-active');
+    });
+
+    it('marks a link on its child routes, but not the home link', async () => {
+      await renderAt('https://example.com/kg-explorer/metadata/1');
+
+      expect(currentLinks()).toEqual(['Knowledge Graph Explorer']);
+    });
+
+    it('marks only one of two links that differ by fragment', async () => {
+      await renderAt('https://example.com/about');
+
+      expect(currentLinks()).toEqual(['About']);
+    });
+
+    it('marks the link with the fragment of the current page', async () => {
+      await renderAt('https://example.com/about#contact-us');
+
+      expect(currentLinks()).toEqual(['Contact us']);
+    });
+
+    it('matches root links in every command form only on the home page', async () => {
+      const roots: HeaderShellNavigationItem[] = [
+        { id: 'array', label: 'Array', link: ['/'] },
+        { id: 'command', label: 'Command', link: { command: '' } },
+        { id: 'site', label: 'Site', link: 'https://example.com' },
+        { id: 'none', label: 'None' },
+      ];
+      await renderAt('https://example.com/about', roots);
+
+      expect(currentLinks()).toEqual([]);
+    });
   });
 });
