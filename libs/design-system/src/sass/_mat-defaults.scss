@@ -2,6 +2,7 @@
 @use '@angular/material' as mat;
 @use './internal/sass-utils';
 @use './internal/token-utils';
+@use './tokens/snackbar';
 
 $button-defaults: (
   outlined-label-text-color: token-utils.sys-slot(on-surface-variant),
@@ -58,10 +59,19 @@ $tree-defaults: (
   @include mat.tree-overrides($tree-defaults);
 }
 
+// Material puts top snackbars 8px from the window's top edge, over the app header. CDK marks a
+// top-anchored overlay only with an inline align-items on its wrapper.
+@mixin snack-bar-defaults {
+  .cdk-global-overlay-wrapper[style*='align-items: flex-start'] > .cdk-overlay-pane > .mat-mdc-snack-bar-container {
+    margin-top: calc(#{snackbar.slot(top-offset)} + #{snackbar.slot(top-gap)});
+  }
+}
+
 @mixin all-defaults {
   @include button-defaults;
   @include form-field-defaults;
   @include progress-bar-defaults;
   @include slider-defaults;
+  @include snack-bar-defaults;
   @include tree-defaults;
 }
