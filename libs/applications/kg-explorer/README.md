@@ -348,7 +348,7 @@ The page does not download files. Choosing a download option emits `download` wi
 - Below the `medium` breakpoint (960px), the page is a single column with 20px side padding, and the version control panel follows the first section.
 - From `medium` up, the version control panel is a 400px column beside the sections, with 40px padding. The layout is centered and at most 1600px wide.
 
-Spacing, the link color, and the icon colors can be customized with these CSS variables:
+Spacing, the link color, the icon colors, and the `MetadataChips` chips can be customized with these CSS variables:
 
 | Variable                                                        | Default                                          | Effect                                                                  |
 | --------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
@@ -358,6 +358,9 @@ Spacing, the link color, and the icon colors can be customized with these CSS va
 | `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                        | Color of the text links, including the breadcrumbs                      |
 | `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary` | Background of `product` icon circles                                    |
 | `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`    | Background of `organ` icon circles                                      |
+| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells      | Corner radius of `MetadataChips` chips                                  |
+| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                             | Background of `MetadataChips` chips                                     |
+| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                          | Label color of `MetadataChips` chips                                    |
 
 Colors and typography come from the active Material theme, so the page follows the WPP light and dark themes.
 
