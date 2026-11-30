@@ -1,4 +1,4 @@
-import { Component, inject, input, model, output } from '@angular/core';
+import { Component, inject, input, model, output, ViewEncapsulation } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -61,6 +61,8 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
   templateUrl: './version-control.html',
   styleUrl: './version-control.scss',
   providers: [provideEventScope('version-control')],
+  encapsulation: ViewEncapsulation.None,
+  host: { class: 'ang-version-control' },
 })
 export class VersionControl<T extends VersionControlFileFormat = VersionControlFileFormat> {
   /** Heading displayed beside the version selector. */
