@@ -83,15 +83,16 @@ filters: KgExplorerFilter<Dataset>[] = [
 ];
 ```
 
-| Property        | Description                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                              |
-| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option. |
-| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                             |
-| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.     |
-| `disableSearch` | Hides the search field of the filter's list.                                                                      |
-| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to "Search".                    |
-| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                          |
+| Property        | Description                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                               |
+| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option.  |
+| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                              |
+| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.      |
+| `disableSearch` | Hides the search field of the filter's list.                                                                       |
+| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to "Search".                     |
+| `dialogTitle`   | Title of the filter's full-screen list below 960px, such as "Organ filters". Defaults to the label plus "filters". |
+| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                           |
 
 - A row is shown when it matches every filter that has a selection; within one filter, any selected option is enough.
 - Filtering is applied by the search after the index is built, so changing a selection does not rebuild the index, and suggestions only come from rows that pass the filters. "Viewing X of Y" counts against all `items`.
