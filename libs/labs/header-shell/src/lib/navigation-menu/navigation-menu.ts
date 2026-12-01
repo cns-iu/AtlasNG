@@ -7,6 +7,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, type AnyLinkCommand } from '@atlasng/common';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
+import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { HeaderShellNavigationItem } from '../header-shell';
 
 /** Supported social media IDs */
@@ -44,6 +45,7 @@ function hasFragment(link: AnyLinkCommand): boolean {
     MatExpansionModule,
     AnyLink,
     AnyLinkActive,
+    ScrollArea,
     SocialMediaButton,
     TrackClick,
   ],

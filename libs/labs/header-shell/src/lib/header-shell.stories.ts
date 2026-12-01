@@ -155,7 +155,7 @@ export const SmallScreen: Story = {
     viewport: { value: 'mobile1', isRotated: false },
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Local navigation' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Local navigation' }));
   },
 };
 
