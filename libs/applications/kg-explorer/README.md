@@ -67,6 +67,8 @@ Give the table view a height (for example, fill the page below your header) and 
 
 Text links, such as the cells of `kgExplorerLinkColumn` columns, use the theme's `primary` color. Set `--ang-kg-explorer-table-view-link-color` to change it.
 
+Filter labels in the filter menu also use `primary`. Set `--ang-kg-explorer-filter-drawer-filter-label-color` to change them.
+
 The filter menu is 320px wide, or the full width on narrower screens, and long filter chips are truncated to fit. Set `--ang-kg-explorer-table-view-drawer-width` to change its width.
 
 ### Data and columns
