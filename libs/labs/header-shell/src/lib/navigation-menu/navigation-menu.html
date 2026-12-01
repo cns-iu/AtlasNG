@@ -9,7 +9,10 @@
         matButton
         angTrackClick
         class="ang-navigation-menu-link"
+        angAnyLinkActive="ang-navigation-menu--link-active"
+        ariaCurrentWhenActive="page"
         [angAnyLink]="item.link"
+        [angAnyLinkActiveOptions]="activeOptions(item)"
         [target]="item.external ? '_blank' : undefined"
         (click)="linkClick.emit(item)"
       >
