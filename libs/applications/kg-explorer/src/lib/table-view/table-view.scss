@@ -24,12 +24,13 @@
   }
 
   .ang-kg-explorer-table-view--sidenav {
-    width: fit-content;
-    min-width: 20rem;
-    max-width: 100%;
-    border-radius: 0;
+    width: min(token-utils.slot(drawer-width, $config), 100%);
     border-right: 1px solid token-utils.sys-slot(outline);
     background-color: token-utils.sys-slot(surface-container-low);
+
+    &.mat-drawer-side {
+      border-radius: 0;
+    }
   }
 
   // Close without animation; 1ms still fires the transitionend Material waits for.

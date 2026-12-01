@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatTooltipHarness } from '@angular/material/tooltip/testing';
 import { SearchListOption } from '@atlasng/design-system/search-list';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -31,5 +33,22 @@ describe('MultiSelectFilterChipList', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Kidney' }));
 
     expect(removed).toHaveBeenCalledWith(kidney);
+  });
+
+  it('shows the full label in a tooltip on hover', async () => {
+    const longLabel = 'cardiac muscle tissue of interatrial septum';
+    const { fixture } = await setup({ options: [{ label: longLabel, count: 1 }] });
+    const tooltip = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatTooltipHarness);
+
+    await tooltip.show();
+
+    expect(await tooltip.getTooltipText()).toBe(longLabel);
+  });
+
+  it('disables the label tooltips in a single row', async () => {
+    const { fixture } = await setup({ singleRow: true });
+    const tooltip = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatTooltipHarness);
+
+    expect(await tooltip.isDisabled()).toBe(true);
   });
 });
