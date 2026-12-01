@@ -9,6 +9,10 @@ import {
   CSV_FILE_FORMAT,
   JSON_FILE_FORMAT,
   JSON_LD_FILE_FORMAT,
+  JSON_LD_GRAPH_DATA_FILE_FORMAT,
+  N_QUADS_FILE_FORMAT,
+  PARQUET_FILE_FORMAT,
+  TURTLE_FILE_FORMAT,
   type VersionControlFileFormat,
 } from '@atlasng/design-system/version-control';
 import {
@@ -77,8 +81,20 @@ const SAMPLE_TYPES = ['Dataset', 'Reference organ', 'Collection', 'Illustration'
 /** Tag sets cycled through the sample rows. */
 const SAMPLE_TAGS = [['Kidney', 'Heart', 'Lung'], ['Skin'], ['Liver', 'Spleen'], ['Brain', 'Eye', 'Lung', 'Pancreas']];
 
-/** Download format sets cycled through the sample rows: several formats and one format. */
-const SAMPLE_FORMATS = [[CSV_FILE_FORMAT, JSON_FILE_FORMAT, JSON_LD_FILE_FORMAT], [CSV_FILE_FORMAT]];
+/** Download format sets cycled through the sample rows: several formats, one format, and enough formats to scroll. */
+const SAMPLE_FORMATS = [
+  [CSV_FILE_FORMAT, JSON_FILE_FORMAT, JSON_LD_FILE_FORMAT],
+  [CSV_FILE_FORMAT],
+  [
+    CSV_FILE_FORMAT,
+    JSON_FILE_FORMAT,
+    JSON_LD_FILE_FORMAT,
+    JSON_LD_GRAPH_DATA_FILE_FORMAT,
+    N_QUADS_FILE_FORMAT,
+    TURTLE_FILE_FORMAT,
+    PARQUET_FILE_FORMAT,
+  ],
+];
 
 /** White-label sample rows that mirror the Figma content of the table view. */
 const SAMPLE_ITEMS: SampleItem[] = SAMPLE_TITLES.map((title, index) => ({

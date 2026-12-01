@@ -1,6 +1,15 @@
+import { LOCATION } from '@atlasng/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import type { HeaderShellNavigationItem } from '../header-shell';
 import { NavigationMenu } from './navigation-menu';
+
+const PAGE_ITEMS: HeaderShellNavigationItem[] = [
+  { id: 'home', label: 'Home', link: '/' },
+  { id: 'kge', label: 'Knowledge Graph Explorer', link: '/kg-explorer' },
+  { id: 'about', label: 'About', link: '/about' },
+  { id: 'contact', label: 'Contact us', link: { command: '/about', fragment: 'contact-us' } },
+];
 
 describe('NavigationMenu', () => {
   it('should create', () => {
@@ -98,5 +107,70 @@ describe('NavigationMenu', () => {
     await render(NavigationMenu, { inputs: { socials: ['github'], socialsLabel: 'Follow us' } });
 
     expect(screen.getByRole('group', { name: 'Follow us' })).toBeInTheDocument();
+  });
+
+  describe('current page', () => {
+    async function renderAt(href: string, navigationItems = PAGE_ITEMS) {
+      await render(NavigationMenu, {
+        inputs: { navigationItems },
+        providers: [{ provide: LOCATION, useValue: { href } }],
+      });
+    }
+
+    function currentLinks(): Record<string, string | null> {
+      return Object.fromEntries(
+        screen
+          .getAllByRole('link')
+          .filter((link) => link.hasAttribute('aria-current'))
+          .map((link) => [link.textContent?.trim() ?? '', link.getAttribute('aria-current')]),
+      );
+    }
+
+    it('marks only the home link on the home page', async () => {
+      await renderAt('https://example.com/');
+
+      expect(currentLinks()).toEqual({ Home: 'page' });
+      expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('ang-navigation-menu--link-active');
+    });
+
+    it('marks a link as the current page on its own page', async () => {
+      await renderAt('https://example.com/kg-explorer');
+
+      expect(currentLinks()).toEqual({ 'Knowledge Graph Explorer': 'page' });
+    });
+
+    it('does not mark a link on its child routes', async () => {
+      await renderAt('https://example.com/kg-explorer/gene/1');
+
+      expect(currentLinks()).toEqual({});
+      expect(screen.getByRole('link', { name: 'Knowledge Graph Explorer' })).not.toHaveClass(
+        'ang-navigation-menu--link-active',
+      );
+    });
+
+    it('marks the page, not the fragment link, on its page', async () => {
+      await renderAt('https://example.com/about');
+
+      expect(currentLinks()).toEqual({ About: 'page' });
+    });
+
+    it('marks the page, not the fragment link, at the fragment', async () => {
+      await renderAt('https://example.com/about#contact-us');
+
+      expect(currentLinks()).toEqual({ About: 'page' });
+    });
+
+    it('never marks fragment links in any command form', async () => {
+      const links: HeaderShellNavigationItem[] = [
+        { id: 'string', label: 'String', link: '/about#contact-us' },
+        { id: 'command', label: 'Command', link: { command: '/about#contact-us' } },
+        { id: 'option', label: 'Option', link: { command: ['/about'], fragment: 'contact-us' } },
+        { id: 'array', label: 'Array', link: ['/about'] },
+        { id: 'none', label: 'None' },
+      ];
+      await renderAt('https://example.com/about#contact-us', links);
+
+      expect(currentLinks()).toEqual({ Array: 'page' });
+    });
   });
 });
