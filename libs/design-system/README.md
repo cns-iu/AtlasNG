@@ -90,7 +90,7 @@ import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 
 provideDesignSystemMessages({
   searchField: { label: 'Suchen', clearLabel: 'Suche löschen' },
-  resultsIndicator: { text: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
+  resultsIndicator: { summary: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
 });
 ```
 

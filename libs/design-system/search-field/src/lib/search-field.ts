@@ -97,7 +97,7 @@ export class SearchField<T = string> {
   readonly cleared = output<void>();
 
   /** Resolved text, with the `label` input taking precedence over the `label` message. */
-  protected readonly text = injectMessages(SEARCH_FIELD_MESSAGES, {
+  protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, {
     overrides: () => ({ ...this.messages(), label: this.label() ?? this.messages().label }),
   });
 

@@ -39,7 +39,7 @@ describe('ResultsIndicator', () => {
   it('should render the design-system messages', async () => {
     await setup({}, 'en-US', [
       provideDesignSystemMessages({
-        resultsIndicator: { text: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
+        resultsIndicator: { summary: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
       }),
     ]);
 
@@ -49,10 +49,10 @@ describe('ResultsIndicator', () => {
   it('should prefer the results indicator messages over the design-system messages', async () => {
     await setup({}, 'en-US', [
       provideDesignSystemMessages({
-        resultsIndicator: { text: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
+        resultsIndicator: { summary: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
       }),
       provideResultsIndicatorMessages({
-        text: ({ value, total }, { number, plural }) =>
+        summary: ({ value, total }, { number, plural }) =>
           `${number(value)} sur ${number(total)} ${plural(total, { one: 'résultat', other: 'résultats' })}`,
       }),
     ]);
@@ -61,16 +61,16 @@ describe('ResultsIndicator', () => {
   });
 
   it('should prefer the messages input over provided messages', async () => {
-    await setup({ messages: { text: ({ value }, { number }) => `${number(value)} shown` } }, 'en-US', [
-      provideResultsIndicatorMessages({ text: ({ value, total }) => `${value}/${total}` }),
+    await setup({ messages: { summary: ({ value }, { number }) => `${number(value)} shown` } }, 'en-US', [
+      provideResultsIndicatorMessages({ summary: ({ value, total }) => `${value}/${total}` }),
     ]);
 
     expect(visibleText('5 shown')).toBeInTheDocument();
   });
 
   it('should prefer the deprecated separator over all messages', async () => {
-    await setup({ separator: '/', messages: { text: () => 'Ignored' } }, 'en-US', [
-      provideResultsIndicatorMessages({ text: () => 'Ignored' }),
+    await setup({ separator: '/', messages: { summary: () => 'Ignored' } }, 'en-US', [
+      provideResultsIndicatorMessages({ summary: () => 'Ignored' }),
     ]);
 
     expect(visibleText('5 / 120')).toBeInTheDocument();

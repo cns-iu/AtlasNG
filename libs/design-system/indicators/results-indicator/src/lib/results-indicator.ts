@@ -34,7 +34,7 @@ export class ResultsIndicator {
 
   /**
    * Word or separator symbol between value and total. While set, the text is "[value] [separator] [total]" and the
-   * `text` message is ignored.
+   * `summary` message is ignored.
    *
    * @deprecated Use the `text` message, which can place the values anywhere in the text.
    */
@@ -58,19 +58,21 @@ export class ResultsIndicator {
   readonly disableAnnouncements = input(false, { transform: booleanAttribute });
 
   /** Resolved text. The deprecated `separator` input takes precedence over all messages while set. */
-  protected readonly text = injectMessages(RESULTS_INDICATOR_MESSAGES, {
+  protected readonly resolvedMessages = injectMessages(RESULTS_INDICATOR_MESSAGES, {
     overrides: () => ({ ...this.messages(), ...this.#separatorMessages() }),
-    params: { text: () => ({ value: this.value(), total: this.total() }) },
+    params: { summary: () => ({ value: this.value(), total: this.total() }) },
   });
 
   /** Displayed text, including the deprecated prefix and suffix. */
-  protected readonly fullText = computed(() => [this.prefix(), this.text().text, this.suffix()].join(' ').trim());
+  protected readonly fullText = computed(() =>
+    [this.prefix(), this.resolvedMessages().summary, this.suffix()].join(' ').trim(),
+  );
 
   /** Messages built from the deprecated `separator` input, or none while it is not set. */
   readonly #separatorMessages = computed((): Partial<ResultsIndicatorMessages> => {
     const separator = this.separator();
     return separator === undefined
       ? {}
-      : { text: ({ value, total }, { number }) => `${number(value)} ${separator} ${number(total)}` };
+      : { summary: ({ value, total }, { number }) => `${number(value)} ${separator} ${number(total)}` };
   });
 }

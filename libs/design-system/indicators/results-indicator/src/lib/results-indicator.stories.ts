@@ -26,7 +26,7 @@ export const WithMessages: Story = {
     value: 50000,
     total: 100000,
     messages: {
-      text: ({ value, total }, { number, plural }) =>
+      summary: ({ value, total }, { number, plural }) =>
         `Viewing ${number(value)} of ${number(total)} ${plural(total, { one: 'item', other: 'items' })}`,
     },
   },

@@ -1,5 +1,5 @@
 import type { Provider } from '@angular/core';
-import { createMessagesToken, type LocalizedText, type MessagesSource } from '@atlasng/core';
+import { createMessageToken, type LocalizedText, type MessageSource } from '@atlasng/core';
 import { DESIGN_SYSTEM_MESSAGES } from '@atlasng/design-system/i18n';
 
 /** User-facing text of the search field. */
@@ -19,7 +19,7 @@ declare module '@atlasng/design-system/i18n' {
 }
 
 /** Messages of every search field below the injector. */
-export const SEARCH_FIELD_MESSAGES = createMessagesToken({
+export const SEARCH_FIELD_MESSAGES = createMessageToken({
   name: 'SEARCH_FIELD_MESSAGES',
   bundle: DESIGN_SYSTEM_MESSAGES,
   key: 'searchField',
@@ -38,6 +38,6 @@ export const SEARCH_FIELD_MESSAGES = createMessagesToken({
  * @param messages Messages, a signal of them, or a factory run in an injection context that returns either.
  * @returns Provider for the messages.
  */
-export function provideSearchFieldMessages(messages: MessagesSource<Partial<SearchFieldMessages>>): Provider {
+export function provideSearchFieldMessages(messages: MessageSource<Partial<SearchFieldMessages>>): Provider {
   return SEARCH_FIELD_MESSAGES.provide(messages);
 }

@@ -1,5 +1,5 @@
 import type { Provider } from '@angular/core';
-import { createMessagesBundle, type MessagesSource, type PartialMessagesBundle } from '@atlasng/core';
+import { createMessageBundle, type MessageSource, type BundleMessages } from '@atlasng/core';
 
 /**
  * Messages of every localized design-system component, keyed by component. Empty here: each component entry point adds
@@ -18,7 +18,7 @@ import { createMessagesBundle, type MessagesSource, type PartialMessagesBundle }
 export interface DesignSystemMessages {}
 
 /** Messages of every design-system component below the injector, for example a locale pack. */
-export const DESIGN_SYSTEM_MESSAGES = createMessagesBundle<DesignSystemMessages>({ name: 'DESIGN_SYSTEM_MESSAGES' });
+export const DESIGN_SYSTEM_MESSAGES = createMessageBundle<DesignSystemMessages>({ name: 'DESIGN_SYSTEM_MESSAGES' });
 
 /**
  * Provides the messages of every design-system component below the injector. Each component's messages are merged over
@@ -29,15 +29,13 @@ export const DESIGN_SYSTEM_MESSAGES = createMessagesBundle<DesignSystemMessages>
  * ```ts
  * provideDesignSystemMessages({
  *   searchField: { label: 'Suchen', clearLabel: 'Suche löschen' },
- *   resultsIndicator: { text: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
+ *   resultsIndicator: { summary: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
  * });
  * ```
  *
  * @param messages Messages, a signal of them, or a factory run in an injection context that returns either.
  * @returns Provider for the messages.
  */
-export function provideDesignSystemMessages(
-  messages: MessagesSource<PartialMessagesBundle<DesignSystemMessages>>,
-): Provider {
+export function provideDesignSystemMessages(messages: MessageSource<BundleMessages<DesignSystemMessages>>): Provider {
   return DESIGN_SYSTEM_MESSAGES.provide(messages);
 }
