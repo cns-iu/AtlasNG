@@ -55,6 +55,11 @@ export interface KgExplorerFilter<TRow extends Row = Row, T extends SearchListOp
   disableSearch?: boolean;
   /** Label of the search field of the search list, such as `Search organs`. Defaults to `Search`. */
   searchLabel?: string;
+  /**
+   * Title of the filter's full-screen search list on small screens, such as `Organ filters`. Defaults to the
+   * {@link label} followed by `filters`, so set it when the label is plural.
+   */
+  dialogTitle?: string;
   /** Number of unique items shown by the filter's counter. Defaults to the number of options. */
   count?: number;
 }

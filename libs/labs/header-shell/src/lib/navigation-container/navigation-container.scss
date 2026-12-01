@@ -24,11 +24,11 @@
 
     border-color: token-utils.slot(drawer-border-color, $config);
     border-style: solid;
-    border-width: 1px 1px 1px 0px;
+    border-width: 0 1px 0 0;
 
     &.right {
       --ang-drawer-background-color: #{token-utils.slot(menu-container-color-right, $config)};
-      border-width: 1px 0px 1px 1px;
+      border-width: 0 0 0 1px;
     }
   }
 }
