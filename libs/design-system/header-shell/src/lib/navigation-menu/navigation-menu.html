@@ -14,15 +14,19 @@
         [angAnyLink]="item.link"
         [angAnyLinkActiveOptions]="activeOptions(item)"
         [target]="item.external ? '_blank' : undefined"
+        [attr.aria-describedby]="item.external ? newTabHintId : null"
         (click)="linkClick.emit(item)"
       >
-        @if (item.icon) {
+        @if (item.external) {
+          <mat-icon class="ang-navigation-menu--icon" fontIcon="open_in_new" />
+        } @else if (item.icon) {
           <mat-icon class="ang-navigation-menu--icon" [fontIcon]="item.icon" />
         }
         <span class="ang-navigation-menu--label">{{ item.label }}</span>
       </a>
     }
   </mat-accordion>
+  <span angVisuallyHidden [id]="newTabHintId">{{ newTabHint() }}</span>
 
   <div class="ang-navigation-menu--social" role="group" [attr.aria-label]="socialsLabel()">
     @for (social of socials(); track $index) {
