@@ -41,18 +41,18 @@ export class KgExplorerTableToolbar {
 
   /**
    * Table view configuration; `disableSearch` and `disableResultsCounter` hide the parts of the toolbar,
-   * `searchLabel` labels the search field, and the deprecated `resultsCounterPrefix` replaces the counter message.
+   * and `searchLabel` labels the search field.
    */
-  readonly config = input<
-    Pick<KgExplorerTableViewConfig, 'disableSearch' | 'searchLabel' | 'disableResultsCounter' | 'resultsCounterPrefix'>
-  >({});
+  readonly config = input<Pick<KgExplorerTableViewConfig, 'disableSearch' | 'searchLabel' | 'disableResultsCounter'>>(
+    {},
+  );
 
   /** Text of the table view this toolbar belongs to. Takes precedence over provided messages. */
   readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
 
-  /** Resolved text. The deprecated `resultsCounterPrefix` option takes precedence over all messages while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
-    overrides: () => ({ ...this.messages(), ...this.#prefixMessages() }),
+    overrides: this.messages,
     params: { resultsCounter: () => ({ value: this.count(), total: this.total() }) },
   });
 
@@ -60,13 +60,5 @@ export class KgExplorerTableToolbar {
   protected readonly counterMessages = computed((): Partial<ResultsIndicatorMessages> => {
     const counter = this.resolvedMessages().resultsCounter;
     return { summary: () => counter };
-  });
-
-  /** Messages built from the deprecated `resultsCounterPrefix` option, or none while it is not set. */
-  readonly #prefixMessages = computed((): Partial<KgExplorerTableViewMessages> => {
-    const prefix = this.config().resultsCounterPrefix;
-    return prefix === undefined
-      ? {}
-      : { resultsCounter: ({ value, total }, { number }) => `${prefix} ${number(value)} of ${number(total)}` };
   });
 }

@@ -174,12 +174,9 @@ export class KgExplorerTableView<
   /** File formats of the download column, or `undefined` when there is no download column. */
   private readonly downloadFormats = computed(() => this.resolvedConfig().downloadFormats);
 
-  /** Resolved text. The deprecated `downloadColumnLabel` option takes precedence over all messages while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
-    overrides: () => ({
-      ...this.messages(),
-      downloadColumnLabel: this.resolvedConfig().downloadColumnLabel ?? this.messages().downloadColumnLabel,
-    }),
+    overrides: this.messages,
     exclude: ['resultsCounter'],
   });
 

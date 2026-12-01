@@ -177,12 +177,6 @@ describe('KgExplorerMetadataView', () => {
     expect(screen.queryAllByRole('separator').length).toBeLessThan(dividers);
   });
 
-  it('uses the configured version control tagline', async () => {
-    await setup({ config: { versionControlTagline: 'Release' } });
-
-    expect(screen.getByText('Release')).toBeVisible();
-  });
-
   it('emits download when a download option is chosen', async () => {
     const { download, user } = await setup();
 
@@ -193,12 +187,14 @@ describe('KgExplorerMetadataView', () => {
   });
 
   it('uses the provided configuration as defaults and merges the config input over it', async () => {
-    await setup({ config: { sectionHeadingLevel: 3, versionControlTagline: undefined } }, [
-      provideKgExplorerMetadataView({ sectionHeadingLevel: 4, versionControlTagline: 'Release' }),
+    const { rerender } = await setup({ config: { sectionHeadingLevel: 3, sectionDividersDisabled: undefined } }, [
+      provideKgExplorerMetadataView({ sectionHeadingLevel: 4, sectionDividersDisabled: true }),
     ]);
+    const dividers = screen.queryAllByRole('separator').length;
 
     expect(screen.getByRole('heading', { level: 3, name: 'Description' })).toBeInTheDocument();
-    expect(screen.getByText('Release')).toBeInTheDocument();
+    await rerender({ inputs: { config: { sectionDividersDisabled: false } }, partialUpdate: true });
+    expect(screen.queryAllByRole('separator').length).toBeGreaterThan(dividers);
   });
 
   it('shows the default version control tagline', async () => {
@@ -223,11 +219,5 @@ describe('KgExplorerMetadataView', () => {
     ]);
 
     expect(screen.getByText('Provided')).toBeVisible();
-  });
-
-  it('prefers the deprecated configured tagline over the messages', async () => {
-    await setup({ config: { versionControlTagline: 'Release' }, messages: { versionControlTagline: 'Ignored' } });
-
-    expect(screen.getByText('Release')).toBeVisible();
   });
 });

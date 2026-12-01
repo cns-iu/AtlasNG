@@ -14,12 +14,6 @@ import { KG_EXPLORER_MESSAGES } from '../i18n';
  * and then to the built-in defaults.
  */
 export interface KgExplorerMetadataViewConfig {
-  /**
-   * Heading of the version control panel. Takes precedence over the `versionControlTagline` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideKgExplorerMetadataViewMessages`.
-   */
-  versionControlTagline?: string;
   /** Heading level of the section titles. Defaults to `2`. */
   sectionHeadingLevel?: number;
   /** Hides the divider beneath each section title. Defaults to `false`. */

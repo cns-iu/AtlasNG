@@ -151,21 +151,19 @@ Content projected into the table view, such as a footer, renders after the table
 
 `config` takes a `KgExplorerTableViewConfig`. Every option is optional.
 
-| Option                     | Default     | Description                                                                                                         |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------- |
-| `pageHeading`              | none        | Page heading, rendered as a visually hidden h1 that names the page for screen readers and search engines.           |
-| `searchFields`             | all values  | Fields to search: row keys or computed fields. Defaults to every string, number, and array of them.                 |
-| `searchSuggestionField`    | row `title` | Field whose values are suggested below the search field.                                                            |
-| `disableSearchSuggestions` | `false`     | Turns the suggestions off.                                                                                          |
-| `disableSearch`            | `false`     | Hides the search field.                                                                                             |
-| `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                 |
-| `resultsCounterPrefix`     | none        | Deprecated: use the `resultsCounter` message. Replaces the counter text with "[prefix] [value] of [total]".         |
-| `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                 |
-| `downloadFormats`          | none        | File formats of the download column. The column is only shown when this is set.                                     |
-| `downloadColumnLabel`      | message     | Deprecated: use the `downloadColumnLabel` message. Accessible name of the visually empty download column header.    |
-| `downloadLabel`            | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                                |
-| `filtersDockBreakpoint`    | `'large'`   | Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`, from which the filter menu is docked.  |
-| `filterOptions`            | see below   | Content and labels of the filter drawer, as a `KgExplorerFilterDrawerConfig` (see [Filter drawer](#filter-drawer)). |
+| Option                     | Default     | Description                                                                                                        |
+| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pageHeading`              | none        | Page heading, rendered as a visually hidden h1 that names the page for screen readers and search engines.          |
+| `searchFields`             | all values  | Fields to search: row keys or computed fields. Defaults to every string, number, and array of them.                |
+| `searchSuggestionField`    | row `title` | Field whose values are suggested below the search field.                                                           |
+| `disableSearchSuggestions` | `false`     | Turns the suggestions off.                                                                                         |
+| `disableSearch`            | `false`     | Hides the search field.                                                                                            |
+| `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                |
+| `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                |
+| `downloadFormats`          | none        | File formats of the download column. The column is only shown when this is set.                                    |
+| `downloadLabel`            | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                               |
+| `filtersDockBreakpoint`    | `'large'`   | Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`, from which the filter menu is docked. |
+| `filterOptions`            | see below   | Content of the filter drawer, as a `KgExplorerFilterDrawerConfig` (see [Filter drawer](#filter-drawer)).           |
 
 Set defaults for every table view below an injector with `provideKgExplorerTableView`. The `config` input is merged over them, and options left out or set to `undefined` keep the provided value.
 
@@ -175,7 +173,7 @@ providers: [provideKgExplorerTableView({ disableEndOfResults: true })];
 
 #### Filter drawer
 
-`filterOptions` takes a `KgExplorerFilterDrawerConfig`. The `config` input's `filterOptions` is merged option by option over the provided ones, so setting one label keeps the others. A nested `provideKgExplorerTableView` replaces the parent's `filterOptions` as a whole.
+`filterOptions` takes a `KgExplorerFilterDrawerConfig`. The `config` input's `filterOptions` is merged option by option over the provided ones, so setting one option keeps the others. A nested `provideKgExplorerTableView` replaces the parent's `filterOptions` as a whole.
 
 | Option               | Default | Description                                                                                               |
 | -------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
@@ -184,11 +182,6 @@ providers: [provideKgExplorerTableView({ disableEndOfResults: true })];
 | `filtersDescription` | none    | Supporting text below the heading.                                                                        |
 | `viewToggleOptions`  | none    | Options of the view button toggle in the "Customize view" section. The first option is picked by default. |
 | `viewSettings`       | none    | Selects in the "Customize view" section, such as "Sort by".                                               |
-| `filtersLabel`       | message | Deprecated: use the message of the same name. Heading of the filters section.                             |
-| `clearFiltersLabel`  | message | Deprecated: use the message of the same name. Label of the clear filters button.                          |
-| `customizeViewLabel` | message | Deprecated: use the message of the same name. Heading of the view customization section.                  |
-| `resetViewLabel`     | message | Deprecated: use the message of the same name. Label of the reset view button.                             |
-| `viewOptionsLabel`   | message | Deprecated: use the message of the same name. Accessible name of the view options button toggle group.    |
 
 ```ts
 config: KgExplorerTableViewConfig<Dataset> = {
@@ -301,7 +294,6 @@ Use any icon name from the `@atlasng/icons` manifest. `product` icons sit on a `
 
 | Option                    | Default | Description                                   |
 | ------------------------- | ------- | --------------------------------------------- |
-| `versionControlTagline`   | message | Deprecated: use the message of the same name. |
 | `sectionHeadingLevel`     | `2`     | Heading level of the section titles.          |
 | `sectionDividersDisabled` | `false` | Hides the divider beneath each section title. |
 
@@ -396,7 +388,7 @@ provideKgExplorerMessages({
 | `downloadCell` | `provideKgExplorerDownloadCellMessages` | `downloadTooltip`, `downloadLabel`, `chooseFormatTooltip`, `chooseFormatLabel`                                                                         |
 | `metadataView` | `provideKgExplorerMetadataViewMessages` | `versionControlTagline`                                                                                                                                |
 
-Component providers take precedence over the bundle, and the `messages` input of the table and metadata views (or the `messages` of a `KgExplorerDownloadCellDefinition` cell config) over both. Usage-specific options, such as `searchLabel` and `tableLabel`, win over messages, and so do the deprecated label options while set. Text of the design-system components inside the views, such as the search field, the no-results indicator, and the version control, comes from `provideDesignSystemMessages`.
+Component providers take precedence over the bundle, and the `messages` input of the table and metadata views (or the `messages` of a `KgExplorerDownloadCellDefinition` cell config) over both. Usage-specific options, such as `searchLabel` and `tableLabel`, win over messages. Text of the design-system components inside the views, such as the search field, the no-results indicator, and the version control, comes from `provideDesignSystemMessages`.
 
 ## Development
 

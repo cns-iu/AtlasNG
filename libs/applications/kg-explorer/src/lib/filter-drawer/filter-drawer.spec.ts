@@ -108,31 +108,6 @@ describe('KgExplorerFilterDrawer', () => {
     expect(screen.getByRole('radiogroup', { name: 'Layouts' })).toBeInTheDocument();
   });
 
-  it('prefers the deprecated labels of the config over the messages', async () => {
-    const { user } = await setup({
-      viewToggleOptions: VIEW_OPTIONS,
-      viewSettings: VIEW_SETTINGS,
-      filterSelections: { type: [FILTERS[0].options[0]] },
-      messages: { filtersLabel: 'Ignored', viewOptionsLabel: 'Ignored' },
-      config: {
-        filtersLabel: 'Facets',
-        clearFiltersLabel: 'Clear all',
-        customizeViewLabel: 'Layout',
-        resetViewLabel: 'Restore',
-        viewOptionsLabel: 'Layouts',
-      },
-    });
-
-    await user.click(screen.getByRole('combobox', { name: 'Sort by' }));
-    await user.click(await screen.findByRole('option', { name: 'Date' }));
-
-    expect(screen.getByRole('heading', { name: 'Facets' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clear all' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Layout' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument();
-    expect(screen.getByRole('radiogroup', { name: 'Layouts' })).toBeInTheDocument();
-  });
-
   it('updates the active toggle when a view option is picked', async () => {
     const { user, fixture } = await setup({ viewToggleOptions: VIEW_OPTIONS, activeToggle: 'table' });
 
