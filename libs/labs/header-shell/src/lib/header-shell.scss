@@ -11,6 +11,12 @@
   background-color: token-utils.slot(container-color, $config);
   backdrop-filter: blur(10rem);
 
+  @include mat.icon-button-overrides(
+    (
+      icon-color: token-utils.slot(icon-button-color, $config),
+    )
+  );
+
   .ang-header-shell {
     display: flex;
     min-height: 3.5rem;
