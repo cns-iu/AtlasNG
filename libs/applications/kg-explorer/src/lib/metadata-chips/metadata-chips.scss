@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
 @use 'internal/token-utils';
+@use './../../sass/tokens/metadata-chips' as *;
 
 .ang-kg-explorer-metadata-chips {
   display: block;
@@ -7,9 +8,10 @@
   .ang-kg-explorer-metadata-chips--set {
     @include mat.chips-overrides(
       (
+        container-shape-radius: token-utils.slot(container-shape, $config),
         outline-width: 0,
-        elevated-container-color: token-utils.sys-slot(tertiary-container),
-        label-text-color: token-utils.sys-slot(on-tertiary-container),
+        elevated-container-color: token-utils.slot(container-color, $config),
+        label-text-color: token-utils.slot(label-text-color, $config),
         hover-state-layer-opacity: 0,
       )
     );
