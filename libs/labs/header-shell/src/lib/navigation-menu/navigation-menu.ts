@@ -69,19 +69,12 @@ export class NavigationMenu {
   /** Text of this navigation menu. Takes precedence over provided messages. */
   readonly messages = input<Partial<NavigationMenuMessages>>({});
 
-  /**
-   * Accessible name of the social media link group. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideNavigationMenuMessages`.
-   */
-  readonly socialsLabel = input<string>();
-
   /** Emits the navigation item whose link was activated, including links to the current page. */
   readonly linkClick = output<HeaderShellNavigationItem>();
 
-  /** Resolved messages, with the deprecated `socialsLabel` input taking precedence over the `socialsLabel` message. */
+  /** Resolved messages. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
-    overrides: () => ({ ...this.messages(), socialsLabel: this.socialsLabel() ?? this.messages().socialsLabel }),
+    overrides: this.messages,
   });
 
   /**

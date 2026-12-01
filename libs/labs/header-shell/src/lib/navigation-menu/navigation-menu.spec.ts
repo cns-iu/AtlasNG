@@ -112,14 +112,6 @@ describe('NavigationMenu', () => {
     expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:info@example.com');
   });
 
-  it('prefers the deprecated socialsLabel over all messages', async () => {
-    await render(NavigationMenu, {
-      inputs: { socials: ['github'], socialsLabel: 'Follow us', messages: { socialsLabel: 'Ignored' } },
-    });
-
-    expect(screen.getByRole('group', { name: 'Follow us' })).toBeInTheDocument();
-  });
-
   describe('current page', () => {
     async function renderAt(href: string, navigationItems = PAGE_ITEMS) {
       await render(NavigationMenu, {

@@ -33,18 +33,6 @@ export class NavigationContainer {
 
   /** Text of this navigation container. Takes precedence over provided messages. */
   readonly messages = input<Partial<NavigationContainerMessages>>({});
-  /**
-   * Accessible name of the left navigation menu. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideNavigationContainerMessages`.
-   */
-  readonly leftMenuLabel = input<string>();
-  /**
-   * Accessible name of the right navigation menu. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideNavigationContainerMessages`.
-   */
-  readonly rightMenuLabel = input<string>();
 
   /** Id of the left navigation drawer. */
   readonly leftMenuId = inject(IdGenerator).getId('ang-navigation-container--left-menu');
@@ -56,16 +44,9 @@ export class NavigationContainer {
   /** Opened state of the right navigation menu. */
   readonly rightMenuOpen = model(false);
 
-  /** Resolved messages. The deprecated label inputs take precedence over all messages while set. */
+  /** Resolved messages. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_CONTAINER_MESSAGES, {
-    overrides: () => {
-      const messages = this.messages();
-      return {
-        ...messages,
-        leftMenuLabel: this.leftMenuLabel() ?? messages.leftMenuLabel,
-        rightMenuLabel: this.rightMenuLabel() ?? messages.rightMenuLabel,
-      };
-    },
+    overrides: this.messages,
   });
 
   /**

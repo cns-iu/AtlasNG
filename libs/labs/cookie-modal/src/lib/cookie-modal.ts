@@ -45,20 +45,6 @@ export interface CookieModalData {
   messages?: Partial<CookieModalMessages>;
 
   /**
-   * Visually hidden dialog title, used as the dialog's accessible name. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` data or `provideCookieModalMessages`.
-   */
-  title?: string;
-
-  /**
-   * Accessible name of the tab list. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` data or `provideCookieModalMessages`.
-   */
-  tabsLabel?: string;
-
-  /**
    * Optional providers grouped by category for display in the details tab.
    */
   providers?: CookiePermissionProvidersByCategory;
@@ -133,11 +119,10 @@ export class CookieModal {
   protected readonly logoSrc = this.data.logoSrc;
 
   /**
-   * Resolved messages. The `logoLabel` data and the deprecated `title` and `tabsLabel` data take precedence over the
-   * messages, which include the `messages` data.
+   * Resolved messages. The `logoLabel` data takes precedence over the messages, which include the `messages` data.
    */
   protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
-    overrides: () => ({ logoAlt: this.data.logoLabel, title: this.data.title, tabsLabel: this.data.tabsLabel }),
+    overrides: () => ({ logoAlt: this.data.logoLabel }),
     exclude: ['allowCategoryLabel', 'disallowCategoryLabel'],
   });
 

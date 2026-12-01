@@ -159,20 +159,4 @@ describe('NavigationContainer', () => {
     expect(screen.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Produits' })).toBeInTheDocument();
   });
-
-  it('prefers the deprecated label inputs over all messages', async () => {
-    const { fixture } = await render(NavigationContainer, {
-      inputs: {
-        leftMenuOpen: true,
-        rightMenuOpen: true,
-        leftMenuLabel: 'Sections',
-        rightMenuLabel: 'Products',
-        messages: { leftMenuLabel: 'Ignored', rightMenuLabel: 'Ignored' },
-      },
-    });
-    const { leftMenuId, rightMenuId } = fixture.componentInstance;
-
-    expect(screen.getByRole('navigation', { name: 'Sections' })).toHaveAttribute('id', leftMenuId);
-    expect(screen.getByRole('navigation', { name: 'Products' })).toHaveAttribute('id', rightMenuId);
-  });
 });

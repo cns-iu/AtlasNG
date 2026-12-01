@@ -36,4 +36,4 @@ provideLabsMessages({
 });
 ```
 
-Each component's own provider, such as `provideHeaderShellMessages`, takes precedence for a subtree, and its `messages` input for one instance; the cookie modal takes `messages` in its dialog data instead. The header shell's skip link reads the design-system `skipLink` messages. Label inputs that predate messages, such as `logoLabel` and `socialsLabel`, are deprecated but still win over all messages while set.
+Each component's own provider, such as `provideHeaderShellMessages`, takes precedence for a subtree, and its `messages` input for one instance; the cookie modal takes `messages` in its dialog data instead. The header shell's skip link reads the design-system `skipLink` messages.

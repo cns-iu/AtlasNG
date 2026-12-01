@@ -212,26 +212,6 @@ describe('HeaderShell', () => {
     expect(screen.getByAltText('App Logo')).toBeInTheDocument();
   });
 
-  it('prefers the deprecated label inputs over all messages', async () => {
-    await render(HeaderShell, {
-      inputs: {
-        localNavigation: true,
-        localNavigationLabel: 'Filters',
-        appsMenuLabel: 'Apps',
-        navigationLabel: 'Main',
-        logoLabel: 'Home',
-        logoTooltip: 'Start',
-        messages: { localNavigationLabel: 'Ignored', appsMenuLabel: 'Ignored', logoLabel: 'Ignored' },
-      },
-      providers: [provideHeaderShellMessages({ navigationLabel: 'Ignored' })],
-    });
-
-    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Apps' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { hidden: true })).toHaveAttribute('aria-label', 'Main');
-  });
-
   it('starts with a skip link to the skip link target', async () => {
     await render('<ang-header-shell /><main angSkipLinkTarget id="page-main">Main content</main>', {
       imports: [HeaderShell, SkipLinkTarget],

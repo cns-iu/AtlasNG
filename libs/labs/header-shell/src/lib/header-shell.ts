@@ -87,20 +87,6 @@ export class HeaderShell {
   /** Image source URL used for the logo. */
   readonly logoSrc = input<string>();
 
-  /**
-   * Tooltip shown on the logo link. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideHeaderShellMessages`.
-   */
-  readonly logoTooltip = input<string>();
-
-  /**
-   * Accessible name of the logo link. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideHeaderShellMessages`.
-   */
-  readonly logoLabel = input<string>();
-
   /** Optional help link destination when the help button acts as a link. */
   readonly helpLink = input<AnyLinkCommand>();
 
@@ -129,31 +115,10 @@ export class HeaderShell {
   readonly messages = input<Partial<HeaderShellMessages>>({});
 
   /**
-   * Accessible name of the local navigation button. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideHeaderShellMessages`.
-   */
-  readonly localNavigationLabel = input<string>();
-
-  /**
-   * Accessible name of the apps button. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideHeaderShellMessages`.
-   */
-  readonly appsMenuLabel = input<string>();
-
-  /**
    * Id of the element the skip link goes to. Prefer marking the page's main content with
    * `angSkipLinkTarget` from `@atlasng/design-system/links/skip-link`; this id takes precedence over it.
    */
   readonly skipLinkAnchorId = input<string>();
-
-  /**
-   * Accessible name of the primary navigation landmark. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideHeaderShellMessages`.
-   */
-  readonly navigationLabel = input<string>();
 
   /** Emits each time the local navigation toggle button is pressed. */
   readonly localNavigationClick = output();
@@ -161,19 +126,9 @@ export class HeaderShell {
   /** Emits each time the apps menu toggle button is pressed. */
   readonly appsMenuClick = output();
 
-  /** Resolved messages. The deprecated label and tooltip inputs take precedence over all messages while set. */
+  /** Resolved messages. */
   protected readonly resolvedMessages = injectMessages(HEADER_SHELL_MESSAGES, {
-    overrides: () => {
-      const messages = this.messages();
-      return {
-        ...messages,
-        logoLabel: this.logoLabel() ?? messages.logoLabel,
-        logoTooltip: this.logoTooltip() ?? messages.logoTooltip,
-        localNavigationLabel: this.localNavigationLabel() ?? messages.localNavigationLabel,
-        appsMenuLabel: this.appsMenuLabel() ?? messages.appsMenuLabel,
-        navigationLabel: this.navigationLabel() ?? messages.navigationLabel,
-      };
-    },
+    overrides: this.messages,
   });
 
   /** Closes the local navigation whenever the viewport enters the desktop breakpoint. */
