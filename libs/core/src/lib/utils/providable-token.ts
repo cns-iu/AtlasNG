@@ -1,5 +1,5 @@
 import type { InjectionToken, Provider } from '@angular/core';
-import type { InjectorOptions } from './utils/injector';
+import type { InjectorOptions } from './injector';
 
 /**
  * An Angular injection token with methods to inject and provide its value, the shared shape of configuration tokens and

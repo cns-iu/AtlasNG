@@ -18,34 +18,36 @@ export {
   type ConfigurationOf,
   type ConfigurationWithDefaults,
 } from './lib/configuration-token';
-export type { ProvidableToken } from './lib/providable-token';
+export type { ProvidableToken } from './lib/utils/providable-token';
 export {
   computedMessage,
   computedText,
-  getLocalizationContext,
-  injectLocalizationContext,
   resolveText,
-  type LocalizationContext,
   type LocalizedMessage,
   type LocalizedText,
-  type PluralForms,
-} from './lib/localization';
+} from './lib/i18n/localization';
 export {
-  createMessagesBundle,
-  createMessagesToken,
+  injectLocalizationContext,
+  LocalizationContextRegistry,
+  provideLocalizationContextFactory,
+  type LocalizationContext,
+  type PluralForms,
+} from './lib/i18n/localization-context';
+export {
+  createMessageBundle,
+  createMessageToken,
   injectMessages,
-  type InjectMessagesArgs,
+  type BundleMessages,
   type InjectMessagesOptions,
+  type MessageBundle,
+  type MessageBundleOptions,
   type MessageKeys,
   type MessageParams,
-  type MessagesBundle,
-  type MessagesBundleOptions,
-  type MessagesSource,
-  type MessagesToken,
-  type MessagesTokenOptions,
-  type PartialMessagesBundle,
+  type MessageSource,
+  type MessageToken,
+  type MessageTokenOptions,
   type ResolvedMessages,
-} from './lib/messages';
+} from './lib/i18n/messages';
 export { assertSingleFeature, type Feature } from './lib/features';
 export { resolveInjector, type InjectorOptions } from './lib/utils/injector';
 export { asSignal, asSignalWithDefault, type MaybeSignalLike, type SignalLike } from './lib/utils/signals';

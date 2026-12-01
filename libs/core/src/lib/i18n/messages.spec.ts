@@ -1,7 +1,7 @@
 import { inject, InjectionToken, Injector, LOCALE_ID, signal, type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { LocalizedMessage, LocalizedText } from './localization';
-import { createMessagesBundle, createMessagesToken, injectMessages } from './messages';
+import { createMessageBundle, createMessageToken, injectMessages } from './messages';
 
 interface GreetingMessages {
   hello: LocalizedText;
@@ -18,9 +18,9 @@ interface TestRegistry {
   farewell: FarewellMessages;
 }
 
-const TEST_MESSAGES = createMessagesBundle<TestRegistry>({ name: 'TEST_MESSAGES' });
+const TEST_MESSAGES = createMessageBundle<TestRegistry>({ name: 'TEST_MESSAGES' });
 
-const GREETING_MESSAGES = createMessagesToken({
+const GREETING_MESSAGES = createMessageToken({
   name: 'GREETING_MESSAGES',
   bundle: TEST_MESSAGES,
   key: 'greeting',
@@ -31,7 +31,7 @@ const GREETING_MESSAGES = createMessagesToken({
   },
 });
 
-const FAREWELL_MESSAGES = createMessagesToken({
+const FAREWELL_MESSAGES = createMessageToken({
   name: 'FAREWELL_MESSAGES',
   bundle: TEST_MESSAGES,
   key: 'farewell',
@@ -48,7 +48,7 @@ function childInjector(providers: Provider[]): Injector {
   return Injector.create({ providers, parent: TestBed.inject(Injector) });
 }
 
-describe('createMessagesBundle', () => {
+describe('createMessageBundle', () => {
   it('creates a token with the given name', () => {
     expect(TEST_MESSAGES.token.toString()).toContain('TEST_MESSAGES');
   });
@@ -74,7 +74,7 @@ describe('createMessagesBundle', () => {
   });
 });
 
-describe('createMessagesToken', () => {
+describe('createMessageToken', () => {
   function getMessages(injector = TestBed.inject(Injector)) {
     return FAREWELL_MESSAGES.inject({ injector });
   }

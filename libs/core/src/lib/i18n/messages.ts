@@ -1,19 +1,27 @@
 import { computed, inject, InjectionToken, isSignal, signal, type Provider, type Signal } from '@angular/core';
-import { mergeDefined } from './configuration-token';
-import { injectLocalizationContext, type LocalizedMessage, type LocalizedText } from './localization';
-import type { ProvidableToken } from './providable-token';
-import { resolveInjector, type InjectorOptions } from './utils/injector';
-import type { SignalLike } from './utils/signals';
+import type { ConditionalKeys, IsNever, SetRequired } from 'type-fest';
+import { resolveInjector, type InjectorOptions } from '../utils/injector';
+import { mergeDefined } from '../utils/objects';
+import type { ProvidableToken } from '../utils/providable-token';
+import type { SignalLike } from '../utils/signals';
+import { type LocalizedMessage, type LocalizedText } from './localization';
+import { injectLocalizationContext } from './localization-context';
 
 /**
  * Messages given to a `provide` function: the messages, a signal of them, or a factory that runs in an injection
  * context and returns either. Provide a signal, for example one created with `toSignal` from a translation library, to
  * change the text at runtime.
  */
-export type MessagesSource<TMessages> = TMessages | Signal<TMessages> | (() => TMessages | Signal<TMessages>);
+export type MessageSource<TMessages> = TMessages | Signal<TMessages> | (() => TMessages | Signal<TMessages>);
 
 /** Messages of a library bundle: for each component key, the messages that replace its defaults. */
-export type PartialMessagesBundle<TRegistry> = { readonly [K in keyof TRegistry]?: Partial<TRegistry[K]> };
+export type BundleMessages<TRegistry> = { readonly [K in keyof TRegistry]?: Partial<TRegistry[K]> };
+
+/** Options of {@link createMessageBundle}. */
+export interface MessageBundleOptions {
+  /** Name of the underlying Angular injection token. */
+  name: string;
+}
 
 /**
  * Messages of every component of a library, keyed by component and provided as a whole, for example a locale pack.
@@ -23,55 +31,47 @@ export type PartialMessagesBundle<TRegistry> = { readonly [K in keyof TRegistry]
  * injection context that returns either; each component's messages are merged over the ones provided by a parent
  * injector, so a nested provider only sets the text it changes.
  */
-export type MessagesBundle<TRegistry> = ProvidableToken<
-  Signal<PartialMessagesBundle<TRegistry>>,
-  Signal<PartialMessagesBundle<TRegistry>>,
-  PartialMessagesBundle<TRegistry> | Signal<PartialMessagesBundle<TRegistry>>
+export type MessageBundle<TRegistry> = ProvidableToken<
+  Signal<BundleMessages<TRegistry>>,
+  Signal<BundleMessages<TRegistry>>,
+  BundleMessages<TRegistry> | Signal<BundleMessages<TRegistry>>
 >;
 
-/** Options of {@link createMessagesBundle}. */
-export interface MessagesBundleOptions {
-  /** Name of the underlying Angular injection token. */
-  name: string;
-}
-
-/**
- * Messages of one component, with its defaults and the entry it reads from a {@link MessagesBundle}.
- *
- * Messages resolve, from lowest to highest precedence, from the defaults, the bundle entry, and the providers of this
- * token. {@link ProvidableToken.inject} returns a signal of the merged messages. {@link ProvidableToken.provide} accepts
- * messages that take precedence over the bundle, as a {@link MessagesSource}; nested providers merge over their
- * parent's.
- */
-export type MessagesToken<TMessages> = ProvidableToken<
-  Signal<Partial<TMessages>>,
-  Signal<TMessages>,
-  Partial<TMessages> | Signal<Partial<TMessages>>
->;
-
-/** Options of {@link createMessagesToken}. */
-export interface MessagesTokenOptions<TRegistry, TKey extends keyof TRegistry> {
+/** Options of {@link createMessageToken}. */
+export interface MessageTokenOptions<TRegistry, TKey extends keyof TRegistry> {
   /** Name of the underlying Angular injection token. */
   name: string;
   /** Bundle of the library the component belongs to. */
-  bundle: MessagesBundle<TRegistry>;
+  bundle: MessageBundle<TRegistry>;
   /** Key of the component's messages in the bundle. */
   key: TKey;
   /** Default messages, usually in English. */
   defaults: TRegistry[TKey];
 }
 
+/**
+ * Messages of one component, with its defaults and the entry it reads from a {@link MessageBundle}.
+ *
+ * Messages resolve, from lowest to highest precedence, from the defaults, the bundle entry, and the providers of this
+ * token. {@link ProvidableToken.inject} returns a signal of the merged messages. {@link ProvidableToken.provide} accepts
+ * messages that take precedence over the bundle, as a {@link MessageSource}; nested providers merge over their
+ * parent's.
+ */
+export type MessageToken<TMessages> = ProvidableToken<
+  Signal<Partial<TMessages>>,
+  Signal<TMessages>,
+  Partial<TMessages> | Signal<Partial<TMessages>>
+>;
+
 /** Keys of a messages object whose values are {@link LocalizedMessage}s, which need parameters. */
-export type MessageKeys<TMessages> = {
-  [K in keyof TMessages]-?: NonNullable<TMessages[K]> extends LocalizedText ? never : K;
-}[keyof TMessages];
+export type MessageKeys<TMessages> = Exclude<keyof TMessages, ConditionalKeys<TMessages, LocalizedText | undefined>>;
 
 /** Parameters of a {@link LocalizedMessage}. */
 export type MessageParams<TMessage> = NonNullable<TMessage> extends LocalizedMessage<infer TParams> ? TParams : never;
 
 /** Messages resolved by {@link injectMessages}: one string per key that is not excluded. */
 export type ResolvedMessages<TMessages, TExclude extends keyof TMessages = never> = {
-  readonly [K in Exclude<keyof TMessages, TExclude>]-?: undefined extends TMessages[K] ? string | undefined : string;
+  readonly [K in Exclude<keyof TMessages, TExclude>]: undefined extends TMessages[K] ? string | undefined : string;
 };
 
 /** Options of {@link injectMessages}. */
@@ -91,20 +91,19 @@ export interface InjectMessagesOptions<TMessages, TExclude extends keyof TMessag
  * Arguments after the token of {@link injectMessages}. The options, with `params`, are required when a message that is
  * not excluded needs parameters.
  */
-export type InjectMessagesArgs<TMessages, TExclude extends keyof TMessages> = [
-  Exclude<MessageKeys<TMessages>, TExclude>,
-] extends [never]
-  ? [options?: InjectMessagesOptions<TMessages, TExclude>]
-  : [
-      options: InjectMessagesOptions<TMessages, TExclude> &
-        Required<Pick<InjectMessagesOptions<TMessages, TExclude>, 'params'>>,
-    ];
+type InjectMessagesArgs<TMessages, TExclude extends keyof TMessages> =
+  IsNever<Exclude<MessageKeys<TMessages>, TExclude>> extends true
+    ? [options?: InjectMessagesOptions<TMessages, TExclude>]
+    : [options: SetRequired<InjectMessagesOptions<TMessages, TExclude>, 'params'>];
+
+/** Value of a key in a messages object: a text, or a message that needs parameters. */
+type MessageValue = LocalizedText | LocalizedMessage<unknown>;
 
 /** Signal of an empty bundle, injected when no bundle messages are provided. */
 const EMPTY_BUNDLE = signal({}).asReadonly();
 
 /**
- * Creates a {@link MessagesBundle} for the messages of every component of a library. Declare the registry as an empty
+ * Creates a {@link MessageBundle} for the messages of every component of a library. Declare the registry as an empty
  * interface in the bundle's entry point and let each component entry point add its messages with declaration merging,
  * so the bundle does not import component code.
  *
@@ -112,7 +111,7 @@ const EMPTY_BUNDLE = signal({}).asReadonly();
  * ```ts
  * // my-lib/i18n
  * export interface MyLibMessages {}
- * export const MY_LIB_MESSAGES = createMessagesBundle<MyLibMessages>({ name: 'MY_LIB_MESSAGES' });
+ * export const MY_LIB_MESSAGES = createMessageBundle<MyLibMessages>({ name: 'MY_LIB_MESSAGES' });
  *
  * // my-lib/greeting
  * declare module '@my-org/my-lib/i18n' {
@@ -125,16 +124,16 @@ const EMPTY_BUNDLE = signal({}).asReadonly();
  * @param options Name of the token.
  * @returns The bundle.
  */
-export function createMessagesBundle<TRegistry>(options: MessagesBundleOptions): MessagesBundle<TRegistry> {
-  return new MessagesBundleImpl<TRegistry>(options.name);
+export function createMessageBundle<TRegistry>(options: MessageBundleOptions): MessageBundle<TRegistry> {
+  return new MessageBundleImpl<TRegistry>(options.name);
 }
 
 /**
- * Creates a {@link MessagesToken} for the messages of one component.
+ * Creates a {@link MessageToken} for the messages of one component.
  *
  * @example
  * ```ts
- * export const GREETING_MESSAGES = createMessagesToken({
+ * export const GREETING_MESSAGES = createMessageToken({
  *   name: 'GREETING_MESSAGES',
  *   bundle: MY_LIB_MESSAGES,
  *   key: 'greeting',
@@ -145,14 +144,14 @@ export function createMessagesBundle<TRegistry>(options: MessagesBundleOptions):
  * @param options Name, bundle, bundle key, and defaults of the messages.
  * @returns The token.
  */
-export function createMessagesToken<TRegistry, const TKey extends keyof TRegistry>(
-  options: MessagesTokenOptions<TRegistry, TKey>,
-): MessagesToken<TRegistry[TKey]> {
-  return new MessagesTokenImpl(options);
+export function createMessageToken<TRegistry, const TKey extends keyof TRegistry>(
+  options: MessageTokenOptions<TRegistry, TKey>,
+): MessageToken<TRegistry[TKey]> {
+  return new MessageTokenImpl(options);
 }
 
 /**
- * Injects the messages of a {@link MessagesToken} and resolves them to strings in a single signal, so a component needs
+ * Injects the messages of a {@link MessageToken} and resolves them to strings in a single signal, so a component needs
  * one field for all its text. Messages resolve, from lowest to highest precedence, from the token's defaults, the
  * library bundle, the token's providers, and the `overrides`.
  *
@@ -163,9 +162,9 @@ export function createMessagesToken<TRegistry, const TKey extends keyof TRegistr
  * ```ts
  * readonly messages = input<Partial<ResultsIndicatorMessages>>({});
  *
- * protected readonly text = injectMessages(RESULTS_INDICATOR_MESSAGES, {
+ * protected readonly resolvedMessages = injectMessages(RESULTS_INDICATOR_MESSAGES, {
  *   overrides: this.messages,
- *   params: { text: () => ({ value: this.value(), total: this.total() }) },
+ *   params: { summary: () => ({ value: this.value(), total: this.total() }) },
  * });
  * ```
  *
@@ -174,27 +173,41 @@ export function createMessagesToken<TRegistry, const TKey extends keyof TRegistr
  * @returns Signal of the resolved strings.
  * @throws If no injector is given outside an injection context.
  */
-export function injectMessages<TMessages, const TExclude extends keyof TMessages = never>(
-  token: MessagesToken<TMessages>,
+export function injectMessages<TMessages extends object, const TExclude extends keyof TMessages = never>(
+  token: MessageToken<TMessages>,
   ...args: InjectMessagesArgs<TMessages, TExclude>
+): Signal<ResolvedMessages<TMessages, TExclude>>;
+/**
+ * Implementation of {@link injectMessages}.
+ *
+ * @param token Token of the messages.
+ * @param options Overrides, parameters, excluded keys, and an injector.
+ * @returns Signal of the resolved strings.
+ */
+export function injectMessages<TMessages extends object, TExclude extends keyof TMessages>(
+  token: MessageToken<TMessages>,
+  options: InjectMessagesOptions<TMessages, TExclude> = {},
 ): Signal<ResolvedMessages<TMessages, TExclude>> {
-  const [options] = args as [InjectMessagesOptions<TMessages, TExclude> | undefined];
   const injector = resolveInjector(injectMessages, options);
   const messages = token.inject({ injector });
   const context = injectLocalizationContext({ injector });
-  const params = (options?.params ?? {}) as Record<string, (() => unknown) | undefined>;
-  const excluded = new Set<PropertyKey>(options?.exclude);
+  const paramFns: Partial<Record<PropertyKey, () => unknown>> = options.params ?? {};
+  const excluded = new Set<PropertyKey>(options.exclude);
+  const resolveMessage = (key: string, value: MessageValue) => {
+    if (typeof value !== 'function') {
+      return value;
+    }
+
+    const params = paramFns[key]?.();
+    return value(params, context);
+  };
 
   return computed(() => {
-    const merged = mergeDefined(messages() as object, options?.overrides?.()) as Record<string, unknown>;
+    const merged = mergeDefined(messages(), options.overrides?.()) as Record<string, MessageValue | undefined>;
     const result: Record<string, string | undefined> = {};
     for (const [key, message] of Object.entries(merged)) {
-      if (!excluded.has(key)) {
-        // Text functions ignore the arguments, so every function can be called as a message.
-        result[key] =
-          typeof message === 'function'
-            ? (message as LocalizedMessage<unknown>)(params[key]?.(), context)
-            : (message as string | undefined);
+      if (message !== undefined && !excluded.has(key)) {
+        result[key] = resolveMessage(key, message);
       }
     }
 
@@ -203,11 +216,11 @@ export function injectMessages<TMessages, const TExclude extends keyof TMessages
 }
 
 /**
- * Implementation of {@link MessagesBundle}. Methods are arrow functions so they can be passed around unbound.
+ * Implementation of {@link MessageBundle}. Methods are arrow functions so they can be passed around unbound.
  */
-class MessagesBundleImpl<TRegistry> implements MessagesBundle<TRegistry> {
+class MessageBundleImpl<TRegistry> implements MessageBundle<TRegistry> {
   /** Underlying Angular injection token. */
-  readonly token: InjectionToken<Signal<PartialMessagesBundle<TRegistry>>>;
+  readonly token: InjectionToken<Signal<BundleMessages<TRegistry>>>;
 
   /**
    * Creates the bundle.
@@ -224,9 +237,9 @@ class MessagesBundleImpl<TRegistry> implements MessagesBundle<TRegistry> {
    * @param options Injector to read the messages from. Required outside an injection context.
    * @returns Signal of the messages, empty when none are provided.
    */
-  readonly inject = (options?: InjectorOptions): Signal<PartialMessagesBundle<TRegistry>> => {
+  readonly inject = (options?: InjectorOptions): Signal<BundleMessages<TRegistry>> => {
     const bundle = resolveInjector(this.inject, options).get(this.token, null);
-    return bundle ?? (EMPTY_BUNDLE as Signal<PartialMessagesBundle<TRegistry>>);
+    return bundle ?? (EMPTY_BUNDLE as Signal<BundleMessages<TRegistry>>);
   };
 
   /**
@@ -235,25 +248,25 @@ class MessagesBundleImpl<TRegistry> implements MessagesBundle<TRegistry> {
    * @param messages Messages, a signal of them, or a factory run in an injection context that returns either.
    * @returns Provider for the messages.
    */
-  readonly provide = (messages: MessagesSource<PartialMessagesBundle<TRegistry>>): Provider =>
+  readonly provide = (messages: MessageSource<BundleMessages<TRegistry>>): Provider =>
     provideMerged(this.token, messages, mergeBundles);
 }
 
 /**
- * Implementation of {@link MessagesToken}. Methods are arrow functions so they can be passed around unbound.
+ * Implementation of {@link MessageToken}. Methods are arrow functions so they can be passed around unbound.
  */
-class MessagesTokenImpl<TRegistry, TKey extends keyof TRegistry> implements MessagesToken<TRegistry[TKey]> {
+class MessageTokenImpl<TRegistry, TKey extends keyof TRegistry> implements MessageToken<TRegistry[TKey]> {
   /** Underlying Angular injection token. */
   readonly token: InjectionToken<Signal<Partial<TRegistry[TKey]>>>;
   /** Name, bundle, bundle key, and defaults of the messages. */
-  readonly #options: MessagesTokenOptions<TRegistry, TKey>;
+  readonly #options: MessageTokenOptions<TRegistry, TKey>;
 
   /**
    * Creates the token.
    *
    * @param options Name, bundle, bundle key, and defaults of the messages.
    */
-  constructor(options: MessagesTokenOptions<TRegistry, TKey>) {
+  constructor(options: MessageTokenOptions<TRegistry, TKey>) {
     this.token = new InjectionToken(options.name);
     this.#options = options;
   }
@@ -282,7 +295,7 @@ class MessagesTokenImpl<TRegistry, TKey extends keyof TRegistry> implements Mess
    * @param messages Messages, a signal of them, or a factory run in an injection context that returns either.
    * @returns Provider for the messages.
    */
-  readonly provide = (messages: MessagesSource<Partial<TRegistry[TKey]>>): Provider =>
+  readonly provide = (messages: MessageSource<Partial<TRegistry[TKey]>>): Provider =>
     provideMerged(this.token, messages, mergeDefined);
 }
 
@@ -296,7 +309,7 @@ class MessagesTokenImpl<TRegistry, TKey extends keyof TRegistry> implements Mess
  */
 function provideMerged<T extends object>(
   token: InjectionToken<Signal<T>>,
-  messages: MessagesSource<T>,
+  messages: MessageSource<T>,
   merge: (parent: T, own: T) => T,
 ): Provider {
   return {

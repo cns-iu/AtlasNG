@@ -130,18 +130,18 @@ function greet(config: ConfigurationOf<typeof GREETER_CONFIG>): string {
 
 Libraries localize the text they own without `@angular/localize`, at runtime, through messages: an object per component whose values are `LocalizedText` (a string, or a function such as a signal returning one) or `LocalizedMessage<P>` (a function of parameters and a `LocalizationContext`, whose `number` and `plural` helpers format for the active `LOCALE_ID`).
 
-- `createMessagesBundle<Registry>({ name })` creates a library-wide bundle keyed by component. Declare the registry as an empty interface in the library's `i18n` entry point; each component entry point adds its key with `declare module`, so the bundle does not import component code.
-- `createMessagesToken({ name, bundle, key, defaults })` creates a component's token. `provide` on a bundle or token accepts messages, a `Signal` of them, or a factory run in an injection context that returns either; nested providers merge over their parent's per key.
+- `createMessageBundle<Registry>({ name })` creates a library-wide bundle keyed by component. Declare the registry as an empty interface in the library's `i18n` entry point; each component entry point adds its key with `declare module`, so the bundle does not import component code.
+- `createMessageToken({ name, bundle, key, defaults })` creates a component's token. `provide` on a bundle or token accepts messages, a `Signal` of them, or a factory run in an injection context that returns either; nested providers merge over their parent's per key.
 - `injectMessages(token, { overrides, params, exclude })` returns one signal of resolved strings. `params` is required exactly when a message that is not excluded needs parameters.
 
 Text resolves from lowest to highest precedence: the token's defaults, the bundle's entry, the nearest token provider, and the `overrides`, usually the component's `messages` input:
 
 ```ts
-import { createMessagesToken, injectMessages, type LocalizedMessage } from '@atlasng/core';
+import { createMessageToken, injectMessages, type LocalizedMessage } from '@atlasng/core';
 import { MY_LIB_MESSAGES } from '@my-org/my-lib/i18n';
 
 export interface CounterMessages {
-  text: LocalizedMessage<{ count: number }>;
+  summary: LocalizedMessage<{ count: number }>;
 }
 
 declare module '@my-org/my-lib/i18n' {
@@ -150,12 +150,12 @@ declare module '@my-org/my-lib/i18n' {
   }
 }
 
-const COUNTER_MESSAGES = createMessagesToken({
+const COUNTER_MESSAGES = createMessageToken({
   name: 'COUNTER_MESSAGES',
   bundle: MY_LIB_MESSAGES,
   key: 'counter',
   defaults: {
-    text: ({ count }, { number, plural }) => `${number(count)} ${plural(count, { one: 'item', other: 'items' })}`,
+    summary: ({ count }, { number, plural }) => `${number(count)} ${plural(count, { one: 'item', other: 'items' })}`,
   },
 });
 
@@ -163,9 +163,9 @@ export class Counter {
   readonly count = input(0);
   readonly messages = input<Partial<CounterMessages>>({});
 
-  protected readonly text = injectMessages(COUNTER_MESSAGES, {
+  protected readonly resolvedMessages = injectMessages(COUNTER_MESSAGES, {
     overrides: this.messages,
-    params: { text: () => ({ count: this.count() }) },
+    params: { summary: () => ({ count: this.count() }) },
   });
 }
 ```

@@ -1,7 +1,8 @@
 import { inject, InjectionToken, Provider } from '@angular/core';
 import { Simplify } from 'type-fest';
-import type { ProvidableToken } from './providable-token';
+import type { ProvidableToken } from './utils/providable-token';
 import { InjectorOptions, resolveInjector } from './utils/injector';
+import { mergeDefined } from './utils/objects';
 
 /**
  * Resolves a configuration type by requiring the properties supplied by its defaults.
@@ -115,38 +116,23 @@ class ConfigurationTokenImpl<TConfig extends object, TDefaults extends Partial<T
    */
   readonly provide = (config: TConfig | (() => TConfig)): Provider => {
     const { token } = this;
-    const resolve = typeof config === 'function' ? config : () => config;
+    let resolveConfig = typeof config === 'function' ? config : () => config;
 
     if (this.#options.inherit) {
-      return {
-        provide: token,
-        useFactory: () => mergeDefined(inject(token, { optional: true, skipSelf: true }) ?? {}, resolve()) as TConfig,
-      };
+      resolveConfig = this.#resolveWithParentConfig.bind(this, resolveConfig);
     }
 
-    return { provide: token, useFactory: resolve };
+    return { provide: token, useFactory: resolveConfig };
   };
-}
 
-/**
- * Merges the defined properties of an object over a copy of another. Properties whose value is `undefined` do not
- * override the base value.
- *
- * @param base Object providing the initial values. It is not mutated.
- * @param overrides Object whose defined properties replace the base values.
- * @returns A new object with the merged properties.
- */
-export function mergeDefined<T extends object>(base: T, overrides: Partial<T> | null | undefined): T {
-  const result = { ...base };
-
-  if (overrides) {
-    for (const key in overrides) {
-      const value = overrides[key];
-      if (value !== undefined) {
-        result[key] = value as T[typeof key];
-      }
-    }
+  /**
+   * Injects the parent configuration and merges it with the given configuration.
+   *
+   * @param config Factory that returns the configuration to merge with the parent.
+   * @returns The merged configuration.
+   */
+  #resolveWithParentConfig(config: () => TConfig): TConfig {
+    const parentConfig = inject(this.token, { optional: true, skipSelf: true });
+    return mergeDefined(parentConfig ?? {}, config()) as TConfig;
   }
-
-  return result;
 }
