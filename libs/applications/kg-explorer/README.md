@@ -123,6 +123,8 @@ The filter drawer has no built-in trigger. Add a button that toggles `[(filtersO
 <ang-kg-explorer-table-view #explorer [items]="items" [columns]="columns" [filters]="filters" />
 ```
 
+Below the dock breakpoint, the filter drawer is registered with `DrawerCoordinator` from `@atlasng/cdk`: opening it closes the `ang-navigation-container` drawers, and opening either navigation drawer closes it.
+
 ### Inputs and outputs
 
 | Name                                        | Description                                                                                                                                                                                                                                                                               |

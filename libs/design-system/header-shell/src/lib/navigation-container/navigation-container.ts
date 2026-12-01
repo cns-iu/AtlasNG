@@ -1,5 +1,6 @@
 import { Component, effect, inject, input, model, untracked } from '@angular/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { DrawerCoordinator } from '@atlasng/cdk';
 import { IdGenerator, LinkHandler } from '@atlasng/common';
 import { SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 import { HeaderShellNavigationItem } from '../header-shell';
@@ -8,7 +9,8 @@ import { NavigationMenu } from '../navigation-menu/navigation-menu';
 /**
  * Drawer container component containing the navigation menus.
  * Each drawer is a labelled `navigation` landmark; pass `leftMenuId` and `rightMenuId` to the
- * header buttons' `aria-controls`.
+ * header buttons' `aria-controls`. Opening a menu closes other drawers registered with
+ * {@link DrawerCoordinator}, and those drawers opening closes both menus.
  */
 @Component({
   selector: 'ang-navigation-container',
@@ -44,8 +46,17 @@ export class NavigationContainer {
   /**
    * Closes both drawers whenever the page path changes, including browser back and forward.
    * Query parameter, matrix parameter, and fragment changes keep the drawers open.
+   * Also registers the menus with the {@link DrawerCoordinator}.
    */
   constructor() {
+    inject(DrawerCoordinator).register(
+      () => this.leftMenuOpen() || this.rightMenuOpen(),
+      () => {
+        this.leftMenuOpen.set(false);
+        this.rightMenuOpen.set(false);
+      },
+    );
+
     const pageUrl = inject(LinkHandler).currentUrl({ matrixParams: false, queryParams: false, fragment: false });
     // Read the URL now so the effect only reacts to later changes, even when its first run happens after one,
     // and an initially open drawer bound by the parent stays open.
