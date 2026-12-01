@@ -1,7 +1,9 @@
 @use '@angular/material' as mat;
 @use 'internal/breakpoints';
+@use 'internal/sass-utils';
 @use 'internal/token-utils';
 @use 'tokens/header-shell' as *;
+@use 'tokens/navigation-button';
 
 :host {
   position: sticky;
@@ -14,6 +16,11 @@
   @include mat.icon-button-overrides(
     (
       icon-color: token-utils.slot(icon-button-color, $config),
+      state-layer-color: token-utils.slot(icon-button-color, $config),
+      ripple-color: sass-utils.color-with-opacity(
+          token-utils.slot(icon-button-color, $config),
+          token-utils.sys-token(pressed-state-layer-opacity)
+        ),
     )
   );
 
@@ -50,12 +57,31 @@
   }
 
   .ang-header-shell-divider {
+    @include mat.divider-overrides(
+      (
+        color: token-utils.slot(divider-color, $config),
+      )
+    );
+
     display: none;
     height: 2.5rem;
     margin: 0 1.25rem;
   }
 
   .ang-header-shell-desktop-nav {
+    // External items render as navigation buttons, so they take the header's label tokens too.
+    @include navigation-button.overrides(
+      (
+        label-color: token-utils.slot(label-color, $config),
+        underline-color: token-utils.slot(underline-color, $config),
+        focus-outline-color: token-utils.slot(focus-outline-color, $config),
+        label-font: token-utils.slot(label-font, $config),
+        label-font-size: token-utils.slot(label-font-size, $config),
+        label-letter-spacing: token-utils.slot(label-letter-spacing, $config),
+        label-font-weight: token-utils.slot(label-font-weight, $config),
+      )
+    );
+
     display: none;
   }
 
