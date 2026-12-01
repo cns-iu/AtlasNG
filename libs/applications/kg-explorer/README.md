@@ -67,6 +67,8 @@ Give the table view a height (for example, fill the page below your header) and 
 
 Text links, such as the cells of `kgExplorerLinkColumn` columns, use the theme's `primary` color. Set `--ang-kg-explorer-table-view-link-color` to change it.
 
+Filter labels in the filter menu also use `primary`. Set `--ang-kg-explorer-filter-drawer-filter-label-color` to change them.
+
 ### Data and columns
 
 - `items` takes any row type, and `columns` (required) sets which properties the table shows. There are no built-in default columns.
@@ -83,15 +85,16 @@ filters: KgExplorerFilter<Dataset>[] = [
 ];
 ```
 
-| Property        | Description                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                              |
-| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option. |
-| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                             |
-| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.     |
-| `disableSearch` | Hides the search field of the filter's list.                                                                      |
-| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to "Search".                    |
-| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                          |
+| Property        | Description                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                               |
+| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option.  |
+| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                              |
+| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.      |
+| `disableSearch` | Hides the search field of the filter's list.                                                                       |
+| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to "Search".                     |
+| `dialogTitle`   | Title of the filter's full-screen list below 960px, such as "Organ filters". Defaults to the label plus "filters". |
+| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                           |
 
 - A row is shown when it matches every filter that has a selection; within one filter, any selected option is enough.
 - Filtering is applied by the search after the index is built, so changing a selection does not rebuild the index, and suggestions only come from rows that pass the filters. "Viewing X of Y" counts against all `items`.
@@ -221,6 +224,8 @@ config = { downloadFormats: (dataset: Dataset) => dataset.formats };
 Each button names its row for screen readers, for example "Download CSV for Heart atlas" or "Choose download format for Heart atlas", while its tooltip leaves out the row. `downloadLabel` sets the row name, from a row key or a function.
 
 Formats can be any type that extends `VersionControlFileFormat`, for example with a `url`; `(download)` emits the picked format object unchanged. `KgExplorerDownloadCellDefinition` is the same download button as an `ang-table` cell definition for use in your own tables, which requires a `labelFn` or `labelProp` in place of `downloadLabel`. Pair it with `KgExplorerDownloadHeaderCellDefinition`, which keeps the header visually empty but gives it the column `name`.
+
+The format menu is at most half the window tall, so it opens above or below its button without covering it, and longer lists scroll. Set `--ang-kg-explorer-download-cell-menu-container-color` (default `surface-container`), `--ang-kg-explorer-download-cell-option-label-color` (`on-surface`), or `--ang-kg-explorer-download-cell-option-description-color` (`on-surface-variant`) to change its colors.
 
 ### Known limitations
 

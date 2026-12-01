@@ -3,6 +3,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
+import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
 import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
 import type { RequireExactlyOne, Simplify } from 'type-fest';
@@ -60,6 +61,7 @@ export type KgExplorerDownloadCellConfig<
     MatMenuItem,
     MatMenuTrigger,
     MatTooltip,
+    ScrollArea,
   ],
   templateUrl: './download-cell.html',
   styleUrl: './download-cell.scss',

@@ -55,6 +55,10 @@
         )
       );
     }
+
+    &.ang-navigation-menu--link-active {
+      background-color: token-utils.slot(menu-state-layer-color-active, $config);
+    }
   }
 
   .ang-navigation-menu--divider {
