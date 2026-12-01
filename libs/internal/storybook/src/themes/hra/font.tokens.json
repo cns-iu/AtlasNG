@@ -1,169 +1,153 @@
 {
-  "Static": {
-    "Font": {
-      "Brand": {
+  "static": {
+    "font": {
+      "brand": {
         "$type": "string",
         "$value": "Metropolis",
         "$extensions": {
           "com.figma.variableId": "VariableID:8113:10258",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Plain": {
+      "plain": {
         "$type": "string",
         "$value": "Nunito Sans",
         "$extensions": {
           "com.figma.variableId": "VariableID:8113:10259",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Mono": {
+      "mono": {
         "$type": "string",
         "$value": "Roboto Mono",
         "$extensions": {
           "com.figma.variableId": "VariableID:14758:29590",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       }
     },
-    "Weight": {
-      "Regular": {
+    "weight": {
+      "regular": {
         "$type": "string",
         "$value": "Regular",
         "$extensions": {
           "com.figma.variableId": "VariableID:14758:29591",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Medium": {
+      "medium": {
         "$type": "string",
         "$value": "Medium",
         "$extensions": {
           "com.figma.variableId": "VariableID:14758:29592",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Semibold": {
+      "semibold": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
           "com.figma.variableId": "VariableID:14773:101191",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Bold": {
+      "bold": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
           "com.figma.variableId": "VariableID:14758:29593",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       }
     },
-    "Weight Italic": {
-      "Regular": {
+    "weight-italic": {
+      "regular": {
         "$type": "string",
         "$value": "Regular Italic",
         "$extensions": {
           "com.figma.variableId": "VariableID:14760:29603",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Medium": {
+      "medium": {
         "$type": "string",
         "$value": "Medium Italic",
         "$extensions": {
           "com.figma.variableId": "VariableID:14760:29604",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Semibold": {
+      "semibold": {
         "$type": "string",
         "$value": "Semibold Italic",
         "$extensions": {
           "com.figma.variableId": "VariableID:14845:73765",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Bold": {
+      "bold": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
           "com.figma.variableId": "VariableID:14760:29605",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       },
-      "Black": {
+      "black": {
         "$type": "string",
         "$value": "Black Italic",
         "$extensions": {
           "com.figma.variableId": "VariableID:14773:101193",
           "com.figma.scopes": ["ALL_SCOPES"],
-          "com.figma.type": "string",
-          "com.figma.isOverride": true
+          "com.figma.type": "string"
         }
       }
     }
   },
-  "Tracking": {
-    "None": {
+  "tracking": {
+    "none": {
       "$type": "number",
       "$value": 0,
       "$extensions": {
         "com.figma.variableId": "VariableID:14758:29594",
-        "com.figma.scopes": ["ALL_SCOPES"],
-        "com.figma.isOverride": true
+        "com.figma.scopes": ["ALL_SCOPES"]
       }
     },
-    "Small": {
+    "small": {
       "$type": "number",
       "$value": 0.10000000149011612,
       "$extensions": {
         "com.figma.variableId": "VariableID:14758:29595",
-        "com.figma.scopes": ["ALL_SCOPES"],
-        "com.figma.isOverride": true
+        "com.figma.scopes": ["ALL_SCOPES"]
       }
     }
   },
-  "Underline": {
-    "Thickness": {
+  "underline": {
+    "thickness": {
       "$type": "number",
       "$value": 1,
       "$extensions": {
         "com.figma.variableId": "VariableID:14974:63945",
-        "com.figma.scopes": ["ALL_SCOPES"],
-        "com.figma.isOverride": true
+        "com.figma.scopes": ["ALL_SCOPES"]
       }
     },
-    "Offset": {
+    "offset": {
       "$type": "number",
       "$value": 2,
       "$extensions": {
         "com.figma.variableId": "VariableID:14974:63946",
-        "com.figma.scopes": ["ALL_SCOPES"],
-        "com.figma.isOverride": true
+        "com.figma.scopes": ["ALL_SCOPES"]
       }
     }
   },
