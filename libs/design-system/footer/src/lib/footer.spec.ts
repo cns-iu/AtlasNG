@@ -170,24 +170,19 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Projected privacy policy' })).toBeInTheDocument();
   });
 
-  it('uses custom logo labels and the deprecated social media label over all messages', async () => {
+  it('uses custom logo labels over all messages', async () => {
     await render(Footer, {
       inputs: {
         logoSrc: '/assets/wpp.svg',
         organization: 'Whole Person Physiome',
         socials: SOCIALS,
         logoLabel: 'WPP home',
-        socialsLabel: 'Follow us',
-        messages: { logoLabel: () => 'Ignored', socialsLabel: 'Ignored' },
+        messages: { logoLabel: () => 'Ignored' },
       },
-      providers: [
-        { provide: MatIconRegistry, useClass: FakeMatIconRegistry },
-        provideFooterMessages({ socialsLabel: 'Ignored' }),
-      ],
+      providers: [{ provide: MatIconRegistry, useClass: FakeMatIconRegistry }],
     });
 
     expect(screen.getByRole('link', { name: 'WPP home' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Follow us' })).toBeInTheDocument();
   });
 
   describe('messages', () => {

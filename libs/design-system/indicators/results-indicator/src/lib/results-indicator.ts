@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { Announce } from '@atlasng/cdk/a11y';
 import { injectMessages } from '@atlasng/core';
 import { RESULTS_INDICATOR_MESSAGES, type ResultsIndicatorMessages } from './config';
@@ -16,7 +16,9 @@ import { RESULTS_INDICATOR_MESSAGES, type ResultsIndicatorMessages } from './con
 @Component({
   selector: 'ang-results-indicator',
   imports: [Announce],
-  template: `<span [angAnnounce]="fullText()" [angAnnounceDisabled]="disableAnnouncements()">{{ fullText() }}</span>`,
+  template: `<span [angAnnounce]="resolvedMessages().summary" [angAnnounceDisabled]="disableAnnouncements()">{{
+    resolvedMessages().summary
+  }}</span>`,
   styleUrl: './results-indicator.scss',
   host: {
     class: 'ang-results-indicator',
@@ -32,47 +34,12 @@ export class ResultsIndicator {
   /** Text of this indicator. Takes precedence over provided messages. */
   readonly messages = input<Partial<ResultsIndicatorMessages>>({});
 
-  /**
-   * Word or separator symbol between value and total. While set, the text is "[value] [separator] [total]" and the
-   * `summary` message is ignored.
-   *
-   * @deprecated Use the `text` message, which can place the values anywhere in the text.
-   */
-  readonly separator = input<string>();
-
-  /**
-   * Optional text shown before the message.
-   *
-   * @deprecated Use the `text` message, which can place the values anywhere in the text.
-   */
-  readonly prefix = input('');
-
-  /**
-   * Optional text shown after the message.
-   *
-   * @deprecated Use the `text` message, which can place the values anywhere in the text.
-   */
-  readonly suffix = input('');
-
   /** Stops announcing changes to screen readers, for consumers that announce them another way. */
   readonly disableAnnouncements = input(false, { transform: booleanAttribute });
 
-  /** Resolved text. The deprecated `separator` input takes precedence over all messages while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(RESULTS_INDICATOR_MESSAGES, {
-    overrides: () => ({ ...this.messages(), ...this.#separatorMessages() }),
+    overrides: this.messages,
     params: { summary: () => ({ value: this.value(), total: this.total() }) },
-  });
-
-  /** Displayed text, including the deprecated prefix and suffix. */
-  protected readonly fullText = computed(() =>
-    [this.prefix(), this.resolvedMessages().summary, this.suffix()].join(' ').trim(),
-  );
-
-  /** Messages built from the deprecated `separator` input, or none while it is not set. */
-  readonly #separatorMessages = computed((): Partial<ResultsIndicatorMessages> => {
-    const separator = this.separator();
-    return separator === undefined
-      ? {}
-      : { summary: ({ value, total }, { number }) => `${number(value)} ${separator} ${number(total)}` };
   });
 }

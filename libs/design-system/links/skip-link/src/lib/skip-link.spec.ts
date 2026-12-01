@@ -56,15 +56,6 @@ describe('SkipLink', () => {
     expect(screen.getByRole('link', { name: 'Aller au contenu principal' })).toBeInTheDocument();
   });
 
-  it('prefers the deprecated label input over all messages', async () => {
-    await render(SkipLink, {
-      inputs: { anchorId: 'main-content', label: 'Skip to content area', messages: { label: 'Aller au contenu' } },
-      providers: [provideSkipLinkMessages({ label: 'Zum Hauptinhalt springen' })],
-    });
-
-    expect(screen.getByRole('link', { name: 'Skip to content area' })).toBeInTheDocument();
-  });
-
   it('links to the anchor as a fragment', async () => {
     await render(SkipLink, { inputs: { anchorId: 'page-main' } });
 

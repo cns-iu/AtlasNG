@@ -94,23 +94,6 @@ export class SearchList<T extends SearchListOption> {
   readonly searchLabel = input<string>();
 
   /**
-   * Text shown before the quoted search term when it matches no options. While set, the message is
-   * "[noResultsLabel] “[term]”" and the `noResults` message is ignored.
-   *
-   * @deprecated Use the `messages` input or `provideSearchListMessages`, whose `noResults` can place the term
-   *   anywhere in the text.
-   */
-  readonly noResultsLabel = input<string>();
-
-  /**
-   * Label of the button that empties the search field when the term matches no options. Takes precedence over the
-   * `clearSearchLabel` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideSearchListMessages`.
-   */
-  readonly clearSearchLabel = input<string>();
-
-  /**
    * Accessible name of the option list, such as the name of the filter it belongs to. Takes precedence over the
    * `listLabel` message. `null` removes the name.
    */
@@ -149,17 +132,9 @@ export class SearchList<T extends SearchListOption> {
     () => this.#term() !== '' && this.#search.hasValue() && !this.#search.isLoading() && this.results().length === 0,
   );
 
-  /**
-   * Resolved text. The `searchLabel` input and the deprecated `noResultsLabel` and `clearSearchLabel` inputs take
-   * precedence over all messages while set.
-   */
+  /** Resolved text. The `searchLabel` input takes precedence over all messages while set. */
   protected readonly resolvedMessages = injectMessages(SEARCH_LIST_MESSAGES, {
-    overrides: () => ({
-      ...this.messages(),
-      ...this.#noResultsLabelMessages(),
-      searchLabel: this.searchLabel() ?? this.messages().searchLabel,
-      clearSearchLabel: this.clearSearchLabel() ?? this.messages().clearSearchLabel,
-    }),
+    overrides: () => ({ ...this.messages(), searchLabel: this.searchLabel() ?? this.messages().searchLabel }),
     params: { noResults: () => ({ term: this.#term() }) },
   });
 
@@ -171,12 +146,6 @@ export class SearchList<T extends SearchListOption> {
 
   /** Text for screen readers to announce: the no results message, or empty while options match */
   protected readonly announcement = computed(() => (this.noResults() ? this.resolvedMessages().noResults : ''));
-
-  /** Messages built from the deprecated `noResultsLabel` input, or none while it is not set */
-  readonly #noResultsLabelMessages = computed((): Partial<SearchListMessages> => {
-    const label = this.noResultsLabel();
-    return label === undefined ? {} : { noResults: ({ term }) => `${label} “${term}”` };
-  });
 
   /** Search field input, absent while search is disabled */
   private readonly searchInput = viewChild(MatInput);

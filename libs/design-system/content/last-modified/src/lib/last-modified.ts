@@ -35,19 +35,12 @@ export class LastModified {
     transform: parseDate,
   });
 
-  /**
-   * Text placed before the date. Takes precedence over the `label` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideLastModifiedMessages`.
-   */
-  readonly label = input<string>();
-
   /** Text of this component. Takes precedence over provided messages. */
   readonly messages = input<Partial<LastModifiedMessages>>({});
 
-  /** Resolved text. The deprecated `label` input takes precedence over the `label` message while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(LAST_MODIFIED_MESSAGES, {
-    overrides: () => ({ ...this.messages(), label: this.label() ?? this.messages().label }),
+    overrides: this.messages,
   });
 
   /** Last modified dates of the application's routes. */

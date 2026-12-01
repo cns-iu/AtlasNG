@@ -58,7 +58,7 @@ describe('MultiSelectFilter', () => {
 
   it('makes the counter reachable by keyboard and describes it with its tooltip text', async () => {
     const user = userEvent.setup();
-    await setup({ count: 1000, countTooltip: 'Unique organs' });
+    await setup({ count: 1000, messages: { countTooltip: 'Unique organs' } });
 
     await user.tab();
     await user.tab();
@@ -81,7 +81,7 @@ describe('MultiSelectFilter', () => {
   });
 
   it('supports custom info button labels', async () => {
-    await setupWithInfo('infoButtonLabel="About organs" infoTooltip="More"');
+    await setupWithInfo(`infoButtonLabel="About organs" [messages]="{ infoTooltip: 'More' }"`);
 
     expect(screen.getByRole('button', { name: 'About organs' })).toHaveAccessibleDescription('More');
   });
@@ -213,7 +213,13 @@ describe('MultiSelectFilter', () => {
   });
 
   it('supports custom chip labels', async () => {
-    await setup({ selected: [kidney], selectedFiltersLabel: 'Selected organs', removeFilterLabel: 'Clear' });
+    await setup({
+      selected: [kidney],
+      messages: {
+        selectedFiltersLabel: 'Selected organs',
+        removeFilterLabel: ({ option }: { option: string }) => `Clear ${option}`,
+      },
+    });
 
     expect(screen.getByRole('list', { name: 'Selected organs' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Clear Kidney' })).toBeInTheDocument();
@@ -232,7 +238,10 @@ describe('MultiSelectFilter', () => {
 
   it('announces the number of selected options when a chip is removed', async () => {
     const user = userEvent.setup();
-    const { fixture } = await setup({ selected: [liver, kidney], selectedCountText: 'organs selected' });
+    const { fixture } = await setup({
+      selected: [liver, kidney],
+      messages: { selectedCount: ({ count }: { count: number }) => `${count} organs selected` },
+    });
     const announce = vi.spyOn(fixture.debugElement.injector.get(LiveAnnouncer), 'announce');
 
     await user.click(screen.getByRole('button', { name: 'Remove Liver' }));
@@ -304,7 +313,7 @@ describe('MultiSelectFilter', () => {
 
     it('closes with the Done button and returns focus to the label button', async () => {
       const user = userEvent.setup();
-      const { expandedChange } = await setup({ doneLabel: 'Apply' }, false);
+      const { expandedChange } = await setup({ messages: { doneLabel: 'Apply' } }, false);
 
       const labelButton = screen.getByRole('button', { name: 'Organ' });
       await user.click(labelButton);

@@ -86,14 +86,6 @@ describe('LinkSnippet', () => {
     expect(screen.getByRole('button', { name: 'Copy' })).toHaveAccessibleDescription('example.com/resources/example');
   });
 
-  it('prefers the deprecated new-tab hint input over all messages', async () => {
-    await setup({ newTabHint: 'Neuer Tab', messages: { newTabHint: 'Nouvel onglet' } }, [
-      provideLinkSnippetMessages({ newTabHint: 'Nueva pestaña' }),
-    ]);
-
-    expect(screen.getByRole('link')).toHaveAccessibleDescription('Neuer Tab');
-  });
-
   it('uses the design-system messages', async () => {
     const { open, user } = await setup({}, [
       provideDesignSystemMessages({

@@ -127,22 +127,6 @@ describe('VersionControl', () => {
     expect(within(group).getByRole('combobox', { name: /Version/ })).toBeInTheDocument();
   });
 
-  it('prefers the deprecated version and download labels over all messages', async () => {
-    await render(VersionControl, {
-      inputs: {
-        tagline: 'Release',
-        versions,
-        versionLabel: 'Ausgabe',
-        downloadTagline: 'Downloads',
-        messages: { versionLabel: 'Ignored', downloadTagline: 'Ignored' },
-      },
-      providers: [provideVersionControlMessages({ versionLabel: 'Ignored' })],
-    });
-
-    expect(screen.getByRole('combobox', { name: /Ausgabe/ })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Downloads' })).toBeInTheDocument();
-  });
-
   it('uses the design-system messages', async () => {
     await render(VersionControl, {
       inputs: { tagline: 'Release', versions: [versions[0]] },

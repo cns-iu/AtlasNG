@@ -68,24 +68,6 @@ describe('ResultsIndicator', () => {
     expect(visibleText('5 shown')).toBeInTheDocument();
   });
 
-  it('should prefer the deprecated separator over all messages', async () => {
-    await setup({ separator: '/', messages: { summary: () => 'Ignored' } }, 'en-US', [
-      provideResultsIndicatorMessages({ summary: () => 'Ignored' }),
-    ]);
-
-    expect(visibleText('5 / 120')).toBeInTheDocument();
-  });
-
-  it('should include the deprecated prefix, separator, and suffix', async () => {
-    await setup({
-      prefix: 'Showing',
-      separator: 'out of',
-      suffix: 'results',
-    });
-
-    expect(visibleText('Showing 5 out of 120 results')).toBeInTheDocument();
-  });
-
   it('should format numbers using the active locale', async () => {
     await setup(
       {
