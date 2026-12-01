@@ -1,11 +1,19 @@
 @use 'sass:list';
 
+/// Width part of the image box's aspect ratio.
+$_ratio-width: 16;
+/// Height part of the image box's aspect ratio.
+$_ratio-height: 9;
+
 :host {
   position: relative;
-  aspect-ratio: list.slash(16, 9);
+  aspect-ratio: list.slash($_ratio-width, $_ratio-height);
   height: 100%;
 
   .ang-kg-explorer-metadata-image--image {
     object-fit: contain;
+    // iOS draws lazy SVGs at their contain-intrinsic-size and stretches the result into the box,
+    // so match the box's shape at a size at least as wide as the page
+    contain-intrinsic-size: $_ratio-width * 100px $_ratio-height * 100px;
   }
 }
