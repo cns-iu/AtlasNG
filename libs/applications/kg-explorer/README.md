@@ -69,6 +69,8 @@ Text links, such as the cells of `kgExplorerLinkColumn` columns, use the theme's
 
 Filter labels in the filter menu also use `primary`. Set `--ang-kg-explorer-filter-drawer-filter-label-color` to change them.
 
+The filter menu is 320px wide, or the full width on narrower screens, and long filter chips are truncated to fit. Set `--ang-kg-explorer-table-view-drawer-width` to change its width.
+
 ### Data and columns
 
 - `items` takes any row type, and `columns` (required) sets which properties the table shows. There are no built-in default columns.
