@@ -255,6 +255,8 @@ npx nx run my-theme:generate-shape-scss
 
 Generates a `$typography` map of font families and weights from the `Static` group of a Figma font tokens JSON export, and a `$typography-overrides` map of the Angular Material typescale styles from the `Static` group of a typescale tokens JSON export. The file starts with a banner naming the Nx target that regenerates it.
 
+Token names ignore case and separators, so `Line height` and `line-height` both work. A style's `weight-prominent` variable becomes `<style>-weight-prominent`. Material only reads the label large and label medium ones, so emit the rest with `ds.prominent-weights` from [`@atlasng/design-system`](../../design-system/README.md#prominent-weights).
+
 | Option          | Default                                        | Description                                                                         |
 | --------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `input`         | (required)                                     | Font tokens JSON file, relative to the workspace root                               |

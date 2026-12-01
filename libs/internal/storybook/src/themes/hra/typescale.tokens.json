@@ -49,7 +49,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -65,7 +65,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -158,7 +158,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -174,7 +174,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -267,7 +267,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -283,7 +283,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -376,7 +376,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -392,7 +392,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -485,7 +485,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -501,7 +501,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -594,7 +594,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -610,7 +610,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -703,7 +703,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
@@ -719,7 +719,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Semibold Italic",
         "$extensions": {
@@ -818,7 +818,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -834,7 +834,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -927,7 +927,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -943,7 +943,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -1042,7 +1042,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -1058,7 +1058,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -1151,7 +1151,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -1167,7 +1167,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -1260,7 +1260,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -1276,7 +1276,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -1369,7 +1369,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
@@ -1385,7 +1385,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Semibold Italic",
         "$extensions": {
@@ -1493,7 +1493,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
@@ -1509,7 +1509,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Semibold Italic",
         "$extensions": {
@@ -1611,7 +1611,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
@@ -1627,7 +1627,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Semibold Italic",
         "$extensions": {
@@ -1729,7 +1729,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
@@ -1745,7 +1745,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Semibold Italic",
         "$extensions": {
@@ -1844,7 +1844,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
@@ -1860,7 +1860,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Semibold Italic",
         "$extensions": {
@@ -1959,7 +1959,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized": {
+      "weight-prominent": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
@@ -1975,7 +1975,7 @@
           "com.figma.isOverride": true
         }
       },
-      "Weight-emphasized italic": {
+      "weight-prominent italic": {
         "$type": "string",
         "$value": "Semibold Italic",
         "$extensions": {

@@ -1,7 +1,9 @@
+@use 'sass:list';
+
 // Angular Material system token names (without the --mat-sys- prefix) emitted by `mat.theme`.
 // Regenerate after Angular Material upgrades by compiling `mat.theme` with color, typography,
 // and density and collecting the unique --mat-sys-* names from the output.
-$names: (
+$_material-names: (
   background,
   body-large,
   body-large-font,
@@ -168,3 +170,23 @@ $names: (
   title-small-tracking,
   title-small-weight
 );
+
+// Prominent weights for the typescale styles Material doesn't give one, emitted by `prominent-weights`.
+$prominent-weight-names: (
+  body-large-weight-prominent,
+  body-medium-weight-prominent,
+  body-small-weight-prominent,
+  display-large-weight-prominent,
+  display-medium-weight-prominent,
+  display-small-weight-prominent,
+  headline-large-weight-prominent,
+  headline-medium-weight-prominent,
+  headline-small-weight-prominent,
+  label-small-weight-prominent,
+  title-large-weight-prominent,
+  title-medium-weight-prominent,
+  title-small-weight-prominent
+);
+
+// Every system token name `sys-token` accepts.
+$names: list.join($_material-names, $prominent-weight-names);

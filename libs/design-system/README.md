@@ -195,6 +195,17 @@ The `breakpoint` mixin and function generate media queries from named widths (`x
 
 Named breakpoints up to `$print-breakpoint` (default `large`) also apply to print. Configure `$breakpoints` and `$print-breakpoint` with `@use '@atlasng/design-system' as ds with (...)`.
 
+### Prominent weights
+
+Angular Material only defines prominent weights for label large and label medium (`--mat-sys-label-large-weight-prominent` and `--mat-sys-label-medium-weight-prominent`). `prominent-weights($overrides)` emits `--mat-sys-<style>-weight-prominent` for the other typescale styles from `<style>-weight-prominent` entries, such as the ones in a `$typography-overrides` map from `generate-typography-scss`. Include it next to `mat.theme` with the same overrides:
+
+```scss
+.light-theme {
+  @include mat.theme($theme, $typography-overrides);
+  @include ds.prominent-weights($typography-overrides);
+}
+```
+
 ### Extended level colors
 
 `ext-level-colors($name, $palette, $theme-type)` emits status color roles that Angular Material does not provide, as `--ang-ext-*` CSS variables: `--ang-ext-<name>`, `--ang-ext-on-<name>`, `--ang-ext-<name>-container`, `--ang-ext-on-<name>-container`, and `--ang-ext-on-<name>-container-variant`. Include it next to `mat.theme`, once per level:
