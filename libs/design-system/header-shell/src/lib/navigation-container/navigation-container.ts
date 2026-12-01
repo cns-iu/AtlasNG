@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, model, untracked } from '@angular/core';
+import { Component, effect, inject, input, model, untracked, ViewEncapsulation } from '@angular/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { DrawerCoordinator } from '@atlasng/cdk';
 import { IdGenerator, LinkHandler } from '@atlasng/common';
@@ -17,6 +17,7 @@ import { NavigationMenu } from '../navigation-menu/navigation-menu';
   imports: [MatSidenavModule, NavigationMenu],
   templateUrl: './navigation-container.html',
   styleUrl: './navigation-container.scss',
+  encapsulation: ViewEncapsulation.None,
 })
 export class NavigationContainer {
   /** Navigation items for the left menu. */
