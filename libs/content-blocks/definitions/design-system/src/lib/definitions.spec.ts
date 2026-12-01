@@ -129,7 +129,7 @@ describe('design-system definitions', () => {
         startSeconds: 5,
         suggestedQuality: 'hd720',
         playerVars: { autoplay: 1, mute: 1, controls: 2, color: 'white', start: 5 },
-        placeholderButtonLabel: 'Play intro',
+        messages: { placeholderButtonLabel: 'Play intro' },
         placeholderImageQuality: 'low',
       },
       content: { enableRequest: 'Accept marketing cookies to watch.' },
