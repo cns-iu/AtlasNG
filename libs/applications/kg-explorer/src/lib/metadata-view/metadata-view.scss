@@ -33,13 +33,19 @@ $_version-control-pin-min-window-height: map.get(version-control.$config, tokens
     box-sizing: border-box;
 
     @include breakpoints.breakpoint(medium) {
-      grid-template-columns: minmax(0, 1fr) 25rem;
+      grid-template-columns:
+        minmax(0, 1fr)
+        clamp(
+          token-utils.slot(version-control-min-width, $config),
+          token-utils.slot(version-control-width, $config),
+          token-utils.slot(version-control-max-width, $config)
+        );
       grid-template-rows: auto auto 1fr;
       grid-template-areas:
         'header version'
         'first version'
         'rest version';
-      column-gap: 2.5rem;
+      column-gap: token-utils.slot(column-gap, $config);
       padding: token-utils.slot(padding, $config);
     }
   }
