@@ -11,11 +11,11 @@ const DETAILS_TAB_INDEX = 1;
  * with the requested categories toggled on and the first one scrolled into view, so the user sees and
  * approves them before they're granted. Add it to the application's root providers.
  *
- * @param data Logo and providers shown in the modal.
+ * @param data Logo, providers, and messages of the modal.
  * @returns Provider for the analytics permissions request handler.
  */
 export function provideCookieModalPermissionsRequest(
-  data: Pick<CookieModalData, 'logoSrc' | 'logoLabel' | 'providers'> = {},
+  data: Pick<CookieModalData, 'logoSrc' | 'logoLabel' | 'providers' | 'messages'> = {},
 ): Provider {
   return provideAnalyticsPermissionsRequestHandler(() => {
     const dialog = inject(MatDialog);

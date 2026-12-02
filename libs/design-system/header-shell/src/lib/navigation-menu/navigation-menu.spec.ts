@@ -1,7 +1,9 @@
 import { LOCATION } from '@atlasng/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import type { HeaderShellNavigationItem } from '../header-shell';
+import { provideNavigationMenuMessages } from './config';
 import { NavigationMenu } from './navigation-menu';
 
 const PAGE_ITEMS: HeaderShellNavigationItem[] = [
@@ -104,9 +106,10 @@ describe('NavigationMenu', () => {
   });
 
   it('groups the social media links under a label', async () => {
-    await render(NavigationMenu, { inputs: { socials: ['github'], socialsLabel: 'Follow us' } });
+    await render(NavigationMenu, { inputs: { socials: ['github'], email: 'info@example.com' } });
 
-    expect(screen.getByRole('group', { name: 'Follow us' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Social media links' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:info@example.com');
   });
 
   it('describes only external links as opening in a new tab', async () => {
@@ -197,5 +200,27 @@ describe('NavigationMenu', () => {
 
       expect(currentLinks()).toEqual({ Array: 'page' });
     });
+  });
+
+  it('uses the design-system messages', async () => {
+    await render(NavigationMenu, {
+      inputs: { socials: ['github'], email: 'info@example.com' },
+      providers: [
+        provideDesignSystemMessages({ navigationMenu: { socialsLabel: 'Soziale Medien', emailLabel: 'E-Mail' } }),
+      ],
+    });
+
+    expect(screen.getByRole('group', { name: 'Soziale Medien' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'E-Mail' })).toBeInTheDocument();
+  });
+
+  it('prefers the messages input over the navigation menu messages', async () => {
+    await render(NavigationMenu, {
+      inputs: { socials: ['github'], email: 'info@example.com', messages: { emailLabel: 'Courriel' } },
+      providers: [provideNavigationMenuMessages({ socialsLabel: 'Réseaux sociaux', emailLabel: 'E-mail' })],
+    });
+
+    expect(screen.getByRole('group', { name: 'Réseaux sociaux' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Courriel' })).toBeInTheDocument();
   });
 });

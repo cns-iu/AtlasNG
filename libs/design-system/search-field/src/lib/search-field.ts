@@ -6,6 +6,8 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { injectSearch, SearchHighlight, type SearchFieldSpec, type SearchSuggestion } from '@atlasng/cdk/search';
+import { injectMessages } from '@atlasng/core';
+import { SEARCH_FIELD_MESSAGES, type SearchFieldMessages } from './config';
 
 /**
  * Search input with a search icon, a clear button, and autocomplete suggestions whose matched text is highlighted.
@@ -15,6 +17,9 @@ import { injectSearch, SearchHighlight, type SearchFieldSpec, type SearchSuggest
  * `provideSearch({}, withCustomEngine(...))` in a parent or in the component providers to swap the engine.
  *
  * Escape clears the term and closes the suggestions. The arrow keys and Enter select suggestions.
+ *
+ * Localize the default label and the clear button with `provideSearchFieldMessages`, `provideDesignSystemMessages`,
+ * or the `messages` input.
  */
 @Component({
   selector: 'ang-search-field',
@@ -55,8 +60,14 @@ export class SearchField<T = string> {
    */
   readonly suggestions = input<readonly (string | SearchSuggestion)[]>();
 
-  /** Label of the search field. */
-  readonly label = input('Search');
+  /**
+   * Label describing what is searched, such as "Search organs". Takes precedence over the `label` message, which
+   * defaults to "Search".
+   */
+  readonly label = input<string>();
+
+  /** Text of this search field. Takes precedence over provided messages. */
+  readonly messages = input<Partial<SearchFieldMessages>>({});
 
   /** Space-separated ids of elements labelling the search input. Replaces `label` as the accessible name. */
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
@@ -84,6 +95,11 @@ export class SearchField<T = string> {
 
   /** Emits when the user clears the term with the clear button or Escape. */
   readonly cleared = output<void>();
+
+  /** Resolved text, with the `label` input taking precedence over the `label` message. */
+  protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, {
+    overrides: () => ({ ...this.messages(), label: this.label() ?? this.messages().label }),
+  });
 
   /** Search input element. */
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');

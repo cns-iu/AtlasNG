@@ -2,15 +2,22 @@ import { Component, effect, inject, input, model, untracked } from '@angular/cor
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { DrawerCoordinator } from '@atlasng/cdk';
 import { IdGenerator, LinkHandler } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
 import { SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 import { HeaderShellNavigationItem } from '../header-shell';
 import { NavigationMenu } from '../navigation-menu/navigation-menu';
+import { NAVIGATION_CONTAINER_MESSAGES, type NavigationContainerMessages } from './config';
 
 /**
  * Drawer container component containing the navigation menus.
  * Each drawer is a labelled `navigation` landmark; pass `leftMenuId` and `rightMenuId` to the
- * header buttons' `aria-controls`. Opening a menu closes other drawers registered with
- * {@link DrawerCoordinator}, and those drawers opening closes both menus.
+ * header buttons' `aria-controls`.
+ *
+ * Sets `--ang-header-shell-height` to the height of the header shell above it, so page content can
+ * keep sticky elements clear of the header.
+ *
+ * Localize the drawer labels with `provideNavigationContainerMessages`, `provideDesignSystemMessages`, or the `messages` input.
+ * The menus read the `ang-navigation-menu` messages.
  */
 @Component({
   selector: 'ang-navigation-container',
@@ -28,10 +35,8 @@ export class NavigationContainer {
   /** List of supported social media IDs. */
   readonly socials = input<(string | SocialMediaButtonDefinition)[]>([]);
 
-  /** Accessible name of the left navigation menu. */
-  readonly leftMenuLabel = input('Local navigation');
-  /** Accessible name of the right navigation menu. */
-  readonly rightMenuLabel = input('Apps');
+  /** Text of this navigation container. Takes precedence over provided messages. */
+  readonly messages = input<Partial<NavigationContainerMessages>>({});
 
   /** Id of the left navigation drawer. */
   readonly leftMenuId = inject(IdGenerator).getId('ang-navigation-container--left-menu');
@@ -42,6 +47,11 @@ export class NavigationContainer {
   readonly leftMenuOpen = model(false);
   /** Opened state of the right navigation menu. */
   readonly rightMenuOpen = model(false);
+
+  /** Resolved messages. */
+  protected readonly resolvedMessages = injectMessages(NAVIGATION_CONTAINER_MESSAGES, {
+    overrides: this.messages,
+  });
 
   /**
    * Closes both drawers whenever the page path changes, including browser back and forward.

@@ -7,8 +7,11 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
 import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, type AnyLinkCommand, IdGenerator } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
+import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { HeaderShellNavigationItem } from '../header-shell';
+import { NAVIGATION_MENU_MESSAGES, type NavigationMenuMessages } from './config';
 
 /** Supported social media IDs */
 const SOCIAL_MEDIA_IDS = ['linkedin', 'youtube', 'github', 'bluesky', 'instagram', 'facebook', 'x'];
@@ -34,6 +37,9 @@ function hasFragment(link: AnyLinkCommand): boolean {
 
 /**
  * Menu used for navigation interactions across breakpoints, apps, and brands.
+ *
+ * Localize the social links label and the email button with `provideNavigationMenuMessages`, `provideDesignSystemMessages`,
+ * or the `messages` input.
  */
 @Component({
   selector: 'ang-navigation-menu',
@@ -45,6 +51,7 @@ function hasFragment(link: AnyLinkCommand): boolean {
     MatExpansionModule,
     AnyLink,
     AnyLinkActive,
+    ScrollArea,
     SocialMediaButton,
     TrackClick,
     VisuallyHidden,
@@ -63,8 +70,8 @@ export class NavigationMenu {
   /** List of supported social media IDs. */
   readonly socials = input<(string | SocialMediaButtonDefinition)[]>(SOCIAL_MEDIA_IDS);
 
-  /** Accessible name of the social media link group. */
-  readonly socialsLabel = input('Social media links');
+  /** Text of this navigation menu. Takes precedence over provided messages. */
+  readonly messages = input<Partial<NavigationMenuMessages>>({});
 
   /** Hidden description of external links, which open in a new tab. */
   readonly newTabHint = input('Opens in a new tab');
@@ -74,6 +81,11 @@ export class NavigationMenu {
 
   /** Id of the element holding {@link newTabHint}, referenced by external links' `aria-describedby`. */
   protected readonly newTabHintId = inject(IdGenerator).getId('ang-navigation-menu--new-tab-hint');
+
+  /** Resolved messages. */
+  protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
+    overrides: this.messages,
+  });
 
   /**
    * Picks how an item's link is matched against the current page.

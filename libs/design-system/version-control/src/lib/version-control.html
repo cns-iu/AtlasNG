@@ -1,10 +1,11 @@
 @let version = this.selectedVersion() ?? this.versions()[0];
+@let text = resolvedMessages();
 
 <div class="ang-version-control--top" role="group" [attr.aria-labelledby]="taglineId">
   <span class="ang-version-control--version-heading" [id]="taglineId">{{ tagline() }}</span>
 
   <mat-form-field class="ang-version-control--version" subscriptSizing="dynamic">
-    <mat-label>{{ versionLabel() }}</mat-label>
+    <mat-label>{{ text.versionLabel }}</mat-label>
     <mat-select
       panelClass="ang-version-control--version-panel"
       angTrackChange
@@ -19,13 +20,13 @@
       }
     </mat-select>
     @if (versions().length === 1) {
-      <mat-hint>Only one version available</mat-hint>
+      <mat-hint>{{ text.singleVersionHint }}</mat-hint>
     }
   </mat-form-field>
 </div>
 
 @if (version && version.formats.length > 0) {
-  <span class="ang-version-control--heading" [id]="downloadHeadingId">{{ downloadTagline() }}</span>
+  <span class="ang-version-control--heading" [id]="downloadHeadingId">{{ text.downloadTagline }}</span>
   <ang-scroll-area>
     <mat-action-list class="ang-version-control--download-options" [attr.aria-labelledby]="downloadHeadingId">
       @for (option of version.formats; track option) {

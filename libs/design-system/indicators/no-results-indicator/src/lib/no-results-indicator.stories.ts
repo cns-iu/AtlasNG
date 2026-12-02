@@ -23,7 +23,6 @@ export const Default: Story = {};
 
 export const WithCustomLabels: Story = {
   args: {
-    description: 'Custom no results message',
-    label: 'Custom label',
+    messages: { description: 'Custom no results message', clearLabel: 'Custom label' },
   },
 };

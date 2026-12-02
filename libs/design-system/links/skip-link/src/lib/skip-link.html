@@ -6,6 +6,6 @@
   [disabled]="resolvedDisabled()"
   (click)="skip($event)"
 >
-  {{ label() }}
+  {{ resolvedMessages().label }}
   <mat-icon fontIcon="arrow_right_alt" class="ang-skip-link--icon" iconPositionEnd />
 </a>

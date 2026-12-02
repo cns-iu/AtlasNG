@@ -18,6 +18,36 @@ export {
   type ConfigurationOf,
   type ConfigurationWithDefaults,
 } from './lib/configuration-token';
+export type { ProvidableToken } from './lib/utils/providable-token';
+export {
+  computedMessage,
+  computedText,
+  resolveText,
+  type LocalizedMessage,
+  type LocalizedText,
+} from './lib/i18n/localization';
+export {
+  injectLocalizationContext,
+  LocalizationContextRegistry,
+  provideLocalizationContextFactory,
+  type LocalizationContext,
+  type PluralForms,
+} from './lib/i18n/localization-context';
+export {
+  createMessageBundle,
+  createMessageToken,
+  injectMessages,
+  type BundleMessages,
+  type InjectMessagesOptions,
+  type MessageBundle,
+  type MessageBundleOptions,
+  type MessageKeys,
+  type MessageParams,
+  type MessageSource,
+  type MessageToken,
+  type MessageTokenOptions,
+  type ResolvedMessages,
+} from './lib/i18n/messages';
 export { assertSingleFeature, type Feature } from './lib/features';
 export { resolveInjector, type InjectorOptions } from './lib/utils/injector';
 export { asSignal, asSignalWithDefault, type MaybeSignalLike, type SignalLike } from './lib/utils/signals';

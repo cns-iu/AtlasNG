@@ -1,3 +1,4 @@
+export { provideCookieModalMessages, type CookieCategoryParams, type CookieModalMessages } from './lib/config';
 export { CookieModal, type CookieModalData, type CookieModalResult } from './lib/cookie-modal';
 export { provideCookieModalPermissionsRequest } from './lib/permissions-request';
 export {
