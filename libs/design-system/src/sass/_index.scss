@@ -27,6 +27,7 @@
 @forward './tokens/cookie-banner' as cookie-banner-* show cookie-banner-overrides, cookie-banner-slot;
 @forward './tokens/error-page' as error-page-* show error-page-overrides, error-page-slot;
 @forward './tokens/footer' as footer-* show footer-overrides, footer-slot;
+@forward './tokens/header-shell' as header-shell-* show header-shell-overrides, header-shell-slot;
 @forward './tokens/end-of-results-indicator' as end-of-results-indicator-* show end-of-results-indicator-overrides,
   end-of-results-indicator-slot;
 @forward './tokens/no-results-indicator' as no-results-indicator-* show no-results-indicator-overrides,

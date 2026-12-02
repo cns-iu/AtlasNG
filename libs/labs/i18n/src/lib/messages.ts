@@ -9,7 +9,7 @@ import { createMessageBundle, type MessageSource, type BundleMessages } from '@a
  * ```ts
  * declare module '@atlasng/labs/i18n' {
  *   interface LabsMessages {
- *     headerShell: HeaderShellMessages;
+ *     cookieModal: CookieModalMessages;
  *   }
  * }
  * ```
@@ -22,13 +22,13 @@ export const LABS_MESSAGES = createMessageBundle<LabsMessages>({ name: 'LABS_MES
 
 /**
  * Provides the messages of every labs component below the injector. Each component's messages are merged over the ones
- * provided by a parent injector. Component providers, such as `provideHeaderShellMessages`, and `messages` inputs take
+ * provided by a parent injector. Component providers, such as `provideCookieModalMessages`, and `messages` inputs take
  * precedence.
  *
  * @example
  * ```ts
  * provideLabsMessages({
- *   headerShell: { logoLabel: 'Zur Startseite', appsMenuLabel: 'App-Umschalter' },
+ *   cookieModal: { allowCategoryLabel: ({ title }) => `${title}-Cookies erlauben` },
  * });
  * ```
  *

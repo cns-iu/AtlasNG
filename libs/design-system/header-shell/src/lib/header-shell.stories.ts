@@ -1,4 +1,4 @@
-import { provideLabsMessages } from '@atlasng/labs/i18n';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -97,7 +97,7 @@ function renderHeaderShell(actions = '', style = ''): Meta<HeaderShell & WithMen
 }
 
 const meta: Meta<HeaderShell & WithMenuItems> = {
-  title: 'Labs/Header Shell',
+  title: 'Design System/Header Shell',
   component: HeaderShell,
   parameters: {
     design: {
@@ -179,7 +179,7 @@ export const Localized: Story = {
   decorators: [
     applicationConfig({
       providers: [
-        provideLabsMessages({
+        provideDesignSystemMessages({
           headerShell: {
             logoLabel: 'Zur Startseite',
             logoTooltip: 'Startseite',

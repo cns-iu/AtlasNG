@@ -15,7 +15,7 @@ import { NAVIGATION_CONTAINER_MESSAGES, type NavigationContainerMessages } from 
  * Sets `--ang-header-shell-height` to the height of the header shell above it, so page content can
  * keep sticky elements clear of the header.
  *
- * Localize the drawer labels with `provideNavigationContainerMessages`, `provideLabsMessages`, or the `messages` input.
+ * Localize the drawer labels with `provideNavigationContainerMessages`, `provideDesignSystemMessages`, or the `messages` input.
  * The menus read the `ang-navigation-menu` messages.
  */
 @Component({

@@ -1,7 +1,7 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { MatMenuModule } from '@angular/material/menu';
 import { provideSkipLinkMessages, SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
-import { provideLabsMessages } from '@atlasng/labs/i18n';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
@@ -227,11 +227,11 @@ describe('HeaderShell', () => {
   });
 
   describe('messages', () => {
-    it('uses the labs messages', async () => {
+    it('uses the design-system messages', async () => {
       await render(HeaderShell, {
         inputs: { localNavigation: true },
         providers: [
-          provideLabsMessages({
+          provideDesignSystemMessages({
             headerShell: { localNavigationLabel: 'Lokale Navigation', appsMenuLabel: 'App-Umschalter' },
           }),
         ],
@@ -241,11 +241,11 @@ describe('HeaderShell', () => {
       expect(screen.getByRole('button', { name: 'App-Umschalter' })).toBeInTheDocument();
     });
 
-    it('prefers the header shell messages over the labs messages', async () => {
+    it('prefers the header shell messages over the design-system messages', async () => {
       await render(HeaderShell, {
         inputs: { logoSrc: 'logo.svg' },
         providers: [
-          provideLabsMessages({ headerShell: { logoLabel: 'Zur Startseite', logoAlt: 'Logo der App' } }),
+          provideDesignSystemMessages({ headerShell: { logoLabel: 'Zur Startseite', logoAlt: 'Logo der App' } }),
           provideHeaderShellMessages({ logoLabel: "Aller à l'accueil", navigationLabel: 'Navigation principale' }),
         ],
       });

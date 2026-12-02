@@ -1,6 +1,6 @@
 <div class="ang-navigation-menu">
   <ang-scroll-area class="ang-navigation-menu--scroll-area" orientation="vertical">
-    <mat-accordion displayMode="flat" class="ang-navigation-menu-links">
+    <mat-accordion displayMode="flat" class="ang-navigation-menu--links">
       @for (item of navigationItems(); track item.id) {
         @if (item.divider) {
           <mat-divider class="ang-navigation-menu--divider" />
@@ -9,7 +9,7 @@
         <a
           matButton
           angTrackClick
-          class="ang-navigation-menu-link"
+          class="ang-navigation-menu--link"
           angAnyLinkActive="ang-navigation-menu--link-active"
           ariaCurrentWhenActive="page"
           [angAnyLink]="item.link"
@@ -18,21 +18,21 @@
           (click)="linkClick.emit(item)"
         >
           @if (item.icon) {
-            <mat-icon class="ang-navigation-menu-icon" [fontIcon]="item.icon" />
+            <mat-icon class="ang-navigation-menu--icon" [fontIcon]="item.icon" />
           }
-          <span class="ang-navigation-menu-label">{{ item.label }}</span>
+          <span class="ang-navigation-menu--label">{{ item.label }}</span>
         </a>
       }
     </mat-accordion>
   </ang-scroll-area>
 
-  <div class="ang-navigation-menu-social" role="group" [attr.aria-label]="resolvedMessages().socialsLabel">
+  <div class="ang-navigation-menu--social" role="group" [attr.aria-label]="resolvedMessages().socialsLabel">
     @for (social of socials(); track $index) {
-      <ang-social-media-button class="ang-footer-social-icon" [social]="social" />
+      <ang-social-media-button class="ang-navigation-menu--social-icon" [social]="social" />
     }
     @if (email()) {
       <ang-social-media-button
-        class="ang-footer-social-icon"
+        class="ang-navigation-menu--social-icon"
         [social]="{ id: 'mail', label: resolvedMessages().emailLabel, url: `mailto:${email()}`, fontIcon: 'mail' }"
       />
     }

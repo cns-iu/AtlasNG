@@ -1,5 +1,5 @@
 @use '@angular/material' as mat;
-@use 'internal/breakpoints';
+@use 'breakpoints';
 @use 'internal/sass-utils';
 @use 'internal/token-utils';
 @use 'tokens/header-shell' as *;
@@ -34,17 +34,17 @@
     justify-content: space-between;
   }
 
-  .ang-header-shell-left,
-  .ang-header-shell-right {
+  .ang-header-shell--left,
+  .ang-header-shell--right {
     display: flex;
     align-items: center;
   }
 
-  .ang-header-shell-menu-button {
+  .ang-header-shell--menu-button {
     margin: 0.25rem;
   }
 
-  .ang-header-shell-logo {
+  .ang-header-shell--logo {
     min-width: 3.5rem;
     height: 3rem;
     border-radius: token-utils.slot(outline-radius, $config);
@@ -56,7 +56,7 @@
     }
   }
 
-  .ang-header-shell-divider {
+  .ang-header-shell--divider {
     @include mat.divider-overrides(
       (
         color: token-utils.slot(divider-color, $config),
@@ -68,7 +68,7 @@
     margin: 0 1.25rem;
   }
 
-  .ang-header-shell-desktop-nav {
+  .ang-header-shell--desktop-nav {
     // External items render as navigation buttons, so they take the header's label tokens too.
     @include navigation-button.overrides(
       (
@@ -85,19 +85,19 @@
     display: none;
   }
 
-  .ang-header-shell-right {
+  .ang-header-shell--right {
     flex-shrink: 0;
   }
 
   .ang-header-shell--actions,
-  .ang-header-shell-right-fixed,
-  .ang-header-shell-apps {
+  .ang-header-shell--right-fixed,
+  .ang-header-shell--apps {
     display: flex;
     align-items: center;
   }
 
-  .ang-header-shell-icon-button:focus-visible,
-  .ang-header-shell-logo:focus-visible {
+  .ang-header-shell--icon-button:focus-visible,
+  .ang-header-shell--logo:focus-visible {
     outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
   }
 
@@ -105,7 +105,7 @@
     outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
   }
 
-  .ang-header-shell-navigation-button {
+  .ang-header-shell--navigation-button {
     @include mat.button-overrides(
       (
         text-container-height: 3rem,
@@ -125,7 +125,7 @@
     }
 
     :is(&:hover, &:active, &:focus-visible) {
-      .ang-header-shell-navigation-text {
+      .ang-header-shell--navigation-text {
         text-decoration: underline;
         text-underline-offset: 0.25rem;
         text-decoration-thickness: 0.125rem;
@@ -138,14 +138,14 @@
     .ang-header-shell {
       padding: 0 0.5rem;
     }
-    .ang-header-shell-menu-button {
+    .ang-header-shell--menu-button {
       display: none;
     }
-    .ang-header-shell-divider {
+    .ang-header-shell--divider {
       display: unset;
     }
 
-    .ang-header-shell-desktop-nav {
+    .ang-header-shell--desktop-nav {
       min-width: 0;
       display: flex;
       flex: 1;

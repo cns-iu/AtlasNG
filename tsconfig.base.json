@@ -55,6 +55,7 @@
       "@atlasng/design-system/error-page": ["./libs/design-system/error-page/src/index.ts"],
       "@atlasng/design-system/errors": ["./libs/design-system/errors/src/index.ts"],
       "@atlasng/design-system/footer": ["./libs/design-system/footer/src/index.ts"],
+      "@atlasng/design-system/header-shell": ["./libs/design-system/header-shell/src/index.ts"],
       "@atlasng/design-system/i18n": ["./libs/design-system/i18n/src/index.ts"],
       "@atlasng/design-system/icons": ["./libs/design-system/icons/src/index.ts"],
       "@atlasng/design-system/indicators": ["./libs/design-system/indicators/src/index.ts"],

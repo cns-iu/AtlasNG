@@ -37,7 +37,7 @@ function hasFragment(link: AnyLinkCommand): boolean {
 /**
  * Menu used for navigation interactions across breakpoints, apps, and brands.
  *
- * Localize the social links label and the email button with `provideNavigationMenuMessages`, `provideLabsMessages`,
+ * Localize the social links label and the email button with `provideNavigationMenuMessages`, `provideDesignSystemMessages`,
  * or the `messages` input.
  */
 @Component({
