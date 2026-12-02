@@ -351,17 +351,17 @@ The page does not download files. Choosing a download option emits `download` wi
 
 Spacing, the link color, the icon colors, and the `MetadataChips` chips can be customized with these CSS variables:
 
-| Variable                                                        | Default                                          | Effect                                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `--ang-kg-explorer-metadata-view-section-gap`                   | `2.5rem`                                         | Space between sections                                                  |
-| `--ang-kg-explorer-metadata-view-padding`                       | `2.5rem`                                         | Page padding from `medium` up                                           |
-| `--ang-kg-explorer-metadata-view-version-control-offset`        | `0rem`                                           | Extra space kept clear above the sticky panel, e.g. for a sticky header |
-| `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                        | Color of the text links, including the breadcrumbs                      |
-| `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary` | Background of `product` icon circles                                    |
-| `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`    | Background of `organ` icon circles                                      |
-| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells      | Corner radius of `MetadataChips` chips                                  |
-| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                             | Background of `MetadataChips` chips                                     |
-| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                          | Label color of `MetadataChips` chips                                    |
+| Variable                                                        | Default                                             | Effect                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
+| `--ang-kg-explorer-metadata-view-section-gap`                   | `2.5rem`                                            | Space between sections                                                  |
+| `--ang-kg-explorer-metadata-view-padding`                       | `2.5rem`                                            | Page padding from `medium` up                                           |
+| `--ang-kg-explorer-metadata-view-version-control-offset`        | `--ang-header-shell-height`, falling back to `0rem` | Extra space kept clear above the sticky panel, e.g. for a sticky header |
+| `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                           | Color of the text links, including the breadcrumbs                      |
+| `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary`    | Background of `product` icon circles                                    |
+| `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`       | Background of `organ` icon circles                                      |
+| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells         | Corner radius of `MetadataChips` chips                                  |
+| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                                | Background of `MetadataChips` chips                                     |
+| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                             | Label color of `MetadataChips` chips                                    |
 
 Colors and typography come from the active Material theme, so the page follows the WPP light and dark themes.
 
