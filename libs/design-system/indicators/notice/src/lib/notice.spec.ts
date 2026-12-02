@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideNoticeMessages } from './config';
 import { Notice, NoticeVariant } from './notice';
 
 const VARIANTS: [NoticeVariant, string, string][] = [
@@ -104,5 +106,35 @@ describe('Notice', () => {
     await render('<ang-notice>Body text</ang-notice>', { imports: [Notice] });
 
     expect(screen.getByRole('note')).not.toHaveAttribute('aria-labelledby');
+  });
+
+  it('uses the design-system messages', async () => {
+    await render(Notice, {
+      inputs: { variant: 'warning' },
+      providers: [provideDesignSystemMessages({ notice: { warningLabel: 'Warnung' } })],
+    });
+
+    expect(screen.getByText('Warnung:')).toHaveClass('cdk-visually-hidden');
+  });
+
+  it('prefers the notice messages over the design-system messages', async () => {
+    await render(Notice, {
+      inputs: { variant: 'critical' },
+      providers: [
+        provideDesignSystemMessages({ notice: { criticalLabel: 'Kritisch' } }),
+        provideNoticeMessages({ criticalLabel: 'Critique' }),
+      ],
+    });
+
+    expect(screen.getByText('Critique:')).toBeInTheDocument();
+  });
+
+  it('prefers the messages input over provided messages', async () => {
+    await render(Notice, {
+      inputs: { messages: { infoLabel: 'Information' } },
+      providers: [provideNoticeMessages({ infoLabel: 'Hinweis' })],
+    });
+
+    expect(screen.getByText('Information:')).toBeInTheDocument();
   });
 });

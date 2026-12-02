@@ -5,9 +5,14 @@ import { MatMenuModule, MatMenuPanel } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkCommand } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
+import { HELP_BUTTON_MESSAGES, type HelpButtonMessages } from './config';
 
 /**
  * Display a help icon button that either opens a menu or a link in a new tab.
+ *
+ * Localize the tooltip and the accessible labels with `provideHelpButtonMessages`, `provideDesignSystemMessages`, or
+ * the `messages` input.
  */
 @Component({
   selector: 'ang-help-button',
@@ -27,15 +32,27 @@ export class HelpButton {
   /** Optional destination used when the help button acts as a link. */
   readonly link = input<AnyLinkCommand>();
 
-  /** Tooltip shown when hovering or focusing the button. */
-  readonly tooltip = input('Help & documentation');
+  /**
+   * Tooltip shown when hovering or focusing the button. Takes precedence over the `tooltip` message while set.
+   *
+   * @deprecated Use the `messages` input or `provideHelpButtonMessages`.
+   */
+  readonly tooltip = input<string>();
 
   /**
-   * Accessible name of the button. Defaults to "Open help menu" with a `menu`
-   * and "Open help page in a new tab" otherwise.
+   * Accessible name of the button. Defaults to the `menuLabel` message ("Open help menu") with a `menu` and the
+   * `linkLabel` message ("Open help page in a new tab") otherwise.
    */
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** Space-separated ids of elements describing the button. */
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
+
+  /** Text of this help button. Takes precedence over provided messages. */
+  readonly messages = input<Partial<HelpButtonMessages>>({});
+
+  /** Resolved text. The deprecated `tooltip` input takes precedence over the `tooltip` message while set. */
+  protected readonly resolvedMessages = injectMessages(HELP_BUTTON_MESSAGES, {
+    overrides: () => ({ ...this.messages(), tooltip: this.tooltip() ?? this.messages().tooltip }),
+  });
 }

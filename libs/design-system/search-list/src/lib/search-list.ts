@@ -9,7 +9,9 @@ import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { injectSorted, SortDirection } from '@atlasng/cdk';
 import { Announce } from '@atlasng/cdk/a11y';
 import { injectSearch, SearchHighlight, SearchRange, SearchResult } from '@atlasng/cdk/search';
+import { injectMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import { SEARCH_LIST_MESSAGES, type SearchListMessages } from './config';
 
 /** Search list option interface */
 export interface SearchListOption {
@@ -43,6 +45,9 @@ export type SearchListSort = SortDirection | 'none';
  *
  * The options scroll in an `ang-scroll-area` below the search field. Constrain
  * the height of the host so that the options can scroll.
+ *
+ * Localize the default labels and the no results message with `provideSearchListMessages`,
+ * `provideDesignSystemMessages`, or the `messages` input.
  */
 @Component({
   selector: 'ang-search-list',
@@ -85,20 +90,37 @@ export class SearchList<T extends SearchListOption> {
   /** Order of the options: by label (`'asc'` or `'desc'`), or `'none'` to keep the given order */
   readonly sort = input<SearchListSort>('asc');
 
-  /** Label of the search field */
-  readonly searchLabel = input('Search');
+  /** Label of the search field, such as "Search tissues". Takes precedence over the `searchLabel` message */
+  readonly searchLabel = input<string>();
 
-  /** Text shown before the quoted search term when it matches no options */
-  readonly noResultsLabel = input('No options match');
+  /**
+   * Text shown before the quoted search term when it matches no options. While set, the message is
+   * "[noResultsLabel] “[term]”" and the `noResults` message is ignored.
+   *
+   * @deprecated Use the `messages` input or `provideSearchListMessages`, whose `noResults` can place the term
+   *   anywhere in the text.
+   */
+  readonly noResultsLabel = input<string>();
 
-  /** Label of the button that empties the search field when the term matches no options */
-  readonly clearSearchLabel = input('Clear search');
+  /**
+   * Label of the button that empties the search field when the term matches no options. Takes precedence over the
+   * `clearSearchLabel` message while set.
+   *
+   * @deprecated Use the `messages` input or `provideSearchListMessages`.
+   */
+  readonly clearSearchLabel = input<string>();
 
-  /** Accessible name of the option list, such as the name of the filter it belongs to */
-  readonly ariaLabel = input<string | null>('Options', { alias: 'aria-label' });
+  /**
+   * Accessible name of the option list, such as the name of the filter it belongs to. Takes precedence over the
+   * `listLabel` message. `null` removes the name.
+   */
+  readonly ariaLabel = input<string | null | undefined>(undefined, { alias: 'aria-label' });
 
   /** Space-separated ids of elements labelling the option list. Takes precedence over `aria-label`. */
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
+
+  /** Text of this search list. Takes precedence over provided messages */
+  readonly messages = input<Partial<SearchListMessages>>({});
 
   /** Options in display order */
   readonly #sorted = injectSorted({
@@ -127,11 +149,34 @@ export class SearchList<T extends SearchListOption> {
     () => this.#term() !== '' && this.#search.hasValue() && !this.#search.isLoading() && this.results().length === 0,
   );
 
-  /** Message naming the search term that matches no options */
-  protected readonly noResultsMessage = computed(() => `${this.noResultsLabel()} “${this.#term()}”`);
+  /**
+   * Resolved text. The `searchLabel` input and the deprecated `noResultsLabel` and `clearSearchLabel` inputs take
+   * precedence over all messages while set.
+   */
+  protected readonly resolvedMessages = injectMessages(SEARCH_LIST_MESSAGES, {
+    overrides: () => ({
+      ...this.messages(),
+      ...this.#noResultsLabelMessages(),
+      searchLabel: this.searchLabel() ?? this.messages().searchLabel,
+      clearSearchLabel: this.clearSearchLabel() ?? this.messages().clearSearchLabel,
+    }),
+    params: { noResults: () => ({ term: this.#term() }) },
+  });
+
+  /** Accessible name of the option list: the `aria-label` input, or the `listLabel` message while it is undefined */
+  protected readonly resolvedAriaLabel = computed(() => {
+    const ariaLabel = this.ariaLabel();
+    return ariaLabel === undefined ? this.resolvedMessages().listLabel : ariaLabel;
+  });
 
   /** Text for screen readers to announce: the no results message, or empty while options match */
-  protected readonly announcement = computed(() => (this.noResults() ? this.noResultsMessage() : ''));
+  protected readonly announcement = computed(() => (this.noResults() ? this.resolvedMessages().noResults : ''));
+
+  /** Messages built from the deprecated `noResultsLabel` input, or none while it is not set */
+  readonly #noResultsLabelMessages = computed((): Partial<SearchListMessages> => {
+    const label = this.noResultsLabel();
+    return label === undefined ? {} : { noResults: ({ term }) => `${label} “${term}”` };
+  });
 
   /** Search field input, absent while search is disabled */
   private readonly searchInput = viewChild(MatInput);

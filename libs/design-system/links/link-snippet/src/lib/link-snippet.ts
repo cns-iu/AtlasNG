@@ -7,6 +7,8 @@ import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, IdGenerator } from '@atlasng/common';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
+import { injectMessages } from '@atlasng/core';
+import { LINK_SNIPPET_MESSAGES, type LinkSnippetMessages } from './config';
 
 /** Regular expression to match URL prefixes. */
 const URL_PREFIX_REGEX = /^(https?:\/\/)?(www\.)?/i;
@@ -14,6 +16,9 @@ const URL_PREFIX_REGEX = /^(https?:\/\/)?(www\.)?/i;
 /**
  * Displays a link in a code-snippet-style presentation with an open-in-new-tab link and a copy button.
  * A URL too long for the available width scrolls horizontally in an {@link ScrollArea}.
+ *
+ * Localize the hint, the copy button, and the notifications with `provideLinkSnippetMessages`,
+ * `provideDesignSystemMessages`, or the `messages` input.
  */
 @Component({
   selector: 'ang-link-snippet',
@@ -30,8 +35,21 @@ export class LinkSnippet {
   /** Url to display */
   readonly url = input.required<string>();
 
-  /** Visually hidden hint announcing that the link opens in a new tab */
-  readonly newTabHint = input('Opens in a new tab');
+  /**
+   * Visually hidden hint announcing that the link opens in a new tab. Takes precedence over the `newTabHint` message
+   * while set.
+   *
+   * @deprecated Use the `messages` input or `provideLinkSnippetMessages`.
+   */
+  readonly newTabHint = input<string>();
+
+  /** Text of this link snippet. Takes precedence over provided messages. */
+  readonly messages = input<Partial<LinkSnippetMessages>>({});
+
+  /** Resolved text. The deprecated `newTabHint` input takes precedence over the `newTabHint` message while set. */
+  protected readonly resolvedMessages = injectMessages(LINK_SNIPPET_MESSAGES, {
+    overrides: () => ({ ...this.messages(), newTabHint: this.newTabHint() ?? this.messages().newTabHint }),
+  });
 
   /** Label for the url with the URL prefix removed */
   protected readonly urlLabel = computed(() => this.url().replace(URL_PREFIX_REGEX, ''));
@@ -53,7 +71,8 @@ export class LinkSnippet {
    * The notification reports a failure when the browser refuses the copy.
    */
   copyUrl(): void {
-    const message = this.#clipboard.copy(this.url()) ? 'Link copied' : 'Could not copy link';
+    const { copiedNotification, copyFailedNotification } = this.resolvedMessages();
+    const message = this.#clipboard.copy(this.url()) ? copiedNotification : copyFailedNotification;
     this.#snackbar.open(message, '', {
       duration: 2000,
       panelClass: 'ang-link-snippet--copy-notification-panel',

@@ -1,5 +1,5 @@
 <nav class="ang-table-of-contents--nav" [attr.aria-labelledby]="taglineId">
-  <div class="ang-table-of-contents--tagline" [id]="taglineId">{{ tagline() }}</div>
+  <div class="ang-table-of-contents--tagline" [id]="taglineId">{{ resolvedMessages().tagline }}</div>
   <mat-nav-list class="ang-table-of-contents--nav-list">
     @for (item of items(); track item.anchor) {
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- angAnyLink sets href, so the link is focusable and Enter fires click -->

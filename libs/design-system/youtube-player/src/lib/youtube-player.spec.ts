@@ -1,4 +1,4 @@
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, type Provider } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { YouTubePlayer as NgYouTubePlayer } from '@angular/youtube-player';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
@@ -11,9 +11,11 @@ import {
   provideInitialAnalyticsPermissions,
 } from '@atlasng/analytics/permissions';
 import { RESIZE_OBSERVER } from '@atlasng/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { ComponentInput, render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Subject } from 'rxjs';
+import { provideYouTubePlayerMessages } from './config';
 import { provideYouTubePlayerConfig, YouTubePlayer, YouTubePlayerEnableRequest } from './youtube-player';
 
 describe('YouTubePlayer', () => {
@@ -29,9 +31,16 @@ describe('YouTubePlayer', () => {
       inputs?: ComponentInput<YouTubePlayer>;
       requestHandler?: AnalyticsPermissionsRequestHandler;
       resizeObserver?: boolean;
+      providers?: Provider[];
     } = {},
   ) {
-    const { enabled = false, inputs = {}, requestHandler, resizeObserver: withResizeObserver = true } = options;
+    const {
+      enabled = false,
+      inputs = {},
+      requestHandler,
+      resizeObserver: withResizeObserver = true,
+      providers = [],
+    } = options;
     let resizeObserverCallback: ResizeObserverCallback | undefined;
     const resizeObserver = {
       observe: vi.fn(),
@@ -56,6 +65,7 @@ describe('YouTubePlayer', () => {
         permissionsConfig,
         ...(requestHandler ? [provideAnalyticsPermissionsRequestHandler(() => requestHandler)] : []),
         { provide: RESIZE_OBSERVER, useValue: withResizeObserver ? ResizeObserverMock : undefined },
+        ...providers,
       ],
     });
 
@@ -298,6 +308,58 @@ describe('YouTubePlayer', () => {
       fixture.destroy();
 
       expect(resizeObserver.disconnect).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('messages', () => {
+    it('uses the design-system messages', async () => {
+      await setup({
+        providers: [
+          provideDesignSystemMessages({
+            youTubePlayer: {
+              placeholderButtonLabel: 'Video abspielen',
+              enableRequestPrefix: 'Um Videos anzusehen,',
+              enableRequestButton: 'Cookies aktivieren',
+              enableRequestSuffix: '',
+            },
+          }),
+        ],
+      });
+
+      expect(screen.getByRole('link', { name: 'Video abspielen' })).toBeVisible();
+      const button = screen.getByRole('button', { name: 'Cookies aktivieren' });
+      expect(button.parentElement).toHaveTextContent(/^Um Videos anzusehen,\s*Cookies aktivieren$/);
+    });
+
+    it('prefers the YouTube player messages over the design-system messages', async () => {
+      await setup({
+        providers: [
+          provideDesignSystemMessages({ youTubePlayer: { enableRequestButton: 'Cookies aktivieren' } }),
+          provideYouTubePlayerMessages({ enableRequestButton: 'Activer les cookies' }),
+        ],
+      });
+
+      expect(screen.getByRole('button', { name: 'Activer les cookies' })).toBeVisible();
+    });
+
+    it('prefers the messages input over the player configuration and provided messages', async () => {
+      await setup({
+        inputs: { messages: { placeholderButtonLabel: 'Lire la vidéo' } },
+        providers: [
+          provideYouTubePlayerConfig({ placeholderButtonLabel: 'Watch the example' }),
+          provideYouTubePlayerMessages({ placeholderButtonLabel: 'Video abspielen' }),
+        ],
+      });
+
+      expect(screen.getByRole('link', { name: 'Lire la vidéo' })).toBeVisible();
+    });
+
+    it('prefers the deprecated placeholder button label over all messages', async () => {
+      await setup({
+        inputs: { placeholderButtonLabel: 'Play demo', messages: { placeholderButtonLabel: 'Lire la vidéo' } },
+      });
+
+      expect(screen.getByRole('link', { name: 'Play demo' })).toBeVisible();
     });
   });
 });

@@ -1,10 +1,13 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
+import type { Provider } from '@angular/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { RichTooltip } from '@atlasng/design-system/rich-tooltip';
 import { SearchListOption } from '@atlasng/design-system/search-list';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
+import { provideMultiSelectFilterMessages } from './config';
 import { MultiSelectFilter } from './multi-select-filter';
 
 describe('MultiSelectFilter', () => {
@@ -17,13 +20,13 @@ describe('MultiSelectFilter', () => {
     return { breakpoint, providers: [{ provide: BreakpointObserver, useValue: { observe: () => breakpoint } }] };
   }
 
-  async function setup(inputs: Record<string, unknown> = {}, wide = true) {
+  async function setup(inputs: Record<string, unknown> = {}, wide = true, extraProviders: Provider[] = []) {
     const selectedChange = vi.fn();
     const expandedChange = vi.fn();
     const { breakpoint, providers } = provideBreakpoint(wide);
     const result = await render(MultiSelectFilter, {
       inputs: { label: 'Organ', options, ...inputs },
-      providers,
+      providers: [...providers, ...extraProviders],
     });
     result.fixture.componentInstance.selected.subscribe(selectedChange);
     result.fixture.componentInstance.expanded.subscribe(expandedChange);
@@ -357,5 +360,85 @@ describe('MultiSelectFilter', () => {
     expect(panel).not.toHaveAttribute('aria-modal');
     expect(within(panel).queryByRole('heading')).not.toBeInTheDocument();
     expect(expandedChange).toHaveBeenLastCalledWith(true);
+  });
+
+  describe('messages', () => {
+    it('uses the design-system messages', async () => {
+      const user = userEvent.setup();
+      const { fixture } = await setup({ selected: [liver, kidney] }, false, [
+        provideDesignSystemMessages({
+          multiSelectFilter: {
+            countTooltip: 'Eindeutige Einträge',
+            selectedFiltersLabel: 'Aktive Filter',
+            removeFilterLabel: ({ option }) => `${option} entfernen`,
+            selectedCount: ({ count }, { number }) => `${number(count)} ausgewählt`,
+            doneLabel: 'Fertig',
+            dialogTitle: ({ label }) => `Filter: ${label}`,
+          },
+        }),
+      ]);
+      const announce = vi.spyOn(fixture.debugElement.injector.get(LiveAnnouncer), 'announce');
+
+      expect(screen.getByText('2')).toHaveAccessibleDescription('Eindeutige Einträge');
+      await user.click(screen.getByRole('button', { name: 'Liver entfernen' }));
+      expect(announce).toHaveBeenLastCalledWith('1 ausgewählt');
+      expect(screen.getByRole('list', { name: 'Aktive Filter' })).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Organ' }));
+      const dialog = screen.getByRole('dialog', { name: 'Filter: Organ' });
+      expect(within(dialog).getByRole('button', { name: 'Fertig' })).toBeInTheDocument();
+    });
+
+    it('prefers the multi-select filter messages over the design-system messages', async () => {
+      await setup({ selected: [kidney] }, true, [
+        provideDesignSystemMessages({
+          multiSelectFilter: { removeFilterLabel: ({ option }) => `${option} entfernen` },
+        }),
+        provideMultiSelectFilterMessages({ removeFilterLabel: ({ option }) => `Retirer ${option}` }),
+      ]);
+
+      expect(screen.getByRole('button', { name: 'Retirer Kidney' })).toBeInTheDocument();
+    });
+
+    it('prefers the messages input over provided messages', async () => {
+      await setupWithInfoMessages();
+
+      expect(screen.getByRole('button', { name: 'À propos : Organ' })).toHaveAccessibleDescription('Infos');
+      expect(screen.getByRole('button', { name: 'Enlever Kidney' })).toBeInTheDocument();
+    });
+
+    async function setupWithInfoMessages() {
+      return render(
+        `
+          <ang-multi-select-filter
+            label="Organ"
+            [options]="options"
+            [selected]="selected"
+            [infoPanel]="info"
+            [messages]="messages"
+          />
+          <ang-rich-tooltip #info tagline="About organs" description="Filter by organ" />
+        `,
+        {
+          imports: [MultiSelectFilter, RichTooltip],
+          componentProperties: {
+            options,
+            selected: [kidney],
+            messages: {
+              infoTooltip: 'Infos',
+              infoButtonLabel: ({ label }: { label: string }) => `À propos : ${label}`,
+              removeFilterLabel: ({ option }: { option: string }) => `Enlever ${option}`,
+            },
+          },
+          providers: [
+            ...provideBreakpoint(true).providers,
+            provideMultiSelectFilterMessages({
+              infoTooltip: 'Info',
+              removeFilterLabel: ({ option }) => `Retirer ${option}`,
+            }),
+          ],
+        },
+      );
+    }
   });
 });

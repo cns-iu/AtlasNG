@@ -1,6 +1,8 @@
+@let text = resolvedMessages();
+
 @if (!disableSearch()) {
   <mat-form-field class="ang-search-list--search" subscriptSizing="dynamic">
-    <mat-label>{{ searchLabel() }}</mat-label>
+    <mat-label>{{ text.searchLabel }}</mat-label>
     <mat-icon matPrefix fontIcon="search" />
     <input matInput angTrackChange type="text" [(ngModel)]="search" />
   </mat-form-field>
@@ -10,7 +12,7 @@
   <mat-selection-list
     class="ang-search-list--list"
     angTrackChange
-    [attr.aria-label]="ariaLabel()"
+    [attr.aria-label]="resolvedAriaLabel()"
     [attr.aria-labelledby]="ariaLabelledby()"
     [angTrackChangeOn]="{ selectionChange: list.selectionChange }"
     (selectionChange)="updateSelection($event)"
@@ -43,9 +45,9 @@
 
   @if (noResults()) {
     <div class="ang-search-list--no-results">
-      <p class="ang-search-list--no-results-message">{{ noResultsMessage() }}</p>
+      <p class="ang-search-list--no-results-message">{{ text.noResults }}</p>
       <button class="ang-search-list--clear-search" type="button" matButton angTrackClick (click)="clearSearch()">
-        {{ clearSearchLabel() }}
+        {{ text.clearSearchLabel }}
       </button>
     </div>
   }

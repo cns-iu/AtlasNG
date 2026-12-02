@@ -16,9 +16,10 @@ import { YouTubePlayer as NgYouTubePlayer, YOUTUBE_PLAYER_CONFIG, YouTubePlayerC
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
-import { RESIZE_OBSERVER } from '@atlasng/core';
+import { injectMessages, RESIZE_OBSERVER } from '@atlasng/core';
 import { EMPTY, Observable, switchMap } from 'rxjs';
 import { ConditionalKeys } from 'type-fest';
+import { YOUTUBE_PLAYER_MESSAGES, type YouTubePlayerMessages } from './config';
 import { YouTubePlayerPlaceholder } from './placeholder/youtube-player-placeholder';
 
 /** Output names exposed by Angular's YouTube player as observables. */
@@ -69,7 +70,8 @@ export class YouTubePlayerEnableRequest {}
  * enable-request area beneath it. The default area's button requests marketing permission through
  * `AnalyticsPermissionsManager.requestCategories()`, which opens the application's consent dialog
  * when one is provided and otherwise grants the permission directly. Consumers can replace that area
- * with content marked by {@link YouTubePlayerEnableRequest}.
+ * with content marked by {@link YouTubePlayerEnableRequest}. Localize the default text with
+ * `provideYouTubePlayerMessages`, `provideDesignSystemMessages`, or the `messages` input.
  *
  * `width` and `height` set the largest size and the aspect ratio. In containers narrower than
  * `width`, the player and placeholder shrink to the container's width and keep the aspect ratio.
@@ -116,11 +118,33 @@ export class YouTubePlayer {
   /** Whether Angular's built-in placeholder should be disabled after the player is enabled. */
   readonly disablePlaceholder = input(this.#config?.disablePlaceholder ?? false);
 
-  /** Accessible label for the play control shown in either placeholder. */
-  readonly placeholderButtonLabel = input(this.#config?.placeholderButtonLabel ?? 'Play video');
+  /**
+   * Accessible label for the play control shown in either placeholder. Takes precedence over all messages while set.
+   *
+   * @deprecated Use the `messages` input or `provideYouTubePlayerMessages`.
+   */
+  readonly placeholderButtonLabel = input<string>();
 
   /** Thumbnail quality used by the disabled and enabled player placeholders. */
   readonly placeholderImageQuality = input(this.#config?.placeholderImageQuality ?? 'standard');
+
+  /**
+   * Text of this player. Takes precedence over the `placeholderButtonLabel` of {@link YOUTUBE_PLAYER_CONFIG} and
+   * provided messages.
+   */
+  readonly messages = input<Partial<YouTubePlayerMessages>>({});
+
+  /**
+   * Resolved text. The placeholder button label resolves from the deprecated input, the `messages` input, the
+   * `placeholderButtonLabel` of {@link YOUTUBE_PLAYER_CONFIG}, and then provided messages.
+   */
+  protected readonly resolvedMessages = injectMessages(YOUTUBE_PLAYER_MESSAGES, {
+    overrides: () => ({
+      ...this.messages(),
+      placeholderButtonLabel:
+        this.placeholderButtonLabel() ?? this.messages().placeholderButtonLabel ?? this.#config?.placeholderButtonLabel,
+    }),
+  });
 
   /**
    * Current underlying Angular YouTube player instance.

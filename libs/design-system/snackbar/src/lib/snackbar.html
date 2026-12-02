@@ -21,7 +21,7 @@
       matSnackBarAction
       angEventScope="close"
       angTrackClick
-      [attr.aria-label]="data.closeLabel ?? 'Close snack bar'"
+      [attr.aria-label]="resolvedMessages().closeLabel"
       (click)="snackbarRef.dismiss()"
     >
       <mat-icon fontIcon="close" />
