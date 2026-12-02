@@ -2,6 +2,8 @@ import { booleanAttribute, Component, computed, DOCUMENT, inject, input } from '
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
+import { injectMessages } from '@atlasng/core';
+import { SKIP_LINK_MESSAGES, type SkipLinkMessages } from './config';
 import { SkipLinkTargetRegistry } from './skip-link-target';
 
 /**
@@ -20,7 +22,8 @@ function stripLeadingHash(value: string | undefined): string | undefined {
  *
  * The link goes to the element whose id is {@link SkipLink.anchorId} or, without one, to the page's
  * {@link SkipLinkTarget}. Activating it moves focus to that element and scrolls it into view,
- * without leaving the current route. With neither, the link is disabled.
+ * without leaving the current route. With neither, the link is disabled. Localize the label with
+ * `provideSkipLinkMessages`, `provideDesignSystemMessages`, or the `messages` input.
  */
 @Component({
   selector: 'ang-skip-link',
@@ -39,11 +42,16 @@ export class SkipLink {
    */
   readonly anchorId = input<string | undefined, string | undefined>(undefined, { transform: stripLeadingHash });
 
-  /** Label for the link. */
-  readonly label = input('Skip to main content');
-
   /** Disables the link, even when it has a target. */
   readonly disabled = input(false, { transform: booleanAttribute });
+
+  /** Text of this skip link. Takes precedence over provided messages. */
+  readonly messages = input<Partial<SkipLinkMessages>>({});
+
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(SKIP_LINK_MESSAGES, {
+    overrides: this.messages,
+  });
 
   /** Id of the element the link goes to, or `undefined` when there is none. */
   protected readonly targetId = computed(() => this.anchorId() || this.#targets.first()?.id);

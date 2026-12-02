@@ -40,7 +40,7 @@
 
   <ang-version-control
     class="ang-kg-explorer-metadata-view--version-control"
-    [tagline]="options.versionControlTagline"
+    [tagline]="resolvedMessages().versionControlTagline"
     [versions]="versions()"
     [(selectedVersion)]="selectedVersion"
     (download)="download.emit($event)"

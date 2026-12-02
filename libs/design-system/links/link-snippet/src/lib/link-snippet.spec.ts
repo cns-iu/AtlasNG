@@ -1,7 +1,10 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { render, screen } from '@testing-library/angular';
+import type { Provider } from '@angular/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
+import { ComponentInput, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideLinkSnippetMessages } from './config';
 import { LinkSnippet } from './link-snippet';
 
 describe('LinkSnippet', () => {
@@ -11,14 +14,15 @@ describe('LinkSnippet', () => {
     vi.restoreAllMocks();
   });
 
-  async function setup() {
+  async function setup(inputs: ComponentInput<LinkSnippet> = {}, providers: Provider[] = []) {
     const user = userEvent.setup();
     const copy = vi.fn().mockReturnValue(true);
     const open = vi.fn();
 
     const result = await render(LinkSnippet, {
-      inputs: { url },
+      inputs: { url, ...inputs },
       providers: [
+        ...providers,
         {
           provide: Clipboard,
           useValue: { copy },
@@ -82,12 +86,33 @@ describe('LinkSnippet', () => {
     expect(screen.getByRole('button', { name: 'Copy' })).toHaveAccessibleDescription('example.com/resources/example');
   });
 
-  it('uses a custom new-tab hint', async () => {
-    await render(LinkSnippet, {
-      inputs: { url, newTabHint: 'Neuer Tab' },
-      providers: [{ provide: MatSnackBar, useValue: { open: vi.fn() } }],
-    });
+  it('uses the design-system messages', async () => {
+    const { open, user } = await setup({}, [
+      provideDesignSystemMessages({
+        linkSnippet: { newTabHint: 'Neuer Tab', copyLabel: 'Kopieren', copiedNotification: 'Link kopiert' },
+      }),
+    ]);
 
     expect(screen.getByRole('link')).toHaveAccessibleDescription('Neuer Tab');
+    await user.click(screen.getByRole('button', { name: 'Kopieren' }));
+    expect(open).toHaveBeenCalledWith('Link kopiert', '', expect.anything());
+  });
+
+  it('prefers the link snippet messages over the design-system messages', async () => {
+    const { copy, open, user } = await setup({}, [
+      provideDesignSystemMessages({ linkSnippet: { copyFailedNotification: 'Kopieren fehlgeschlagen' } }),
+      provideLinkSnippetMessages({ copyFailedNotification: 'Échec de la copie' }),
+    ]);
+    copy.mockReturnValue(false);
+
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+
+    expect(open).toHaveBeenCalledWith('Échec de la copie', '', expect.anything());
+  });
+
+  it('prefers the messages input over provided messages', async () => {
+    await setup({ messages: { copyLabel: 'Copier' } }, [provideLinkSnippetMessages({ copyLabel: 'Kopieren' })]);
+
+    expect(screen.getByRole('button', { name: 'Copier' })).toBeInTheDocument();
   });
 });

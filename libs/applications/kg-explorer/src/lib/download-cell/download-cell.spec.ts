@@ -2,6 +2,8 @@ import { Table, type TableColumn } from '@atlasng/design-system/table';
 import { CSV_FILE_FORMAT, JSON_FILE_FORMAT } from '@atlasng/design-system/version-control';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import type { Provider } from '@angular/core';
+import { provideKgExplorerDownloadCellMessages, type KgExplorerDownloadCellMessages } from './config';
 import { KgExplorerDownloadCellDefinition, type KgExplorerDownloadCellConfig } from './download-cell';
 
 interface TestRow {
@@ -18,6 +20,8 @@ describe('KgExplorerDownloadCellDefinition', () => {
   async function setup(
     formats: KgExplorerDownloadCellConfig<TestRow>['formats'] = [CSV_FILE_FORMAT, JSON_FILE_FORMAT],
     label: LabelConfig = { labelProp: 'title' },
+    messages?: Partial<KgExplorerDownloadCellMessages>,
+    providers: Provider[] = [],
   ) {
     const download = vi.fn();
     const columns: TableColumn<TestRow>[] = [
@@ -25,11 +29,11 @@ describe('KgExplorerDownloadCellDefinition', () => {
         name: '',
         prop: 'name',
         cellTemplate: KgExplorerDownloadCellDefinition,
-        cellConfig: { formats, download, ...label } as KgExplorerDownloadCellConfig<TestRow>,
+        cellConfig: { formats, download, messages, ...label } as KgExplorerDownloadCellConfig<TestRow>,
       },
     ];
     const user = userEvent.setup();
-    await render(Table<TestRow>, { inputs: { rows: [ROW], columns } });
+    await render(Table<TestRow>, { inputs: { rows: [ROW], columns }, providers });
 
     return { download, user };
   }
@@ -102,5 +106,33 @@ describe('KgExplorerDownloadCellDefinition', () => {
       await screen.findByRole('button', { name: `Download ${CSV_FILE_FORMAT.label} for Ada` }),
     ).toBeInTheDocument();
     expect(labelFn).toHaveBeenCalledWith(ROW);
+  });
+
+  it('uses the provided messages', async () => {
+    const { user } = await setup([CSV_FILE_FORMAT], { labelProp: 'title' }, undefined, [
+      provideKgExplorerDownloadCellMessages({
+        downloadTooltip: ({ format }) => `Télécharger ${format}`,
+        downloadLabel: ({ format, name }) => `Télécharger ${format} pour ${name}`,
+      }),
+    ]);
+
+    const button = await screen.findByRole('button', { name: `Télécharger ${CSV_FILE_FORMAT.label} pour Heart atlas` });
+    await user.hover(button);
+
+    expect(button).toHaveAccessibleDescription(`Télécharger ${CSV_FILE_FORMAT.label}`);
+  });
+
+  it('prefers the messages of the cell config over the provided messages', async () => {
+    const { user } = await setup(
+      undefined,
+      { labelProp: 'title' },
+      { chooseFormatTooltip: 'Formats', chooseFormatLabel: ({ name }) => `Formats of ${name}` },
+      [provideKgExplorerDownloadCellMessages({ chooseFormatTooltip: 'Ignored' })],
+    );
+
+    const button = await screen.findByRole('button', { name: 'Formats of Heart atlas' });
+    await user.hover(button);
+
+    expect(button).toHaveAccessibleDescription('Formats');
   });
 });

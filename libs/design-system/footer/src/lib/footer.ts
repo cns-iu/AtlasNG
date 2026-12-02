@@ -1,11 +1,13 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, Directive, input, output, ViewEncapsulation } from '@angular/core';
+import { Component, Directive, input, output, ViewEncapsulation } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkCommand } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
+import { FOOTER_MESSAGES, type FooterMessages } from './config';
 
 /**
  * Directive for the logo section of the footer. Use this directive to project a custom logo into the footer.
@@ -62,17 +64,34 @@ export class Footer {
   readonly logoLink = input<AnyLinkCommand>('/');
   /** Year used for copyright purposes. */
   readonly copyrightYear = input<number>(new Date().getFullYear());
-  /** Tooltip shown on the default logo link. Override it when the link does not lead to the homepage. */
-  readonly logoTooltip = input('Homepage');
-  /** Accessible name of the default logo link. Defaults to "Visit <organization>". */
+  /**
+   * Tooltip shown on the default logo link. Set it when the link does not lead to the homepage. Takes precedence over
+   * the `logoTooltip` message ("Homepage").
+   */
+  readonly logoTooltip = input<string>();
+  /** Accessible name of the default logo link. Takes precedence over the `logoLabel` message ("Visit [organization]"). */
   readonly logoLabel = input<string>();
-  /** Accessible name of the social media button group. */
-  readonly socialsLabel = input('Social media');
+  /** Text of this footer. Takes precedence over provided messages. */
+  readonly messages = input<Partial<FooterMessages>>({});
   /** An event emitted when the privacy policy link is clicked. */
   readonly privacyPolicyClick = output();
   /** An event emitted when the privacy preferences link is clicked. */
   readonly privacyPreferencesClick = output();
 
-  /** Accessible name of the default logo link with the organization fallback applied. */
-  protected readonly resolvedLogoLabel = computed(() => this.logoLabel() ?? `Visit ${this.organization()}`);
+  /** Resolved text. The label and tooltip inputs take precedence over all messages. */
+  protected readonly resolvedMessages = injectMessages(FOOTER_MESSAGES, {
+    overrides: () => {
+      const messages = this.messages();
+      const logoLabel = this.logoLabel();
+      return {
+        ...messages,
+        logoLabel: logoLabel === undefined ? messages.logoLabel : () => logoLabel,
+        logoTooltip: this.logoTooltip() ?? messages.logoTooltip,
+      };
+    },
+    params: {
+      logoLabel: () => ({ organization: this.organization() }),
+      copyright: () => ({ year: this.copyrightYear(), organization: this.organization() }),
+    },
+  });
 }
