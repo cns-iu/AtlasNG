@@ -8,6 +8,7 @@ import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, type AnyLinkCommand } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
+import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { HeaderShellNavigationItem } from '../header-shell';
 import { NAVIGATION_MENU_MESSAGES, type NavigationMenuMessages } from './config';
 
@@ -49,6 +50,7 @@ function hasFragment(link: AnyLinkCommand): boolean {
     MatExpansionModule,
     AnyLink,
     AnyLinkActive,
+    ScrollArea,
     SocialMediaButton,
     TrackClick,
   ],
