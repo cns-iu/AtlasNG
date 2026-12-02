@@ -1,4 +1,4 @@
-import { Component, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import { Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -19,7 +19,7 @@ import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config'
 export interface VersionControlItem<T extends VersionControlFileFormat> {
   /** Displayed version identifier. */
   label: string;
-  /** File formats available for this version, in display order. */
+  /** File formats available for this version, ordered by the `formatsSort` input. */
   formats: T[];
 }
 
@@ -29,6 +29,32 @@ export interface VersionControlFileFormat {
   label: string;
   /** Supporting text displayed under the file format. Nothing is shown when it is empty. */
   description: string;
+}
+
+/**
+ * Order of a list of file formats: `'label'` sorts them alphabetically by label,
+ * `'none'` keeps the given order, and a compare function sorts them with it.
+ */
+export type VersionControlFormatsSort<T extends VersionControlFileFormat = VersionControlFileFormat> =
+  'label' | 'none' | ((a: T, b: T) => number);
+
+/**
+ * Orders file formats without changing the given list.
+ *
+ * @param formats Formats to order.
+ * @param sort How to order them.
+ * @returns The formats in order: the given list for `'none'`, otherwise a sorted copy.
+ */
+export function sortFileFormats<T extends VersionControlFileFormat>(
+  formats: readonly T[],
+  sort: VersionControlFormatsSort<T>,
+): readonly T[] {
+  if (sort === 'none') {
+    return formats;
+  }
+
+  const compare = sort === 'label' ? (a: T, b: T) => a.label.localeCompare(b.label) : sort;
+  return [...formats].sort(compare);
 }
 
 /** Emitted when a file format is chosen for download. */
@@ -79,6 +105,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Selected version. Defaults to the first version. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
+  /** Order of the download options. Defaults to `'label'`, alphabetical by label. */
+  readonly formatsSort = input<VersionControlFormatsSort<T>>('label');
+
   /** Text of this version control. Takes precedence over provided messages. */
   readonly messages = input<Partial<VersionControlMessages>>({});
 
@@ -89,6 +118,14 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
     overrides: this.messages,
   });
+
+  /** Displayed version: the selected version, or the first version. */
+  protected readonly displayedVersion = computed(() => this.selectedVersion() ?? this.versions()[0]);
+
+  /** File formats of the displayed version, in display order. */
+  protected readonly formats = computed(() =>
+    sortFileFormats(this.displayedVersion()?.formats ?? [], this.formatsSort()),
+  );
 
   /** Id of the tagline, labelling the version selector group. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');

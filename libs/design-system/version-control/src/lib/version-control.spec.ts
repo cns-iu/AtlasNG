@@ -3,7 +3,12 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideVersionControlMessages } from './config';
 import { CSV_FILE_FORMAT, JSON_FILE_FORMAT, PDF_FILE_FORMAT } from './file-formats';
-import { VersionControl, VersionControlFileFormat, VersionControlItem } from './version-control';
+import {
+  VersionControl,
+  VersionControlFileFormat,
+  VersionControlFormatsSort,
+  VersionControlItem,
+} from './version-control';
 
 describe('VersionControl', () => {
   const versions: VersionControlItem<VersionControlFileFormat>[] = [
@@ -20,12 +25,18 @@ describe('VersionControl', () => {
   async function setup(
     customVersions: VersionControlItem<VersionControlFileFormat>[] = versions,
     selectedVersion?: VersionControlItem<VersionControlFileFormat>,
+    formatsSort?: VersionControlFormatsSort,
   ) {
     const user = userEvent.setup();
     const download = vi.fn();
     const selectedVersionChange = vi.fn();
     const result = await render(VersionControl, {
-      inputs: { tagline: 'Digital object version', versions: customVersions, selectedVersion },
+      inputs: {
+        tagline: 'Digital object version',
+        versions: customVersions,
+        selectedVersion,
+        ...(formatsSort && { formatsSort }),
+      },
       on: { download, selectedVersion: selectedVersionChange },
     });
 
@@ -45,6 +56,41 @@ describe('VersionControl', () => {
     expect(within(options).getByRole('button', { name: /CSV/ })).toBeVisible();
     expect(within(options).getByRole('button', { name: /JSON/ })).toBeVisible();
     expect(within(options).queryByRole('button', { name: /PDF/ })).not.toBeInTheDocument();
+  });
+
+  describe('format order', () => {
+    const unsorted = [
+      {
+        label: '1.0.0',
+        formats: ['PDF', 'CSV', 'JSON'].map((label) => ({ label, description: '' })),
+      },
+    ];
+
+    function formatLabels(): string[] {
+      const options = screen.getByRole('group', { name: 'Download options' });
+      return within(options)
+        .getAllByRole('button')
+        .map((button) => button.textContent?.trim() ?? '');
+    }
+
+    it('sorts the formats by label by default', async () => {
+      await setup(unsorted);
+
+      expect(formatLabels()).toEqual(['CSV', 'JSON', 'PDF']);
+      expect(unsorted[0].formats.map((format) => format.label)).toEqual(['PDF', 'CSV', 'JSON']);
+    });
+
+    it('keeps the given order with no sort', async () => {
+      await setup(unsorted, undefined, 'none');
+
+      expect(formatLabels()).toEqual(['PDF', 'CSV', 'JSON']);
+    });
+
+    it('sorts the formats with a compare function', async () => {
+      await setup(unsorted, undefined, (a, b) => b.label.localeCompare(a.label));
+
+      expect(formatLabels()).toEqual(['PDF', 'JSON', 'CSV']);
+    });
   });
 
   it('shows the supporting text supplied with each format', async () => {
