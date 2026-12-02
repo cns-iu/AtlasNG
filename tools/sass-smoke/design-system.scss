@@ -12,6 +12,11 @@
       title-medium-weight-prominent: 700,
     )
   );
+  @include ds.header-shell-overrides(
+    (
+      icon-color: red,
+    )
+  );
 }
 
 @include ds.defaults($exclude: text-selection);

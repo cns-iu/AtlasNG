@@ -8,6 +8,9 @@ $side-space: 1.25rem;
 /// Side spacing of the panel from the medium breakpoint.
 $side-space-medium: 2rem;
 
+/// Space between the toolbar, the table, the end-of-results indicator, and projected content.
+$gap: 2rem;
+
 /// Sets a property to the panel's side spacing, which grows on wide screens.
 /// @param {String} $property - CSS property to set.
 /// @param {Number} $factor - Multiplier for the spacing, such as -1 for negative margins.
@@ -56,7 +59,7 @@ $text-cell-padding: 0.5rem;
   .ang-kg-explorer-table-panel--container {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: $gap;
     max-width: 100rem;
     margin: 0 auto;
   }
@@ -152,6 +155,14 @@ $text-cell-padding: 0.5rem;
 
     .datatable-row-wrapper:first-child .datatable-body-row {
       @include row-space-above(0.25rem);
+    }
+  }
+
+  .ang-kg-explorer-table-panel--projected {
+    margin-top: $gap;
+
+    &:empty {
+      display: none;
     }
   }
 

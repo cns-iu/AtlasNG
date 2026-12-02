@@ -105,7 +105,7 @@ filters: KgExplorerFilter<Dataset>[] = [
 
 ### Filter toggle
 
-The filter drawer has no built-in trigger. Add a button that toggles `[(filtersOpen)]`, for example in the action slot of `ang-header-shell` from `@atlasng/labs/header-shell`:
+The filter drawer has no built-in trigger. Add a button that toggles `[(filtersOpen)]`, for example in the action slot of `ang-header-shell` from `@atlasng/design-system/header-shell`:
 
 ```html
 <ang-header-shell logoSrc="assets/logo.svg">
@@ -125,6 +125,8 @@ The filter drawer has no built-in trigger. Add a button that toggles `[(filtersO
 <ang-kg-explorer-table-view #explorer [items]="items" [columns]="columns" [filters]="filters" />
 ```
 
+Below the dock breakpoint, the filter drawer is registered with `DrawerCoordinator` from `@atlasng/cdk`: opening it closes the `ang-navigation-container` drawers, and opening either navigation drawer closes it.
+
 ### Inputs and outputs
 
 | Name                                        | Description                                                                                                                                                                                                                                                                               |
@@ -139,7 +141,7 @@ The filter drawer has no built-in trigger. Add a button that toggles `[(filtersO
 | `(download)`                                | Emits `{ item, format }` when a user downloads a row.                                                                                                                                                                                                                                     |
 | `(resetView)`                               | Emits when a user clicks "Reset" in the "Customize view" section, after the view toggle is set back to its first option and the view settings are cleared. The button is shown once the user changes the view toggle or a view setting, and hidden again while they match those defaults. |
 
-Content projected into the table view, such as a footer, renders after the table and the end-of-results indicator, and scrolls with them:
+Content projected into the table view, such as a footer, renders after the table and the end-of-results indicator, and scrolls with them. It spans the full width of the table panel, while the table stays within its 100rem maximum width:
 
 ```html
 <ang-kg-explorer-table-view [items]="items" [columns]="columns">
@@ -160,6 +162,7 @@ Content projected into the table view, such as a footer, renders after the table
 | `disableSearch`            | `false`     | Hides the search field.                                                                                            |
 | `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                |
 | `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                |
+| `scrollFade`               | `false`     | Shows fades at the top and bottom edges of the results' scroll area.                                               |
 | `downloadFormats`          | none        | File formats of the download column. The column is only shown when this is set.                                    |
 | `downloadLabel`            | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                               |
 | `filtersDockBreakpoint`    | `'large'`   | Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`, from which the filter menu is docked. |
@@ -229,7 +232,7 @@ The search bar, counter, and table share one scroll area, and the table grows to
 
 ## Metadata view
 
-`ang-kg-explorer-metadata-view` is a page layout template that displays the metadata of a single data entry, such as a knowledge graph digital object. It accepts plain data, so it works with any data source, and renders only the page body. Compose it with a header (for example `ang-header-shell` from `@atlasng/labs/header-shell`) and `ang-footer` from `@atlasng/design-system/footer`.
+`ang-kg-explorer-metadata-view` is a page layout template that displays the metadata of a single data entry, such as a knowledge graph digital object. It accepts plain data, so it works with any data source, and renders only the page body. Compose it with a header (for example `ang-header-shell` from `@atlasng/design-system/header-shell`) and `ang-footer` from `@atlasng/design-system/footer`.
 
 ```html
 <ang-kg-explorer-metadata-view
@@ -351,17 +354,17 @@ The page does not download files. Choosing a download option emits `download` wi
 
 Spacing, the link color, the icon colors, and the `MetadataChips` chips can be customized with these CSS variables:
 
-| Variable                                                        | Default                                          | Effect                                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `--ang-kg-explorer-metadata-view-section-gap`                   | `2.5rem`                                         | Space between sections                                                  |
-| `--ang-kg-explorer-metadata-view-padding`                       | `2.5rem`                                         | Page padding from `medium` up                                           |
-| `--ang-kg-explorer-metadata-view-version-control-offset`        | `0rem`                                           | Extra space kept clear above the sticky panel, e.g. for a sticky header |
-| `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                        | Color of the text links, including the breadcrumbs                      |
-| `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary` | Background of `product` icon circles                                    |
-| `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`    | Background of `organ` icon circles                                      |
-| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells      | Corner radius of `MetadataChips` chips                                  |
-| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                             | Background of `MetadataChips` chips                                     |
-| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                          | Label color of `MetadataChips` chips                                    |
+| Variable                                                        | Default                                             | Effect                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
+| `--ang-kg-explorer-metadata-view-section-gap`                   | `2.5rem`                                            | Space between sections                                                  |
+| `--ang-kg-explorer-metadata-view-padding`                       | `2.5rem`                                            | Page padding from `medium` up                                           |
+| `--ang-kg-explorer-metadata-view-version-control-offset`        | `--ang-header-shell-height`, falling back to `0rem` | Extra space kept clear above the sticky panel, e.g. for a sticky header |
+| `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                           | Color of the text links, including the breadcrumbs                      |
+| `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary`    | Background of `product` icon circles                                    |
+| `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`       | Background of `organ` icon circles                                      |
+| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells         | Corner radius of `MetadataChips` chips                                  |
+| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                                | Background of `MetadataChips` chips                                     |
+| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                             | Label color of `MetadataChips` chips                                    |
 
 Colors and typography come from the active Material theme, so the page follows the WPP light and dark themes.
 

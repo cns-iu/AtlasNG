@@ -28,7 +28,8 @@ interface SearchListInputs {
   selected?: SearchListOption[];
 }
 
-describe('SearchList', () => {
+// The first test in the file pays a one-time warm-up of Material styles and accessible-name queries in jsdom.
+describe('SearchList', { timeout: 10_000 }, () => {
   function setup(inputs: SearchListInputs = {}) {
     return render(SearchList<SearchListOption>, {
       inputs: { options: OPTIONS, ...inputs },
