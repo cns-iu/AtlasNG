@@ -44,12 +44,12 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/indicators/end-of-results-indicator` | `EndOfResultsIndicator`                                                   |
 | `@atlasng/design-system/indicators/no-results-indicator`     | `NoResultsIndicator`                                                      |
 | `@atlasng/design-system/indicators/notice`                   | `Notice`                                                                  |
-| `@atlasng/design-system/indicators/results-indicator`        | `ResultsIndicator`                                                        |
+| `@atlasng/design-system/indicators/results-indicator`        | `ResultsIndicator`, `provideResultsIndicatorMessages`                     |
 | `@atlasng/design-system/indicators/skeleton`                 | `Skeleton`                                                                |
 | `@atlasng/design-system/links/link-snippet`                  | `LinkSnippet`                                                             |
 | `@atlasng/design-system/links/skip-link`                     | `SkipLink`, `SkipLinkTarget`                                              |
 | `@atlasng/design-system/links/text-link`                     | `TextLink`                                                                |
-| `@atlasng/design-system/search-field`                        | `SearchField`                                                             |
+| `@atlasng/design-system/search-field`                        | `SearchField`, `provideSearchFieldMessages`                               |
 | `@atlasng/design-system/search-list`                         | `SearchList`, `SearchListOption`                                          |
 | `@atlasng/design-system/separator-wrap`                      | `SeparatorWrap`, `separatorWrapSegments`                                  |
 | `@atlasng/design-system/snackbar`                            | `Snackbar`, `createSnackBarConfig`, `SnackBarConfig`, `SnackBarData`      |
@@ -80,6 +80,36 @@ A few components with notable options:
 - **Separator wrap:** the `angSeparatorWrap` directive renders a string with a line break opportunity (`<wbr>`) after each run of separators, so URLs, IRIs, IDs, and file names wrap at readable points instead of overflowing. It breaks after `/`, `.`, `_`, `-`, `:`, `?`, `=`, `&`, and `#` by default; set `angSeparatorWrapCharacters` to a string of characters or a list of symbols to change them. Copied text matches the original string, and the directive adds no styles. `separatorWrapSegments` returns the same segments outside a template.
 - **Skip link:** `<ang-skip-link>` is hidden until it receives focus, then moves focus to the page's main content without leaving the current route. Mark that element with `angSkipLinkTarget`, usually on `<main>`; the directive gives it an id and `tabindex="-1"` when it needs them. When several targets are on the page, the link goes to the first one in the document. An explicit `anchorId` takes precedence, and with neither the link is disabled.
 - **Skeleton:** stands in for loading content as a `text` line (default), `circle`, or `rect`. Size it from the surrounding styles, and set `lines` to stack several text lines. It is hidden from assistive technology, so set `aria-busy` on the loading region.
+
+## Localization
+
+Components that show library-owned text (chrome), such as "Clear search" or "5 of 120", read it from messages built on the [core localization API](../core/README.md#localization). `@atlasng/design-system/i18n` exports `provideDesignSystemMessages`, which sets the text of every localized component at once, keyed by component:
+
+```ts
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
+
+provideDesignSystemMessages({
+  searchField: { label: 'Suchen', clearLabel: 'Suche löschen' },
+  resultsIndicator: { summary: ({ value, total }, { number }) => `${number(value)} von ${number(total)}` },
+});
+```
+
+Text resolves from lowest to highest precedence:
+
+1. The component's English defaults.
+2. `provideDesignSystemMessages`.
+3. The component's own provider, such as `provideSearchFieldMessages`, for a subtree.
+4. The component's `messages` input, for one instance: `<ang-search-field [messages]="{ clearLabel: 'Effacer' }" />`.
+
+Nested providers merge over their parent's, so they only need the text they change. Each provider also accepts a signal, or a factory that runs in an injection context, to switch languages at runtime, for example from a translation library:
+
+```ts
+provideDesignSystemMessages(() =>
+  toSignal(inject(TranslocoService).selectTranslateObject('designSystem'), { initialValue: {} }),
+);
+```
+
+Text that is specific to one usage (content), such as the search field's `label` "Search organs", stays a regular input and takes precedence over messages. Label inputs that predate messages, such as the results indicator's `prefix`, `separator`, and `suffix`, are deprecated but still win over all messages while set.
 
 ## Icons
 
