@@ -5,7 +5,8 @@ import { MatFormField, MatLabel, MatPrefix, MatSuffix } from '@angular/material/
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
-import { injectSearch, SearchHighlight, type SearchFieldSpec, type SearchSuggestion } from '@atlasng/cdk/search';
+import { injectSearch, type SearchFieldSpec, type SearchSuggestion } from '@atlasng/cdk/search';
+import { SearchHighlight } from '@atlasng/design-system/search-highlight';
 import { injectMessages } from '@atlasng/core';
 import { SEARCH_FIELD_MESSAGES, type SearchFieldMessages } from './config';
 

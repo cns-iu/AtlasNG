@@ -51,6 +51,7 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/links/skip-link`                     | `SkipLink`, `SkipLinkTarget`, `provideSkipLinkMessages`                                                                                    |
 | `@atlasng/design-system/links/text-link`                     | `TextLink`                                                                                                                                 |
 | `@atlasng/design-system/search-field`                        | `SearchField`, `provideSearchFieldMessages`                                                                                                |
+| `@atlasng/design-system/search-highlight`                    | `SearchHighlight`                                                                                                                          |
 | `@atlasng/design-system/search-list`                         | `SearchList`, `SearchListOption`, `provideSearchListMessages`                                                                              |
 | `@atlasng/design-system/separator-wrap`                      | `SeparatorWrap`, `separatorWrapSegments`                                                                                                   |
 | `@atlasng/design-system/snackbar`                            | `Snackbar`, `createSnackBarConfig`, `SnackBarConfig`, `SnackBarData`, `provideSnackbarMessages`                                            |
