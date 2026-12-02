@@ -1,6 +1,7 @@
 @use 'breakpoints';
 @use 'internal/token-utils';
 @use 'tokens/table' as table;
+@use './../../sass/tokens/table-view' as table-view;
 
 /// Side spacing of the panel on small screens.
 $side-space: 1.25rem;
@@ -79,8 +80,8 @@ $gap: 2rem;
         chip-cell-text-tracking: token-utils.sys-slot(label-medium-tracking),
         chip-cell-text-weight: token-utils.sys-slot(label-medium-weight),
         chip-cell-outline-width: 0,
-        cell-top-padding: 1.125rem,
-        cell-bottom-padding: 1.125rem,
+        cell-top-padding: table-view.slot(cell-top-padding),
+        cell-bottom-padding: table-view.slot(cell-bottom-padding),
       )
     );
 

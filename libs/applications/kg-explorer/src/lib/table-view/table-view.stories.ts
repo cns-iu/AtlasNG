@@ -139,6 +139,35 @@ const COLUMN_WIDTH_DEFAULTS: ColumnWidthArgs = Object.fromEntries(
 /** Names of the column width args, kept out of the table view's inputs. */
 const COLUMN_WIDTH_ARGS = Object.keys(COLUMN_WIDTH_DEFAULTS);
 
+/** Row densities the density control previews, from the most to the least spacious. */
+type Density = 'default' | 'comfortable' | 'condensed';
+
+/** Story-only arg previewing the table rows at another density. */
+interface DensityArgs {
+  /** Row density of the table. */
+  density?: Density;
+}
+
+/** Padding above and below each row's text per density, in the 4px steps of Material's density scale. */
+const DENSITY_PADDING: Record<Density, string | undefined> = {
+  default: undefined,
+  comfortable: '14px',
+  condensed: '10px',
+};
+
+/**
+ * Builds the inline style that sets the table view's row padding tokens for a density.
+ *
+ * @param density Selected density.
+ * @returns Token declarations, or an empty string for the default padding.
+ */
+function densityStyle(density: Density | undefined): string {
+  const padding = density && DENSITY_PADDING[density];
+  return padding
+    ? `--ang-kg-explorer-table-view-cell-top-padding: ${padding}; --ang-kg-explorer-table-view-cell-bottom-padding: ${padding};`
+    : '';
+}
+
 /**
  * Applies the story's width controls to the sample columns. A cleared control
  * removes that limit.
@@ -252,7 +281,11 @@ function explorerTemplate(args: Args, content = ''): string {
 
     <ang-navigation-container [navigationItems]="navigationItems" #navigation>
       <main angSkipLinkTarget class="explorer-main">
-        <ang-kg-explorer-table-view ${argsToTemplate(args, { exclude: COLUMN_WIDTH_ARGS })} #explorer>
+        <ang-kg-explorer-table-view
+          style="${densityStyle(args['density'])}"
+          ${argsToTemplate(args, { exclude: [...COLUMN_WIDTH_ARGS, 'density'] })}
+          #explorer
+        >
           ${content}
         </ang-kg-explorer-table-view>
       </main>
@@ -268,8 +301,8 @@ const EXPLORER_STYLES = [
   `.ang-footer {z-index: 3;}`,
 ];
 
-/** Story args: the table view's inputs plus the column width controls. */
-type StoryArgs = KgExplorerTableView<SampleItem> & ColumnWidthArgs;
+/** Story args: the table view's inputs plus the column width and density controls. */
+type StoryArgs = KgExplorerTableView<SampleItem> & ColumnWidthArgs & DensityArgs;
 
 /**
  * Renders the table view with the sample columns sized by the width controls.
@@ -320,9 +353,15 @@ const meta: Meta<StoryArgs> = {
     filtersOpen: false,
     config: { ...SAMPLE_CONFIG, downloadFormats: sampleFormatsFor },
     viewSettingValues: { view: 'table' },
+    density: 'default',
     ...COLUMN_WIDTH_DEFAULTS,
   },
   argTypes: {
+    density: {
+      control: 'inline-radio',
+      options: ['default', 'comfortable', 'condensed'],
+      description: "Padding above and below each row's text: 18px, 14px, or 10px.",
+    },
     download: { action: 'download' },
     resetView: { action: 'resetView' },
     columns: { control: false },
