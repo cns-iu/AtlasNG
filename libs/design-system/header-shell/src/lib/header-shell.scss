@@ -1,5 +1,5 @@
 @use '@angular/material' as mat;
-@use 'internal/breakpoints';
+@use 'breakpoints';
 @use 'internal/sass-utils';
 @use 'internal/token-utils';
 @use 'tokens/header-shell' as *;
