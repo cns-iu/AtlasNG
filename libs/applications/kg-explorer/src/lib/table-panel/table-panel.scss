@@ -94,7 +94,7 @@ $text-cell-padding: 0.5rem;
     @include table.overrides(
       (
         chip-cell-container-color: token-utils.sys-slot(tertiary-container),
-        chip-cell-container-height: 1.75rem,
+        chip-cell-container-height: 1.625rem,
         chip-cell-text-color: token-utils.sys-slot(on-tertiary-container),
         chip-cell-text-font: token-utils.sys-slot(label-medium-font),
         chip-cell-text-line-height: token-utils.sys-slot(label-medium-line-height),
