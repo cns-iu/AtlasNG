@@ -1,14 +1,13 @@
-import { Component, computed, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
-import { injectLocalizationContext, injectMessages } from '@atlasng/core';
+import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
 import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
 import type { RequireExactlyOne, Simplify } from 'type-fest';
-import { pickDefined } from '../utils/pick-defined';
 import { KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, type KgExplorerDownloadCellMessages } from './config';
 
 /**
@@ -91,14 +90,11 @@ export class KgExplorerDownloadCellDefinition<
     exclude: ['downloadTooltip', 'downloadLabel', 'chooseFormatLabel'],
   });
 
-  /** Localization context passed to the per-row and per-format labels. */
-  readonly #context = injectLocalizationContext();
-
-  /** Messages provided for every download cell, read to build the per-row and per-format labels. */
-  readonly #providedMessages = KG_EXPLORER_DOWNLOAD_CELL_MESSAGES.inject();
-
-  /** Provided messages with the `messages` of the cell config merged over them. */
-  readonly #messages = computed(() => ({ ...this.#providedMessages(), ...pickDefined(this.config.messages ?? {}) }));
+  /** Message functions for the per-row and per-format labels. */
+  readonly #messageFns = injectUnresolvedMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
+    overrides: () => this.config.messages,
+    include: ['downloadTooltip', 'downloadLabel', 'chooseFormatLabel'],
+  });
 
   /**
    * Builds the tooltip of the button of a row with one format.
@@ -107,7 +103,7 @@ export class KgExplorerDownloadCellDefinition<
    * @returns The tooltip.
    */
   protected downloadTooltip(format: TFormat): string {
-    return this.#messages().downloadTooltip({ format: format.label }, this.#context);
+    return this.#messageFns().downloadTooltip({ format: format.label });
   }
 
   /**
@@ -118,7 +114,7 @@ export class KgExplorerDownloadCellDefinition<
    * @returns The label.
    */
   protected downloadLabel(format: TFormat, row: TRow): string {
-    return this.#messages().downloadLabel({ format: format.label, name: this.getName(row) }, this.#context);
+    return this.#messageFns().downloadLabel({ format: format.label, name: this.getName(row) });
   }
 
   /**
@@ -128,7 +124,7 @@ export class KgExplorerDownloadCellDefinition<
    * @returns The label.
    */
   protected chooseFormatLabel(row: TRow): string {
-    return this.#messages().chooseFormatLabel({ name: this.getName(row) }, this.#context);
+    return this.#messageFns().chooseFormatLabel({ name: this.getName(row) });
   }
 
   /**
