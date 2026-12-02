@@ -139,33 +139,43 @@ const COLUMN_WIDTH_DEFAULTS: ColumnWidthArgs = Object.fromEntries(
 /** Names of the column width args, kept out of the table view's inputs. */
 const COLUMN_WIDTH_ARGS = Object.keys(COLUMN_WIDTH_DEFAULTS);
 
-/** Row densities the density control previews, from the most to the least spacious. */
-type Density = 'default' | 'comfortable' | 'condensed';
+/** Row densities the density control previews. */
+type Density = 'default' | 'comfortable' | 'compact';
 
-/** Story-only arg previewing the table rows at another density. */
-interface DensityArgs {
+/** Padding on each side of every cell that the cell spacing control previews. */
+type CellSpacing = '16px' | '12px' | '8px';
+
+/** Story-only args previewing the table at another density and cell spacing. */
+interface SpacingArgs {
   /** Row density of the table. */
   density?: Density;
+  /** Padding on each side of every cell. */
+  cellSpacing?: CellSpacing;
 }
 
-/** Padding above and below each row's text per density, in the 4px steps of Material's density scale. */
+/** Padding above and below each row's text per density. The default comes from the table view's tokens. */
 const DENSITY_PADDING: Record<Density, string | undefined> = {
   default: undefined,
-  comfortable: '14px',
-  condensed: '10px',
+  comfortable: '16px',
+  compact: '8px',
 };
 
 /**
- * Builds the inline style that sets the table view's row padding tokens for a density.
+ * Builds the inline style that sets the table view's padding tokens for a density and cell spacing.
  *
  * @param density Selected density.
- * @returns Token declarations, or an empty string for the default padding.
+ * @param cellSpacing Selected padding on each side of every cell.
+ * @returns Token declarations, or an empty string for the table view's default padding.
  */
-function densityStyle(density: Density | undefined): string {
+function spacingStyle(density: Density | undefined, cellSpacing: CellSpacing | undefined): string {
   const padding = density && DENSITY_PADDING[density];
-  return padding
-    ? `--ang-kg-explorer-table-view-cell-top-padding: ${padding}; --ang-kg-explorer-table-view-cell-bottom-padding: ${padding};`
-    : '';
+  return [
+    padding &&
+      `--ang-kg-explorer-table-view-cell-top-padding: ${padding}; --ang-kg-explorer-table-view-cell-bottom-padding: ${padding};`,
+    cellSpacing && `--ang-kg-explorer-table-view-cell-horizontal-padding: ${cellSpacing};`,
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 /**
@@ -282,8 +292,8 @@ function explorerTemplate(args: Args, content = ''): string {
     <ang-navigation-container [navigationItems]="navigationItems" #navigation>
       <main angSkipLinkTarget class="explorer-main">
         <ang-kg-explorer-table-view
-          style="${densityStyle(args['density'])}"
-          ${argsToTemplate(args, { exclude: [...COLUMN_WIDTH_ARGS, 'density'] })}
+          style="${spacingStyle(args['density'], args['cellSpacing'])}"
+          ${argsToTemplate(args, { exclude: [...COLUMN_WIDTH_ARGS, 'density', 'cellSpacing'] })}
           #explorer
         >
           ${content}
@@ -301,8 +311,8 @@ const EXPLORER_STYLES = [
   `.ang-footer {z-index: 3;}`,
 ];
 
-/** Story args: the table view's inputs plus the column width and density controls. */
-type StoryArgs = KgExplorerTableView<SampleItem> & ColumnWidthArgs & DensityArgs;
+/** Story args: the table view's inputs plus the column width, density, and cell spacing controls. */
+type StoryArgs = KgExplorerTableView<SampleItem> & ColumnWidthArgs & SpacingArgs;
 
 /**
  * Renders the table view with the sample columns sized by the width controls.
@@ -354,13 +364,19 @@ const meta: Meta<StoryArgs> = {
     config: { ...SAMPLE_CONFIG, downloadFormats: sampleFormatsFor },
     viewSettingValues: { view: 'table' },
     density: 'default',
+    cellSpacing: '8px',
     ...COLUMN_WIDTH_DEFAULTS,
   },
   argTypes: {
     density: {
       control: 'inline-radio',
-      options: ['default', 'comfortable', 'condensed'],
-      description: "Padding above and below each row's text: 18px, 14px, or 10px.",
+      options: ['default', 'comfortable', 'compact'],
+      description: "Padding above and below each row's text: 12px, 16px, or 8px.",
+    },
+    cellSpacing: {
+      control: 'inline-radio',
+      options: ['16px', '12px', '8px'],
+      description: 'Padding on each side of every cell. KG Explorer uses 8px.',
     },
     download: { action: 'download' },
     resetView: { action: 'resetView' },

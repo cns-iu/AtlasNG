@@ -82,6 +82,7 @@ $gap: 2rem;
         chip-cell-outline-width: 0,
         cell-top-padding: table-view.slot(cell-top-padding),
         cell-bottom-padding: table-view.slot(cell-bottom-padding),
+        cell-horizontal-padding: table-view.slot(cell-horizontal-padding),
       )
     );
 
