@@ -12,6 +12,11 @@
     .mdc-evolution-chip {
       margin: 0;
     }
+
+    // Lets Material's label ellipsis apply to a chip wider than the list.
+    .mat-mdc-chip {
+      max-width: 100%;
+    }
   }
 
   &.ang-multi-select-filter-chip-list--single-row {

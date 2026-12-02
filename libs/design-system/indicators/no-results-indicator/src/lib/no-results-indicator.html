@@ -1,2 +1,4 @@
-<div class="ang-no-results-indicator--description">{{ description() }}</div>
-<button type="button" matButton="filled" angTrackClick (click)="clearClick.emit()">{{ label() }}</button>
+<div class="ang-no-results-indicator--description">{{ resolvedMessages().description }}</div>
+<button type="button" matButton="filled" angTrackClick (click)="clearClick.emit()">
+  {{ resolvedMessages().clearLabel }}
+</button>

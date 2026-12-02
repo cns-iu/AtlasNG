@@ -149,7 +149,7 @@ export const YouTubePlayer: Story = {
           width: 480,
           height: 270,
           playerVars: { cc_load_policy: 1, rel: 0 },
-          placeholderButtonLabel: 'Play video',
+          messages: { placeholderButtonLabel: 'Play video' },
         },
       },
     },

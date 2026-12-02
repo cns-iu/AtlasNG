@@ -1,5 +1,12 @@
 import type { Provider } from '@angular/core';
-import { createConfigurationToken, type } from '@atlasng/core';
+import {
+  createConfigurationToken,
+  createMessageToken,
+  type,
+  type LocalizedText,
+  type MessageSource,
+} from '@atlasng/core';
+import { KG_EXPLORER_MESSAGES } from '../i18n';
 
 /**
  * Setup of the knowledge graph explorer metadata view. Every option is
@@ -7,8 +14,6 @@ import { createConfigurationToken, type } from '@atlasng/core';
  * and then to the built-in defaults.
  */
 export interface KgExplorerMetadataViewConfig {
-  /** Heading of the version control panel. Defaults to `'Digital object version'`. */
-  versionControlTagline?: string;
   /** Heading level of the section titles. Defaults to `2`. */
   sectionHeadingLevel?: number;
   /** Hides the divider beneath each section title. Defaults to `false`. */
@@ -25,7 +30,6 @@ export const KG_EXPLORER_METADATA_VIEW_CONFIG = createConfigurationToken({
   name: 'KG_EXPLORER_METADATA_VIEW_CONFIG',
   config: type<KgExplorerMetadataViewConfig>(),
   defaults: () => ({
-    versionControlTagline: 'Digital object version',
     sectionHeadingLevel: 2,
     sectionDividersDisabled: false,
   }),
@@ -41,4 +45,47 @@ export const KG_EXPLORER_METADATA_VIEW_CONFIG = createConfigurationToken({
  */
 export function provideKgExplorerMetadataView(config: KgExplorerMetadataViewConfig): Provider {
   return KG_EXPLORER_METADATA_VIEW_CONFIG.provide(config);
+}
+
+/**
+ * User-facing text of the knowledge graph explorer metadata view. Text of the design-system components inside it,
+ * such as the version control, comes from their own messages.
+ */
+export interface KgExplorerMetadataViewMessages {
+  /** Heading of the version control panel. Defaults to "Digital object version". */
+  versionControlTagline: LocalizedText;
+}
+
+declare module '../i18n' {
+  /** Adds the metadata view's messages to the knowledge graph explorer bundle. */
+  interface KgExplorerMessages {
+    /** Messages of `ang-kg-explorer-metadata-view`. */
+    metadataView: KgExplorerMetadataViewMessages;
+  }
+}
+
+/** Messages of every knowledge graph explorer metadata view below the injector. */
+export const KG_EXPLORER_METADATA_VIEW_MESSAGES = createMessageToken({
+  name: 'KG_EXPLORER_METADATA_VIEW_MESSAGES',
+  bundle: KG_EXPLORER_MESSAGES,
+  key: 'metadataView',
+  defaults: { versionControlTagline: 'Digital object version' },
+});
+
+/**
+ * Provides the messages of every knowledge graph explorer metadata view below the injector. They take precedence
+ * over `provideKgExplorerMessages`, and nested providers are merged over their parent's.
+ *
+ * @example
+ * ```ts
+ * provideKgExplorerMetadataViewMessages({ versionControlTagline: "Version de l'objet numérique" });
+ * ```
+ *
+ * @param messages Messages, a signal of them, or a factory run in an injection context that returns either.
+ * @returns Provider for the messages.
+ */
+export function provideKgExplorerMetadataViewMessages(
+  messages: MessageSource<Partial<KgExplorerMetadataViewMessages>>,
+): Provider {
+  return KG_EXPLORER_METADATA_VIEW_MESSAGES.provide(messages);
 }
