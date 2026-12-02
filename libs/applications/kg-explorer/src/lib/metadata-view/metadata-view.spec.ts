@@ -8,7 +8,8 @@ import type { EnvironmentProviders, Provider } from '@angular/core';
 import { provideAngIcons } from '@atlasng/design-system/icons';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { provideKgExplorerMetadataView } from './config';
+import { provideKgExplorerMessages } from '../i18n';
+import { provideKgExplorerMetadataView, provideKgExplorerMetadataViewMessages } from './config';
 import { KgExplorerMetadataView, type KgExplorerMetadata, type KgExplorerMetadataSection } from './metadata-view';
 
 describe('KgExplorerMetadataView', () => {
@@ -198,5 +199,35 @@ describe('KgExplorerMetadataView', () => {
 
     expect(screen.getByRole('heading', { level: 3, name: 'Description' })).toBeInTheDocument();
     expect(screen.getByText('Release')).toBeInTheDocument();
+  });
+
+  it('shows the default version control tagline', async () => {
+    await setup();
+
+    expect(screen.getByText('Digital object version')).toBeVisible();
+  });
+
+  it('uses the version control tagline of the bundle, the provider, and the messages input', async () => {
+    const bundle = provideKgExplorerMessages({ metadataView: { versionControlTagline: 'Bundle' } });
+    const { rerender } = await setup({}, [bundle]);
+    expect(screen.getByText('Bundle')).toBeVisible();
+
+    await rerender({ inputs: { messages: { versionControlTagline: 'Input' } }, partialUpdate: true });
+    expect(screen.getByText('Input')).toBeVisible();
+  });
+
+  it('prefers the component provider over the bundle', async () => {
+    await setup({}, [
+      provideKgExplorerMessages({ metadataView: { versionControlTagline: 'Bundle' } }),
+      provideKgExplorerMetadataViewMessages({ versionControlTagline: 'Provided' }),
+    ]);
+
+    expect(screen.getByText('Provided')).toBeVisible();
+  });
+
+  it('prefers the deprecated configured tagline over the messages', async () => {
+    await setup({ config: { versionControlTagline: 'Release' }, messages: { versionControlTagline: 'Ignored' } });
+
+    expect(screen.getByText('Release')).toBeVisible();
   });
 });

@@ -1,7 +1,7 @@
 @if (!config().disableSearch) {
   <ang-search-field
     class="ang-kg-explorer-table-toolbar--search"
-    [label]="config().searchLabel ?? 'Search'"
+    [label]="config().searchLabel"
     [suggestions]="suggestions()"
     [(value)]="search"
   />
@@ -10,7 +10,7 @@
 @if (!config().disableResultsCounter) {
   <ang-results-indicator
     class="ang-kg-explorer-table-toolbar--counter"
-    [prefix]="config().resultsCounterPrefix ?? ''"
+    [messages]="counterMessages()"
     [value]="count()"
     [total]="total()"
   />

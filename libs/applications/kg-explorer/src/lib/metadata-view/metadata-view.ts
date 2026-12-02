@@ -5,6 +5,7 @@ import { ContentBlock } from '@atlasng/content-blocks';
 import { provideDefinitions } from '@atlasng/content-blocks/definitions';
 import { provideDesignSystemDefinitions } from '@atlasng/content-blocks/definitions/design-system';
 import { CONTENT_DOCUMENT_VERSION, ContentDocument } from '@atlasng/content-blocks/types';
+import { injectMessages } from '@atlasng/core';
 import { BreadcrumbItem, Breadcrumbs } from '@atlasng/design-system/buttons/breadcrumbs';
 import { ContentHeader } from '@atlasng/design-system/content/content-header';
 import { ContentSection } from '@atlasng/design-system/content/content-section';
@@ -16,7 +17,12 @@ import {
   VersionDownload,
 } from '@atlasng/design-system/version-control';
 import { pickDefined } from '../utils/pick-defined';
-import { KG_EXPLORER_METADATA_VIEW_CONFIG, type KgExplorerMetadataViewConfig } from './config';
+import {
+  KG_EXPLORER_METADATA_VIEW_CONFIG,
+  KG_EXPLORER_METADATA_VIEW_MESSAGES,
+  type KgExplorerMetadataViewConfig,
+  type KgExplorerMetadataViewMessages,
+} from './config';
 import { KG_EXPLORER_METADATA_DEFINITIONS } from './definitions';
 
 /**
@@ -81,7 +87,8 @@ const NO_VERSIONS: readonly never[] = [];
  * displayed in a column beside the sections.
  *
  * Headings and section options are set through {@link KgExplorerMetadataView.config}, which is merged over the
- * defaults provided with `provideKgExplorerMetadataView`.
+ * defaults provided with `provideKgExplorerMetadataView`. Localize the version control heading with
+ * `provideKgExplorerMetadataViewMessages`, `provideKgExplorerMessages`, or the `messages` input.
  *
  * The page does not download files itself. Choosing a download option emits {@link KgExplorerMetadataView.download},
  * and the consumer performs the download.
@@ -118,6 +125,9 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
    */
   readonly config = input<KgExplorerMetadataViewConfig>({});
 
+  /** Text of this metadata view. Takes precedence over provided messages. */
+  readonly messages = input<Partial<KgExplorerMetadataViewMessages>>({});
+
   /** Selected version. Defaults to the first version. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
   /** Emits the version and file format whenever a download option is chosen. */
@@ -128,6 +138,14 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
 
   /** The {@link config} input merged over the provided defaults. */
   protected readonly resolvedConfig = computed(() => ({ ...this.defaults, ...pickDefined(this.config()) }));
+
+  /** Resolved text. The deprecated `versionControlTagline` option takes precedence over all messages while set. */
+  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_METADATA_VIEW_MESSAGES, {
+    overrides: () => ({
+      ...this.messages(),
+      versionControlTagline: this.resolvedConfig().versionControlTagline ?? this.messages().versionControlTagline,
+    }),
+  });
 
   /** Versions of the entry. */
   protected readonly versions = computed(() => this.metadata().versions ?? NO_VERSIONS);

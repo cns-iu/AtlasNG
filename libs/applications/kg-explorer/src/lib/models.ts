@@ -53,11 +53,14 @@ export interface KgExplorerFilter<TRow extends Row = Row, T extends SearchListOp
   options?: T[];
   /** Whether to hide the search field of the search list, e.g. for filters with few options. */
   disableSearch?: boolean;
-  /** Label of the search field of the search list, such as `Search organs`. Defaults to `Search`. */
+  /**
+   * Label of the search field of the search list, such as `Search organs`. Defaults to the search list's
+   * `searchLabel` message ("Search").
+   */
   searchLabel?: string;
   /**
    * Title of the filter's full-screen search list on small screens, such as `Organ filters`. Defaults to the
-   * {@link label} followed by `filters`, so set it when the label is plural.
+   * multi-select filter's `dialogTitle` message ("[label] filters"), so set it when the label is plural.
    */
   dialogTitle?: string;
   /** Number of unique items shown by the filter's counter. Defaults to the number of options. */
