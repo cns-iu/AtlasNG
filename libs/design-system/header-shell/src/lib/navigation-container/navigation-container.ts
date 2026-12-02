@@ -13,6 +13,9 @@ import { NAVIGATION_CONTAINER_MESSAGES, type NavigationContainerMessages } from 
  * Each drawer is a labelled `navigation` landmark; pass `leftMenuId` and `rightMenuId` to the
  * header buttons' `aria-controls`.
  *
+ * Fills the visible window below a 3.5rem header shell. Put the header shell and this container in a
+ * full-height flex column, such as `height: 100dvh`, to fill the space left below a header of any height.
+ *
  * Sets `--ang-header-shell-height` to the height of the header shell above it, so page content can
  * keep sticky elements clear of the header.
  *
@@ -25,6 +28,7 @@ import { NAVIGATION_CONTAINER_MESSAGES, type NavigationContainerMessages } from 
   templateUrl: './navigation-container.html',
   styleUrl: './navigation-container.scss',
   encapsulation: ViewEncapsulation.None,
+  host: { class: 'ang-navigation-container' },
 })
 export class NavigationContainer {
   /** Navigation items for the left menu. */

@@ -350,23 +350,45 @@ The page does not download files. Choosing a download option emits `download` wi
 ### Responsive layout
 
 - Below the `medium` breakpoint (960px), the page is a single column with 20px side padding, and the version control panel follows the first section.
-- From `medium` up, the version control panel is a 400px column beside the sections, with 40px padding. The layout is centered and at most 1600px wide.
+- From `medium` up, the version control panel sits beside the sections, 48px away, with 40px padding. The panel takes 30% of the layout width, from 300px to 400px, so both columns grow as the window widens. The layout is centered and at most 1600px wide.
 
 Spacing, the link color, the icon colors, and the `MetadataChips` chips can be customized with these CSS variables:
 
-| Variable                                                        | Default                                             | Effect                                                                  |
-| --------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `--ang-kg-explorer-metadata-view-section-gap`                   | `2.5rem`                                            | Space between sections                                                  |
-| `--ang-kg-explorer-metadata-view-padding`                       | `2.5rem`                                            | Page padding from `medium` up                                           |
-| `--ang-kg-explorer-metadata-view-version-control-offset`        | `--ang-header-shell-height`, falling back to `0rem` | Extra space kept clear above the sticky panel, e.g. for a sticky header |
-| `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                           | Color of the text links, including the breadcrumbs                      |
-| `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary`    | Background of `product` icon circles                                    |
-| `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`       | Background of `organ` icon circles                                      |
-| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells         | Corner radius of `MetadataChips` chips                                  |
-| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                                | Background of `MetadataChips` chips                                     |
-| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                             | Label color of `MetadataChips` chips                                    |
+| Variable                                                        | Default                                             | Effect                                                                                           |
+| --------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `--ang-kg-explorer-metadata-view-section-gap`                   | `2.5rem`                                            | Space between sections                                                                           |
+| `--ang-kg-explorer-metadata-view-padding`                       | `2.5rem`                                            | Page padding from `medium` up                                                                    |
+| `--ang-kg-explorer-metadata-view-column-gap`                    | `3rem`                                              | Space between the sections and the version control panel from `medium` up                        |
+| `--ang-kg-explorer-metadata-view-version-control-width`         | `30%`                                               | Width of the version control panel as a share of the layout, kept between the min and max widths |
+| `--ang-kg-explorer-metadata-view-version-control-min-width`     | `18.75rem`                                          | Narrowest width of the version control panel                                                     |
+| `--ang-kg-explorer-metadata-view-version-control-max-width`     | `25rem`                                             | Widest width of the version control panel                                                        |
+| `--ang-kg-explorer-metadata-view-version-control-offset`        | `--ang-header-shell-height`, falling back to `0rem` | Extra space kept clear above the sticky panel, e.g. for a sticky header                          |
+| `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                           | Color of the text links, including the breadcrumbs                                               |
+| `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary`    | Background of `product` icon circles                                                             |
+| `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`       | Background of `organ` icon circles                                                               |
+| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells         | Corner radius of `MetadataChips` chips                                                           |
+| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                                | Background of `MetadataChips` chips                                                              |
+| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                             | Label color of `MetadataChips` chips                                                             |
 
 Colors and typography come from the active Material theme, so the page follows the WPP light and dark themes.
+
+## Token overrides
+
+Instead of setting the `--ang-kg-explorer-*` CSS variables by hand, use the `table-view-overrides`, `filter-drawer-overrides`, and `metadata-view-overrides` mixins from `@use '@atlasng/kg-explorer' as kge;`. Include one at the root of a stylesheet to change the view everywhere, or inside a selector to scope the change. Unknown token names are a compile-time error.
+
+```scss
+@use '@atlasng/kg-explorer' as kge;
+
+:root {
+  @include kge.metadata-view-overrides(
+    (
+      version-control-offset: 4rem,
+    )
+  );
+}
+```
+
+The available tokens for each view are listed in its [token file](src/sass/tokens).
 
 ## Localization
 

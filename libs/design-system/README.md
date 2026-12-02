@@ -77,7 +77,7 @@ export class Maintenance {}
 A few components with notable options:
 
 - **Table:** `Table` wraps `@swimlane/ngx-datatable`. `@atlasng/design-system/table/columns` provides text and checkbox headers (`TextHeaderCellDefinition`, `CheckboxHeaderCellDefinition`); text, number, checkbox, link, code, and chip cells (`TextCellDefinition`, `NumberCellDefinition`, `CheckboxCellDefinition`, `LinkCellDefinition`, `CodeCellDefinition`, `ChipCellDefinition`); and a number summary cell (`NumberSummaryCellDefinition`). Name row checkboxes with the checkbox cell's `labelFn` or `labelProp` config; otherwise they are named by row number. Tables default to the `striped` appearance and also support `grid`, `vertical-rules`, and `none`.
-- **Header shell:** `<ang-header-shell>` is the sticky page header with responsive navigation, app-wide actions marked `angHeaderShellAction`, and help and apps buttons. It starts with a skip link to the element marked `angSkipLinkTarget`. Pair it with `<ang-navigation-container>` for the local navigation and apps drawers, passing their `leftMenuId` and `rightMenuId` to `localNavigationControls` and `appsMenuControls`. The drawers are registered with `DrawerCoordinator` from `@atlasng/cdk`, so opening them closes other registered drawers and vice versa. Customize it with `ds.header-shell-overrides(...)`.
+- **Header shell:** `<ang-header-shell>` is the sticky page header with responsive navigation, app-wide actions marked `angHeaderShellAction`, and help and apps buttons. It starts with a skip link to the element marked `angSkipLinkTarget`. Pair it with `<ang-navigation-container>` for the local navigation and apps drawers, passing their `leftMenuId` and `rightMenuId` to `localNavigationControls` and `appsMenuControls`. The drawers are registered with `DrawerCoordinator` from `@atlasng/cdk`, so opening them closes other registered drawers and vice versa. The navigation container fills the visible window below a 3.5rem header shell; when the header is taller, put both in a full-height flex column (for example `display: flex; flex-direction: column; height: 100dvh`) and the container fills the space left below the header. Customize it with `ds.header-shell-overrides(...)`.
 - **Notice:** highlights static page content in the `info` (default), `success`, `warning`, `critical`, or `unavailable` variant. The non-default variants use the extended level colors described below.
 - **Overline:** a short uppercase label above a heading, in the theme's `label-small` font, size, and line height at bold weight, with 0.3px letter spacing in every brand. Use `<ang-overline>`, or add `angOverline` to the element whose semantics fit, such as a heading or a `span` inside one. Write the text in sentence case so screen readers read words instead of letters. It defaults to the `primary` color; change it with `ds.overline-overrides((color: ...))`. HRA apps use `on-primary-container`, because HRA's light `primary` falls below 4.5:1 contrast on `surface-container` and darker surfaces.
 - **Separator wrap:** the `angSeparatorWrap` directive renders a string with a line break opportunity (`<wbr>`) after each run of separators, so URLs, IRIs, IDs, and file names wrap at readable points instead of overflowing. It breaks after `/`, `.`, `_`, `-`, `:`, `?`, `=`, `&`, and `#` by default; set `angSeparatorWrapCharacters` to a string of characters or a list of symbols to change them. Copied text matches the original string, and the directive adds no styles. `separatorWrapSegments` returns the same segments outside a template.
@@ -187,6 +187,29 @@ Functions ending in `-token` return a CSS variable name, which you use to declar
   border-color: ds.ext-sys-slot(info, outline); // var(--ang-ext-info, var(--mat-sys-outline))
   background: ds.footer-slot(background-color); // var(--ang-footer-background-color, var(--mat-sys-surface-variant))
   #{ds.sys-token(primary)}: #6750a4; // --mat-sys-primary: #6750a4
+}
+```
+
+### Defining component tokens
+
+Libraries that ship their own components can define tokens the same way. Describe them in a config map with a `namespace` and each token's default value, then wrap `apply-overrides` and `slot`:
+
+```scss
+@use '@atlasng/design-system' as ds;
+
+$config: (
+  namespace: 'my-panel',
+  tokens: (
+    heading-color: ds.sys-token(on-surface),
+  ),
+);
+
+@mixin overrides($overrides) {
+  @include ds.apply-overrides($overrides, $config); // --ang-my-panel-heading-color: ...
+}
+
+@function slot($token, $fallback: null) {
+  @return ds.slot($token, $config, $fallback); // var(--ang-my-panel-heading-color, var(--mat-sys-on-surface))
 }
 ```
 
