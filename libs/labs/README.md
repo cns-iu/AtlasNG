@@ -23,6 +23,8 @@ Labs builds on `@atlasng/design-system`, so follow its [setup steps](../design-s
 
 Token override mixins (`cookie-modal-overrides` and `header-shell-overrides`) are available through `@use '@atlasng/labs' as labs;`.
 
+`NavigationContainer` sets `--ang-header-shell-height` to the header shell's height (3.5rem) for the page content inside it, so sticky elements can stay below the header.
+
 ## Localization
 
 Components default to English text built on the [core localization API](../core/README.md#localization). `provideLabsMessages` from `@atlasng/labs/i18n` sets the text of every labs component at once, keyed by component (`cookieModal`, `headerShell`, `navigationContainer`, and `navigationMenu`):
