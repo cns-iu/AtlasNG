@@ -491,6 +491,44 @@ export const Appearances: Story = {
   }),
 };
 
+/**
+ * The default condensed style, for tables that share the screen with other panes: 10px above and below the text in
+ * each row, stripes, and a summary row with the header's background. Chips, checkboxes, and buttons are centered on
+ * the first line of text.
+ */
+export const Condensed: Story = {
+  args: {
+    summaryRow: true,
+    summaryPosition: 'bottom',
+    columns: COLUMNS.map((column) => {
+      switch (column.prop) {
+        case 'name':
+          return { ...column, summaryFunc: () => 'Total' };
+        case 'score':
+          return { ...column, summaryTemplate: NumberSummaryCellDefinition };
+        default:
+          return { ...column, summaryFunc: null };
+      }
+    }),
+  },
+};
+
+/** Row padding of the spacious style. */
+const SPACIOUS_TOKENS = ['--ang-table-cell-top-padding: 18px', '--ang-table-cell-bottom-padding: 18px'].join('; ');
+
+/**
+ * The spacious style, for tables that fill the whole view, such as KG Explorer's. Set it with
+ * `@include ds.table-overrides((cell-top-padding: 18px, cell-bottom-padding: 18px))`. The `header-top-padding`,
+ * `header-bottom-padding`, `cell-vertical-alignment`, `header-vertical-alignment`, and `summary-row-background-color`
+ * tokens change the rest of the style the same way.
+ */
+export const Spacious: Story = {
+  render: (args) => ({
+    props: args,
+    template: `<ang-table style="max-height: 480px; ${SPACIOUS_TOKENS}" ${argsToTemplate(args)} />`,
+  }),
+};
+
 /** Default and projected empty states displayed together. */
 export const Empty: Story = {
   render: (args) => ({

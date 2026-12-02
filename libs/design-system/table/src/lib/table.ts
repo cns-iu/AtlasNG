@@ -96,8 +96,11 @@ function optionalNumberAttribute(value: unknown): number | undefined {
 /** ARIA attributes forwarded from the table host to the inner `role="table"` element. */
 const FORWARDED_ARIA_ATTRIBUTES = ['aria-label', 'aria-labelledby', 'aria-describedby'] as const;
 
-/** Summary row height used when the body row height is not a fixed number. */
-const DEFAULT_SUMMARY_HEIGHT = 48;
+/**
+ * Summary row height used when the body row height is not a fixed number: one line of text with the default cell
+ * padding. Content-sized tables override it with the content's height.
+ */
+const DEFAULT_SUMMARY_HEIGHT = 40;
 
 /**
  * Body row height: a fixed pixel height, `'auto'` to size rows to their
@@ -147,6 +150,7 @@ function rowHeightAttribute<TRow extends Row>(value: unknown): TableRowHeight<TR
     '[class.ang-table--summary-top]': 'summaryRow() && summaryPosition() === "top"',
     '[class.ang-table--summary-bottom]': 'summaryRow() && summaryPosition() === "bottom"',
     '[class.ang-table--auto-row-height]': 'rowHeight() === "auto"',
+    '[class.ang-table--auto-summary-height]': 'rowHeight() === "auto" && summaryHeight() === undefined',
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
     '[attr.aria-describedby]': 'null',
@@ -196,7 +200,10 @@ export class Table<TRow extends Row = Row> {
   /** Displays a row of per-column summaries computed with each column's `summaryFunc`. */
   readonly summaryRow = input(false, { transform: booleanAttribute });
 
-  /** Height of the summary row in pixels; defaults to {@link rowHeight} when it is a number and 48px otherwise. */
+  /**
+   * Height of the summary row in pixels. Defaults to {@link rowHeight} when it is a number, to the content's height
+   * when it is `'auto'`, and to 40px when it is a function.
+   */
   readonly summaryHeight = input(undefined, { transform: optionalNumberAttribute });
 
   /** Placement of the summary row relative to the body rows. */

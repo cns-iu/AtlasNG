@@ -1,10 +1,17 @@
+@use 'internal/token-utils';
+@use 'tokens/table' as *;
+
 .ang-table--checkbox-header {
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: token-utils.slot('header-vertical-alignment', $config);
   width: 100%;
   height: 100%;
-  min-height: 48px;
+
+  // Centers the checkbox on the 24px line of a sortable header's arrow, without making the header taller.
+  .mat-mdc-checkbox {
+    margin-block: calc((1.5rem - var(--mat-checkbox-state-layer-size, 40px)) / 2);
+  }
 }
 
 .datatable-header-cell-label:has(.ang-table--checkbox-header):not(#raiseStylePriority) {
