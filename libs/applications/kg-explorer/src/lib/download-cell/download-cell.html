@@ -7,8 +7,8 @@
       matIconButton
       type="button"
       class="ang-kg-explorer-download-cell--button"
-      [matTooltip]="`Download ${format.label}`"
-      [attr.aria-label]="`Download ${format.label} for ${getName(row)}`"
+      [matTooltip]="downloadTooltip(format)"
+      [attr.aria-label]="downloadLabel(format, row)"
       (click)="config.download(row, format)"
     >
       <mat-icon fontIcon="download" />
@@ -18,8 +18,8 @@
       matIconButton
       type="button"
       class="ang-kg-explorer-download-cell--button"
-      matTooltip="Choose download format"
-      [attr.aria-label]="`Choose download format for ${getName(row)}`"
+      [matTooltip]="resolvedMessages().chooseFormatTooltip"
+      [attr.aria-label]="chooseFormatLabel(row)"
       [matMenuTriggerFor]="menu"
     >
       <mat-icon fontIcon="download" />

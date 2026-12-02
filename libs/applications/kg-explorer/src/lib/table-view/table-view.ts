@@ -1,6 +1,7 @@
 import { Component, computed, effect, input, model, output, untracked } from '@angular/core';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { watchBreakpoint } from '@atlasng/cdk';
+import { injectMessages } from '@atlasng/core';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
 import type { Row, SortPropDir, TableColumn } from '@atlasng/design-system/table';
 import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
@@ -18,8 +19,10 @@ import { createRowFilter, deriveFilterOptions } from '../utils/filtering';
 import { pickDefined } from '../utils/pick-defined';
 import {
   KG_EXPLORER_TABLE_VIEW_CONFIG,
-  type KgExplorerTableViewConfig,
+  KG_EXPLORER_TABLE_VIEW_MESSAGES,
   type KgExplorerFilterDrawerConfig,
+  type KgExplorerTableViewConfig,
+  type KgExplorerTableViewMessages,
 } from './config';
 import { KgExplorerFilterDrawer } from '../filter-drawer/filter-drawer';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
@@ -46,6 +49,9 @@ import { ScrollArea } from '@atlasng/design-system/scroll-area';
  *
  * Search, download, and visibility options are set through {@link config},
  * which is merged over the defaults provided with `provideKgExplorerTableView`.
+ *
+ * Localize the table view and filter drawer text with `provideKgExplorerTableViewMessages`,
+ * `provideKgExplorerMessages`, or the `messages` input.
  */
 @Component({
   selector: 'ang-kg-explorer-table-view',
@@ -106,6 +112,9 @@ export class KgExplorerTableView<
    */
   readonly config = input<KgExplorerTableViewConfig<TRow, TFormat>>({});
 
+  /** Text of this table view and its filter drawer. Takes precedence over provided messages. */
+  readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
+
   /** Emits when a user picks a download format for a row. */
   readonly download = output<KgExplorerDownloadRequest<TRow, TFormat>>();
 
@@ -165,8 +174,14 @@ export class KgExplorerTableView<
   /** File formats of the download column, or `undefined` when there is no download column. */
   private readonly downloadFormats = computed(() => this.resolvedConfig().downloadFormats);
 
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
+    overrides: this.messages,
+    exclude: ['resultsCounter'],
+  });
+
   /** Accessible name of the download column's header. */
-  private readonly downloadColumnLabel = computed(() => this.resolvedConfig().downloadColumnLabel ?? '');
+  private readonly downloadColumnLabel = computed(() => this.resolvedMessages().downloadColumnLabel);
 
   /** Names the row of each download button: a row key or a function. */
   private readonly downloadLabel = computed(() => this.resolvedConfig().downloadLabel);

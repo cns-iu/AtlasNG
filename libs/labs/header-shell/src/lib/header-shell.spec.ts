@@ -1,9 +1,11 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { MatMenuModule } from '@angular/material/menu';
-import { SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
+import { provideSkipLinkMessages, SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
+import { provideLabsMessages } from '@atlasng/labs/i18n';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
+import { provideHeaderShellMessages } from './config';
 import { HeaderShell, HeaderShellAction } from './header-shell';
 
 describe('HeaderShell', () => {
@@ -203,19 +205,11 @@ describe('HeaderShell', () => {
     );
   });
 
-  it('uses custom labels', async () => {
-    await render(HeaderShell, {
-      inputs: {
-        localNavigation: true,
-        localNavigationLabel: 'Filters',
-        appsMenuLabel: 'Apps',
-        navigationLabel: 'Main',
-      },
-    });
+  it('renders the default logo text', async () => {
+    await render(HeaderShell, { inputs: { logoSrc: 'logo.svg' } });
 
-    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Apps' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { hidden: true })).toHaveAttribute('aria-label', 'Main');
+    expect(screen.getByRole('link', { name: 'Go to homepage' })).toBeInTheDocument();
+    expect(screen.getByAltText('App Logo')).toBeInTheDocument();
   });
 
   it('starts with a skip link to the skip link target', async () => {
@@ -230,5 +224,53 @@ describe('HeaderShell', () => {
     await render(HeaderShell, { inputs: { skipLinkAnchorId: 'page-main' } });
 
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute('href', '#page-main');
+  });
+
+  describe('messages', () => {
+    it('uses the labs messages', async () => {
+      await render(HeaderShell, {
+        inputs: { localNavigation: true },
+        providers: [
+          provideLabsMessages({
+            headerShell: { localNavigationLabel: 'Lokale Navigation', appsMenuLabel: 'App-Umschalter' },
+          }),
+        ],
+      });
+
+      expect(screen.getByRole('button', { name: 'Lokale Navigation' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'App-Umschalter' })).toBeInTheDocument();
+    });
+
+    it('prefers the header shell messages over the labs messages', async () => {
+      await render(HeaderShell, {
+        inputs: { logoSrc: 'logo.svg' },
+        providers: [
+          provideLabsMessages({ headerShell: { logoLabel: 'Zur Startseite', logoAlt: 'Logo der App' } }),
+          provideHeaderShellMessages({ logoLabel: "Aller à l'accueil", navigationLabel: 'Navigation principale' }),
+        ],
+      });
+
+      expect(screen.getByRole('link', { name: "Aller à l'accueil" })).toBeInTheDocument();
+      expect(screen.getByAltText('Logo der App')).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { hidden: true })).toHaveAttribute('aria-label', 'Navigation principale');
+    });
+
+    it('prefers the messages input over provided messages', async () => {
+      await render(HeaderShell, {
+        inputs: { messages: { appsMenuLabel: 'Aplicaciones' } },
+        providers: [provideHeaderShellMessages({ appsMenuLabel: 'Applications' })],
+      });
+
+      expect(screen.getByRole('button', { name: 'Aplicaciones' })).toBeInTheDocument();
+    });
+
+    it('localizes the skip link with the skip link messages', async () => {
+      await render(HeaderShell, {
+        inputs: { skipLinkAnchorId: 'page-main' },
+        providers: [provideSkipLinkMessages({ label: 'Aller au contenu principal' })],
+      });
+
+      expect(screen.getByRole('link', { name: 'Aller au contenu principal' })).toBeInTheDocument();
+    });
   });
 });

@@ -1,3 +1,5 @@
+@let text = resolvedMessages();
+
 <ang-skip-link [anchorId]="skipLinkAnchorId()" />
 <header class="ang-header-shell">
   <div class="ang-header-shell-left">
@@ -8,8 +10,10 @@
         angTrackClick
         type="button"
         class="ang-header-shell-menu-button"
-        [matTooltip]="localNavigationExpanded() ? 'Collapse local navigation' : 'Expand local navigation'"
-        [attr.aria-label]="localNavigationLabel()"
+        [matTooltip]="
+          localNavigationExpanded() ? text.collapseLocalNavigationTooltip : text.expandLocalNavigationTooltip
+        "
+        [attr.aria-label]="text.localNavigationLabel"
         [attr.aria-expanded]="localNavigationExpanded()"
         [attr.aria-controls]="localNavigationControls()"
         (click)="localNavigationClick.emit()"
@@ -21,16 +25,16 @@
       class="ang-header-shell-logo"
       angEventScope="logo"
       angTrackClick
-      [attr.aria-label]="logoLabel()"
-      [matTooltip]="logoTooltip()"
+      [attr.aria-label]="text.logoLabel"
+      [matTooltip]="text.logoTooltip"
       [angAnyLink]="logoLink()"
     >
-      <img alt="App Logo" [src]="logoSrc()" />
+      <img [alt]="text.logoAlt" [src]="logoSrc()" />
     </a>
     <mat-divider vertical class="ang-header-shell-divider" />
   </div>
 
-  <nav class="ang-header-shell-desktop-nav" [attr.aria-label]="navigationLabel()">
+  <nav class="ang-header-shell-desktop-nav" [attr.aria-label]="text.navigationLabel">
     @for (item of navigationItems(); track item.id) {
       @if (item.external) {
         <ang-navigation-button [link]="item.link">
@@ -69,8 +73,8 @@
         angTrackClick
         type="button"
         class="ang-header-shell-icon-button"
-        matTooltip="Apps"
-        [attr.aria-label]="appsMenuLabel()"
+        [matTooltip]="text.appsMenuTooltip"
+        [attr.aria-label]="text.appsMenuLabel"
         [attr.aria-expanded]="appsMenuExpanded()"
         [attr.aria-controls]="appsMenuControls()"
         (click)="appsMenuClick.emit()"

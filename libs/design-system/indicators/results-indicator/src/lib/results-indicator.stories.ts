@@ -21,11 +21,13 @@ type Story = StoryObj<ResultsIndicator>;
 
 export const Default: Story = {};
 
-export const WithPrefixAndSuffix: Story = {
+export const WithMessages: Story = {
   args: {
     value: 50000,
     total: 100000,
-    prefix: 'Viewing',
-    suffix: 'items',
+    messages: {
+      summary: ({ value, total }, { number, plural }) =>
+        `Viewing ${number(value)} of ${number(total)} ${plural(total, { one: 'item', other: 'items' })}`,
+    },
   },
 };

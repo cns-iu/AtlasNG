@@ -1,5 +1,7 @@
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideTableOfContentsMessages } from './config';
 import { TableOfContents, TableOfContentsItem } from './table-of-contents';
 
 const items: TableOfContentsItem[] = [
@@ -20,13 +22,34 @@ describe('TableOfContents', () => {
     expect(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('href', '/#details');
   });
 
-  it('labels the navigation with a custom tagline', async () => {
-    await render('<ang-table-of-contents tagline="Contents" [items]="items" />', {
-      imports: [TableOfContents],
-      componentProperties: { items },
+  it('uses the design-system messages', async () => {
+    await render(TableOfContents, {
+      inputs: { items },
+      providers: [provideDesignSystemMessages({ tableOfContents: { tagline: 'Auf dieser Seite' } })],
     });
 
-    expect(screen.getByRole('navigation', { name: 'Contents' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Auf dieser Seite' })).toBeInTheDocument();
+  });
+
+  it('prefers the table of contents messages over the design-system messages', async () => {
+    await render(TableOfContents, {
+      inputs: { items },
+      providers: [
+        provideDesignSystemMessages({ tableOfContents: { tagline: 'Auf dieser Seite' } }),
+        provideTableOfContentsMessages({ tagline: 'Sur cette page' }),
+      ],
+    });
+
+    expect(screen.getByRole('navigation', { name: 'Sur cette page' })).toBeInTheDocument();
+  });
+
+  it('prefers the messages input over provided messages', async () => {
+    await render(TableOfContents, {
+      inputs: { items, messages: { tagline: 'Sommaire' } },
+      providers: [provideTableOfContentsMessages({ tagline: 'Inhalt' })],
+    });
+
+    expect(screen.getByRole('navigation', { name: 'Sommaire' })).toBeInTheDocument();
   });
 
   it('marks the active item matched by anchor', async () => {

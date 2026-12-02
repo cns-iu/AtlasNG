@@ -1,17 +1,21 @@
+import type { Provider } from '@angular/core';
 import { LOCATION } from '@atlasng/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { ComponentInput, render, screen } from '@testing-library/angular';
 import { Breadcrumbs } from './breadcrumbs';
+import { provideBreadcrumbsMessages } from './config';
 
 describe('Breadcrumbs', () => {
   type SetupOptions = {
     currentUrl?: string;
     inputs?: ComponentInput<Breadcrumbs>;
+    providers?: Provider[];
   };
 
-  function setup({ currentUrl = '/', inputs = {} }: SetupOptions = {}) {
+  function setup({ currentUrl = '/', inputs = {}, providers = [] }: SetupOptions = {}) {
     return render(Breadcrumbs, {
       inputs,
-      providers: [{ provide: LOCATION, useValue: { href: currentUrl } }],
+      providers: [{ provide: LOCATION, useValue: { href: currentUrl } }, ...providers],
     });
   }
 
@@ -52,5 +56,45 @@ describe('Breadcrumbs', () => {
     await setup({ inputs: { items: [{ name: 'Home' }], 'aria-label': 'Brotkrumen' } as ComponentInput<Breadcrumbs> });
 
     expect(screen.getByRole('navigation', { name: 'Brotkrumen' })).toBeInTheDocument();
+  });
+
+  describe('messages', () => {
+    const items = [{ name: 'Home' }];
+
+    it('uses the design-system messages', async () => {
+      await setup({ inputs: { items }, providers: [provideDesignSystemMessages({ breadcrumbs: { label: 'Pfad' } })] });
+
+      expect(screen.getByRole('navigation', { name: 'Pfad' })).toBeInTheDocument();
+    });
+
+    it('prefers the breadcrumbs messages over the design-system messages', async () => {
+      await setup({
+        inputs: { items },
+        providers: [
+          provideDesignSystemMessages({ breadcrumbs: { label: 'Pfad' } }),
+          provideBreadcrumbsMessages({ label: "Fil d'Ariane" }),
+        ],
+      });
+
+      expect(screen.getByRole('navigation', { name: "Fil d'Ariane" })).toBeInTheDocument();
+    });
+
+    it('prefers the messages input over provided messages', async () => {
+      await setup({
+        inputs: { items, messages: { label: 'Ruta' } },
+        providers: [provideBreadcrumbsMessages({ label: "Fil d'Ariane" })],
+      });
+
+      expect(screen.getByRole('navigation', { name: 'Ruta' })).toBeInTheDocument();
+    });
+
+    it('prefers the aria-label input over all messages', async () => {
+      await setup({
+        inputs: { items, 'aria-label': 'Brotkrumen', messages: { label: 'Ruta' } } as ComponentInput<Breadcrumbs>,
+        providers: [provideBreadcrumbsMessages({ label: "Fil d'Ariane" })],
+      });
+
+      expect(screen.getByRole('navigation', { name: 'Brotkrumen' })).toBeInTheDocument();
+    });
   });
 });
