@@ -69,6 +69,8 @@ export interface KgExplorerTableViewConfig<
   disableResultsCounter?: boolean;
   /** Hides the end-of-results indicator below the table. Defaults to `false`. */
   disableEndOfResults?: boolean;
+  /** Shows fades at the top and bottom edges of the results' scroll area. Defaults to `false`. */
+  scrollFade?: boolean;
   /**
    * File formats each row can be downloaded in: the same formats for every
    * row, or a function returning the formats of a row. The download column is
@@ -117,6 +119,7 @@ export const KG_EXPLORER_TABLE_VIEW_CONFIG = createConfigurationToken({
     disableSearch: false,
     disableResultsCounter: false,
     disableEndOfResults: false,
+    scrollFade: false,
     filtersDockBreakpoint: 'large',
     downloadLabel: 'title',
   }),
