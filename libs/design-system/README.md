@@ -190,6 +190,29 @@ Functions ending in `-token` return a CSS variable name, which you use to declar
 }
 ```
 
+### Defining component tokens
+
+Libraries that ship their own components can define tokens the same way. Describe them in a config map with a `namespace` and each token's default value, then wrap `apply-overrides` and `slot`:
+
+```scss
+@use '@atlasng/design-system' as ds;
+
+$config: (
+  namespace: 'my-panel',
+  tokens: (
+    heading-color: ds.sys-token(on-surface),
+  ),
+);
+
+@mixin overrides($overrides) {
+  @include ds.apply-overrides($overrides, $config); // --ang-my-panel-heading-color: ...
+}
+
+@function slot($token, $fallback: null) {
+  @return ds.slot($token, $config, $fallback); // var(--ang-my-panel-heading-color, var(--mat-sys-on-surface))
+}
+```
+
 ### Defaults
 
 Include `ds.defaults()` once at your app root to apply every AtlasNG default style. New defaults are added to it, so apps pick them up without changes. Pass `$include` or `$exclude` with feature names to pick which ones apply:

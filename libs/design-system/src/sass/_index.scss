@@ -8,7 +8,7 @@
 // Utilities
 @forward './breakpoints' show $breakpoints, $print-breakpoint, breakpoint;
 @forward './ext-colors' show ext-level-colors;
-@forward './internal/token-utils' show sys-token, sys-slot, ext-token, ext-slot, ext-sys-slot;
+@forward './internal/token-utils' show sys-token, sys-slot, ext-token, ext-slot, ext-sys-slot, slot, apply-overrides;
 
 // Component token overrides and slots
 @forward './tokens/breadcrumbs' as breadcrumbs-* show breadcrumbs-overrides, breadcrumbs-slot;
