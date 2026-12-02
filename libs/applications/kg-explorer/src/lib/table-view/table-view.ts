@@ -4,7 +4,7 @@ import { DrawerCoordinator, watchBreakpoint } from '@atlasng/cdk';
 import { injectMessages } from '@atlasng/core';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
 import type { Row, SortPropDir, TableColumn } from '@atlasng/design-system/table';
-import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
+import { sortFileFormats, type VersionControlFileFormat } from '@atlasng/design-system/version-control';
 import { KgExplorerDownloadCellDefinition, type KgExplorerDownloadCellConfig } from '../download-cell/download-cell';
 import { KgExplorerDownloadHeaderCellDefinition } from '../download-cell/download-header-cell';
 import type {
@@ -172,8 +172,17 @@ export class KgExplorerTableView<
   /** Predicate for the rows matching the filter selections; `undefined` when no filter restricts the rows. */
   protected readonly rowFilter = computed(() => createRowFilter(this.filters(), this.filterSelections()));
 
-  /** File formats of the download column, or `undefined` when there is no download column. */
-  private readonly downloadFormats = computed(() => this.resolvedConfig().downloadFormats);
+  /** File formats of the download column in menu order, or `undefined` when there is no download column. */
+  private readonly downloadFormats = computed(() => {
+    const { downloadFormats: formats, downloadFormatsSort: sort = 'label' } = this.resolvedConfig();
+    if (formats === undefined || sort === 'none') {
+      return formats;
+    }
+
+    return typeof formats === 'function'
+      ? (row: TRow) => sortFileFormats(formats(row), sort)
+      : sortFileFormats(formats, sort);
+  });
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
@@ -183,6 +192,11 @@ export class KgExplorerTableView<
 
   /** Accessible name of the download column's header. */
   private readonly downloadColumnLabel = computed(() => this.resolvedMessages().downloadColumnLabel);
+
+  /** Whether the download menu hides the supporting text of the formats. */
+  private readonly disableDownloadDescriptions = computed(
+    () => this.resolvedConfig().disableDownloadDescriptions ?? false,
+  );
 
   /** Names the row of each download button: a row key or a function. */
   private readonly downloadLabel = computed(() => this.resolvedConfig().downloadLabel);
@@ -218,7 +232,7 @@ export class KgExplorerTableView<
     });
   }
 
-  /** Download column, recreated only when its formats or labels change; `undefined` without download formats. */
+  /** Download column, recreated only when its formats, labels, or description setting change; `undefined` without download formats. */
   private readonly downloadColumn = computed((): TableColumn<TRow> | undefined => {
     const formats = this.downloadFormats();
     const label = this.downloadLabel();
@@ -238,6 +252,7 @@ export class KgExplorerTableView<
       cellConfig: {
         formats,
         download: (item, format) => this.download.emit({ item, format }),
+        disableDescriptions: this.disableDownloadDescriptions(),
         ...(typeof label === 'function' ? { labelFn: label } : { labelProp: label }),
       } satisfies KgExplorerDownloadCellConfig<TRow, TFormat>,
     };

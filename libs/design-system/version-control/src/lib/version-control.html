@@ -40,7 +40,7 @@
         >
           <mat-icon matListItemIcon fontIcon="download" />
           <span matListItemTitle>{{ option.label }}</span>
-          @if (option.description; as description) {
+          @if (!disableDescriptions() && option.description; as description) {
             <span class="ang-version-control--download-description">{{ description }}</span>
           }
         </button>

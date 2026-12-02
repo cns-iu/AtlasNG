@@ -99,6 +99,15 @@ describe('VersionControl', () => {
     expect(screen.getByText('Compressed archive of every file.')).toBeVisible();
   });
 
+  it('hides the supporting text of every format when descriptions are disabled', async () => {
+    await render(VersionControl, {
+      inputs: { tagline: 'Digital object version', versions, disableDescriptions: true },
+    });
+
+    expect(screen.getByRole('button', { name: CSV_FILE_FORMAT.label })).toBeVisible();
+    expect(screen.queryByText(CSV_FILE_FORMAT.description)).not.toBeInTheDocument();
+  });
+
   it('renders a format without supporting text when its description is empty', async () => {
     await setup([{ label: '3.0.0', formats: [{ label: 'ZIP', description: '' }] }]);
 

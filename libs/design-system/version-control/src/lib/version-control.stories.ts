@@ -96,3 +96,15 @@ export const ScrollableDownloads: Story = {
     ],
   },
 };
+
+export const ReverseFormatsSort: Story = {
+  args: {
+    formatsSort: (a, b) => b.label.localeCompare(a.label),
+  },
+};
+
+export const WithoutDescriptions: Story = {
+  args: {
+    disableDescriptions: true,
+  },
+};

@@ -410,6 +410,16 @@ export const WithoutDownload: Story = {
   },
 };
 
+export const ReverseDownloadFormatsSort: Story = {
+  args: {
+    config: {
+      ...SAMPLE_CONFIG,
+      downloadFormats: sampleFormatsFor,
+      downloadFormatsSort: (a, b) => b.label.localeCompare(a.label),
+    },
+  },
+};
+
 export const WithFooter: Story = {
   args: {
     items: SAMPLE_ITEMS,

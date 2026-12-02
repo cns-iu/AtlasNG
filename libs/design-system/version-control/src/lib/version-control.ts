@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -107,6 +107,12 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
 
   /** Order of the download options. Defaults to `'label'`, alphabetical by label. */
   readonly formatsSort = input<VersionControlFormatsSort<T>>('label');
+
+  /**
+   * Hides the supporting text of every format, for example when the built-in format
+   * descriptions do not fit the files. Defaults to `false`.
+   */
+  readonly disableDescriptions = input(false, { transform: booleanAttribute });
 
   /** Text of this version control. Takes precedence over provided messages. */
   readonly messages = input<Partial<VersionControlMessages>>({});

@@ -33,7 +33,7 @@
               <mat-icon fontIcon="download" />
               <span class="ang-kg-explorer-download-cell--option">
                 <span class="ang-kg-explorer-download-cell--option-label">{{ format.label }}</span>
-                @if (format.description) {
+                @if (!config.disableDescriptions && format.description) {
                   <span class="ang-kg-explorer-download-cell--option-description">{{ format.description }}</span>
                 }
               </span>

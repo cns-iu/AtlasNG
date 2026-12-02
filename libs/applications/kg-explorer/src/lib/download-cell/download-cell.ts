@@ -43,6 +43,8 @@ export type KgExplorerDownloadCellConfig<
        * @param format File format the user picked.
        */
       download: (row: TRow, format: TFormat) => void;
+      /** Hides the supporting text of the formats in the menu. Defaults to `false`. */
+      disableDescriptions?: boolean;
       /** Text of the cells of this column. Takes precedence over provided messages. */
       messages?: Partial<KgExplorerDownloadCellMessages>;
     },

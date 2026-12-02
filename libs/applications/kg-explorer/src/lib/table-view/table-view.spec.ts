@@ -123,6 +123,41 @@ describe('KgExplorerTableView', () => {
     expect(download).toHaveBeenCalledWith({ item: ITEMS[1], format: CSV_FILE_FORMAT });
   });
 
+  describe('download format order', () => {
+    const formats = ['Turtle', 'CSV', 'JSON-LD'].map((label) => ({ label, description: '' }));
+
+    async function menuLabels(config: Record<string, unknown>): Promise<string[]> {
+      const { user } = await setup({ config });
+      await user.click(await screen.findByRole('button', { name: `Choose download format for ${ITEMS[0].title}` }));
+      const items = within(await screen.findByRole('menu')).getAllByRole('menuitem');
+      return items.map((item) => item.textContent?.trim() ?? '');
+    }
+
+    it('sorts the formats by label by default', async () => {
+      expect(await menuLabels({ downloadFormats: formats })).toEqual(['CSV', 'JSON-LD', 'Turtle']);
+      expect(formats.map((format) => format.label)).toEqual(['Turtle', 'CSV', 'JSON-LD']);
+    });
+
+    it('keeps the configured order with no sort', async () => {
+      expect(await menuLabels({ downloadFormats: formats, downloadFormatsSort: 'none' })).toEqual([
+        'Turtle',
+        'CSV',
+        'JSON-LD',
+      ]);
+    });
+
+    it('sorts the formats of each row with a compare function', async () => {
+      const downloadFormatsSort = (a: VersionControlFileFormat, b: VersionControlFileFormat) =>
+        b.label.localeCompare(a.label);
+
+      expect(await menuLabels({ downloadFormats: () => formats, downloadFormatsSort })).toEqual([
+        'Turtle',
+        'JSON-LD',
+        'CSV',
+      ]);
+    });
+  });
+
   it('names the download column header without showing it', async () => {
     await setup();
 
