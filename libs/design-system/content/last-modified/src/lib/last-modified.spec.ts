@@ -1,9 +1,15 @@
-import { render, screen } from '@testing-library/angular';
+import type { Provider } from '@angular/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
+import { ComponentInput, render, screen } from '@testing-library/angular';
+import { provideLastModifiedMessages } from './config';
 import { LastModified } from './last-modified';
 
 describe('LastModified', () => {
-  async function setup(inputs: { date?: Date | string | number | null; label?: string }) {
-    return render(LastModified, { inputs });
+  async function setup(
+    inputs: ComponentInput<LastModified> & { date?: Date | string | number | null },
+    providers: Provider[] = [],
+  ) {
+    return render(LastModified, { inputs, providers });
   }
 
   it('renders an ISO date as "Last updated on Month D, YYYY"', async () => {
@@ -36,10 +42,27 @@ describe('LastModified', () => {
     expect(screen.getByText('June 16, 2026')).toBeInTheDocument();
   });
 
-  it('renders a custom label', async () => {
-    await setup({ date: '2026-06-16', label: 'Last modified' });
+  it('uses the design-system messages', async () => {
+    await setup({ date: '2026-06-16' }, [provideDesignSystemMessages({ lastModified: { label: 'Updated' } })]);
 
-    expect(screen.getByRole('paragraph')).toHaveTextContent('Last modified June 16, 2026');
+    expect(screen.getByRole('paragraph')).toHaveTextContent('Updated June 16, 2026');
+  });
+
+  it('prefers the last modified messages over the design-system messages', async () => {
+    await setup({ date: '2026-06-16' }, [
+      provideDesignSystemMessages({ lastModified: { label: 'Updated' } }),
+      provideLastModifiedMessages({ label: 'Changed' }),
+    ]);
+
+    expect(screen.getByRole('paragraph')).toHaveTextContent('Changed June 16, 2026');
+  });
+
+  it('prefers the messages input over provided messages', async () => {
+    await setup({ date: '2026-06-16', messages: { label: 'Modified' } }, [
+      provideLastModifiedMessages({ label: 'Changed' }),
+    ]);
+
+    expect(screen.getByRole('paragraph')).toHaveTextContent('Modified June 16, 2026');
   });
 
   it.each([undefined, null, '', '  ', 'not a date', Number.NaN, new Date(Number.NaN)])(

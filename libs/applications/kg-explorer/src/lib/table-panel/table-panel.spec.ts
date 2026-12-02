@@ -1,3 +1,4 @@
+import type { KgExplorerResultsCounterParams } from '../table-view/config';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { provideSearch } from '@atlasng/cdk/search';
@@ -53,7 +54,7 @@ describe('KgExplorerTablePanel', () => {
       inputs: {
         rows: ROWS,
         columns: COLUMNS,
-        config: { searchSuggestionField: 'title', resultsCounterPrefix: 'Viewing' },
+        config: { searchSuggestionField: 'title' },
         ...inputs,
       },
       on: { clearClick },
@@ -72,7 +73,7 @@ describe('KgExplorerTablePanel', () => {
 
   it('filters rows by the search term and updates the counter', async () => {
     const { user } = await setup({
-      config: { searchSuggestionField: 'title', disableSearchSuggestions: true, resultsCounterPrefix: 'Viewing' },
+      config: { searchSuggestionField: 'title', disableSearchSuggestions: true },
     });
 
     await user.type(screen.getByRole('combobox', { name: 'Search' }), 'kidney');
@@ -85,7 +86,7 @@ describe('KgExplorerTablePanel', () => {
   });
 
   it('searches only the given fields', async () => {
-    const { user } = await setup({ config: { searchFields: ['title'], resultsCounterPrefix: 'Viewing' } });
+    const { user } = await setup({ config: { searchFields: ['title'] } });
 
     await user.type(screen.getByRole('combobox', { name: 'Search' }), 'kidney');
 
@@ -218,5 +219,22 @@ describe('KgExplorerTablePanel table end slot', () => {
     });
 
     expect(screen.getByRole('table', { name: 'Datasets' })).toBeInTheDocument();
+  });
+
+  it('uses the messages input for the table label and forwards it to the toolbar', async () => {
+    await render(KgExplorerTablePanel<TestRow>, {
+      inputs: {
+        rows: ROWS,
+        columns: COLUMNS,
+        config: {},
+        messages: {
+          tableLabel: 'Datasets',
+          resultsCounter: ({ value }: KgExplorerResultsCounterParams) => `${value} shown`,
+        },
+      },
+    });
+
+    expect(screen.getByRole('table', { name: 'Datasets' })).toBeInTheDocument();
+    expect(screen.getByText('3 shown', { ignore: '.cdk-visually-hidden' })).toBeInTheDocument();
   });
 });

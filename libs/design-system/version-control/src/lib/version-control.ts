@@ -6,7 +6,9 @@ import { MatActionList, MatListModule } from '@angular/material/list';
 import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config';
 
 /**
  * A version and the file formats available for it.
@@ -42,6 +44,9 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
  *
  * The component does not download files itself. Choosing a format emits {@link VersionControl.download},
  * and the consumer performs the download.
+ *
+ * Localize the version selector and download labels with `provideVersionControlMessages`,
+ * `provideDesignSystemMessages`, or the `messages` input.
  */
 @Component({
   selector: 'ang-version-control',
@@ -68,20 +73,22 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Heading displayed beside the version selector. */
   readonly tagline = input.required<string>();
 
-  /** Label of the version selector. */
-  readonly versionLabel = input('Version');
-
-  /** Heading displayed above the download options. */
-  readonly downloadTagline = input('Download options');
-
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
   /** Selected version. Defaults to the first version. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
+  /** Text of this version control. Takes precedence over provided messages. */
+  readonly messages = input<Partial<VersionControlMessages>>({});
+
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();
+
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
+    overrides: this.messages,
+  });
 
   /** Id of the tagline, labelling the version selector group. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');

@@ -1,0 +1,43 @@
+import type { Provider } from '@angular/core';
+import { createMessageToken, type LocalizedText, type MessageSource } from '@atlasng/core';
+import { LABS_MESSAGES } from '@atlasng/labs/i18n';
+
+/** User-facing text of the navigation menu. */
+export interface NavigationMenuMessages {
+  /** Accessible name of the social media link group. Defaults to "Social media links". */
+  socialsLabel: LocalizedText;
+  /** Label of the email button shown when an `email` is set. Defaults to "Email". */
+  emailLabel: LocalizedText;
+}
+
+declare module '@atlasng/labs/i18n' {
+  /** Adds the navigation menu's messages to the labs bundle. */
+  interface LabsMessages {
+    /** Messages of `ang-navigation-menu`. */
+    navigationMenu: NavigationMenuMessages;
+  }
+}
+
+/** Messages of every navigation menu below the injector. */
+export const NAVIGATION_MENU_MESSAGES = createMessageToken({
+  name: 'NAVIGATION_MENU_MESSAGES',
+  bundle: LABS_MESSAGES,
+  key: 'navigationMenu',
+  defaults: { socialsLabel: 'Social media links', emailLabel: 'Email' },
+});
+
+/**
+ * Provides the messages of every navigation menu below the injector. They take precedence over `provideLabsMessages`,
+ * and nested providers are merged over their parent's.
+ *
+ * @example
+ * ```ts
+ * provideNavigationMenuMessages({ socialsLabel: 'Réseaux sociaux', emailLabel: 'E-mail' });
+ * ```
+ *
+ * @param messages Messages, a signal of them, or a factory run in an injection context that returns either.
+ * @returns Provider for the messages.
+ */
+export function provideNavigationMenuMessages(messages: MessageSource<Partial<NavigationMenuMessages>>): Provider {
+  return NAVIGATION_MENU_MESSAGES.provide(messages);
+}

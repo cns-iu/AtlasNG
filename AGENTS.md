@@ -72,6 +72,10 @@
 - Third-party framework classes such as Angular Material icon classes are exempt.
 - When renaming a class, update its templates, styles, TypeScript references, stories, and tests together.
 
+## Localized Messages
+
+- Name the property that holds the `injectMessages` result `resolvedMessages`, for example `protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.
+
 ## Documentation Map (Link, Don’t Duplicate)
 
 - Repo overview and standard commands: [README.md](README.md)

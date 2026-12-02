@@ -1,6 +1,9 @@
+import { signal, type Provider } from '@angular/core';
 import { provideSearch, SearchEngine, SearchIndex, withCustomEngine } from '@atlasng/cdk/search';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
+import { provideSearchFieldMessages } from './config';
 import { SearchField } from './search-field';
 
 interface Organ {
@@ -216,5 +219,57 @@ describe('SearchField', () => {
     );
 
     expect(getInput('Organs')).toHaveAccessibleDescription('Search by organ name');
+  });
+
+  describe('messages', () => {
+    function setupWithMessages(inputs: Record<string, unknown>, providers: Provider[]) {
+      return render(SearchField, { inputs: { value: 'Heart', ...inputs }, providers });
+    }
+
+    it('uses the design-system messages', async () => {
+      await setupWithMessages({}, [
+        provideDesignSystemMessages({ searchField: { label: 'Suchen', clearLabel: 'Löschen' } }),
+      ]);
+
+      expect(getInput('Suchen')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Löschen' })).toBeInTheDocument();
+    });
+
+    it('prefers the search field messages over the design-system messages', async () => {
+      await setupWithMessages({}, [
+        provideDesignSystemMessages({ searchField: { label: 'Suchen', clearLabel: 'Löschen' } }),
+        provideSearchFieldMessages({ label: 'Rechercher' }),
+      ]);
+
+      expect(getInput('Rechercher')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Löschen' })).toBeInTheDocument();
+    });
+
+    it('prefers the messages input over provided messages', async () => {
+      await setupWithMessages({ messages: { clearLabel: 'Effacer' } }, [
+        provideSearchFieldMessages({ label: 'Rechercher', clearLabel: 'Löschen' }),
+      ]);
+
+      expect(getInput('Rechercher')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Effacer' })).toBeInTheDocument();
+    });
+
+    it('prefers the label input over all messages', async () => {
+      await setupWithMessages({ label: 'Find organs', messages: { label: 'Organe suchen' } }, [
+        provideSearchFieldMessages({ label: 'Rechercher' }),
+      ]);
+
+      expect(getInput('Find organs')).toBeInTheDocument();
+    });
+
+    it('updates the text when provided signals change', async () => {
+      const messages = signal({ searchField: { clearLabel: 'Löschen' } });
+      const { fixture } = await setupWithMessages({}, [provideDesignSystemMessages(messages)]);
+
+      messages.set({ searchField: { clearLabel: 'Effacer' } });
+      fixture.detectChanges();
+
+      expect(screen.getByRole('button', { name: 'Effacer' })).toBeInTheDocument();
+    });
   });
 });

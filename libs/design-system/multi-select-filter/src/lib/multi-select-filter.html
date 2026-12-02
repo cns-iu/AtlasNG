@@ -1,3 +1,5 @@
+@let text = resolvedMessages();
+
 <div class="ang-multi-select-filter--header" cdkOverlayOrigin #panelOrigin="cdkOverlayOrigin">
   @let tooltip = infoPanel();
   @if (tooltip) {
@@ -7,8 +9,8 @@
       matIconButton
       angEventScope="info"
       angTrackClick
-      [attr.aria-label]="resolvedInfoButtonLabel()"
-      [matTooltip]="infoTooltip()"
+      [attr.aria-label]="text.infoButtonLabel"
+      [matTooltip]="text.infoTooltip"
       [matTooltipDisabled]="infoTrigger.isOpen()"
       [angRichTooltipTriggerFor]="tooltip"
       #infoTrigger="angRichTooltipTrigger"
@@ -31,7 +33,12 @@
     {{ label() }}
   </button>
 
-  <span class="ang-multi-select-filter--counter" tabindex="0" matTooltipPosition="after" [matTooltip]="countTooltip()">
+  <span
+    class="ang-multi-select-filter--counter"
+    tabindex="0"
+    matTooltipPosition="after"
+    [matTooltip]="text.countTooltip"
+  >
     {{ displayedCount() | number }}
   </span>
 </div>
@@ -39,8 +46,8 @@
 @if (selected().length > 0) {
   <ang-multi-select-filter-chip-list
     [options]="selected()"
-    [label]="selectedFiltersLabel()"
-    [removeLabel]="removeFilterLabel()"
+    [label]="text.selectedFiltersLabel"
+    [removeLabel]="removeFilterLabelFn()"
     (removed)="removeFilter($event)"
   />
 }
@@ -69,11 +76,11 @@
     cdkTrapFocusAutoCapture
     [class.ang-multi-select-filter--full-screen]="!wide()"
     [id]="panelId"
-    [attr.aria-label]="wide() ? label() : resolvedDialogTitle()"
+    [attr.aria-label]="wide() ? label() : text.dialogTitle"
     [attr.aria-modal]="!wide() || null"
   >
     @if (!wide()) {
-      <h2 class="ang-multi-select-filter--dialog-title">{{ resolvedDialogTitle() }}</h2>
+      <h2 class="ang-multi-select-filter--dialog-title">{{ text.dialogTitle }}</h2>
     }
 
     <ang-search-list
@@ -101,15 +108,15 @@
                 class="ang-multi-select-filter--dialog-chips"
                 singleRow
                 [options]="selectedNewestFirst()"
-                [label]="selectedFiltersLabel()"
-                [removeLabel]="removeFilterLabel()"
+                [label]="text.selectedFiltersLabel"
+                [removeLabel]="removeFilterLabelFn()"
                 (removed)="removeFilter($event)"
               />
             </ang-scroll-area>
           </div>
         }
         <div class="ang-multi-select-filter--dialog-actions">
-          <button type="button" matButton="filled" angTrackClick (click)="close()">{{ doneLabel() }}</button>
+          <button type="button" matButton="filled" angTrackClick (click)="close()">{{ text.doneLabel }}</button>
         </div>
       </div>
     }
