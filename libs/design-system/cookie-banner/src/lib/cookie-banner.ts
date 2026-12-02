@@ -21,7 +21,8 @@ import {
 import { MatButton } from '@angular/material/button';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
-import { RESIZE_OBSERVER } from '@atlasng/core';
+import { injectMessages, RESIZE_OBSERVER } from '@atlasng/core';
+import { COOKIE_BANNER_MESSAGES, type CookieBannerMessages } from './config';
 
 /** Prefix used when generating a custom title id if one is not provided by the consumer. */
 const DEFAULT_TITLE_ID_PREFIX = 'ang-cookie-banner-title';
@@ -139,7 +140,8 @@ export class CookieBannerContainer {
  * Cookie consent banner.
  *
  * Supports projected title/description/action content, emits user intent events,
- * and can auto-close when users activate action buttons.
+ * and can auto-close when users activate action buttons. Localize the default content with
+ * `provideCookieBannerMessages`, `provideDesignSystemMessages`, or the `messages` input.
  *
  * With server-side rendering, stored consent (for example in `AnalyticsPermissionsManager`, which
  * reads `localStorage`) is only known in the browser, so a banner opened by default appears in the
@@ -185,6 +187,9 @@ export class CookieBanner {
    */
   readonly closeOnClick = input(true, { transform: booleanAttribute });
 
+  /** Text of this banner's default content. Takes precedence over provided messages. */
+  readonly messages = input<Partial<CookieBannerMessages>>({});
+
   /** Emits when the user accepts all cookies. */
   readonly allowAll = output<void>();
 
@@ -193,6 +198,9 @@ export class CookieBanner {
 
   /** Emits when the user chooses to customize cookie settings. */
   readonly customize = output<void>();
+
+  /** Resolved text of the default content. */
+  protected readonly resolvedMessages = injectMessages(COOKIE_BANNER_MESSAGES, { overrides: this.messages });
 
   /**
    * Id used by aria-labelledby. Falls back to a generated id if no title directive is projected.

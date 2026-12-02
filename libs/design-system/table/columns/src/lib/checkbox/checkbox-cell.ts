@@ -1,8 +1,10 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, computed, ViewEncapsulation } from '@angular/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { EventScope, TrackChange } from '@atlasng/analytics';
+import { injectLocalizationContext } from '@atlasng/core';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
 import { RequireOneOrNone, Simplify } from 'type-fest';
+import { CHECKBOX_COLUMN_MESSAGES } from './config';
 
 /**
  * Optional, mutually exclusive strategies for naming each row checkbox.
@@ -10,9 +12,9 @@ import { RequireOneOrNone, Simplify } from 'type-fest';
 export type CheckboxCellConfig<TRow extends Row = Row> = Simplify<
   RequireOneOrNone<
     {
-      /** Function that derives a row label, announced as "Select <label>". */
+      /** Function that derives a row label, announced with the `selectLabel` message ("Select <label>"). */
       labelFn: (row: TRow) => string;
-      /** Row property whose string value is announced as "Select <value>". */
+      /** Row property whose string value is announced with the `selectLabel` message ("Select <value>"). */
       labelProp: keyof TRow;
     },
     'labelFn' | 'labelProp'
@@ -26,7 +28,8 @@ export type CheckboxCellConfig<TRow extends Row = Row> = Simplify<
  * `checkboxable` flag because that flag renders a second native checkbox.
  *
  * Each checkbox is named from the optional {@link CheckboxCellConfig}, or by its
- * one-based row number ("Select row 3") so screen-reader users can tell rows apart.
+ * one-based row number ("Select row 3") so screen-reader users can tell rows apart. Localize the names with
+ * `provideCheckboxColumnMessages` or `provideDesignSystemMessages`.
  */
 @Component({
   selector: 'ang-table-checkbox-cell-definition',
@@ -44,7 +47,7 @@ export type CheckboxCellConfig<TRow extends Row = Row> = Simplify<
         <mat-checkbox
           angEventScope="select"
           angTrackChange
-          [aria-label]="getLabel(row, rowIndex)"
+          [aria-label]="getLabel()(row, rowIndex)"
           [checked]="isSelected ?? false"
           [disabled]="disabled ?? false"
           (click)="onCheckboxChangeFn($event)"
@@ -59,24 +62,32 @@ export class CheckboxCellDefinition<TRow extends Row = Row> extends CellDefiniti
   TRow,
   CheckboxCellConfig<TRow> | undefined
 > {
-  /** Label accessor selected from the mutually exclusive configuration strategy. */
-  protected readonly getLabel = this.#createLabelAccessor();
+  /** Messages of the checkbox column. */
+  readonly #messages = CHECKBOX_COLUMN_MESSAGES.inject();
+
+  /** Localization context passed to the messages. */
+  readonly #context = injectLocalizationContext();
+
+  /** Label accessor selected from the mutually exclusive configuration strategy and the current messages. */
+  protected readonly getLabel = computed(() => this.#createLabelAccessor());
 
   /**
-   * Creates the configured label accessor once for this definition instance.
+   * Creates the label accessor for the configuration and the current messages.
    *
    * @returns Function that derives a checkbox label from a row and its zero-based index,
-   * falling back to the one-based row number or "Select row".
+   * falling back to the one-based row number.
    */
   #createLabelAccessor(): (row: TRow, rowIndex: number | undefined) => string {
+    const { selectLabel, selectRowLabel } = this.#messages();
+    const context = this.#context;
     const { labelFn, labelProp } = this.config ?? {};
     if (labelFn !== undefined) {
-      return (row: TRow) => `Select ${labelFn(row)}`;
+      return (row: TRow) => selectLabel({ label: labelFn(row) }, context);
     } else if (labelProp !== undefined) {
-      return (row: TRow) => `Select ${String(row[labelProp] ?? '')}`;
+      return (row: TRow) => selectLabel({ label: String(row[labelProp] ?? '') }, context);
     }
 
     return (_row: TRow, rowIndex: number | undefined) =>
-      typeof rowIndex === 'number' ? `Select row ${rowIndex + 1}` : 'Select row';
+      selectRowLabel({ rowNumber: typeof rowIndex === 'number' ? rowIndex + 1 : undefined }, context);
   }
 }

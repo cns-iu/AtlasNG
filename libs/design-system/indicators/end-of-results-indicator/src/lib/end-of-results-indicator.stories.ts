@@ -27,8 +27,10 @@ export const Default: Story = {
 export const WithCustomLabels: Story = {
   args: {
     count: 25,
-    prefix: 'Total Found:',
-    description: 'No more items to display',
+    messages: {
+      resultsCount: ({ count }, { number }) => `Total Found: ${number(count)}`,
+      description: 'No more items to display',
+    },
   },
 };
 

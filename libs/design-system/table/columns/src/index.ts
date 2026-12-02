@@ -1,5 +1,11 @@
 export { CheckboxCellDefinition, type CheckboxCellConfig } from './lib/checkbox/checkbox-cell';
 export { CheckboxHeaderCellDefinition } from './lib/checkbox/checkbox-header-cell';
+export {
+  provideCheckboxColumnMessages,
+  type CheckboxColumnLabelParams,
+  type CheckboxColumnMessages,
+  type CheckboxColumnRowParams,
+} from './lib/checkbox/config';
 export { ChipCellDefinition } from './lib/chip/chip-cell';
 export { CodeCellDefinition } from './lib/code/code-cell';
 export { LinkCellDefinition, type LinkCellConfig } from './lib/link/link-cell';

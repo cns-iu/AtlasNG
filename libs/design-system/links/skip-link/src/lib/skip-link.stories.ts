@@ -13,9 +13,6 @@ const meta: Meta<SkipLink> = {
     },
   },
   decorators: [moduleMetadata({ imports: [SkipLinkTarget] })],
-  args: {
-    label: 'Skip to main content',
-  },
   argTypes: {
     anchorId: {
       control: 'text',

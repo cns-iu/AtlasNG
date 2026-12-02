@@ -27,7 +27,6 @@ import { YouTubePlayer } from './youtube-player';
       [suggestedQuality]="suggestedQuality()"
       [playerVars]="playerVars()"
       [disablePlaceholder]="disablePlaceholder()"
-      [placeholderButtonLabel]="placeholderButtonLabel()"
       [placeholderImageQuality]="placeholderImageQuality()"
     />
   `,
@@ -41,7 +40,6 @@ class YouTubePlayerPermissionStoryComponent {
   readonly suggestedQuality = input<YT.SuggestedVideoQuality>();
   readonly playerVars = input<YT.PlayerVars>();
   readonly disablePlaceholder = input(false);
-  readonly placeholderButtonLabel = input('Play video');
   readonly placeholderImageQuality = input<PlaceholderImageQuality>('standard');
 
   readonly #permissionsManager = inject(AnalyticsPermissionsManager);
@@ -69,7 +67,6 @@ const meta: Meta<YouTubePlayer> = {
     suggestedQuality: 'default',
     playerVars: {},
     disablePlaceholder: false,
-    placeholderButtonLabel: 'Play video',
     placeholderImageQuality: 'standard',
   },
   argTypes: {
@@ -112,11 +109,6 @@ const meta: Meta<YouTubePlayer> = {
     disablePlaceholder: {
       control: 'boolean',
       description: "Whether Angular's built-in placeholder is disabled after the player is enabled.",
-      table: { category: 'Inputs' },
-    },
-    placeholderButtonLabel: {
-      control: 'text',
-      description: 'Accessible label for the play control shown in either placeholder.',
       table: { category: 'Inputs' },
     },
     placeholderImageQuality: {

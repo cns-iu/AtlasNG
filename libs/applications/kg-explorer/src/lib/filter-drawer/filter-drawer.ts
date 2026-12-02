@@ -4,6 +4,7 @@ import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-
 import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { injectMessages } from '@atlasng/core';
 import { type BreadcrumbItem, Breadcrumbs } from '@atlasng/design-system/buttons/breadcrumbs';
 import { MultiSelectFilter } from '@atlasng/design-system/multi-select-filter';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
@@ -15,7 +16,7 @@ import type {
   KgExplorerViewSetting,
   KgExplorerViewSettingValues,
 } from '../models';
-import type { KgExplorerFilterDrawerConfig } from '../table-view/config';
+import { KG_EXPLORER_TABLE_VIEW_MESSAGES, type KgExplorerTableViewMessages } from '../table-view/config';
 
 /** Selection of filters without an entry in the selections, shared so their chips are not re-rendered. */
 const NO_SELECTION: SearchListOption[] = [];
@@ -43,6 +44,8 @@ export interface KgExplorerFilterSelectionChange<TRow extends Row = Row> {
  * and a "Filters" section with a multi-select filter for each of
  * {@link filters}. The view customizations are only reported through the
  * models and outputs; the consumer applies them.
+ *
+ * Its text comes from the table view messages.
  */
 @Component({
   selector: 'ang-kg-explorer-filter-drawer',
@@ -93,8 +96,8 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   /** Selected options of each filter, keyed by filter id. */
   readonly filterSelections = input<KgExplorerFilterSelections>({});
 
-  /** Resolved filter drawer options, used for the drawer's labels. */
-  readonly config = input<KgExplorerFilterDrawerConfig>({});
+  /** Text of the table view this drawer belongs to. Takes precedence over provided messages. */
+  readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
 
   /** Emits when the user changes the selected options of a filter. */
   readonly selectionChange = output<KgExplorerFilterSelectionChange<TRow>>();
@@ -104,6 +107,12 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
 
   /** Emits when the user clicks the reset button of the view customizations, shown after the user changes them. */
   readonly resetClick = output<void>();
+
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
+    overrides: this.messages,
+    exclude: ['resultsCounter'],
+  });
 
   /** Distance from the end of a filter row to its search list panel, which opens past the drawer. */
   protected readonly filterPanelOffsetX = FILTER_PANEL_OFFSET_X;
