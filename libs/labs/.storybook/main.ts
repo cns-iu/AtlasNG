@@ -1,7 +1,5 @@
 import { createStorybookMainConfig } from '../../internal/storybook/src/index.ts';
 
-const config = createStorybookMainConfig({
-  staticDirs: [{ from: './assets', to: 'assets' }],
-});
+const config = createStorybookMainConfig();
 
 export default config;

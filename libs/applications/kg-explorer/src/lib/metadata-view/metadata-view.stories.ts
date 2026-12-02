@@ -12,7 +12,7 @@ import {
 } from '@atlasng/design-system/version-control';
 import { provideAngIcons } from '@atlasng/design-system/icons';
 import { SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
-import { HeaderShell, HeaderShellNavigationItem, NavigationContainer } from '@atlasng/labs/header-shell';
+import { HeaderShell, HeaderShellNavigationItem, NavigationContainer } from '@atlasng/design-system/header-shell';
 import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { expect } from 'storybook/test';
 import { KgExplorerMetadataView, KgExplorerMetadataSection } from './metadata-view';
@@ -121,7 +121,7 @@ const meta: Meta<KgExplorerMetadataView> = {
   parameters: {
     design: {
       type: 'figma',
-      url: 'https://www.figma.com/design/bSpc6bQC5nGwDaWJfx7Cen/CNS-Projects-2026?node-id=3037-219946',
+      url: 'https://www.figma.com/design/BCEJn9KCIbBJ5MzqnojKQp/AtlasNG-Components?node-id=11229-18010',
     },
     layout: 'fullscreen',
   },
@@ -202,9 +202,6 @@ export const WithHeader: Story = {
         </main>
       </ang-navigation-container>
     `,
-    styles: [
-      `ang-header-shell {img{height: 100%;}}`,
-      `ang-kg-explorer-metadata-view {--ang-kg-explorer-metadata-view-version-control-offset: 3.5rem;}`,
-    ],
+    styles: [`ang-header-shell {img{height: 100%;}}`],
   }),
 };
