@@ -32,12 +32,7 @@
       ],
       "options": {
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "libs/labs/src/sass",
-            "libs/design-system/src/sass",
-            "libs/internal/storybook/src/themes",
-            "tools/sass-packages"
-          ]
+          "includePaths": ["libs/design-system/src/sass", "libs/internal/storybook/src/themes", "tools/sass-packages"]
         }
       }
     },
@@ -53,12 +48,7 @@
       "options": {
         "port": 4404,
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "libs/labs/src/sass",
-            "libs/design-system/src/sass",
-            "libs/internal/storybook/src/themes",
-            "tools/sass-packages"
-          ]
+          "includePaths": ["libs/design-system/src/sass", "libs/internal/storybook/src/themes", "tools/sass-packages"]
         }
       }
     },

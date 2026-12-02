@@ -1,6 +1,6 @@
 import type { Provider } from '@angular/core';
 import { createMessageToken, type LocalizedText, type MessageSource } from '@atlasng/core';
-import { LABS_MESSAGES } from '@atlasng/labs/i18n';
+import { DESIGN_SYSTEM_MESSAGES } from '@atlasng/design-system/i18n';
 
 /** User-facing text of the header shell. */
 export interface HeaderShellMessages {
@@ -24,9 +24,9 @@ export interface HeaderShellMessages {
   navigationLabel: LocalizedText;
 }
 
-declare module '@atlasng/labs/i18n' {
-  /** Adds the header shell's messages to the labs bundle. */
-  interface LabsMessages {
+declare module '@atlasng/design-system/i18n' {
+  /** Adds the header shell's messages to the design-system bundle. */
+  interface DesignSystemMessages {
     /** Messages of `ang-header-shell`. */
     headerShell: HeaderShellMessages;
   }
@@ -35,7 +35,7 @@ declare module '@atlasng/labs/i18n' {
 /** Messages of every header shell below the injector. */
 export const HEADER_SHELL_MESSAGES = createMessageToken({
   name: 'HEADER_SHELL_MESSAGES',
-  bundle: LABS_MESSAGES,
+  bundle: DESIGN_SYSTEM_MESSAGES,
   key: 'headerShell',
   defaults: {
     logoLabel: 'Go to homepage',
@@ -51,7 +51,7 @@ export const HEADER_SHELL_MESSAGES = createMessageToken({
 });
 
 /**
- * Provides the messages of every header shell below the injector. They take precedence over `provideLabsMessages`,
+ * Provides the messages of every header shell below the injector. They take precedence over `provideDesignSystemMessages`,
  * and nested providers are merged over their parent's.
  *
  * @example

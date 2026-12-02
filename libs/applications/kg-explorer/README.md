@@ -105,7 +105,7 @@ filters: KgExplorerFilter<Dataset>[] = [
 
 ### Filter toggle
 
-The filter drawer has no built-in trigger. Add a button that toggles `[(filtersOpen)]`, for example in the action slot of `ang-header-shell` from `@atlasng/labs/header-shell`:
+The filter drawer has no built-in trigger. Add a button that toggles `[(filtersOpen)]`, for example in the action slot of `ang-header-shell` from `@atlasng/design-system/header-shell`:
 
 ```html
 <ang-header-shell logoSrc="assets/logo.svg">
@@ -124,6 +124,8 @@ The filter drawer has no built-in trigger. Add a button that toggles `[(filtersO
 
 <ang-kg-explorer-table-view #explorer [items]="items" [columns]="columns" [filters]="filters" />
 ```
+
+Below the dock breakpoint, the filter drawer is registered with `DrawerCoordinator` from `@atlasng/cdk`: opening it closes the `ang-navigation-container` drawers, and opening either navigation drawer closes it.
 
 ### Inputs and outputs
 
@@ -230,7 +232,7 @@ The search bar, counter, and table share one scroll area, and the table grows to
 
 ## Metadata view
 
-`ang-kg-explorer-metadata-view` is a page layout template that displays the metadata of a single data entry, such as a knowledge graph digital object. It accepts plain data, so it works with any data source, and renders only the page body. Compose it with a header (for example `ang-header-shell` from `@atlasng/labs/header-shell`) and `ang-footer` from `@atlasng/design-system/footer`.
+`ang-kg-explorer-metadata-view` is a page layout template that displays the metadata of a single data entry, such as a knowledge graph digital object. It accepts plain data, so it works with any data source, and renders only the page body. Compose it with a header (for example `ang-header-shell` from `@atlasng/design-system/header-shell`) and `ang-footer` from `@atlasng/design-system/footer`.
 
 ```html
 <ang-kg-explorer-metadata-view

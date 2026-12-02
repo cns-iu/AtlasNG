@@ -2,6 +2,7 @@
 @use 'internal/token-utils';
 @use 'tokens/search-list' as *;
 @use 'tokens/scroll-area' as scroll;
+@use 'tokens/search-highlight';
 
 $label-line-height: token-utils.slot(label-line-height, $config);
 $description-line-height: token-utils.slot(description-line-height, $config);
@@ -75,11 +76,13 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
       text-overflow: ellipsis;
     }
 
-    .ang-search-highlight--match {
-      border-radius: token-utils.slot(highlight-radius, $config);
-      background: token-utils.slot(highlight-background, $config);
-      color: token-utils.slot(highlight-color, $config);
-    }
+    @include search-highlight.overrides(
+      (
+        background: token-utils.slot(highlight-background, $config),
+        color: token-utils.slot(highlight-color, $config),
+        radius: token-utils.slot(highlight-radius, $config),
+      )
+    );
 
     // Replaces Material's 24px gap between the checkbox and the label.
     .mdc-list-item--with-leading-checkbox .mdc-list-item__start {

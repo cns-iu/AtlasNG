@@ -1,6 +1,6 @@
 import { provideRouter, Router } from '@angular/router';
 import { provideLinkHandler, withRouterHandler } from '@atlasng/common';
-import { provideLabsMessages } from '@atlasng/labs/i18n';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideNavigationContainerMessages } from './config';
@@ -139,11 +139,11 @@ describe('NavigationContainer', () => {
     expect(screen.getByRole('navigation', { name: 'Apps' })).toHaveAttribute('id', rightMenuId);
   });
 
-  it('uses the labs messages', async () => {
+  it('uses the design-system messages', async () => {
     await render(NavigationContainer, {
       inputs: { leftMenuOpen: true, rightMenuOpen: true },
       providers: [
-        provideLabsMessages({ navigationContainer: { leftMenuLabel: 'Abschnitte', rightMenuLabel: 'Apps' } }),
+        provideDesignSystemMessages({ navigationContainer: { leftMenuLabel: 'Abschnitte', rightMenuLabel: 'Apps' } }),
       ],
     });
 

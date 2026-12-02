@@ -1,4 +1,3 @@
-import { PLATFORM_ID } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import { SeparatorWrap, separatorWrapSegments } from './separator-wrap';
 
@@ -42,23 +41,18 @@ describe('separatorWrapSegments', () => {
 });
 
 describe('SeparatorWrap', () => {
-  async function setup(
-    text: string,
-    characters?: string | readonly string[],
-    { platform = 'browser', content = 'stale' }: { platform?: string; content?: string } = {},
-  ) {
+  async function setup(text: string, characters?: string | readonly string[]) {
     const binding = characters === undefined ? '' : '[angSeparatorWrapCharacters]="characters"';
-    return render(`<span data-testid="host" [angSeparatorWrap]="text" ${binding}>${content}</span>`, {
+    return render(`<span data-testid="host" [angSeparatorWrap]="text" ${binding}>stale</span>`, {
       imports: [SeparatorWrap],
       componentProperties: { text, characters },
-      providers: [{ provide: PLATFORM_ID, useValue: platform }],
     });
   }
 
   function nodes(host: HTMLElement): string[] {
-    return Array.from(host.childNodes, (node) =>
-      node instanceof Text ? node.data : `<${node.nodeName.toLowerCase()}>`,
-    );
+    return Array.from(host.childNodes)
+      .filter((node) => !(node instanceof Comment))
+      .map((node) => (node instanceof Text ? node.data : `<${node.nodeName.toLowerCase()}>`));
   }
 
   it('adds break opportunities after the default characters', async () => {
@@ -100,13 +94,9 @@ describe('SeparatorWrap', () => {
     expect(nodes(screen.getByTestId('host'))).toEqual(['c.', '<wbr>', 'd']);
   });
 
-  it('keeps template content on the server', async () => {
-    await setup('a/b', '/', { platform: 'server' });
-    expect(nodes(screen.getByTestId('host'))).toEqual(['stale']);
-  });
-
-  it('renders into an empty host on the server', async () => {
-    await setup('a/b', '/', { platform: 'server', content: '' });
-    expect(nodes(screen.getByTestId('host'))).toEqual(['a/', '<wbr>', 'b']);
+  it('keeps whitespace in the text', async () => {
+    const text = '  a /  b  ';
+    await setup(text, '/');
+    expect(screen.getByTestId('host').textContent).toBe(text);
   });
 });

@@ -1,5 +1,6 @@
-import { Component, effect, inject, input, model, untracked } from '@angular/core';
+import { Component, effect, inject, input, model, untracked, ViewEncapsulation } from '@angular/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { DrawerCoordinator } from '@atlasng/cdk';
 import { IdGenerator, LinkHandler } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
@@ -15,7 +16,7 @@ import { NAVIGATION_CONTAINER_MESSAGES, type NavigationContainerMessages } from 
  * Sets `--ang-header-shell-height` to the height of the header shell above it, so page content can
  * keep sticky elements clear of the header.
  *
- * Localize the drawer labels with `provideNavigationContainerMessages`, `provideLabsMessages`, or the `messages` input.
+ * Localize the drawer labels with `provideNavigationContainerMessages`, `provideDesignSystemMessages`, or the `messages` input.
  * The menus read the `ang-navigation-menu` messages.
  */
 @Component({
@@ -23,6 +24,7 @@ import { NAVIGATION_CONTAINER_MESSAGES, type NavigationContainerMessages } from 
   imports: [MatSidenavModule, NavigationMenu],
   templateUrl: './navigation-container.html',
   styleUrl: './navigation-container.scss',
+  encapsulation: ViewEncapsulation.None,
 })
 export class NavigationContainer {
   /** Navigation items for the left menu. */
@@ -55,8 +57,17 @@ export class NavigationContainer {
   /**
    * Closes both drawers whenever the page path changes, including browser back and forward.
    * Query parameter, matrix parameter, and fragment changes keep the drawers open.
+   * Also registers the menus with the {@link DrawerCoordinator}.
    */
   constructor() {
+    inject(DrawerCoordinator).register(
+      () => this.leftMenuOpen() || this.rightMenuOpen(),
+      () => {
+        this.leftMenuOpen.set(false);
+        this.rightMenuOpen.set(false);
+      },
+    );
+
     const pageUrl = inject(LinkHandler).currentUrl({ matrixParams: false, queryParams: false, fragment: false });
     // Read the URL now so the effect only reacts to later changes, even when its first run happens after one,
     // and an initially open drawer bound by the parent stays open.

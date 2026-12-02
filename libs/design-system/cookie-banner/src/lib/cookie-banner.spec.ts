@@ -1,15 +1,7 @@
 import { Component, signal, Type, viewChild } from '@angular/core';
 import { RESIZE_OBSERVER } from '@atlasng/core';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
-import {
-  createEvent,
-  fireEvent,
-  render,
-  RenderComponentOptions,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/angular';
+import { render, RenderComponentOptions, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideCookieBannerMessages } from './config';
 import {
@@ -231,21 +223,16 @@ describe('CookieBanner', () => {
     expect(bannerElement).toHaveClass('ang-cookie-banner--opened');
   });
 
-  it('hides the banner only when the close animation ends', async () => {
-    await setup();
+  it('hides the banner as soon as it closes', async () => {
+    const { user } = await setup();
     const bannerElement = screen
       .getByRole('region', { name: 'Manage your privacy preferences' })
       .closest('.ang-cookie-banner') as HTMLElement;
 
-    const unrelatedAnimationEnd = createEvent.animationEnd(bannerElement);
-    Object.defineProperty(unrelatedAnimationEnd, 'animationName', { value: 'unrelated-animation' });
-    fireEvent(bannerElement, unrelatedAnimationEnd);
-    expect(bannerElement).not.toHaveStyle({ display: 'none' });
+    await user.click(screen.getByRole('button', { name: 'Allow all' }));
 
-    const closeAnimationEnd = createEvent.animationEnd(bannerElement);
-    Object.defineProperty(closeAnimationEnd, 'animationName', { value: 'ang-cookie-banner-closed' });
-    fireEvent(bannerElement, closeAnimationEnd);
-    expect(bannerElement).toHaveStyle({ display: 'none' });
+    await waitFor(() => expect(bannerElement).not.toBeVisible());
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   it('can be anchored to a container component', async () => {
