@@ -6,9 +6,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, type AnyLinkCommand } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { HeaderShellNavigationItem } from '../header-shell';
+import { NAVIGATION_MENU_MESSAGES, type NavigationMenuMessages } from './config';
 
 /** Supported social media IDs */
 const SOCIAL_MEDIA_IDS = ['linkedin', 'youtube', 'github', 'bluesky', 'instagram', 'facebook', 'x'];
@@ -34,6 +36,9 @@ function hasFragment(link: AnyLinkCommand): boolean {
 
 /**
  * Menu used for navigation interactions across breakpoints, apps, and brands.
+ *
+ * Localize the social links label and the email button with `provideNavigationMenuMessages`, `provideLabsMessages`,
+ * or the `messages` input.
  */
 @Component({
   selector: 'ang-navigation-menu',
@@ -63,11 +68,16 @@ export class NavigationMenu {
   /** List of supported social media IDs. */
   readonly socials = input<(string | SocialMediaButtonDefinition)[]>(SOCIAL_MEDIA_IDS);
 
-  /** Accessible name of the social media link group. */
-  readonly socialsLabel = input('Social media links');
+  /** Text of this navigation menu. Takes precedence over provided messages. */
+  readonly messages = input<Partial<NavigationMenuMessages>>({});
 
   /** Emits the navigation item whose link was activated, including links to the current page. */
   readonly linkClick = output<HeaderShellNavigationItem>();
+
+  /** Resolved messages. */
+  protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
+    overrides: this.messages,
+  });
 
   /**
    * Picks how an item's link is matched against the current page.

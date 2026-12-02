@@ -1,5 +1,6 @@
 import { Component, signal, Type, viewChild } from '@angular/core';
 import { RESIZE_OBSERVER } from '@atlasng/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import {
   createEvent,
   fireEvent,
@@ -10,6 +11,7 @@ import {
   within,
 } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideCookieBannerMessages } from './config';
 import {
   CookieBanner,
   CookieBannerAction,
@@ -306,5 +308,50 @@ describe('CookieBanner', () => {
     emitResize(72);
 
     await waitFor(() => expect(container).toHaveStyle({ '--ang-cookie-banner-spacing': '72px' }));
+  });
+
+  describe('messages', () => {
+    it('uses the design-system messages', async () => {
+      await setup({
+        providers: [
+          provideDesignSystemMessages({
+            cookieBanner: {
+              title: 'Datenschutzeinstellungen',
+              description: 'Wir verwenden Cookies.',
+              allowAllLabel: 'Alle erlauben',
+              allowNecessaryLabel: 'Nur notwendige',
+              customizeLabel: 'Anpassen',
+            },
+          }),
+        ],
+      });
+
+      expect(screen.getByRole('region', { name: 'Datenschutzeinstellungen' })).toHaveAccessibleDescription(
+        'Wir verwenden Cookies.',
+      );
+      expect(screen.getByRole('button', { name: 'Alle erlauben' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Nur notwendige' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Anpassen' })).toBeVisible();
+    });
+
+    it('prefers the cookie banner messages over the design-system messages', async () => {
+      await setup({
+        providers: [
+          provideDesignSystemMessages({ cookieBanner: { allowAllLabel: 'Alle erlauben' } }),
+          provideCookieBannerMessages({ allowAllLabel: 'Tout accepter' }),
+        ],
+      });
+
+      expect(screen.getByRole('button', { name: 'Tout accepter' })).toBeVisible();
+    });
+
+    it('prefers the messages input over provided messages', async () => {
+      await setup({
+        inputs: { messages: { customizeLabel: 'Personnaliser' } },
+        providers: [provideCookieBannerMessages({ customizeLabel: 'Anpassen' })],
+      });
+
+      expect(screen.getByRole('button', { name: 'Personnaliser' })).toBeVisible();
+    });
   });
 });

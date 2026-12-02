@@ -30,8 +30,8 @@ export class MultiSelectFilterChipList<T extends SearchListOption> {
   /** Accessible label of the list. */
   readonly label = input.required<string>();
 
-  /** Prefix of each chip's remove button label, followed by the option label. */
-  readonly removeLabel = input.required<string>();
+  /** Builds the accessible label of each chip's remove button from its option. */
+  readonly removeLabel = input.required<(option: T) => string>();
 
   /** Whether the chips stay in a single row instead of wrapping. */
   readonly singleRow = input(false, { transform: booleanAttribute });

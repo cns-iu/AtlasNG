@@ -12,7 +12,12 @@ describe('MultiSelectFilterChipList', () => {
   async function setup(inputs: Record<string, unknown> = {}) {
     const removed = vi.fn();
     const result = await render(MultiSelectFilterChipList, {
-      inputs: { options: [liver], label: 'Active filters', removeLabel: 'Remove', ...inputs },
+      inputs: {
+        options: [liver],
+        label: 'Active filters',
+        removeLabel: (option: SearchListOption) => `Remove ${option.label}`,
+        ...inputs,
+      },
       on: { removed },
     });
     return { ...result, removed };

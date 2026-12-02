@@ -4,7 +4,7 @@
     position="start"
     role="navigation"
     [id]="leftMenuId"
-    [attr.aria-label]="leftMenuLabel()"
+    [attr.aria-label]="resolvedMessages().leftMenuLabel"
     [opened]="leftMenuOpen()"
     (openedChange)="leftMenuOpen.set($event)"
   >
@@ -22,7 +22,7 @@
     position="end"
     role="navigation"
     [id]="rightMenuId"
-    [attr.aria-label]="rightMenuLabel()"
+    [attr.aria-label]="resolvedMessages().rightMenuLabel"
     [opened]="rightMenuOpen()"
     (openedChange)="rightMenuOpen.set($event)"
   >
