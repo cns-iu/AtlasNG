@@ -138,6 +138,13 @@ describe('KgExplorerTableView', () => {
       expect(formats.map((format) => format.label)).toEqual(['Turtle', 'CSV', 'JSON-LD']);
     });
 
+    it('sorts the formats within their groups and divides the groups', async () => {
+      const [turtle, csv, jsonLd] = formats;
+
+      expect(await menuLabels({ downloadFormats: [[turtle, jsonLd], [csv]] })).toEqual(['JSON-LD', 'Turtle', 'CSV']);
+      expect(within(screen.getByRole('menu')).getAllByRole('separator')).toHaveLength(1);
+    });
+
     it('keeps the configured order with no sort', async () => {
       expect(await menuLabels({ downloadFormats: formats, downloadFormatsSort: 'none' })).toEqual([
         'Turtle',

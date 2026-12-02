@@ -4,7 +4,7 @@ import { DrawerCoordinator, watchBreakpoint } from '@atlasng/cdk';
 import { injectMessages } from '@atlasng/core';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
 import type { Row, SortPropDir, TableColumn } from '@atlasng/design-system/table';
-import { sortFileFormats, type VersionControlFileFormat } from '@atlasng/design-system/version-control';
+import { groupFileFormats, type VersionControlFileFormat } from '@atlasng/design-system/version-control';
 import { KgExplorerDownloadCellDefinition, type KgExplorerDownloadCellConfig } from '../download-cell/download-cell';
 import { KgExplorerDownloadHeaderCellDefinition } from '../download-cell/download-header-cell';
 import type {
@@ -172,16 +172,16 @@ export class KgExplorerTableView<
   /** Predicate for the rows matching the filter selections; `undefined` when no filter restricts the rows. */
   protected readonly rowFilter = computed(() => createRowFilter(this.filters(), this.filterSelections()));
 
-  /** File formats of the download column in menu order, or `undefined` when there is no download column. */
+  /** Format groups of the download column in menu order, or `undefined` when there is no download column. */
   private readonly downloadFormats = computed(() => {
     const { downloadFormats: formats, downloadFormatsSort: sort = 'label' } = this.resolvedConfig();
-    if (formats === undefined || sort === 'none') {
-      return formats;
+    if (formats === undefined) {
+      return undefined;
     }
 
     return typeof formats === 'function'
-      ? (row: TRow) => sortFileFormats(formats(row), sort)
-      : sortFileFormats(formats, sort);
+      ? (row: TRow) => groupFileFormats(formats(row), sort)
+      : groupFileFormats(formats, sort);
   });
 
   /** Resolved text. */

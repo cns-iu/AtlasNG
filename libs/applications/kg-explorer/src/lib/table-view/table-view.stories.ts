@@ -426,6 +426,18 @@ export const WithoutDownloadDescriptions: Story = {
   },
 };
 
+export const GroupedDownloadFormats: Story = {
+  args: {
+    config: {
+      ...SAMPLE_CONFIG,
+      downloadFormats: [
+        [PARQUET_FILE_FORMAT, CSV_FILE_FORMAT, JSON_FILE_FORMAT],
+        [TURTLE_FILE_FORMAT, JSON_LD_FILE_FORMAT, N_QUADS_FILE_FORMAT],
+      ],
+    },
+  },
+};
+
 export const WithFooter: Story = {
   args: {
     items: SAMPLE_ITEMS,

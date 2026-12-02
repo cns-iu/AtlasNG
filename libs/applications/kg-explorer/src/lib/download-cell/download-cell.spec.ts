@@ -79,6 +79,27 @@ describe('KgExplorerDownloadCellDefinition', () => {
     expect(within(menu).queryByText(CSV_FILE_FORMAT.description)).not.toBeInTheDocument();
   });
 
+  it('shows format groups in their order with a divider between them', async () => {
+    const { user } = await setup([[JSON_FILE_FORMAT], [], [CSV_FILE_FORMAT]]);
+
+    await user.click(await screen.findByRole('button', { name: 'Choose download format for Heart atlas' }));
+
+    const menu = await screen.findByRole('menu');
+    const labels = within(menu)
+      .getAllByRole('menuitem')
+      .map((item) => within(item).getByText(/^(CSV|JSON)$/).textContent);
+    expect(labels).toEqual([JSON_FILE_FORMAT.label, CSV_FILE_FORMAT.label]);
+    expect(within(menu).getAllByRole('separator')).toHaveLength(1);
+  });
+
+  it('downloads the only format of a single group without a menu', async () => {
+    const { download, user } = await setup([[], [CSV_FILE_FORMAT]]);
+
+    await user.click(await screen.findByRole('button', { name: 'Download CSV for Heart atlas' }));
+
+    expect(download).toHaveBeenCalledWith(ROW, CSV_FILE_FORMAT);
+  });
+
   it('calls the download callback with the row and the picked format', async () => {
     const { download, user } = await setup();
 

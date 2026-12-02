@@ -1,8 +1,8 @@
 <ng-template let-row="row" [angCellTemplateContext]="rowType">
-  @let formats = getFormats(row);
+  @let groups = getFormatGroups(row);
 
-  @if (formats.length === 1) {
-    @let format = formats[0];
+  @if (groups.length === 1 && groups[0].length === 1) {
+    @let format = groups[0][0];
     <button
       matIconButton
       type="button"
@@ -13,7 +13,7 @@
     >
       <mat-icon fontIcon="download" />
     </button>
-  } @else if (formats.length > 1) {
+  } @else if (groups.length > 0) {
     <button
       matIconButton
       type="button"
@@ -28,16 +28,21 @@
     <mat-menu class="ang-kg-explorer-download-cell--menu" #menu="matMenu">
       <ng-template matMenuContent>
         <ang-scroll-area class="ang-kg-explorer-download-cell--scroll-area" orientation="vertical">
-          @for (format of formats; track format) {
-            <button mat-menu-item type="button" (click)="config.download(row, format)">
-              <mat-icon fontIcon="download" />
-              <span class="ang-kg-explorer-download-cell--option">
-                <span class="ang-kg-explorer-download-cell--option-label">{{ format.label }}</span>
-                @if (!config.disableDescriptions && format.description) {
-                  <span class="ang-kg-explorer-download-cell--option-description">{{ format.description }}</span>
-                }
-              </span>
-            </button>
+          @for (group of groups; track $index) {
+            @if (!$first) {
+              <mat-divider class="ang-kg-explorer-download-cell--divider" />
+            }
+            @for (format of group; track format) {
+              <button mat-menu-item type="button" (click)="config.download(row, format)">
+                <mat-icon fontIcon="download" />
+                <span class="ang-kg-explorer-download-cell--option">
+                  <span class="ang-kg-explorer-download-cell--option-label">{{ format.label }}</span>
+                  @if (!config.disableDescriptions && format.description) {
+                    <span class="ang-kg-explorer-download-cell--option-description">{{ format.description }}</span>
+                  }
+                </span>
+              </button>
+            }
           }
         </ang-scroll-area>
       </ng-template>

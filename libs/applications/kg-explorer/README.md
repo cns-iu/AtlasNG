@@ -228,6 +228,12 @@ The menu lists formats alphabetically by label. Set `downloadFormatsSort` to `'n
 config = { downloadFormats: formats, downloadFormatsSort: (a, b) => b.label.localeCompare(a.label) };
 ```
 
+To group formats, pass a list of groups instead of one list, either directly or from the function. The menu draws a divider between groups, keeps the groups in order, sorts formats within their group, and leaves out empty groups:
+
+```ts
+config = { downloadFormats: [[CSV_FILE_FORMAT, JSON_FILE_FORMAT], [PDF_FILE_FORMAT]] };
+```
+
 The menu shows each format's description under its label. The built-in formats such as `CSV_FILE_FORMAT` all have one; set `disableDownloadDescriptions` to hide them when they do not describe your files.
 
 Each button names its row for screen readers, for example "Download CSV for Heart atlas" or "Choose download format for Heart atlas", while its tooltip leaves out the row. `downloadLabel` sets the row name, from a row key or a function.
