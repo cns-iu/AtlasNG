@@ -1,4 +1,4 @@
-import { Component, computed, input, ViewEncapsulation } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { highlightSegments, type SearchRange } from '@atlasng/cdk/search';
 
 /**
@@ -18,7 +18,6 @@ import { highlightSegments, type SearchRange } from '@atlasng/cdk/search';
   // prettier-ignore
   template: `@for (segment of segments(); track $index) {@if (segment.match) {<mark class="ang-search-highlight--match">{{ segment.text }}</mark>} @else {<ng-container>{{ segment.text }}</ng-container>}}`,
   styleUrl: './search-highlight.scss',
-  encapsulation: ViewEncapsulation.None,
   host: { class: 'ang-search-highlight' },
 })
 export class SearchHighlight {
