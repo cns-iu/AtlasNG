@@ -5,6 +5,10 @@ $config: (
   tokens: (
     section-gap: 2.5rem,
     padding: 2.5rem,
+    column-gap: 3rem,
+    version-control-width: 30%,
+    version-control-min-width: 18.75rem,
+    version-control-max-width: 25rem,
     version-control-offset: var(--ang-header-shell-height, 0rem),
     link-color: ds.sys-token(primary),
     icon-product-background-color: ds.ext-sys-slot(product, secondary),
