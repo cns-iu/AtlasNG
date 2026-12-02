@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, model, output, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, untracked, ViewEncapsulation } from '@angular/core';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { DrawerCoordinator, watchBreakpoint } from '@atlasng/cdk';
 import { injectMessages } from '@atlasng/core';
@@ -65,6 +65,7 @@ import { ScrollArea } from '@atlasng/design-system/scroll-area';
   ],
   templateUrl: './table-view.html',
   styleUrl: './table-view.scss',
+  encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ang-kg-explorer-table-view',
   },
