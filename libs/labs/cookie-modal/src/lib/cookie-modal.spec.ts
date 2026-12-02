@@ -1,14 +1,17 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import type { Provider } from '@angular/core';
 import { MatDialogConfig } from '@angular/material/dialog';
 import { MatDialogHarness, MatTestDialogOpener } from '@angular/material/dialog/testing';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideLabsMessages } from '@atlasng/labs/i18n';
+import { provideCookieModalMessages } from './config';
 import { CookieModal, CookieModalData, CookieModalResult } from './cookie-modal';
 
 describe('CookieModal', () => {
-  async function setup(config?: MatDialogConfig<CookieModalData>) {
+  async function setup(config?: MatDialogConfig<CookieModalData>, providers: Provider[] = []) {
     const data: CookieModalData = {
       permissions: AnalyticsPermissions.DEFAULT,
       ...config?.data,
@@ -20,7 +23,7 @@ describe('CookieModal', () => {
     });
 
     const user = userEvent.setup();
-    const result = await render(openerType);
+    const result = await render(openerType, { providers });
 
     const loader = TestbedHarnessEnvironment.documentRootLoader(result.fixture);
     const dialogHarness = await loader.getHarness(MatDialogHarness);
@@ -111,10 +114,80 @@ describe('CookieModal', () => {
     expect(screen.getByRole('tablist', { name: 'Cookie settings' })).toBeInTheDocument();
   });
 
-  it('uses a custom title and tab list label', async () => {
-    await setup({ data: { permissions: AnalyticsPermissions.DEFAULT, title: 'Cookies', tabsLabel: 'Sections' } });
+  it('uses the logo label or else the logo message as the logo text', async () => {
+    await setup({ data: { permissions: AnalyticsPermissions.DEFAULT, logoSrc: 'logo.svg' } });
 
-    expect(screen.getByRole('dialog', { name: 'Cookies' })).toBeInTheDocument();
-    expect(screen.getByRole('tablist', { name: 'Sections' })).toBeInTheDocument();
+    expect(screen.getByAltText('Logo')).toBeInTheDocument();
+  });
+
+  it('prefers the logo label over the logo message', async () => {
+    await setup(
+      {
+        data: { permissions: AnalyticsPermissions.DEFAULT, logoSrc: 'logo.svg', logoLabel: 'Example' },
+      },
+      [provideCookieModalMessages({ logoAlt: 'Logo du site' })],
+    );
+
+    expect(screen.getByAltText('Example')).toBeInTheDocument();
+  });
+
+  describe('messages', () => {
+    it('uses the labs messages', async () => {
+      await setup({}, [
+        provideLabsMessages({
+          cookieModal: { title: 'Datenschutz', consentTabLabel: 'Einwilligung', allowAllLabel: 'Alle erlauben' },
+        }),
+      ]);
+
+      expect(screen.getByRole('dialog', { name: 'Datenschutz' })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Einwilligung' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Alle erlauben' })).toBeInTheDocument();
+    });
+
+    it('prefers the cookie modal messages over the labs messages', async () => {
+      const { user } = await setup({}, [
+        provideLabsMessages({ cookieModal: { customizeLabel: 'Anpassen', closeLabel: 'Schließen' } }),
+        provideCookieModalMessages({
+          customizeLabel: 'Personnaliser',
+          consentSummary: 'Ce site utilise des cookies.',
+          consentDetails: '',
+          statisticsTitle: 'Statistiques',
+          allowCategoryLabel: ({ title }) => `Autoriser ${title}`,
+          noProvidersText: 'Aucun fournisseur',
+        }),
+      ]);
+
+      expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument();
+      expect(screen.getByText('Ce site utilise des cookies.')).toBeInTheDocument();
+      expect(screen.queryByText(/anonymized statistics/)).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Personnaliser' }));
+
+      expect(await screen.findByRole('switch', { name: 'Autoriser Statistiques' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Statistiques' })).toBeInTheDocument();
+      expect(screen.getAllByText('Aucun fournisseur')).toHaveLength(4);
+    });
+
+    it('prefers the messages data over provided messages in the whole modal', async () => {
+      await setup(
+        {
+          data: {
+            permissions: AnalyticsPermissions.DEFAULT,
+            activeTab: 1,
+            providers: { [AnalyticsEventCategory.Marketing]: [{ label: 'YouTube', href: 'https://youtube.com' }] },
+            messages: {
+              detailsTabLabel: 'Détails',
+              disallowCategoryLabel: ({ title }) => `Refuser ${title}`,
+              providerLinkLabel: 'En savoir plus',
+            },
+          },
+        },
+        [provideCookieModalMessages({ detailsTabLabel: 'Einzelheiten', providerLinkLabel: 'Mehr erfahren' })],
+      );
+
+      expect(screen.getByRole('tab', { name: 'Détails', selected: true })).toBeInTheDocument();
+      expect(await screen.findByRole('switch', { name: 'Refuser Necessary' })).toBeInTheDocument();
+      expect(screen.getByText('En savoir plus')).toBeInTheDocument();
+    });
   });
 });

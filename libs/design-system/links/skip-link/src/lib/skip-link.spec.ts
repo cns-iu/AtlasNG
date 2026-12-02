@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideSkipLinkMessages } from './config';
 import { SkipLink } from './skip-link';
 import { SkipLinkTarget } from './skip-link-target';
 
@@ -24,10 +26,34 @@ describe('SkipLink', () => {
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toBeInTheDocument();
   });
 
-  it('renders with a custom label', async () => {
-    await render(SkipLink, { inputs: { anchorId: 'main-content', label: 'Skip to content area' } });
+  it('uses the design-system messages', async () => {
+    await render(SkipLink, {
+      inputs: { anchorId: 'main-content' },
+      providers: [provideDesignSystemMessages({ skipLink: { label: 'Zum Hauptinhalt springen' } })],
+    });
 
-    expect(screen.getByRole('link', { name: 'Skip to content area' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Zum Hauptinhalt springen' })).toBeInTheDocument();
+  });
+
+  it('prefers the skip link messages over the design-system messages', async () => {
+    await render(SkipLink, {
+      inputs: { anchorId: 'main-content' },
+      providers: [
+        provideDesignSystemMessages({ skipLink: { label: 'Zum Hauptinhalt springen' } }),
+        provideSkipLinkMessages({ label: 'Aller au contenu principal' }),
+      ],
+    });
+
+    expect(screen.getByRole('link', { name: 'Aller au contenu principal' })).toBeInTheDocument();
+  });
+
+  it('prefers the messages input over provided messages', async () => {
+    await render(SkipLink, {
+      inputs: { anchorId: 'main-content', messages: { label: 'Aller au contenu principal' } },
+      providers: [provideSkipLinkMessages({ label: 'Zum Hauptinhalt springen' })],
+    });
+
+    expect(screen.getByRole('link', { name: 'Aller au contenu principal' })).toBeInTheDocument();
   });
 
   it('links to the anchor as a fragment', async () => {

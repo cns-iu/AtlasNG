@@ -1,44 +1,13 @@
 import { CdkAccordionModule } from '@angular/cdk/accordion';
-import { afterNextRender, Component, ElementRef, input, model, viewChildren } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, input, model, viewChildren } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { EventScope } from '@atlasng/analytics';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
+import { injectMessages } from '@atlasng/core';
+import { COOKIE_MODAL_MESSAGES } from '../config';
 import { CookiePermissionInfo, CookiePermissionItem } from '../cookie-permission-item/cookie-permission-item';
 import { CookiePermissionProvidersByCategory } from '../provider-list/provider-list';
-
-/**
- * Default cookie category descriptions shown in the permissions tab.
- */
-const DEFAULT_INFO: CookiePermissionInfo[] = [
-  {
-    category: AnalyticsEventCategory.Necessary,
-    title: 'Necessary',
-    description: `Necessary cookies and similar technologies make websites
-      usable by enabling basic functions like page navigation.
-      The website cannot function properly without this feature.`,
-    required: true,
-  },
-  {
-    category: AnalyticsEventCategory.Preferences,
-    title: 'Preferences',
-    description: `Preference cookies remember your choices, like your preferred language or display settings.
-      They help the site behave in a way that matches your preferences.`,
-  },
-  {
-    category: AnalyticsEventCategory.Statistics,
-    title: 'Statistics',
-    description: `We use statistics cookies and similar technologies to collect aggregated,
-      anonymous data that help us understand traffic patterns, popular pages, and overall performance.
-      This information supports continuous improvements to our website.`,
-  },
-  {
-    category: AnalyticsEventCategory.Marketing,
-    title: 'Marketing',
-    description: `These cookies are used by third-party services, such as YouTube, to enable embedded video playback.
-      If these cookies are disabled, embedded videos will not play on this site.`,
-  },
-];
 
 /**
  * Displays the cookie permission categories and updates selected permission state.
@@ -59,9 +28,10 @@ export class CookiePermissions {
   readonly permissions = model.required<AnalyticsPermissions>();
 
   /**
-   * Category metadata rendered as accordion items.
+   * Category metadata rendered as accordion items. Defaults to the four analytics categories, with titles and
+   * descriptions from the cookie modal messages.
    */
-  readonly info = input(DEFAULT_INFO);
+  readonly info = input<CookiePermissionInfo[]>();
 
   /**
    * Providers grouped by cookie category.
@@ -74,7 +44,46 @@ export class CookiePermissions {
   readonly scrollToCategory = input<AnalyticsEventCategory>();
 
   /**
-   * Host elements of the rendered items, in the same order as {@link info}.
+   * Resolved cookie modal messages used for the default categories.
+   */
+  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+    exclude: ['allowCategoryLabel', 'disallowCategoryLabel'],
+  });
+
+  /**
+   * Rendered categories: {@link info}, or else the default categories.
+   */
+  protected readonly items = computed((): CookiePermissionInfo[] => {
+    const text = this.resolvedMessages();
+    return (
+      this.info() ?? [
+        {
+          category: AnalyticsEventCategory.Necessary,
+          title: text.necessaryTitle,
+          description: text.necessaryDescription,
+          required: true,
+        },
+        {
+          category: AnalyticsEventCategory.Preferences,
+          title: text.preferencesTitle,
+          description: text.preferencesDescription,
+        },
+        {
+          category: AnalyticsEventCategory.Statistics,
+          title: text.statisticsTitle,
+          description: text.statisticsDescription,
+        },
+        {
+          category: AnalyticsEventCategory.Marketing,
+          title: text.marketingTitle,
+          description: text.marketingDescription,
+        },
+      ]
+    );
+  });
+
+  /**
+   * Host elements of the rendered items, in the same order as {@link items}.
    */
   private readonly itemElements = viewChildren<CookiePermissionItem, ElementRef<HTMLElement>>(CookiePermissionItem, {
     read: ElementRef,
@@ -85,7 +94,7 @@ export class CookiePermissions {
    */
   constructor() {
     afterNextRender(() => {
-      const index = this.info().findIndex((item) => item.category === this.scrollToCategory());
+      const index = this.items().findIndex((item) => item.category === this.scrollToCategory());
       this.itemElements()[index]?.nativeElement.scrollIntoView({ block: 'nearest' });
     });
   }

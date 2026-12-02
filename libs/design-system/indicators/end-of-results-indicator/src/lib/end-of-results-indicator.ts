@@ -1,25 +1,30 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
+import { injectMessages } from '@atlasng/core';
+import { END_OF_RESULTS_INDICATOR_MESSAGES, type EndOfResultsIndicatorMessages } from './config';
 
 /**
  * Marks the end of a list of results with a divider, the formatted results count,
- * and a closing message.
+ * and a closing message. Localize the text with `provideEndOfResultsIndicatorMessages`,
+ * `provideDesignSystemMessages`, or the `messages` input; the count is formatted for the active Angular locale.
  */
 @Component({
   selector: 'ang-end-of-results-indicator',
-  imports: [DecimalPipe, MatDividerModule],
+  imports: [MatDividerModule],
   templateUrl: './end-of-results-indicator.html',
   styleUrl: './end-of-results-indicator.scss',
   host: { class: 'ang-end-of-results-indicator' },
 })
 export class EndOfResultsIndicator {
-  /** Text placed before the results count */
-  readonly prefix = input('Results:');
-
-  /** Description placed after the results count in its own text box */
-  readonly description = input('End of results');
-
   /** Number of results */
   readonly count = input.required<number>();
+
+  /** Text of this indicator. Takes precedence over provided messages. */
+  readonly messages = input<Partial<EndOfResultsIndicatorMessages>>({});
+
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(END_OF_RESULTS_INDICATOR_MESSAGES, {
+    overrides: this.messages,
+    params: { resultsCount: () => ({ count: this.count() }) },
+  });
 }

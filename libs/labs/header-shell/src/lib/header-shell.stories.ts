@@ -1,8 +1,9 @@
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { provideLabsMessages } from '@atlasng/labs/i18n';
+import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
+import { provideSkipLinkMessages, SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
 import { HeaderShell, HeaderShellAction, HeaderShellNavigationItem } from './header-shell';
 import { NavigationContainer } from './navigation-container/navigation-container';
 
@@ -128,4 +129,28 @@ export const WithHelpAndCustomHeaderActions: Story = {
     helpLink: '/docs/header-shell',
   },
   render: renderHeaderShell(HEADER_ACTIONS),
+};
+
+export const Localized: Story = {
+  decorators: [
+    applicationConfig({
+      providers: [
+        provideLabsMessages({
+          headerShell: {
+            logoLabel: 'Zur Startseite',
+            logoTooltip: 'Startseite',
+            localNavigationLabel: 'Lokale Navigation',
+            expandLocalNavigationTooltip: 'Lokale Navigation öffnen',
+            collapseLocalNavigationTooltip: 'Lokale Navigation schließen',
+            appsMenuLabel: 'App-Umschalter',
+            appsMenuTooltip: 'Apps',
+            navigationLabel: 'Hauptnavigation',
+          },
+          navigationContainer: { leftMenuLabel: 'Lokale Navigation', rightMenuLabel: 'Apps' },
+          navigationMenu: { socialsLabel: 'Soziale Medien', emailLabel: 'E-Mail' },
+        }),
+        provideSkipLinkMessages({ label: 'Zum Hauptinhalt springen' }),
+      ],
+    }),
+  ],
 };

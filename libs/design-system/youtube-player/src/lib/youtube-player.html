@@ -1,3 +1,5 @@
+@let text = resolvedMessages();
+
 <div
   class="ang-youtube-player--frame"
   [style.width.px]="width()"
@@ -16,7 +18,7 @@
       [suggestedQuality]="suggestedQuality()"
       [playerVars]="playerVarsWithDefaults()"
       [disablePlaceholder]="disablePlaceholder()"
-      [placeholderButtonLabel]="placeholderButtonLabel()"
+      [placeholderButtonLabel]="text.placeholderButtonLabel"
       [placeholderImageQuality]="placeholderImageQuality()"
     />
   } @else {
@@ -24,7 +26,7 @@
       [videoId]="videoId()"
       [width]="size().width"
       [height]="size().height"
-      [buttonLabel]="placeholderButtonLabel()"
+      [buttonLabel]="text.placeholderButtonLabel"
       [quality]="placeholderImageQuality()"
     />
   }
@@ -33,6 +35,7 @@
 @if (!enabled()) {
   <ng-content select="[angYouTubePlayerEnableRequest]">
     <div class="ang-youtube-player--enable-request">
+      {{ text.enableRequestPrefix }}
       <button
         type="button"
         class="ang-youtube-player--enable-request-button"
@@ -40,9 +43,9 @@
         angTrackClick
         (click)="requestMarketing()"
       >
-        Enable cookies
+        {{ text.enableRequestButton }}
       </button>
-      to watch videos
+      {{ text.enableRequestSuffix }}
     </div>
   </ng-content>
 }

@@ -1,9 +1,11 @@
-<h2 matDialogTitle angVisuallyHidden>{{ title }}</h2>
+@let text = resolvedMessages();
+
+<h2 matDialogTitle angVisuallyHidden>{{ text.title }}</h2>
 
 <div class="ang-cookie-modal--header" angEventScope="header">
   <div class="ang-cookie-modal--logo">
     @if (logoSrc) {
-      <img [attr.src]="logoSrc" [attr.alt]="logoLabel ?? 'Logo'" />
+      <img [attr.src]="logoSrc" [attr.alt]="text.logoAlt" />
     }
   </div>
 
@@ -14,7 +16,7 @@
       matDialogClose
       angEventScope="close"
       angTrackClick
-      aria-label="Close cookie consent modal"
+      [aria-label]="text.closeLabel"
     >
       <mat-icon fontIcon="close" />
     </button>
@@ -28,24 +30,23 @@
   class="ang-cookie-modal--tabs"
   angEventScope="tabs"
   angTrackChange
-  [aria-label]="tabsLabel"
+  [aria-label]="text.tabsLabel"
   [angTrackChangeOn]="{ selectedTabChange: tabs.selectedTabChange }"
   [(selectedIndex)]="activeTab"
   #tabs
 >
-  <mat-tab label="Consent" angEventScope="consent-tab">
+  <mat-tab angEventScope="consent-tab" [label]="text.consentTabLabel">
     <ang-scroll-area class="ang-cookie-modal--scroll-area">
       <div class="ang-cookie-modal--content">
-        <p>This website uses cookies and similar technologies.</p>
-        <p>
-          We use anonymized statistics data insights to improve our website. Marketing cookies are needed to watch
-          videos on this website.
-        </p>
+        <p>{{ text.consentSummary }}</p>
+        @if (text.consentDetails) {
+          <p>{{ text.consentDetails }}</p>
+        }
       </div>
     </ang-scroll-area>
   </mat-tab>
 
-  <mat-tab label="Details" angEventScope="details-tab">
+  <mat-tab angEventScope="details-tab" [label]="text.detailsTabLabel">
     <ang-scroll-area class="ang-cookie-modal--scroll-area">
       <ang-cookie-permissions
         class="ang-cookie-modal--content"
@@ -68,7 +69,7 @@
     class="ang-cookie-modal--actions-action"
     [matDialogClose]="allowNecessaryPermissions"
   >
-    Allow necessary only
+    {{ text.allowNecessaryLabel }}
   </button>
 
   @if (activeTab() === 0) {
@@ -80,7 +81,7 @@
       class="ang-cookie-modal--actions-action"
       (click)="activeTab.set(1)"
     >
-      Customize
+      {{ text.customizeLabel }}
     </button>
   } @else {
     <button
@@ -91,7 +92,7 @@
       class="ang-cookie-modal--actions-action"
       [matDialogClose]="permissions()"
     >
-      Allow selection
+      {{ text.allowSelectionLabel }}
     </button>
   }
 
@@ -103,6 +104,6 @@
     class="ang-cookie-modal--actions-action"
     [matDialogClose]="allowAllPermissions"
   >
-    Allow all
+    {{ text.allowAllLabel }}
   </button>
 </div>

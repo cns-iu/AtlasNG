@@ -2,6 +2,8 @@ import { Component, inject, input, model } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, IdGenerator } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
+import { TABLE_OF_CONTENTS_MESSAGES, type TableOfContentsMessages } from './config';
 
 /** Information used to render one page item in the table of contents. */
 export interface TableOfContentsItem {
@@ -18,7 +20,8 @@ export interface TableOfContentsItem {
  *
  * The navigation landmark is labelled by the visible tagline. Activating an item
  * updates the two-way `activeItem` model, and the active item is marked with
- * `aria-current`.
+ * `aria-current`. Localize the tagline with `provideTableOfContentsMessages`, `provideDesignSystemMessages`, or the
+ * `messages` input.
  */
 @Component({
   selector: 'ang-table-of-contents',
@@ -29,9 +32,6 @@ export interface TableOfContentsItem {
   host: { class: 'ang-table-of-contents' },
 })
 export class TableOfContents {
-  /** Text displayed above the navigation entries. */
-  readonly tagline = input('On this page');
-
   /** Page items displayed in the navigation list. */
   readonly items = input.required<TableOfContentsItem[]>();
 
@@ -40,6 +40,14 @@ export class TableOfContents {
    * Updated when the user activates an item, and matched by `anchor`.
    */
   readonly activeItem = model<TableOfContentsItem | undefined>(undefined);
+
+  /** Text of this table of contents. Takes precedence over provided messages. */
+  readonly messages = input<Partial<TableOfContentsMessages>>({});
+
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(TABLE_OF_CONTENTS_MESSAGES, {
+    overrides: this.messages,
+  });
 
   /** Id of the tagline element that labels the navigation landmark. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-table-of-contents-tagline');

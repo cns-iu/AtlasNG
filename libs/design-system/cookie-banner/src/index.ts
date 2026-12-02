@@ -1,3 +1,4 @@
+export { provideCookieBannerMessages, type CookieBannerMessages } from './lib/config';
 export {
   CookieBanner,
   CookieBannerAction,

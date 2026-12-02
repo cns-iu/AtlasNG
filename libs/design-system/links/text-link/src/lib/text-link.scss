@@ -20,6 +20,11 @@
     overflow-y: visible;
     height: 0;
 
+    // An empty inline-flex box stops a trailing space in the label from collapsing at the line end, so it gets underlined.
+    &:empty {
+      display: none;
+    }
+
     &:not(:empty) {
       margin-left: token-utils.slot(icon-offset, tokens.$config);
     }

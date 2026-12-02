@@ -1,5 +1,7 @@
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideVersionControlMessages } from './config';
 import { CSV_FILE_FORMAT, JSON_FILE_FORMAT, PDF_FILE_FORMAT } from './file-formats';
 import { VersionControl, VersionControlFileFormat, VersionControlItem } from './version-control';
 
@@ -125,12 +127,43 @@ describe('VersionControl', () => {
     expect(within(group).getByRole('combobox', { name: /Version/ })).toBeInTheDocument();
   });
 
-  it('uses custom version and download labels', async () => {
+  it('uses the design-system messages', async () => {
     await render(VersionControl, {
-      inputs: { tagline: 'Release', versions, versionLabel: 'Ausgabe', downloadTagline: 'Downloads' },
+      inputs: { tagline: 'Release', versions: [versions[0]] },
+      providers: [
+        provideDesignSystemMessages({
+          versionControl: {
+            versionLabel: 'Ausgabe',
+            singleVersionHint: 'Nur eine Ausgabe',
+            downloadTagline: 'Downloads',
+          },
+        }),
+      ],
     });
 
     expect(screen.getByRole('combobox', { name: /Ausgabe/ })).toBeInTheDocument();
+    expect(screen.getByText('Nur eine Ausgabe')).toBeVisible();
     expect(screen.getByRole('group', { name: 'Downloads' })).toBeInTheDocument();
+  });
+
+  it('prefers the version control messages over the design-system messages', async () => {
+    await render(VersionControl, {
+      inputs: { tagline: 'Release', versions },
+      providers: [
+        provideDesignSystemMessages({ versionControl: { versionLabel: 'Ausgabe' } }),
+        provideVersionControlMessages({ versionLabel: 'Édition' }),
+      ],
+    });
+
+    expect(screen.getByRole('combobox', { name: /Édition/ })).toBeInTheDocument();
+  });
+
+  it('prefers the messages input over provided messages', async () => {
+    await render(VersionControl, {
+      inputs: { tagline: 'Release', versions, messages: { downloadTagline: 'Téléchargements' } },
+      providers: [provideVersionControlMessages({ downloadTagline: 'Downloads' })],
+    });
+
+    expect(screen.getByRole('group', { name: 'Téléchargements' })).toBeInTheDocument();
   });
 });
