@@ -112,6 +112,31 @@ describe('NavigationMenu', () => {
     expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:info@example.com');
   });
 
+  it('describes only external links as opening in a new tab', async () => {
+    await render(NavigationMenu, {
+      inputs: {
+        navigationItems: [
+          { id: 'home', label: 'Home', link: '/home' },
+          { id: 'docs', label: 'Docs', link: 'https://example.com/docs', external: true },
+        ],
+      },
+    });
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Opens in a new tab');
+    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('uses a custom new-tab hint', async () => {
+    await render(NavigationMenu, {
+      inputs: {
+        navigationItems: [{ id: 'docs', label: 'Docs', link: 'https://example.com/docs', external: true }],
+        newTabHint: 'Neuer Tab',
+      },
+    });
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Neuer Tab');
+  });
+
   describe('current page', () => {
     async function renderAt(href: string, navigationItems = PAGE_ITEMS) {
       await render(NavigationMenu, {

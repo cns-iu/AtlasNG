@@ -17,7 +17,7 @@ const NAVIGATION_ITEMS: HeaderShellNavigationItem[] = [
 const APP_MENU_ITEMS: HeaderShellNavigationItem[] = [
   { id: 'app-link-1', label: 'App Link 1', link: 'http://www.example.com', external: true },
   { id: 'app-link-2', label: 'App Link 2', link: 'http://www.example.com', external: true },
-  { id: 'contact', label: 'Contact Us', link: 'mailto:info@example.com', external: true, divider: true },
+  { id: 'contact', label: 'Contact Us', link: 'mailto:info@example.com', divider: true },
 ];
 
 const SOCIAL_MEDIA_IDS = ['linkedin', 'youtube', 'github', 'bluesky', 'instagram', 'facebook', 'x'];
@@ -120,7 +120,7 @@ const meta: Meta<HeaderShell & WithMenuItems> = {
   ],
   args: {
     logoLink: '/',
-    logoSrc: 'assets/placeholder.png',
+    logoSrc: 'assets/logo-placeholder.svg',
     localNavigation: true,
     localNavigationIcon: 'menu',
     navigationItems: NAVIGATION_ITEMS,

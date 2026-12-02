@@ -1,6 +1,6 @@
-import { Component, computed, effect, input, model, output, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, untracked } from '@angular/core';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
-import { watchBreakpoint } from '@atlasng/cdk';
+import { DrawerCoordinator, watchBreakpoint } from '@atlasng/cdk';
 import { injectMessages } from '@atlasng/core';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
 import type { Row, SortPropDir, TableColumn } from '@atlasng/design-system/table';
@@ -189,8 +189,17 @@ export class KgExplorerTableView<
   /** Whether the filter menu is docked beside the table. */
   protected readonly docked = watchBreakpoint(() => this.resolvedConfig().filtersDockBreakpoint ?? 'large');
 
-  /** Opens the filter menu when it is or becomes docked, and closes the drawer when it undocks. */
+  /**
+   * Opens the filter menu when it is or becomes docked, and closes the drawer when it undocks.
+   * While undocked, the filter drawer is registered with the {@link DrawerCoordinator}, so opening it
+   * closes the navigation drawers and opening a navigation drawer closes it.
+   */
   constructor() {
+    inject(DrawerCoordinator).register(
+      () => this.filtersOpen() && !this.docked(),
+      () => this.filtersOpen.set(false),
+    );
+
     let previous: boolean | undefined;
     effect(() => {
       const docked = this.docked();

@@ -23,3 +23,4 @@ export {
   type InjectSortedOptions,
   type SortDirection,
 } from './lib/sorting';
+export { DrawerCoordinator } from './lib/drawer-coordinator';

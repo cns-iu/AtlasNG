@@ -76,6 +76,27 @@ export class OptionList {
 
 Keys are compared with `injectCollator()`, an `Intl.Collator` for `LOCALE_ID` that orders numbers numerically (`Item 2` before `Item 10`) and ignores case and accents. Use it directly when you need a comparator, and change its options with `provideCollatorOptions({ ... })`.
 
+### Drawer coordinator
+
+`DrawerCoordinator` keeps overlay drawers from different components mutually exclusive: when one registered drawer group opens, every other open group is closed. Call `register` in an injection context with a function that reports whether the group is open and one that closes it. The registration ends when the component is destroyed.
+
+```ts
+import { Component, inject, model } from '@angular/core';
+import { DrawerCoordinator } from '@atlasng/cdk';
+
+@Component({/* ... */})
+export class SettingsDrawer {
+  readonly open = model(false);
+
+  constructor() {
+    inject(DrawerCoordinator).register(
+      () => this.open(),
+      () => this.open.set(false),
+    );
+  }
+}
+```
+
 ### Announcements
 
 `@atlasng/cdk/a11y` provides the `angAnnounce` directive, which reads changes to a text to screen readers with the Angular CDK `LiveAnnouncer` once the text stops changing. Typing in a search field then queues one announcement instead of one per keystroke. The initial text and empty texts are not announced.

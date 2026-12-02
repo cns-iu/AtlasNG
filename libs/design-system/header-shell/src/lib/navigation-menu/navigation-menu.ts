@@ -1,11 +1,12 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
-import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, type AnyLinkCommand } from '@atlasng/common';
+import { VisuallyHidden } from '@atlasng/cdk/a11y';
+import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, type AnyLinkCommand, IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
@@ -53,6 +54,7 @@ function hasFragment(link: AnyLinkCommand): boolean {
     ScrollArea,
     SocialMediaButton,
     TrackClick,
+    VisuallyHidden,
   ],
   templateUrl: './navigation-menu.html',
   styleUrl: './navigation-menu.scss',
@@ -71,8 +73,14 @@ export class NavigationMenu {
   /** Text of this navigation menu. Takes precedence over provided messages. */
   readonly messages = input<Partial<NavigationMenuMessages>>({});
 
+  /** Hidden description of external links, which open in a new tab. */
+  readonly newTabHint = input('Opens in a new tab');
+
   /** Emits the navigation item whose link was activated, including links to the current page. */
   readonly linkClick = output<HeaderShellNavigationItem>();
+
+  /** Id of the element holding {@link newTabHint}, referenced by external links' `aria-describedby`. */
+  protected readonly newTabHintId = inject(IdGenerator).getId('ang-navigation-menu--new-tab-hint');
 
   /** Resolved messages. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
