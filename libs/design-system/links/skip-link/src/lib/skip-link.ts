@@ -42,22 +42,15 @@ export class SkipLink {
    */
   readonly anchorId = input<string | undefined, string | undefined>(undefined, { transform: stripLeadingHash });
 
-  /**
-   * Label for the link. Takes precedence over the `label` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideSkipLinkMessages`.
-   */
-  readonly label = input<string>();
-
   /** Disables the link, even when it has a target. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Text of this skip link. Takes precedence over provided messages. */
   readonly messages = input<Partial<SkipLinkMessages>>({});
 
-  /** Resolved text. The deprecated `label` input takes precedence over the `label` message while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(SKIP_LINK_MESSAGES, {
-    overrides: () => ({ ...this.messages(), label: this.label() ?? this.messages().label }),
+    overrides: this.messages,
   });
 
   /** Id of the element the link goes to, or `undefined` when there is none. */

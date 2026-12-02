@@ -128,58 +128,10 @@ export class MultiSelectFilter<T extends SearchListOption> {
   readonly infoPanel = input<RichTooltip>();
 
   /**
-   * Plain tooltip text of the info button. Takes precedence over the `infoTooltip` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideMultiSelectFilterMessages`.
-   */
-  readonly infoTooltip = input<string>();
-
-  /**
    * Accessible label of the info button, such as `About organs`. Takes precedence over the `infoButtonLabel` message
    * ("[label] info").
    */
   readonly infoButtonLabel = input<string>();
-
-  /**
-   * Plain tooltip text of the unique item counter. Takes precedence over the `countTooltip` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideMultiSelectFilterMessages`.
-   */
-  readonly countTooltip = input<string>();
-
-  /**
-   * Accessible label of the chip set with the selected options. Takes precedence over the `selectedFiltersLabel`
-   * message while set.
-   *
-   * @deprecated Use the `messages` input or `provideMultiSelectFilterMessages`.
-   */
-  readonly selectedFiltersLabel = input<string>();
-
-  /**
-   * Prefix of the accessible label of each chip's remove button, followed by the option label. While set, the
-   * `removeFilterLabel` message is ignored.
-   *
-   * @deprecated Use the `messages` input or `provideMultiSelectFilterMessages`, whose `removeFilterLabel` can place
-   *   the option label anywhere in the text.
-   */
-  readonly removeFilterLabel = input<string>();
-
-  /**
-   * Text announced to screen readers after the number of selected options whenever the user
-   * changes the selection, for example `3 selected`. While set, the `selectedCount` message is ignored.
-   *
-   * @deprecated Use the `messages` input or `provideMultiSelectFilterMessages`, whose `selectedCount` can place the
-   *   count anywhere in the text and pick plural forms.
-   */
-  readonly selectedCountText = input<string>();
-
-  /**
-   * Text of the button that closes the full-screen search list on small screens. Takes precedence over the
-   * `doneLabel` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideMultiSelectFilterMessages`.
-   */
-  readonly doneLabel = input<string>();
 
   /**
    * Title of the full-screen search list on small screens, such as `Filter by organ`. Takes precedence over the
@@ -239,20 +191,15 @@ export class MultiSelectFilter<T extends SearchListOption> {
   readonly #providedMessages = MULTI_SELECT_FILTER_MESSAGES.inject();
 
   /**
-   * Resolved text, except the per-option remove button labels. The label inputs, and the deprecated inputs while
-   * set, take precedence over all messages.
+   * Resolved text, except the per-option remove button labels. The label and title inputs take precedence over all
+   * messages.
    */
   protected readonly resolvedMessages = injectMessages(MULTI_SELECT_FILTER_MESSAGES, {
     overrides: () => {
       const messages = this.messages();
       return {
         ...messages,
-        ...this.#deprecatedMessages(),
-        infoTooltip: this.infoTooltip() ?? messages.infoTooltip,
         infoButtonLabel: fixedMessage(this.infoButtonLabel()) ?? messages.infoButtonLabel,
-        countTooltip: this.countTooltip() ?? messages.countTooltip,
-        selectedFiltersLabel: this.selectedFiltersLabel() ?? messages.selectedFiltersLabel,
-        doneLabel: this.doneLabel() ?? messages.doneLabel,
         dialogTitle: fixedMessage(this.dialogTitle()) ?? messages.dialogTitle,
       };
     },
@@ -266,24 +213,9 @@ export class MultiSelectFilter<T extends SearchListOption> {
 
   /** Builds the accessible label of a chip's remove button for an option. */
   protected readonly removeFilterLabelFn = computed((): ((option: T) => string) => {
-    const message = this.#deprecatedMessages().removeFilterLabel ?? this.messages().removeFilterLabel;
-    const resolved = message ?? this.#providedMessages().removeFilterLabel;
+    const resolved = this.messages().removeFilterLabel ?? this.#providedMessages().removeFilterLabel;
     const context = this.#context;
     return (option) => resolved({ option: option.label }, context);
-  });
-
-  /** Messages built from the deprecated `removeFilterLabel` and `selectedCountText` inputs while they are set. */
-  readonly #deprecatedMessages = computed((): Partial<MultiSelectFilterMessages> => {
-    const removeFilterLabel = this.removeFilterLabel();
-    const selectedCountText = this.selectedCountText();
-    return {
-      ...(removeFilterLabel === undefined
-        ? {}
-        : { removeFilterLabel: ({ option }) => `${removeFilterLabel} ${option}` }),
-      ...(selectedCountText === undefined
-        ? {}
-        : { selectedCount: ({ count }, { number }) => `${number(count)} ${selectedCountText}` }),
-    };
   });
 
   /** Number shown by the unique item counter. */

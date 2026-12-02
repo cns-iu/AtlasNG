@@ -34,20 +34,12 @@ export class NavigationButton {
   /** Space-separated ids of elements describing the link, announced before the new-tab hint. */
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
-  /**
-   * Visually hidden hint announcing that the link opens in a new tab. Takes precedence over the `newTabHint` message
-   * while set.
-   *
-   * @deprecated Use the `messages` input or `provideNavigationButtonMessages`.
-   */
-  readonly newTabHint = input<string>();
-
   /** Text of this navigation button. Takes precedence over provided messages. */
   readonly messages = input<Partial<NavigationButtonMessages>>({});
 
-  /** Resolved text. The deprecated `newTabHint` input takes precedence over the `newTabHint` message while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_BUTTON_MESSAGES, {
-    overrides: () => ({ ...this.messages(), newTabHint: this.newTabHint() ?? this.messages().newTabHint }),
+    overrides: this.messages,
   });
 
   /** Id of the hint announcing that the link opens in a new tab. */

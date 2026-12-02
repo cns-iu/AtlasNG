@@ -45,15 +45,6 @@ describe('HelpButton', () => {
     expect(link).toHaveAccessibleDescription(/^Opens the docs/);
   });
 
-  it('uses the deprecated tooltip input over all messages', async () => {
-    await render(HelpButton, {
-      inputs: { link: '/docs', tooltip: 'Hilfe', messages: { tooltip: 'Aide' } },
-      providers: [provideHelpButtonMessages({ tooltip: 'Ayuda' })],
-    });
-
-    expect(screen.getByRole('link', { name: 'Open help page in a new tab' })).toHaveAccessibleDescription('Hilfe');
-  });
-
   it('uses the design-system messages', async () => {
     await render(HelpButton, {
       inputs: { link: '/docs' },

@@ -22,15 +22,6 @@ describe('TableOfContents', () => {
     expect(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('href', '/#details');
   });
 
-  it('prefers the deprecated tagline input over all messages', async () => {
-    await render(TableOfContents, {
-      inputs: { items, tagline: 'Contents', messages: { tagline: 'Sommaire' } },
-      providers: [provideTableOfContentsMessages({ tagline: 'Inhalt' })],
-    });
-
-    expect(screen.getByRole('navigation', { name: 'Contents' })).toBeInTheDocument();
-  });
-
   it('uses the design-system messages', async () => {
     await render(TableOfContents, {
       inputs: { items },

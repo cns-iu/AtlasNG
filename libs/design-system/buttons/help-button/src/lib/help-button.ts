@@ -33,13 +33,6 @@ export class HelpButton {
   readonly link = input<AnyLinkCommand>();
 
   /**
-   * Tooltip shown when hovering or focusing the button. Takes precedence over the `tooltip` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideHelpButtonMessages`.
-   */
-  readonly tooltip = input<string>();
-
-  /**
    * Accessible name of the button. Defaults to the `menuLabel` message ("Open help menu") with a `menu` and the
    * `linkLabel` message ("Open help page in a new tab") otherwise.
    */
@@ -51,8 +44,8 @@ export class HelpButton {
   /** Text of this help button. Takes precedence over provided messages. */
   readonly messages = input<Partial<HelpButtonMessages>>({});
 
-  /** Resolved text. The deprecated `tooltip` input takes precedence over the `tooltip` message while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(HELP_BUTTON_MESSAGES, {
-    overrides: () => ({ ...this.messages(), tooltip: this.tooltip() ?? this.messages().tooltip }),
+    overrides: this.messages,
   });
 }

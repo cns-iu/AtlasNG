@@ -51,13 +51,4 @@ describe('EndOfResultsIndicator', () => {
 
     expect(screen.getByText('No more items')).toBeInTheDocument();
   });
-
-  it('should prefer the deprecated prefix and description over all messages', async () => {
-    await setup({ prefix: 'Total Found:', description: 'Done', messages: { description: 'Ignored' } }, [
-      provideEndOfResultsIndicatorMessages({ resultsCount: () => 'Ignored' }),
-    ]);
-
-    expect(screen.getByText('Total Found: 1,234')).toBeInTheDocument();
-    expect(screen.getByText('Done')).toBeInTheDocument();
-  });
 });

@@ -12,20 +12,6 @@ describe('NoResultsIndicator', () => {
     expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
   });
 
-  it('should prefer the deprecated description and label over all messages', async () => {
-    await render(NoResultsIndicator, {
-      inputs: {
-        description: 'Custom no results message',
-        label: 'Custom label',
-        messages: { description: 'Ignored', clearLabel: 'Ignored' },
-      },
-      providers: [provideNoResultsIndicatorMessages({ description: 'Ignored', clearLabel: 'Ignored' })],
-    });
-
-    expect(screen.getByText('Custom no results message')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Custom label' })).toBeInTheDocument();
-  });
-
   it('should render the design-system messages', async () => {
     await render(NoResultsIndicator, {
       providers: [

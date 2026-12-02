@@ -198,7 +198,7 @@ describe('YouTubePlayer', () => {
         suggestedQuality: 'hd720',
         playerVars: { autoplay: 1, rel: 1 },
         disablePlaceholder: true,
-        placeholderButtonLabel: 'Play demo',
+        messages: { placeholderButtonLabel: 'Play demo' },
         placeholderImageQuality: 'high',
       },
     });
@@ -352,14 +352,6 @@ describe('YouTubePlayer', () => {
       });
 
       expect(screen.getByRole('link', { name: 'Lire la vidéo' })).toBeVisible();
-    });
-
-    it('prefers the deprecated placeholder button label over all messages', async () => {
-      await setup({
-        inputs: { placeholderButtonLabel: 'Play demo', messages: { placeholderButtonLabel: 'Lire la vidéo' } },
-      });
-
-      expect(screen.getByRole('link', { name: 'Play demo' })).toBeVisible();
     });
   });
 });

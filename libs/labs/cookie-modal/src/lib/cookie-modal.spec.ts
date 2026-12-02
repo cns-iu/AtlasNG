@@ -114,20 +114,6 @@ describe('CookieModal', () => {
     expect(screen.getByRole('tablist', { name: 'Cookie settings' })).toBeInTheDocument();
   });
 
-  it('prefers the deprecated title and tab list label over all messages', async () => {
-    await setup({
-      data: {
-        permissions: AnalyticsPermissions.DEFAULT,
-        title: 'Cookies',
-        tabsLabel: 'Sections',
-        messages: { title: 'Ignored', tabsLabel: 'Ignored' },
-      },
-    });
-
-    expect(screen.getByRole('dialog', { name: 'Cookies' })).toBeInTheDocument();
-    expect(screen.getByRole('tablist', { name: 'Sections' })).toBeInTheDocument();
-  });
-
   it('uses the logo label or else the logo message as the logo text', async () => {
     await setup({ data: { permissions: AnalyticsPermissions.DEFAULT, logoSrc: 'logo.svg' } });
 

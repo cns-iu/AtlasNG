@@ -71,12 +71,6 @@ export class Footer {
   readonly logoTooltip = input<string>();
   /** Accessible name of the default logo link. Takes precedence over the `logoLabel` message ("Visit [organization]"). */
   readonly logoLabel = input<string>();
-  /**
-   * Accessible name of the social media button group. Takes precedence over the `socialsLabel` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideFooterMessages`.
-   */
-  readonly socialsLabel = input<string>();
   /** Text of this footer. Takes precedence over provided messages. */
   readonly messages = input<Partial<FooterMessages>>({});
   /** An event emitted when the privacy policy link is clicked. */
@@ -84,7 +78,7 @@ export class Footer {
   /** An event emitted when the privacy preferences link is clicked. */
   readonly privacyPreferencesClick = output();
 
-  /** Resolved text. The label inputs, and the deprecated `socialsLabel` input while set, take precedence over all messages. */
+  /** Resolved text. The label and tooltip inputs take precedence over all messages. */
   protected readonly resolvedMessages = injectMessages(FOOTER_MESSAGES, {
     overrides: () => {
       const messages = this.messages();
@@ -93,7 +87,6 @@ export class Footer {
         ...messages,
         logoLabel: logoLabel === undefined ? messages.logoLabel : () => logoLabel,
         logoTooltip: this.logoTooltip() ?? messages.logoTooltip,
-        socialsLabel: this.socialsLabel() ?? messages.socialsLabel,
       };
     },
     params: {

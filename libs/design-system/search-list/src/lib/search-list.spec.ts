@@ -314,26 +314,6 @@ describe('SearchList', () => {
     expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-label');
   });
 
-  it('prefers the deprecated no results labels over all messages', async () => {
-    await render(
-      `<ang-search-list
-        noResultsLabel="Nothing matches"
-        clearSearchLabel="Reset"
-        search="zzz"
-        [options]="options"
-        [messages]="{ clearSearchLabel: 'Ignored' }"
-      />`,
-      {
-        imports: [SearchList],
-        componentProperties: { options: OPTIONS },
-        providers: [provideSearchListMessages({ noResults: () => 'Ignored' })],
-      },
-    );
-
-    expect(screen.getByText('Nothing matches “zzz”')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Reset' })).toBeVisible();
-  });
-
   it('announces the message once the search term stops changing', async () => {
     const { fixture } = await setup();
     const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce').mockResolvedValue();

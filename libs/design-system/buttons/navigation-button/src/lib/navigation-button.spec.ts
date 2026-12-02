@@ -45,17 +45,6 @@ describe('NavigationButton', () => {
     expect(link.closest('ang-navigation-button')).not.toHaveAttribute('aria-label');
   });
 
-  it('prefers the deprecated new-tab hint input over all messages', async () => {
-    await render(
-      `<ang-navigation-button link="/docs" newTabHint="Neuer Tab" [messages]="{ newTabHint: 'Nouvel onglet' }">
-        Docs
-      </ang-navigation-button>`,
-      { imports: [NavigationButton], providers: [provideNavigationButtonMessages({ newTabHint: 'Nueva pestaña' })] },
-    );
-
-    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Neuer Tab');
-  });
-
   it('uses the design-system messages', async () => {
     await render('<ang-navigation-button link="/docs">Docs</ang-navigation-button>', {
       imports: [NavigationButton],

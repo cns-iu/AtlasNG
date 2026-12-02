@@ -73,20 +73,6 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Heading displayed beside the version selector. */
   readonly tagline = input.required<string>();
 
-  /**
-   * Label of the version selector. Takes precedence over the `versionLabel` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideVersionControlMessages`.
-   */
-  readonly versionLabel = input<string>();
-
-  /**
-   * Heading displayed above the download options. Takes precedence over the `downloadTagline` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideVersionControlMessages`.
-   */
-  readonly downloadTagline = input<string>();
-
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
@@ -99,13 +85,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();
 
-  /** Resolved text. The deprecated label inputs take precedence over all messages while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
-    overrides: () => ({
-      ...this.messages(),
-      versionLabel: this.versionLabel() ?? this.messages().versionLabel,
-      downloadTagline: this.downloadTagline() ?? this.messages().downloadTagline,
-    }),
+    overrides: this.messages,
   });
 
   /** Id of the tagline, labelling the version selector group. */

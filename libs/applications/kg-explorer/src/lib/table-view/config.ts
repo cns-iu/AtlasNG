@@ -16,7 +16,7 @@ import type { KgExplorerDownloadFormats } from '../download-cell/download-cell';
 import { KG_EXPLORER_MESSAGES } from '../i18n';
 import type { KgExplorerViewOption, KgExplorerViewSetting } from '../models';
 
-/** Content and labels of the filter drawer of the knowledge graph explorer table view. */
+/** Content of the filter drawer of the knowledge graph explorer table view. */
 export interface KgExplorerFilterDrawerConfig {
   /** Breadcrumb trail shown at the top of the filter drawer. Hidden when empty. */
   breadcrumbs?: BreadcrumbItem[];
@@ -31,40 +31,6 @@ export interface KgExplorerFilterDrawerConfig {
   viewToggleOptions?: KgExplorerViewOption[];
   /** Selects shown in the "Customize view" section, such as "View as", "Sort by" or "Group by". */
   viewSettings?: KgExplorerViewSetting[];
-  /**
-   * Heading of the filters section of the filter drawer. Takes precedence over the `filtersLabel` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideKgExplorerTableViewMessages`.
-   */
-  filtersLabel?: string;
-  /**
-   * Label of the button that clears every filter selection. Takes precedence over the `clearFiltersLabel` message
-   * while set.
-   *
-   * @deprecated Use the `messages` input or `provideKgExplorerTableViewMessages`.
-   */
-  clearFiltersLabel?: string;
-  /**
-   * Heading of the view customization section of the filter drawer. Takes precedence over the `customizeViewLabel`
-   * message while set.
-   *
-   * @deprecated Use the `messages` input or `provideKgExplorerTableViewMessages`.
-   */
-  customizeViewLabel?: string;
-  /**
-   * Label of the button that resets the view customizations. Takes precedence over the `resetViewLabel` message while
-   * set.
-   *
-   * @deprecated Use the `messages` input or `provideKgExplorerTableViewMessages`.
-   */
-  resetViewLabel?: string;
-  /**
-   * Accessible name of the view options button toggle group. Takes precedence over the `viewOptionsLabel` message
-   * while set.
-   *
-   * @deprecated Use the `messages` input or `provideKgExplorerTableViewMessages`.
-   */
-  viewOptionsLabel?: string;
 }
 
 /**
@@ -101,14 +67,6 @@ export interface KgExplorerTableViewConfig<
   tableLabel?: string;
   /** Hides the "Viewing X of Y" results counter. Defaults to `false`. */
   disableResultsCounter?: boolean;
-  /**
-   * Text before the numbers of the results counter. While set, the counter text is "[prefix] [count] of [total]" and
-   * the `resultsCounter` message is ignored.
-   *
-   * @deprecated Use the `messages` input or `provideKgExplorerTableViewMessages`, whose `resultsCounter` can place the
-   *   numbers anywhere in the text.
-   */
-  resultsCounterPrefix?: string;
   /** Hides the end-of-results indicator below the table. Defaults to `false`. */
   disableEndOfResults?: boolean;
   /**
@@ -119,13 +77,6 @@ export interface KgExplorerTableViewConfig<
    * a row without formats gets an empty cell.
    */
   downloadFormats?: KgExplorerDownloadFormats<TRow, TFormat>;
-  /**
-   * Accessible name of the download column's header, which is visually empty. Takes precedence over the
-   * `downloadColumnLabel` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideKgExplorerTableViewMessages`.
-   */
-  downloadColumnLabel?: string;
   /**
    * Names the row of each download button: a row key or a function returning
    * the name, announced as "Download CSV for <name>" or "Choose download format
@@ -138,7 +89,7 @@ export interface KgExplorerTableViewConfig<
    * a drawer. Defaults to `'large'` (1280px).
    */
   filtersDockBreakpoint?: BreakpointExpression;
-  /** Content and labels of the filter drawer. Merged over the provided `filterOptions`. */
+  /** Content of the filter drawer. Merged over the provided `filterOptions`. */
   filterOptions?: KgExplorerFilterDrawerConfig;
 }
 

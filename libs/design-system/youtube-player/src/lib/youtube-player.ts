@@ -118,13 +118,6 @@ export class YouTubePlayer {
   /** Whether Angular's built-in placeholder should be disabled after the player is enabled. */
   readonly disablePlaceholder = input(this.#config?.disablePlaceholder ?? false);
 
-  /**
-   * Accessible label for the play control shown in either placeholder. Takes precedence over all messages while set.
-   *
-   * @deprecated Use the `messages` input or `provideYouTubePlayerMessages`.
-   */
-  readonly placeholderButtonLabel = input<string>();
-
   /** Thumbnail quality used by the disabled and enabled player placeholders. */
   readonly placeholderImageQuality = input(this.#config?.placeholderImageQuality ?? 'standard');
 
@@ -135,14 +128,13 @@ export class YouTubePlayer {
   readonly messages = input<Partial<YouTubePlayerMessages>>({});
 
   /**
-   * Resolved text. The placeholder button label resolves from the deprecated input, the `messages` input, the
-   * `placeholderButtonLabel` of {@link YOUTUBE_PLAYER_CONFIG}, and then provided messages.
+   * Resolved text. The placeholder button label resolves from the `messages` input, the `placeholderButtonLabel` of
+   * {@link YOUTUBE_PLAYER_CONFIG}, and then provided messages.
    */
   protected readonly resolvedMessages = injectMessages(YOUTUBE_PLAYER_MESSAGES, {
     overrides: () => ({
       ...this.messages(),
-      placeholderButtonLabel:
-        this.placeholderButtonLabel() ?? this.messages().placeholderButtonLabel ?? this.#config?.placeholderButtonLabel,
+      placeholderButtonLabel: this.messages().placeholderButtonLabel ?? this.#config?.placeholderButtonLabel,
     }),
   });
 

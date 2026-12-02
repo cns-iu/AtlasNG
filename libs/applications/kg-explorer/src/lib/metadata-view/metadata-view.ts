@@ -139,12 +139,9 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
   /** The {@link config} input merged over the provided defaults. */
   protected readonly resolvedConfig = computed(() => ({ ...this.defaults, ...pickDefined(this.config()) }));
 
-  /** Resolved text. The deprecated `versionControlTagline` option takes precedence over all messages while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_METADATA_VIEW_MESSAGES, {
-    overrides: () => ({
-      ...this.messages(),
-      versionControlTagline: this.resolvedConfig().versionControlTagline ?? this.messages().versionControlTagline,
-    }),
+    overrides: this.messages,
   });
 
   /** Versions of the entry. */

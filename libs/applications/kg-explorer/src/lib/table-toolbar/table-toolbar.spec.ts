@@ -58,12 +58,6 @@ describe('KgExplorerTableToolbar', () => {
     expect(counter('2 sur 3')).toBeInTheDocument();
   });
 
-  it('prefers the deprecated resultsCounterPrefix over the messages', async () => {
-    await setup({ config: { resultsCounterPrefix: 'Showing' }, messages: { resultsCounter: () => 'Ignored' } });
-
-    expect(counter('Showing 2 of 3')).toBeInTheDocument();
-  });
-
   it('uses a configured search label', async () => {
     await setup({ config: { searchLabel: 'Search datasets' } });
 

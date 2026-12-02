@@ -35,20 +35,12 @@ export class LinkSnippet {
   /** Url to display */
   readonly url = input.required<string>();
 
-  /**
-   * Visually hidden hint announcing that the link opens in a new tab. Takes precedence over the `newTabHint` message
-   * while set.
-   *
-   * @deprecated Use the `messages` input or `provideLinkSnippetMessages`.
-   */
-  readonly newTabHint = input<string>();
-
   /** Text of this link snippet. Takes precedence over provided messages. */
   readonly messages = input<Partial<LinkSnippetMessages>>({});
 
-  /** Resolved text. The deprecated `newTabHint` input takes precedence over the `newTabHint` message while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(LINK_SNIPPET_MESSAGES, {
-    overrides: () => ({ ...this.messages(), newTabHint: this.newTabHint() ?? this.messages().newTabHint }),
+    overrides: this.messages,
   });
 
   /** Label for the url with the URL prefix removed */

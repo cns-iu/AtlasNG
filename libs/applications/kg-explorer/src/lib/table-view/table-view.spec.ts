@@ -132,11 +132,8 @@ describe('KgExplorerTableView', () => {
 
   it('uses the configured download labels', async () => {
     await setup({
-      config: {
-        downloadFormats: [CSV_FILE_FORMAT, JSON_FILE_FORMAT],
-        downloadColumnLabel: 'Files',
-        downloadLabel: 'type',
-      },
+      config: { downloadFormats: [CSV_FILE_FORMAT, JSON_FILE_FORMAT], downloadLabel: 'type' },
+      messages: { downloadColumnLabel: 'Files' },
     });
 
     expect(await screen.findByRole('columnheader', { name: 'Files' })).toBeInTheDocument();
@@ -172,12 +169,6 @@ describe('KgExplorerTableView', () => {
     expect(screen.queryByRole('combobox', { name: 'Search' })).not.toBeInTheDocument();
   });
 
-  it('shows the configured results counter prefix', async () => {
-    await setup({ config: { resultsCounterPrefix: 'Showing' } });
-
-    expect(counter('Showing 3 of 3')).toBeInTheDocument();
-  });
-
   it('uses the messages of the bundle', async () => {
     await setup({}, true, [
       provideKgExplorerMessages({
@@ -207,15 +198,6 @@ describe('KgExplorerTableView', () => {
 
     expect(screen.getByRole('table', { name: 'Provided' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Facets' })).toBeInTheDocument();
-  });
-
-  it('prefers the deprecated download column label over the messages', async () => {
-    await setup({
-      config: { downloadFormats: [CSV_FILE_FORMAT], downloadColumnLabel: 'Files' },
-      messages: { downloadColumnLabel: 'Ignored' },
-    });
-
-    expect(await screen.findByRole('columnheader', { name: 'Files' })).toBeInTheDocument();
   });
 
   it('suggests row titles and disables suggestions through the config', async () => {

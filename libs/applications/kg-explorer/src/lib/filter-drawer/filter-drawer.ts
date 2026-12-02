@@ -16,11 +16,7 @@ import type {
   KgExplorerViewSetting,
   KgExplorerViewSettingValues,
 } from '../models';
-import {
-  KG_EXPLORER_TABLE_VIEW_MESSAGES,
-  type KgExplorerFilterDrawerConfig,
-  type KgExplorerTableViewMessages,
-} from '../table-view/config';
+import { KG_EXPLORER_TABLE_VIEW_MESSAGES, type KgExplorerTableViewMessages } from '../table-view/config';
 
 /** Selection of filters without an entry in the selections, shared so their chips are not re-rendered. */
 const NO_SELECTION: SearchListOption[] = [];
@@ -100,9 +96,6 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   /** Selected options of each filter, keyed by filter id. */
   readonly filterSelections = input<KgExplorerFilterSelections>({});
 
-  /** Resolved filter drawer options. Their deprecated labels take precedence over all messages while set. */
-  readonly config = input<KgExplorerFilterDrawerConfig>({});
-
   /** Text of the table view this drawer belongs to. Takes precedence over provided messages. */
   readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
 
@@ -115,20 +108,9 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   /** Emits when the user clicks the reset button of the view customizations, shown after the user changes them. */
   readonly resetClick = output<void>();
 
-  /** Resolved text. The deprecated labels of {@link config} take precedence over all messages while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
-    overrides: () => {
-      const messages = this.messages();
-      const config = this.config();
-      return {
-        ...messages,
-        filtersLabel: config.filtersLabel ?? messages.filtersLabel,
-        clearFiltersLabel: config.clearFiltersLabel ?? messages.clearFiltersLabel,
-        customizeViewLabel: config.customizeViewLabel ?? messages.customizeViewLabel,
-        resetViewLabel: config.resetViewLabel ?? messages.resetViewLabel,
-        viewOptionsLabel: config.viewOptionsLabel ?? messages.viewOptionsLabel,
-      };
-    },
+    overrides: this.messages,
     exclude: ['resultsCounter'],
   });
 

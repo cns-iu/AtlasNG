@@ -32,13 +32,6 @@ export interface TableOfContentsItem {
   host: { class: 'ang-table-of-contents' },
 })
 export class TableOfContents {
-  /**
-   * Text displayed above the navigation entries. Takes precedence over the `tagline` message while set.
-   *
-   * @deprecated Use the `messages` input or `provideTableOfContentsMessages`.
-   */
-  readonly tagline = input<string>();
-
   /** Page items displayed in the navigation list. */
   readonly items = input.required<TableOfContentsItem[]>();
 
@@ -51,9 +44,9 @@ export class TableOfContents {
   /** Text of this table of contents. Takes precedence over provided messages. */
   readonly messages = input<Partial<TableOfContentsMessages>>({});
 
-  /** Resolved text. The deprecated `tagline` input takes precedence over the `tagline` message while set. */
+  /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(TABLE_OF_CONTENTS_MESSAGES, {
-    overrides: () => ({ ...this.messages(), tagline: this.tagline() ?? this.messages().tagline }),
+    overrides: this.messages,
   });
 
   /** Id of the tagline element that labels the navigation landmark. */

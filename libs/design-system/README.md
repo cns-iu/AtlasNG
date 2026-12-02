@@ -111,7 +111,7 @@ provideDesignSystemMessages(() =>
 
 Every component with library-owned text has a `provideXxxMessages` provider and a `messages` input, except the snackbar, which takes a `closeLabel` option instead of an input, and the table's checkbox cells, which read their column config.
 
-Text that is specific to one usage (content), such as the search field's `label` "Search organs" or an `aria-label`, stays a regular input and takes precedence over messages. Label inputs that predate messages, such as the results indicator's `prefix`, `separator`, and `suffix`, are deprecated but still win over all messages while set.
+Text that is specific to one usage (content), such as the search field's `label` "Search organs" or an `aria-label`, stays a regular input and takes precedence over messages.
 
 ## Icons
 

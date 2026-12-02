@@ -42,14 +42,6 @@ describe('LastModified', () => {
     expect(screen.getByText('June 16, 2026')).toBeInTheDocument();
   });
 
-  it('prefers the deprecated label input over all messages', async () => {
-    await setup({ date: '2026-06-16', label: 'Last modified', messages: { label: 'Modified' } }, [
-      provideLastModifiedMessages({ label: 'Changed' }),
-    ]);
-
-    expect(screen.getByRole('paragraph')).toHaveTextContent('Last modified June 16, 2026');
-  });
-
   it('uses the design-system messages', async () => {
     await setup({ date: '2026-06-16' }, [provideDesignSystemMessages({ lastModified: { label: 'Updated' } })]);
 
