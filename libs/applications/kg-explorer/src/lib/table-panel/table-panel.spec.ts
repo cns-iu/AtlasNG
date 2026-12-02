@@ -1,6 +1,8 @@
 import type { KgExplorerResultsCounterParams } from '../table-view/config';
 import { Component } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { provideSearch } from '@atlasng/cdk/search';
+import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import type { TableColumn } from '@atlasng/design-system/table';
 import { TextCellDefinition } from '@atlasng/design-system/table/columns';
 import { render, screen } from '@testing-library/angular';
@@ -197,6 +199,18 @@ describe('KgExplorerTablePanel table end slot', () => {
     await render(KgExplorerTablePanel<TestRow>, { inputs: { rows: ROWS, columns: COLUMNS, config: {} } });
 
     expect(screen.getByRole('table', { name: 'Results' })).toBeInTheDocument();
+  });
+
+  it('shows the scroll area fades only when configured', async () => {
+    const { fixture, rerender } = await render(KgExplorerTablePanel<TestRow>, {
+      inputs: { rows: ROWS, columns: COLUMNS, config: {} },
+    });
+    const scrollArea = fixture.debugElement.query(By.directive(ScrollArea)).componentInstance as ScrollArea;
+
+    expect(scrollArea.disableFade()).toBe(true);
+
+    await rerender({ inputs: { config: { scrollFade: true } }, partialUpdate: true });
+    expect(scrollArea.disableFade()).toBe(false);
   });
 
   it('uses a configured table label', async () => {

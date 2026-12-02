@@ -1,5 +1,5 @@
 import { LOCATION } from '@atlasng/core';
-import { provideLabsMessages } from '@atlasng/labs/i18n';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import type { HeaderShellNavigationItem } from '../header-shell';
@@ -29,7 +29,7 @@ describe('NavigationMenu', () => {
     });
 
     const linkLabels = Array.from(
-      container.querySelectorAll('.ang-navigation-menu-link .ang-navigation-menu-label'),
+      container.querySelectorAll('.ang-navigation-menu--link .ang-navigation-menu--label'),
     ).map((label) => label.textContent?.trim());
 
     expect(linkLabels).toEqual(['Home', 'About']);
@@ -45,7 +45,7 @@ describe('NavigationMenu', () => {
       },
     });
 
-    const icons = container.querySelectorAll('.ang-navigation-menu-icon');
+    const icons = container.querySelectorAll('.ang-navigation-menu--icon');
     expect(icons.length).toBe(1);
   });
 
@@ -110,6 +110,31 @@ describe('NavigationMenu', () => {
 
     expect(screen.getByRole('group', { name: 'Social media links' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:info@example.com');
+  });
+
+  it('describes only external links as opening in a new tab', async () => {
+    await render(NavigationMenu, {
+      inputs: {
+        navigationItems: [
+          { id: 'home', label: 'Home', link: '/home' },
+          { id: 'docs', label: 'Docs', link: 'https://example.com/docs', external: true },
+        ],
+      },
+    });
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Opens in a new tab');
+    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('uses a custom new-tab hint', async () => {
+    await render(NavigationMenu, {
+      inputs: {
+        navigationItems: [{ id: 'docs', label: 'Docs', link: 'https://example.com/docs', external: true }],
+        newTabHint: 'Neuer Tab',
+      },
+    });
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Neuer Tab');
   });
 
   describe('current page', () => {
@@ -177,10 +202,12 @@ describe('NavigationMenu', () => {
     });
   });
 
-  it('uses the labs messages', async () => {
+  it('uses the design-system messages', async () => {
     await render(NavigationMenu, {
       inputs: { socials: ['github'], email: 'info@example.com' },
-      providers: [provideLabsMessages({ navigationMenu: { socialsLabel: 'Soziale Medien', emailLabel: 'E-Mail' } })],
+      providers: [
+        provideDesignSystemMessages({ navigationMenu: { socialsLabel: 'Soziale Medien', emailLabel: 'E-Mail' } }),
+      ],
     });
 
     expect(screen.getByRole('group', { name: 'Soziale Medien' })).toBeInTheDocument();

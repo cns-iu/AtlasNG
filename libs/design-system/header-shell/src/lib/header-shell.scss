@@ -1,7 +1,9 @@
 @use '@angular/material' as mat;
-@use 'internal/breakpoints';
+@use 'breakpoints';
+@use 'internal/sass-utils';
 @use 'internal/token-utils';
 @use 'tokens/header-shell' as *;
+@use 'tokens/navigation-button';
 
 :host {
   position: sticky;
@@ -14,6 +16,11 @@
   @include mat.icon-button-overrides(
     (
       icon-color: token-utils.slot(icon-button-color, $config),
+      state-layer-color: token-utils.slot(icon-button-color, $config),
+      ripple-color: sass-utils.color-with-opacity(
+          token-utils.slot(icon-button-color, $config),
+          token-utils.sys-token(pressed-state-layer-opacity)
+        ),
     )
   );
 
@@ -27,17 +34,17 @@
     justify-content: space-between;
   }
 
-  .ang-header-shell-left,
-  .ang-header-shell-right {
+  .ang-header-shell--left,
+  .ang-header-shell--right {
     display: flex;
     align-items: center;
   }
 
-  .ang-header-shell-menu-button {
+  .ang-header-shell--menu-button {
     margin: 0.25rem;
   }
 
-  .ang-header-shell-logo {
+  .ang-header-shell--logo {
     min-width: 3.5rem;
     height: 3rem;
     border-radius: token-utils.slot(outline-radius, $config);
@@ -49,29 +56,48 @@
     }
   }
 
-  .ang-header-shell-divider {
+  .ang-header-shell--divider {
+    @include mat.divider-overrides(
+      (
+        color: token-utils.slot(divider-color, $config),
+      )
+    );
+
     display: none;
     height: 2.5rem;
     margin: 0 1.25rem;
   }
 
-  .ang-header-shell-desktop-nav {
+  .ang-header-shell--desktop-nav {
+    // External items render as navigation buttons, so they take the header's label tokens too.
+    @include navigation-button.overrides(
+      (
+        label-color: token-utils.slot(label-color, $config),
+        underline-color: token-utils.slot(underline-color, $config),
+        focus-outline-color: token-utils.slot(focus-outline-color, $config),
+        label-font: token-utils.slot(label-font, $config),
+        label-font-size: token-utils.slot(label-font-size, $config),
+        label-letter-spacing: token-utils.slot(label-letter-spacing, $config),
+        label-font-weight: token-utils.slot(label-font-weight, $config),
+      )
+    );
+
     display: none;
   }
 
-  .ang-header-shell-right {
+  .ang-header-shell--right {
     flex-shrink: 0;
   }
 
   .ang-header-shell--actions,
-  .ang-header-shell-right-fixed,
-  .ang-header-shell-apps {
+  .ang-header-shell--right-fixed,
+  .ang-header-shell--apps {
     display: flex;
     align-items: center;
   }
 
-  .ang-header-shell-icon-button:focus-visible,
-  .ang-header-shell-logo:focus-visible {
+  .ang-header-shell--icon-button:focus-visible,
+  .ang-header-shell--logo:focus-visible {
     outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
   }
 
@@ -79,7 +105,7 @@
     outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
   }
 
-  .ang-header-shell-navigation-button {
+  .ang-header-shell--navigation-button {
     @include mat.button-overrides(
       (
         text-container-height: 3rem,
@@ -99,7 +125,7 @@
     }
 
     :is(&:hover, &:active, &:focus-visible) {
-      .ang-header-shell-navigation-text {
+      .ang-header-shell--navigation-text {
         text-decoration: underline;
         text-underline-offset: 0.25rem;
         text-decoration-thickness: 0.125rem;
@@ -112,14 +138,14 @@
     .ang-header-shell {
       padding: 0 0.5rem;
     }
-    .ang-header-shell-menu-button {
+    .ang-header-shell--menu-button {
       display: none;
     }
-    .ang-header-shell-divider {
+    .ang-header-shell--divider {
       display: unset;
     }
 
-    .ang-header-shell-desktop-nav {
+    .ang-header-shell--desktop-nav {
       min-width: 0;
       display: flex;
       flex: 1;

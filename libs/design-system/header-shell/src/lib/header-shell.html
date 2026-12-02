@@ -2,14 +2,14 @@
 
 <ang-skip-link [anchorId]="skipLinkAnchorId()" />
 <header class="ang-header-shell">
-  <div class="ang-header-shell-left">
+  <div class="ang-header-shell--left">
     @if (localNavigation()) {
       <button
         matIconButton
         angEventScope="local-navigation"
         angTrackClick
         type="button"
-        class="ang-header-shell-menu-button"
+        class="ang-header-shell--menu-button"
         [matTooltip]="
           localNavigationExpanded() ? text.collapseLocalNavigationTooltip : text.expandLocalNavigationTooltip
         "
@@ -22,7 +22,7 @@
       </button>
     }
     <a
-      class="ang-header-shell-logo"
+      class="ang-header-shell--logo"
       angEventScope="logo"
       angTrackClick
       [attr.aria-label]="text.logoLabel"
@@ -31,10 +31,10 @@
     >
       <img [alt]="text.logoAlt" [src]="logoSrc()" />
     </a>
-    <mat-divider vertical class="ang-header-shell-divider" />
+    <mat-divider vertical class="ang-header-shell--divider" />
   </div>
 
-  <nav class="ang-header-shell-desktop-nav" [attr.aria-label]="text.navigationLabel">
+  <nav class="ang-header-shell--desktop-nav" [attr.aria-label]="text.navigationLabel">
     @for (item of navigationItems(); track item.id) {
       @if (item.external) {
         <ang-navigation-button [link]="item.link">
@@ -45,34 +45,34 @@
           matButton
           angEventScope="navigation"
           angTrackClick
-          class="ang-header-shell-navigation-button"
+          class="ang-header-shell--navigation-button"
           disableRipple
           [angAnyLink]="item.link"
         >
-          <span class="ang-header-shell-navigation-text">{{ item.label }}</span>
+          <span class="ang-header-shell--navigation-text">{{ item.label }}</span>
         </a>
       }
     }
   </nav>
 
-  <div class="ang-header-shell-right">
+  <div class="ang-header-shell--right">
     <div class="ang-header-shell--actions">
       <ng-content select="[angHeaderShellAction]" />
     </div>
 
     @if (helpLink()) {
-      <div class="ang-header-shell-right-fixed">
+      <div class="ang-header-shell--right-fixed">
         <ang-help-button [link]="helpLink()" />
       </div>
     }
 
-    <div class="ang-header-shell-apps">
+    <div class="ang-header-shell--apps">
       <button
         matIconButton
         angEventScope="apps"
         angTrackClick
         type="button"
-        class="ang-header-shell-icon-button"
+        class="ang-header-shell--icon-button"
         [matTooltip]="text.appsMenuTooltip"
         [attr.aria-label]="text.appsMenuLabel"
         [attr.aria-expanded]="appsMenuExpanded()"

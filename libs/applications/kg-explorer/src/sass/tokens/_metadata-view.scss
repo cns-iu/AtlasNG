@@ -9,7 +9,7 @@ $config: (
     version-control-width: 30%,
     version-control-min-width: 18.75rem,
     version-control-max-width: 25rem,
-    version-control-offset: 0rem,
+    version-control-offset: var(--ang-header-shell-height, 0rem),
     link-color: token-utils.sys-token(primary),
     icon-product-background-color: token-utils.ext-sys-slot(product, secondary),
     icon-organ-background-color: token-utils.ext-sys-slot(organ, tertiary),

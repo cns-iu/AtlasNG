@@ -1,6 +1,6 @@
 import type { Provider } from '@angular/core';
 import { createMessageToken, type LocalizedText, type MessageSource } from '@atlasng/core';
-import { LABS_MESSAGES } from '@atlasng/labs/i18n';
+import { DESIGN_SYSTEM_MESSAGES } from '@atlasng/design-system/i18n';
 
 /** User-facing text of the navigation container. */
 export interface NavigationContainerMessages {
@@ -10,9 +10,9 @@ export interface NavigationContainerMessages {
   rightMenuLabel: LocalizedText;
 }
 
-declare module '@atlasng/labs/i18n' {
-  /** Adds the navigation container's messages to the labs bundle. */
-  interface LabsMessages {
+declare module '@atlasng/design-system/i18n' {
+  /** Adds the navigation container's messages to the design-system bundle. */
+  interface DesignSystemMessages {
     /** Messages of `ang-navigation-container`. */
     navigationContainer: NavigationContainerMessages;
   }
@@ -21,14 +21,14 @@ declare module '@atlasng/labs/i18n' {
 /** Messages of every navigation container below the injector. */
 export const NAVIGATION_CONTAINER_MESSAGES = createMessageToken({
   name: 'NAVIGATION_CONTAINER_MESSAGES',
-  bundle: LABS_MESSAGES,
+  bundle: DESIGN_SYSTEM_MESSAGES,
   key: 'navigationContainer',
   defaults: { leftMenuLabel: 'Local navigation', rightMenuLabel: 'Apps' },
 });
 
 /**
  * Provides the messages of every navigation container below the injector. They take precedence over
- * `provideLabsMessages`, and nested providers are merged over their parent's.
+ * `provideDesignSystemMessages`, and nested providers are merged over their parent's.
  *
  * @example
  * ```ts
