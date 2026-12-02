@@ -68,8 +68,8 @@ class SlotHost {
   readonly columns = COLUMNS;
 }
 
-async function afterFirstPaint(fixture: ComponentFixture<unknown>) {
-  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+async function waitForDrawerTransitions(fixture: ComponentFixture<unknown>) {
+  await new Promise((resolve) => setTimeout(resolve, 200));
   await fixture.whenStable();
 }
 
@@ -90,7 +90,7 @@ describe('KgExplorerTableView', () => {
       on: { download },
       providers: [{ provide: BreakpointObserver, useValue: observer }, ...providers],
     });
-    await afterFirstPaint(result.fixture);
+    await waitForDrawerTransitions(result.fixture);
 
     return { ...result, user, download, state, observer };
   }

@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -38,6 +39,12 @@ import {
 } from './config';
 import { KgExplorerFilterDrawer } from '../filter-drawer/filter-drawer';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+
+/**
+ * Milliseconds after which Material's drawer container enables its transitions. A drawer opened earlier
+ * appears without sliding, so a docked filter menu waits this long after the first render before opening.
+ */
+const DRAWER_TRANSITIONS_DELAY = 200;
 
 /**
  * White-label knowledge graph explorer in table view with a filter drawer, a
@@ -202,8 +209,8 @@ export class KgExplorerTableView<
   /** Whether the filter menu is docked beside the table. */
   protected readonly docked = watchBreakpoint(() => this.resolvedConfig().filtersDockBreakpoint ?? 'large');
 
-  /** Whether the closed filter menu has been painted, after which a docked menu can slide in. */
-  private readonly painted = signal(false);
+  /** Whether the page has rendered and Material animates drawer toggles, so a docked menu can slide open. */
+  private readonly ready = signal(false);
 
   /** Docked state that {@link filtersOpen} last followed; `undefined` before the first sync. */
   private syncedDocked?: boolean;
@@ -219,7 +226,11 @@ export class KgExplorerTableView<
       () => this.filtersOpen.set(false),
     );
 
-    afterNextRender(() => this.painted.set(true));
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const timeout = setTimeout(() => this.ready.set(true), DRAWER_TRANSITIONS_DELAY);
+      destroyRef.onDestroy(() => clearTimeout(timeout));
+    });
     effect(() => this.syncFiltersOpen());
 
     effect(() => {
@@ -229,11 +240,11 @@ export class KgExplorerTableView<
   }
 
   /**
-   * Once the page is painted, opens a menu that starts docked, and afterwards opens or closes it whenever
-   * it docks or undocks. A menu that starts as a drawer keeps the given {@link filtersOpen}.
+   * Once {@link ready}, opens a menu that starts docked, and afterwards opens or closes it whenever it docks
+   * or undocks. A menu that starts as a drawer keeps the given {@link filtersOpen}.
    */
   private syncFiltersOpen(): void {
-    if (!this.painted()) {
+    if (!this.ready()) {
       return;
     }
 

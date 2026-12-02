@@ -33,13 +33,6 @@
     }
   }
 
-  // Slide from the first open too, before Material enables its own transitions.
-  .ang-kg-explorer-table-view--sidenav,
-  .ang-kg-explorer-table-view--content {
-    transition: 400ms cubic-bezier(0.25, 0.8, 0.25, 1);
-    transition-property: transform, margin-left, margin-right;
-  }
-
   // Close without animation; 1ms still fires the transitionend Material waits for.
   .ang-kg-explorer-table-view--sidenav:not(.mat-drawer-opened) {
     transition-duration: 1ms;
