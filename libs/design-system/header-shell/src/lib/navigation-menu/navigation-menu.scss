@@ -47,14 +47,14 @@
     min-height: 0;
   }
 
-  .ang-navigation-menu-links {
+  .ang-navigation-menu--links {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
     padding: 1rem;
   }
 
-  .ang-navigation-menu-link {
+  .ang-navigation-menu--link {
     width: 100%;
     justify-content: flex-start;
 
@@ -76,13 +76,13 @@
     margin: 0.5rem 0;
   }
 
-  .ang-navigation-menu-icon {
+  .ang-navigation-menu--icon {
     height: 1.5rem;
     width: 1.5rem;
     font-size: 1.5rem;
   }
 
-  .ang-navigation-menu-social {
+  .ang-navigation-menu--social {
     @include social-media-button.overrides(
       (
         color: token-utils.slot(icon-color, $config),
@@ -101,7 +101,7 @@
     overflow: hidden;
     background-color: inherit;
 
-    .ang-footer-social-icon {
+    .ang-navigation-menu--social-icon {
       height: 2.5rem;
       width: 2.5rem;
       min-width: 0;

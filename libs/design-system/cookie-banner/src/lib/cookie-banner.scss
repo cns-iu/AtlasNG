@@ -25,7 +25,6 @@ body.ang-cookie-banner--container {
   scroll-padding-bottom: var(--ang-cookie-banner-spacing, 0px);
 
   --ang-cookie-banner-opened-offset: 175%;
-  --ang-cookie-banner-closed-offset: 150%;
 
   .ang-cookie-banner {
     position: absolute;
@@ -132,28 +131,18 @@ body.ang-cookie-banner--container {
     animation: ang-cookie-banner-opened 1s ease-in forwards;
   }
 
-  .ang-cookie-banner.ang-cookie-banner--closed {
-    animation: ang-cookie-banner-closed 1s ease-out forwards;
-  }
-
   .ang-cookie-banner--container.ang-cookie-banner--opened {
     animation: ang-cookie-banner-container-opened 1s ease-in forwards;
   }
-
-  .ang-cookie-banner--container.ang-cookie-banner--closed {
-    animation: ang-cookie-banner-container-closed 1s ease-out forwards;
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ang-cookie-banner.ang-cookie-banner--closed {
-    display: none;
-  }
+.ang-cookie-banner.ang-cookie-banner--closed {
+  display: none;
+}
 
-  .ang-cookie-banner--container.ang-cookie-banner--closed {
-    padding-bottom: 0;
-    scroll-padding-bottom: 0;
-  }
+.ang-cookie-banner--container.ang-cookie-banner--closed {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
 }
 
 @keyframes ang-cookie-banner-opened {
@@ -168,20 +157,6 @@ body.ang-cookie-banner--container {
   }
 }
 
-@keyframes ang-cookie-banner-closed {
-  from {
-    display: block;
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  to {
-    display: none;
-    opacity: 0;
-    transform: translateY(calc(var(--ang-cookie-banner-closed-offset, 100%) + env(safe-area-inset-bottom)));
-  }
-}
-
 @keyframes ang-cookie-banner-container-opened {
   from {
     padding-bottom: 0;
@@ -191,17 +166,5 @@ body.ang-cookie-banner--container {
   to {
     padding-bottom: var(--ang-cookie-banner-spacing, 0px);
     scroll-padding-bottom: var(--ang-cookie-banner-spacing, 0px);
-  }
-}
-
-@keyframes ang-cookie-banner-container-closed {
-  from {
-    padding-bottom: var(--ang-cookie-banner-spacing, 0px);
-    scroll-padding-bottom: var(--ang-cookie-banner-spacing, 0px);
-  }
-
-  to {
-    padding-bottom: 0;
-    scroll-padding-bottom: 0;
   }
 }

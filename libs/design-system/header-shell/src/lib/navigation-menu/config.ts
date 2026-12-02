@@ -1,6 +1,6 @@
 import type { Provider } from '@angular/core';
 import { createMessageToken, type LocalizedText, type MessageSource } from '@atlasng/core';
-import { LABS_MESSAGES } from '@atlasng/labs/i18n';
+import { DESIGN_SYSTEM_MESSAGES } from '@atlasng/design-system/i18n';
 
 /** User-facing text of the navigation menu. */
 export interface NavigationMenuMessages {
@@ -10,9 +10,9 @@ export interface NavigationMenuMessages {
   emailLabel: LocalizedText;
 }
 
-declare module '@atlasng/labs/i18n' {
-  /** Adds the navigation menu's messages to the labs bundle. */
-  interface LabsMessages {
+declare module '@atlasng/design-system/i18n' {
+  /** Adds the navigation menu's messages to the design-system bundle. */
+  interface DesignSystemMessages {
     /** Messages of `ang-navigation-menu`. */
     navigationMenu: NavigationMenuMessages;
   }
@@ -21,13 +21,13 @@ declare module '@atlasng/labs/i18n' {
 /** Messages of every navigation menu below the injector. */
 export const NAVIGATION_MENU_MESSAGES = createMessageToken({
   name: 'NAVIGATION_MENU_MESSAGES',
-  bundle: LABS_MESSAGES,
+  bundle: DESIGN_SYSTEM_MESSAGES,
   key: 'navigationMenu',
   defaults: { socialsLabel: 'Social media links', emailLabel: 'Email' },
 });
 
 /**
- * Provides the messages of every navigation menu below the injector. They take precedence over `provideLabsMessages`,
+ * Provides the messages of every navigation menu below the injector. They take precedence over `provideDesignSystemMessages`,
  * and nested providers are merged over their parent's.
  *
  * @example

@@ -56,7 +56,7 @@ export class HeaderShellAction {}
  *
  * The shell starts with a skip link to the element marked with `angSkipLinkTarget`, usually the page's `<main>`.
  *
- * Localize the labels and tooltips with `provideHeaderShellMessages`, `provideLabsMessages`, or the `messages` input.
+ * Localize the labels and tooltips with `provideHeaderShellMessages`, `provideDesignSystemMessages`, or the `messages` input.
  * The skip link reads the `ang-skip-link` messages from `@atlasng/design-system/links/skip-link`.
  */
 @Component({

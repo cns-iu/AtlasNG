@@ -2,7 +2,7 @@
 @use 'internal/token-utils';
 @use 'tokens/header-shell' as *;
 
-:host {
+.ang-navigation-container {
   --ang-header-shell-height: 3.5rem;
 
   display: flex;
@@ -19,27 +19,38 @@
       content-text-color: token-utils.slot(drawer-content-color, $config),
     )
   );
+}
 
-  mat-drawer-container {
-    flex: 1;
-    min-height: 0;
-  }
+.ang-navigation-container--drawer-container {
+  flex: 1;
+  min-height: 0;
 
-  mat-drawer-content {
+  > mat-drawer-content {
     display: flex;
     flex-direction: column;
   }
 
-  mat-drawer {
+  > mat-drawer {
     --ang-drawer-background-color: #{token-utils.slot(menu-container-color, $config)};
 
     border-color: token-utils.slot(drawer-border-color, $config);
     border-style: solid;
     border-width: 0 1px 0 0;
 
-    &.right {
+    &.ang-navigation-container--right {
       --ang-drawer-background-color: #{token-utils.slot(menu-container-color-right, $config)};
       border-width: 0 0 0 1px;
     }
+  }
+
+  // Close without animation unless switching to the other drawer, which keeps the slide.
+  // 1ms still fires the transitionend Material waits for.
+  &:not(:has(> .mat-drawer-opened)) > mat-drawer:not(.mat-drawer-opened) {
+    transition-duration: 1ms;
+  }
+
+  // Show and hide the backdrop at once so it doesn't flash when another drawer takes over.
+  &.mat-drawer-transition > .mat-drawer-backdrop {
+    transition: none;
   }
 }
