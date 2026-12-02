@@ -1,7 +1,9 @@
 import { provideRouter, Router } from '@angular/router';
 import { provideLinkHandler, withRouterHandler } from '@atlasng/common';
+import { provideLabsMessages } from '@atlasng/labs/i18n';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideNavigationContainerMessages } from './config';
 import { NavigationContainer } from './navigation-container';
 
 describe('NavigationContainer', () => {
@@ -130,12 +132,31 @@ describe('NavigationContainer', () => {
   });
 
   it('exposes both drawers as labelled navigation landmarks with ids', async () => {
-    const { fixture } = await render(NavigationContainer, {
-      inputs: { leftMenuOpen: true, rightMenuOpen: true, leftMenuLabel: 'Sections', rightMenuLabel: 'Products' },
-    });
+    const { fixture } = await render(NavigationContainer, { inputs: { leftMenuOpen: true, rightMenuOpen: true } });
     const { leftMenuId, rightMenuId } = fixture.componentInstance;
 
-    expect(screen.getByRole('navigation', { name: 'Sections' })).toHaveAttribute('id', leftMenuId);
-    expect(screen.getByRole('navigation', { name: 'Products' })).toHaveAttribute('id', rightMenuId);
+    expect(screen.getByRole('navigation', { name: 'Local navigation' })).toHaveAttribute('id', leftMenuId);
+    expect(screen.getByRole('navigation', { name: 'Apps' })).toHaveAttribute('id', rightMenuId);
+  });
+
+  it('uses the labs messages', async () => {
+    await render(NavigationContainer, {
+      inputs: { leftMenuOpen: true, rightMenuOpen: true },
+      providers: [
+        provideLabsMessages({ navigationContainer: { leftMenuLabel: 'Abschnitte', rightMenuLabel: 'Apps' } }),
+      ],
+    });
+
+    expect(screen.getByRole('navigation', { name: 'Abschnitte' })).toBeInTheDocument();
+  });
+
+  it('prefers the messages input over the navigation container messages', async () => {
+    await render(NavigationContainer, {
+      inputs: { leftMenuOpen: true, rightMenuOpen: true, messages: { rightMenuLabel: 'Produits' } },
+      providers: [provideNavigationContainerMessages({ leftMenuLabel: 'Sections', rightMenuLabel: 'Applications' })],
+    });
+
+    expect(screen.getByRole('navigation', { name: 'Sections' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Produits' })).toBeInTheDocument();
   });
 });

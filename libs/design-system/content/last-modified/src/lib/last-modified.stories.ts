@@ -12,7 +12,6 @@ const meta: Meta<LastModified> = {
   },
   args: {
     date: '2026-06-16',
-    label: 'Last updated on',
   },
   argTypes: {
     date: {
@@ -20,10 +19,6 @@ const meta: Meta<LastModified> = {
       description:
         'When the page was last modified, as a `Date`, a timestamp in milliseconds, or an ISO 8601 string. ' +
         'The component is hidden when this is empty or invalid.',
-    },
-    label: {
-      control: 'text',
-      description: 'Text placed before the date.',
     },
   },
 };

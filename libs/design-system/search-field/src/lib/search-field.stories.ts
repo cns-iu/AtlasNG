@@ -1,4 +1,5 @@
 import { normalizeSearchText, provideSearch, SearchEngine, SearchIndex, withCustomEngine } from '@atlasng/cdk/search';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular';
 import { SearchField } from './search-field';
 
@@ -59,7 +60,6 @@ const meta: Meta<SearchField> = {
   component: SearchField,
   title: 'Design System/Search Field',
   args: {
-    label: 'Search',
     placeholder: '',
     disabled: false,
     value: '',
@@ -127,4 +127,16 @@ export const Disabled: Story = {
     disabled: true,
     value: 'Heart',
   },
+};
+
+export const Localized: Story = {
+  args: {
+    items: ORGANS,
+    value: 'Heart',
+  },
+  decorators: [
+    applicationConfig({
+      providers: [provideDesignSystemMessages({ searchField: { label: 'Suchen', clearLabel: 'Suche löschen' } })],
+    }),
+  ],
 };

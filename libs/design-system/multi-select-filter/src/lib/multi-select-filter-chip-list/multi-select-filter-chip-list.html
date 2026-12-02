@@ -7,7 +7,7 @@
         matChipRemove
         angEventScope="remove-filter"
         angTrackClick
-        [attr.aria-label]="`${removeLabel()} ${option.label}`"
+        [attr.aria-label]="removeLabel()(option)"
       >
         <mat-icon fontIcon="cancel" />
       </button>

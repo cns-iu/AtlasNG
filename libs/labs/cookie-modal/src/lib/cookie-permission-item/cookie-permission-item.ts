@@ -6,6 +6,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { EventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { IdGenerator } from '@atlasng/common';
+import { injectMessages } from '@atlasng/core';
+import { COOKIE_MODAL_MESSAGES } from '../config';
 import { CookiePermissionProvider, ProviderList } from '../provider-list/provider-list';
 
 /**
@@ -80,11 +82,21 @@ export class CookiePermissionItem {
   protected readonly bodyId = inject(IdGenerator).getId('ang-cookie-permission-item--body');
 
   /**
+   * Resolved cookie modal messages used by the item.
+   */
+  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+    params: {
+      allowCategoryLabel: () => ({ title: this.info().title }),
+      disallowCategoryLabel: () => ({ title: this.info().title }),
+    },
+  });
+
+  /**
    * Accessible label for the current toggle action.
    */
-  protected readonly stateLabel = computed(() => {
-    return `${this.enabled() ? 'Disallow' : 'Allow'} ${this.info().title.toLowerCase()} cookies`;
-  });
+  protected readonly stateLabel = computed(() =>
+    this.enabled() ? this.resolvedMessages().disallowCategoryLabel : this.resolvedMessages().allowCategoryLabel,
+  );
 
   /**
    * Indicates whether the accordion section is expanded.
