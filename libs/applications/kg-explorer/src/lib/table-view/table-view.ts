@@ -1,4 +1,16 @@
-import { Component, computed, effect, inject, input, model, output, untracked, ViewEncapsulation } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+  ViewEncapsulation,
+} from '@angular/core';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { DrawerCoordinator, watchBreakpoint } from '@atlasng/cdk';
 import { injectMessages } from '@atlasng/core';
@@ -190,6 +202,12 @@ export class KgExplorerTableView<
   /** Whether the filter menu is docked beside the table. */
   protected readonly docked = watchBreakpoint(() => this.resolvedConfig().filtersDockBreakpoint ?? 'large');
 
+  /** Whether the closed filter menu has been painted, after which a docked menu can slide in. */
+  private readonly painted = signal(false);
+
+  /** Docked state that {@link filtersOpen} last followed; `undefined` before the first sync. */
+  private syncedDocked?: boolean;
+
   /**
    * Opens the filter menu when it is or becomes docked, and closes the drawer when it undocks.
    * While undocked, the filter drawer is registered with the {@link DrawerCoordinator}, so opening it
@@ -201,21 +219,30 @@ export class KgExplorerTableView<
       () => this.filtersOpen.set(false),
     );
 
-    let previous: boolean | undefined;
-    effect(() => {
-      const docked = this.docked();
-      // Open a menu that starts docked; afterwards follow every docked change.
-      const changed = previous === undefined ? docked : previous !== docked;
-      if (changed) {
-        untracked(() => this.filtersOpen.set(docked));
-      }
-      previous = docked;
-    });
+    afterNextRender(() => this.painted.set(true));
+    effect(() => this.syncFiltersOpen());
 
     effect(() => {
       // Reset the active toggle to the first option when the config changes, so that a removed option is not selected.
       this.activeToggle.set(this.resolvedConfig().filterOptions?.viewToggleOptions?.[0]?.value ?? '');
     });
+  }
+
+  /**
+   * Once the page is painted, opens a menu that starts docked, and afterwards opens or closes it whenever
+   * it docks or undocks. A menu that starts as a drawer keeps the given {@link filtersOpen}.
+   */
+  private syncFiltersOpen(): void {
+    if (!this.painted()) {
+      return;
+    }
+
+    const docked = this.docked();
+    const changed = this.syncedDocked === undefined ? docked : this.syncedDocked !== docked;
+    this.syncedDocked = docked;
+    if (changed) {
+      untracked(() => this.filtersOpen.set(docked));
+    }
   }
 
   /** Download column, recreated only when its formats or labels change; `undefined` without download formats. */

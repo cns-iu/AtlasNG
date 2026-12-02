@@ -6,6 +6,7 @@ import {
   JSON_FILE_FORMAT,
   type VersionControlFileFormat,
 } from '@atlasng/design-system/version-control';
+import type { ComponentFixture } from '@angular/core/testing';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
@@ -67,6 +68,11 @@ class SlotHost {
   readonly columns = COLUMNS;
 }
 
+async function afterFirstPaint(fixture: ComponentFixture<unknown>) {
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  await fixture.whenStable();
+}
+
 describe('KgExplorerTableView', () => {
   async function setup(inputs: Record<string, unknown> = {}, docked = true, providers: Provider[] = []) {
     const user = userEvent.setup();
@@ -84,6 +90,7 @@ describe('KgExplorerTableView', () => {
       on: { download },
       providers: [{ provide: BreakpointObserver, useValue: observer }, ...providers],
     });
+    await afterFirstPaint(result.fixture);
 
     return { ...result, user, download, state, observer };
   }
