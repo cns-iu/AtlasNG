@@ -1,7 +1,7 @@
-import { inject, InjectionToken, Injector, LOCALE_ID, signal, type Provider } from '@angular/core';
+import { computed, effect, inject, InjectionToken, Injector, LOCALE_ID, signal, type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { LocalizedMessage, LocalizedText } from './localization';
-import { createMessageBundle, createMessageToken, injectMessages } from './messages';
+import { createMessageBundle, createMessageToken, injectMessages, injectUnresolvedMessages } from './messages';
 
 interface GreetingMessages {
   hello: LocalizedText;
@@ -13,9 +13,16 @@ interface FarewellMessages {
   bye: LocalizedText;
 }
 
+interface SummaryMessages {
+  title: LocalizedText;
+  count: LocalizedMessage<{ count: number }>;
+  total: LocalizedMessage<{ total: number }>;
+}
+
 interface TestRegistry {
   greeting: GreetingMessages;
   farewell: FarewellMessages;
+  summary: SummaryMessages;
 }
 
 const TEST_MESSAGES = createMessageBundle<TestRegistry>({ name: 'TEST_MESSAGES' });
@@ -175,6 +182,63 @@ describe('injectMessages', () => {
     expectTypeOf(result()).toEqualTypeOf<{ readonly hello: string; readonly hint: string | undefined }>();
   });
 
+  it('keeps only included keys', () => {
+    setup();
+    const result = TestBed.runInInjectionContext(() => injectMessages(GREETING_MESSAGES, { include: ['hello'] }));
+
+    expect(result()).toEqual({ hello: 'Hello' });
+    expectTypeOf(result()).toEqualTypeOf<{ readonly hello: string }>();
+  });
+
+  it('resolves a message again only when its own inputs change', () => {
+    const title = vi.fn(() => 'Summary');
+    const count = vi.fn((params: { count: number }) => `${params.count} shown`);
+    const total = vi.fn((params: { total: number }) => `${params.total} total`);
+    const SUMMARY_MESSAGES = createMessageToken({
+      name: 'SUMMARY_MESSAGES',
+      bundle: TEST_MESSAGES,
+      key: 'summary',
+      defaults: { title, count, total },
+    });
+    setup();
+    const value = signal(1);
+    const result = TestBed.runInInjectionContext(() =>
+      injectMessages(SUMMARY_MESSAGES, {
+        params: { count: () => ({ count: value() }), total: () => ({ total: 10 }) },
+      }),
+    );
+
+    expect(result()).toEqual({ title: 'Summary', count: '1 shown', total: '10 total' });
+    value.set(2);
+    expect(result().count).toBe('2 shown');
+    expect(count).toHaveBeenCalledTimes(2);
+    expect(total).toHaveBeenCalledTimes(1);
+    expect(title).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not notify when the resolved strings are unchanged', () => {
+    setup();
+    const value = signal(1);
+    const result = resolve({ params: { count: () => ({ count: Math.max(value(), 0) }) } });
+    const first = result();
+
+    value.set(0);
+    expect(result()).not.toBe(first);
+    const second = result();
+    value.set(-1);
+    expect(result()).toBe(second);
+  });
+
+  it('creates a single signal of texts without messages that need params', () => {
+    setup();
+    const overrides = signal<Partial<FarewellMessages>>({});
+    const result = TestBed.runInInjectionContext(() => injectMessages(FAREWELL_MESSAGES, { overrides }));
+    const first = result();
+
+    overrides.set({});
+    expect(result()).toBe(first);
+  });
+
   it('uses a given injector outside an injection context', () => {
     setup();
     const result = injectMessages(FAREWELL_MESSAGES, { injector: TestBed.inject(Injector) });
@@ -194,6 +258,116 @@ describe('injectMessages', () => {
       injectMessages(GREETING_MESSAGES);
       // @ts-expect-error Params return the message's params type.
       injectMessages(GREETING_MESSAGES, { params: { count: () => ({ total: 1 }) } });
+      injectMessages(GREETING_MESSAGES, { include: ['hello'] });
+      injectMessages(GREETING_MESSAGES, { exclude: ['count'] });
+      // @ts-expect-error The included count message needs params.
+      injectMessages(GREETING_MESSAGES, { include: ['count'] });
+    });
+  });
+
+  it('does not accept both included and excluded keys', () => {
+    setup();
+    TestBed.runInInjectionContext(() => {
+      // @ts-expect-error Include and exclude cannot be combined.
+      injectMessages(GREETING_MESSAGES, { include: ['hello'], exclude: ['hint'] });
+    });
+  });
+});
+
+describe('injectUnresolvedMessages', () => {
+  it('binds messages and texts to the locale of the injector', () => {
+    setup([{ provide: LOCALE_ID, useValue: 'sv-SE' }]);
+    const result = TestBed.runInInjectionContext(() => injectUnresolvedMessages(GREETING_MESSAGES));
+
+    expect(result().hello()).toBe('Hello');
+    expect(result().count({ count: 2000 })).toMatch(/^2\s000 visitors$/);
+    expect(result().hint).toBeUndefined();
+    expectTypeOf(result()).toEqualTypeOf<{
+      readonly hello: () => string;
+      readonly count: (params: { count: number }) => string;
+      readonly hint: (() => string) | undefined;
+    }>();
+  });
+
+  it('prefers overrides over providers and ignores undefined overrides', () => {
+    setup([GREETING_MESSAGES.provide({ hello: 'Hallo' })]);
+    const overrides = signal<Partial<GreetingMessages> | undefined>({ hello: 'Hej', count: undefined });
+    const result = TestBed.runInInjectionContext(() => injectUnresolvedMessages(GREETING_MESSAGES, { overrides }));
+
+    expect(result().hello()).toBe('Hej');
+    expect(result().count({ count: 1 })).toBe('1 visitor');
+    overrides.set(undefined);
+    expect(result().hello()).toBe('Hallo');
+  });
+
+  it('keeps only included keys or leaves out excluded keys', () => {
+    setup();
+    const included = TestBed.runInInjectionContext(() =>
+      injectUnresolvedMessages(GREETING_MESSAGES, { include: ['count'] }),
+    );
+    const excluded = TestBed.runInInjectionContext(() =>
+      injectUnresolvedMessages(GREETING_MESSAGES, { exclude: ['count'] }),
+    );
+
+    expect(Object.keys(included())).toEqual(['count']);
+    expect(Object.keys(excluded())).toEqual(['hello']);
+    expectTypeOf(included()).toEqualTypeOf<{ readonly count: (params: { count: number }) => string }>();
+    expectTypeOf(excluded()).toEqualTypeOf<{
+      readonly hello: () => string;
+      readonly hint: (() => string) | undefined;
+    }>();
+  });
+
+  it('keeps the identity of functions and the result while their messages are unchanged', () => {
+    setup();
+    const overrides = signal<Partial<GreetingMessages>>({});
+    const result = TestBed.runInInjectionContext(() => injectUnresolvedMessages(GREETING_MESSAGES, { overrides }));
+    const first = result();
+
+    overrides.set({ hello: 'Hello' });
+    expect(result()).toBe(first);
+    overrides.set({ hello: 'Hej' });
+    expect(result().count).toBe(first.count);
+    expect(result().hello).not.toBe(first.hello);
+  });
+
+  it('tracks the signals texts read where the functions are called', () => {
+    const hello = signal('Hello');
+    setup([GREETING_MESSAGES.provide({ hello })]);
+    const result = TestBed.runInInjectionContext(() => injectUnresolvedMessages(GREETING_MESSAGES));
+    const text = computed(() => result().hello());
+
+    expect(text()).toBe('Hello');
+    hello.set('Bonjour');
+    expect(text()).toBe('Bonjour');
+  });
+
+  it('notifies consumers only when a message changes', () => {
+    setup();
+    const overrides = signal<Partial<GreetingMessages>>({});
+    const runs = vi.fn();
+    const result = TestBed.runInInjectionContext(() => {
+      const messages = injectUnresolvedMessages(GREETING_MESSAGES, { overrides });
+      effect(() => runs(messages()));
+      return messages;
+    });
+
+    TestBed.tick();
+    overrides.set({});
+    TestBed.tick();
+    expect(runs).toHaveBeenCalledTimes(1);
+    expect(result().hello()).toBe('Hello');
+  });
+
+  it('throws outside an injection context without an injector', () => {
+    expect(() => injectUnresolvedMessages(FAREWELL_MESSAGES)).toThrow();
+  });
+
+  it('does not accept both included and excluded keys', () => {
+    setup();
+    TestBed.runInInjectionContext(() => {
+      // @ts-expect-error Include and exclude cannot be combined.
+      injectUnresolvedMessages(GREETING_MESSAGES, { include: ['hello'], exclude: ['hint'] });
     });
   });
 });

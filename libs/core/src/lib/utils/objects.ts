@@ -20,3 +20,22 @@ export function mergeDefined<T extends object>(base: T, overrides: Partial<T> | 
 
   return result;
 }
+
+/**
+ * Compares the own enumerable properties of two objects with `Object.is`.
+ *
+ * @param a First object.
+ * @param b Second object.
+ * @returns Whether both objects have the same keys with identical values.
+ */
+export function shallowEqual(a: object, b: object): boolean {
+  const aKeys = Object.keys(a);
+  if (aKeys.length !== Object.keys(b).length) {
+    return false;
+  }
+
+  return aKeys.every(
+    (key) =>
+      Object.hasOwn(b, key) && Object.is((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
+  );
+}

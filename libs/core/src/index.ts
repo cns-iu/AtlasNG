@@ -37,16 +37,22 @@ export {
   createMessageBundle,
   createMessageToken,
   injectMessages,
+  injectUnresolvedMessages,
   type BundleMessages,
   type InjectMessagesOptions,
+  type InjectUnresolvedMessagesOptions,
   type MessageBundle,
   type MessageBundleOptions,
   type MessageKeys,
   type MessageParams,
+  type MessageParamsOptions,
   type MessageSource,
   type MessageToken,
   type MessageTokenOptions,
   type ResolvedMessages,
+  type SelectedMessageKeys,
+  type UnresolvedMessage,
+  type UnresolvedMessages,
 } from './lib/i18n/messages';
 export { assertSingleFeature, type Feature } from './lib/features';
 export { resolveInjector, type InjectorOptions } from './lib/utils/injector';
