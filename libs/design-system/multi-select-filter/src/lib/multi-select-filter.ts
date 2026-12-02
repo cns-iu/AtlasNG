@@ -17,7 +17,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { watchBreakpoint } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
-import { injectLocalizationContext, injectMessages } from '@atlasng/core';
+import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
 import { RichTooltip, RichTooltipTrigger } from '@atlasng/design-system/rich-tooltip';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { SearchList, SearchListOption, SearchListSort } from '@atlasng/design-system/search-list';
@@ -184,11 +184,11 @@ export class MultiSelectFilter<T extends SearchListOption> {
   /** Announces selection changes to screen readers. */
   readonly #announcer = inject(LiveAnnouncer);
 
-  /** Localization context passed to the remove button labels. */
-  readonly #context = injectLocalizationContext();
-
-  /** Messages provided for every filter, read to build a remove button label per option. */
-  readonly #providedMessages = MULTI_SELECT_FILTER_MESSAGES.inject();
+  /** Message functions for the per-option remove button labels. */
+  readonly #messageFns = injectUnresolvedMessages(MULTI_SELECT_FILTER_MESSAGES, {
+    overrides: this.messages,
+    include: ['removeFilterLabel'],
+  });
 
   /**
    * Resolved text, except the per-option remove button labels. The label and title inputs take precedence over all
@@ -213,9 +213,8 @@ export class MultiSelectFilter<T extends SearchListOption> {
 
   /** Builds the accessible label of a chip's remove button for an option. */
   protected readonly removeFilterLabelFn = computed((): ((option: T) => string) => {
-    const resolved = this.messages().removeFilterLabel ?? this.#providedMessages().removeFilterLabel;
-    const context = this.#context;
-    return (option) => resolved({ option: option.label }, context);
+    const { removeFilterLabel } = this.#messageFns();
+    return (option) => removeFilterLabel({ option: option.label });
   });
 
   /** Number shown by the unique item counter. */

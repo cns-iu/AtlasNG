@@ -1,7 +1,7 @@
 import { Component, computed, ViewEncapsulation } from '@angular/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { EventScope, TrackChange } from '@atlasng/analytics';
-import { injectLocalizationContext } from '@atlasng/core';
+import { injectUnresolvedMessages } from '@atlasng/core';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
 import { RequireOneOrNone, Simplify } from 'type-fest';
 import { CHECKBOX_COLUMN_MESSAGES } from './config';
@@ -62,11 +62,10 @@ export class CheckboxCellDefinition<TRow extends Row = Row> extends CellDefiniti
   TRow,
   CheckboxCellConfig<TRow> | undefined
 > {
-  /** Messages of the checkbox column. */
-  readonly #messages = CHECKBOX_COLUMN_MESSAGES.inject();
-
-  /** Localization context passed to the messages. */
-  readonly #context = injectLocalizationContext();
+  /** Messages that name the row checkboxes. */
+  readonly #messageFns = injectUnresolvedMessages(CHECKBOX_COLUMN_MESSAGES, {
+    include: ['selectLabel', 'selectRowLabel'],
+  });
 
   /** Label accessor selected from the mutually exclusive configuration strategy and the current messages. */
   protected readonly getLabel = computed(() => this.#createLabelAccessor());
@@ -78,16 +77,15 @@ export class CheckboxCellDefinition<TRow extends Row = Row> extends CellDefiniti
    * falling back to the one-based row number.
    */
   #createLabelAccessor(): (row: TRow, rowIndex: number | undefined) => string {
-    const { selectLabel, selectRowLabel } = this.#messages();
-    const context = this.#context;
+    const { selectLabel, selectRowLabel } = this.#messageFns();
     const { labelFn, labelProp } = this.config ?? {};
     if (labelFn !== undefined) {
-      return (row: TRow) => selectLabel({ label: labelFn(row) }, context);
+      return (row: TRow) => selectLabel({ label: labelFn(row) });
     } else if (labelProp !== undefined) {
-      return (row: TRow) => selectLabel({ label: String(row[labelProp] ?? '') }, context);
+      return (row: TRow) => selectLabel({ label: String(row[labelProp] ?? '') });
     }
 
     return (_row: TRow, rowIndex: number | undefined) =>
-      selectRowLabel({ rowNumber: typeof rowIndex === 'number' ? rowIndex + 1 : undefined }, context);
+      selectRowLabel({ rowNumber: typeof rowIndex === 'number' ? rowIndex + 1 : undefined });
   }
 }

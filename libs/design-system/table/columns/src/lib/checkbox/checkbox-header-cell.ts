@@ -42,7 +42,7 @@ export class CheckboxHeaderCellDefinition extends HeaderCellDefinition<CheckboxH
   /** Resolved name of the select-all checkbox, with the configured `label` taking precedence over the message. */
   protected readonly resolvedMessages = injectMessages(CHECKBOX_COLUMN_MESSAGES, {
     overrides: () => ({ selectAllLabel: this.config?.label }),
-    exclude: ['selectLabel', 'selectRowLabel'],
+    include: ['selectAllLabel'],
   });
 
   /** Whether the table currently has both rows and a non-empty selection. */
