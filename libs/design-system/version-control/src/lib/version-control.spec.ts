@@ -80,6 +80,15 @@ describe('VersionControl', () => {
       expect(unsorted[0].formats.map((format) => format.label)).toEqual(['PDF', 'CSV', 'JSON']);
     });
 
+    it('sorts the formats within their groups and divides the groups', async () => {
+      const [pdf, csv, json] = unsorted[0].formats;
+      const yaml = { label: 'YAML', description: '' };
+      await setup([{ label: '1.0.0', formats: [[pdf, json], [], [yaml, csv]] }]);
+
+      expect(formatLabels()).toEqual(['JSON', 'PDF', 'CSV', 'YAML']);
+      expect(screen.getAllByRole('separator')).toHaveLength(1);
+    });
+
     it('keeps the given order with no sort', async () => {
       await setup(unsorted, undefined, 'none');
 

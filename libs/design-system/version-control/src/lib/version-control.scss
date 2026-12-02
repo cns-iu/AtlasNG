@@ -52,6 +52,10 @@
   .ang-version-control--download-options {
     padding: 0;
 
+    .ang-version-control--divider {
+      margin-block: 0.5rem;
+    }
+
     .ang-version-control--download-option {
       height: auto;
       padding-bottom: 10.5px;

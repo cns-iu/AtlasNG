@@ -108,3 +108,18 @@ export const WithoutDescriptions: Story = {
     disableDescriptions: true,
   },
 };
+
+export const GroupedFormats: Story = {
+  args: {
+    versions: [
+      {
+        label: '3.0.0',
+        formats: [
+          [TSV_FILE_FORMAT, CSV_FILE_FORMAT, PARQUET_FILE_FORMAT],
+          [TURTLE_FILE_FORMAT, JSON_LD_GRAPH_DATA_FILE_FORMAT, N_QUADS_FILE_FORMAT],
+          [SVG_FILE_FORMAT, PDF_FILE_FORMAT, PNG_FILE_FORMAT],
+        ],
+      },
+    ],
+  },
+};

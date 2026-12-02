@@ -1,6 +1,7 @@
 import { booleanAttribute, Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { MatActionList, MatListModule } from '@angular/material/list';
 import { MatSelect } from '@angular/material/select';
@@ -19,8 +20,11 @@ import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config'
 export interface VersionControlItem<T extends VersionControlFileFormat> {
   /** Displayed version identifier. */
   label: string;
-  /** File formats available for this version, ordered by the `formatsSort` input. */
-  formats: T[];
+  /**
+   * File formats available for this version: one list, or a list of groups shown with a divider
+   * between them. Formats are ordered by the `formatsSort` input within their group.
+   */
+  formats: VersionControlFormats<T>;
 }
 
 /** A file format offered for download. */
@@ -30,6 +34,13 @@ export interface VersionControlFileFormat {
   /** Supporting text displayed under the file format. Nothing is shown when it is empty. */
   description: string;
 }
+
+/**
+ * File formats as one list, or as a list of groups. Groups keep their order, and an
+ * empty group is left out.
+ */
+export type VersionControlFormats<T extends VersionControlFileFormat = VersionControlFileFormat> =
+  readonly T[] | readonly (readonly T[])[];
 
 /**
  * Order of a list of file formats: `'label'` sorts them alphabetically by label,
@@ -57,6 +68,33 @@ export function sortFileFormats<T extends VersionControlFileFormat>(
   return [...formats].sort(compare);
 }
 
+/**
+ * Splits file formats into their groups and orders each group, without changing the given lists.
+ *
+ * @param formats One list of formats, or a list of groups.
+ * @param sort How to order the formats within each group.
+ * @returns The non-empty groups in their given order; one list of formats is a single group.
+ */
+export function groupFileFormats<T extends VersionControlFileFormat>(
+  formats: VersionControlFormats<T>,
+  sort: VersionControlFormatsSort<T>,
+): readonly (readonly T[])[] {
+  const groups = isGrouped(formats) ? formats : [formats];
+  return groups.filter((group) => group.length > 0).map((group) => sortFileFormats(group, sort));
+}
+
+/**
+ * Whether formats are given as a list of groups rather than one list.
+ *
+ * @param formats One list of formats, or a list of groups.
+ * @returns `true` for a list of groups.
+ */
+function isGrouped<T extends VersionControlFileFormat>(
+  formats: VersionControlFormats<T>,
+): formats is readonly (readonly T[])[] {
+  return Array.isArray(formats[0]);
+}
+
 /** Emitted when a file format is chosen for download. */
 export interface VersionDownload<T extends VersionControlFileFormat> {
   /** Version the format belongs to. */
@@ -78,6 +116,7 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
   selector: 'ang-version-control',
   imports: [
     MatActionList,
+    MatDivider,
     MatFormField,
     MatIcon,
     MatLabel,
@@ -128,9 +167,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Displayed version: the selected version, or the first version. */
   protected readonly displayedVersion = computed(() => this.selectedVersion() ?? this.versions()[0]);
 
-  /** File formats of the displayed version, in display order. */
-  protected readonly formats = computed(() =>
-    sortFileFormats(this.displayedVersion()?.formats ?? [], this.formatsSort()),
+  /** Non-empty format groups of the displayed version, each in display order. */
+  protected readonly formatGroups = computed(() =>
+    groupFileFormats(this.displayedVersion()?.formats ?? [], this.formatsSort()),
   );
 
   /** Id of the tagline, labelling the version selector group. */
