@@ -34,7 +34,7 @@ const DEFAULT_DESCRIPTION_ID_PREFIX = 'ang-cookie-banner-description';
 const CONTAINER_CLASS = 'ang-cookie-banner--container';
 /** Class toggled when the banner opens to drive enter animations. */
 const OPENED_CLASS = 'ang-cookie-banner--opened';
-/** Class toggled when the banner closes to drive exit animations. */
+/** Class toggled when the banner closes to hide it immediately. */
 const CLOSED_CLASS = 'ang-cookie-banner--closed';
 /** CSS custom property used to reserve layout spacing for the banner height. */
 const SPACING_VARIABLE = '--ang-cookie-banner-spacing';
@@ -174,7 +174,6 @@ export class CookieBannerContainer {
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ang-cookie-banner',
-    '(animationend)': 'handleAnimationEnd($event)',
   },
 })
 export class CookieBanner {
@@ -299,17 +298,6 @@ export class CookieBanner {
   }
 
   /**
-   * Handles the end of an animation event.
-   *
-   * @param event The animation event.
-   */
-  protected handleAnimationEnd(event: AnimationEvent): void {
-    if (event.animationName === 'ang-cookie-banner-closed') {
-      this.#renderer.setStyle(this.#el, 'display', 'none');
-    }
-  }
-
-  /**
    * Registers container-level classes/styles and ensures they are removed on destroy.
    */
   #initializeContainer(): void {
@@ -341,7 +329,7 @@ export class CookieBanner {
   }
 
   /**
-   * Hides a banner that is rendered closed, without running the close animation.
+   * Hides a banner that is rendered closed.
    */
   #hideInitially(): void {
     this.#initiallyClosed.set(true);

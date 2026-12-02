@@ -1,0 +1,156 @@
+@use '@angular/material' as mat;
+@use 'breakpoints';
+@use 'internal/sass-utils';
+@use 'internal/token-utils';
+@use 'tokens/header-shell' as *;
+@use 'tokens/navigation-button';
+
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: block;
+  background-color: token-utils.slot(container-color, $config);
+  backdrop-filter: blur(10rem);
+
+  @include mat.icon-button-overrides(
+    (
+      icon-color: token-utils.slot(icon-button-color, $config),
+      state-layer-color: token-utils.slot(icon-button-color, $config),
+      ripple-color: sass-utils.color-with-opacity(
+          token-utils.slot(icon-button-color, $config),
+          token-utils.sys-token(pressed-state-layer-opacity)
+        ),
+    )
+  );
+
+  .ang-header-shell {
+    display: flex;
+    min-height: 3.5rem;
+    box-sizing: border-box;
+    min-width: 20rem;
+    padding: 0 0.25rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ang-header-shell--left,
+  .ang-header-shell--right {
+    display: flex;
+    align-items: center;
+  }
+
+  .ang-header-shell--menu-button {
+    margin: 0.25rem;
+  }
+
+  .ang-header-shell--logo {
+    min-width: 3.5rem;
+    height: 3rem;
+    border-radius: token-utils.slot(outline-radius, $config);
+    background-color: token-utils.slot(logo-background-color, $config);
+    color: token-utils.slot(logo-color, $config);
+
+    img {
+      height: 100%;
+    }
+  }
+
+  .ang-header-shell--divider {
+    @include mat.divider-overrides(
+      (
+        color: token-utils.slot(divider-color, $config),
+      )
+    );
+
+    display: none;
+    height: 2.5rem;
+    margin: 0 1.25rem;
+  }
+
+  .ang-header-shell--desktop-nav {
+    // External items render as navigation buttons, so they take the header's label tokens too.
+    @include navigation-button.overrides(
+      (
+        label-color: token-utils.slot(label-color, $config),
+        underline-color: token-utils.slot(underline-color, $config),
+        focus-outline-color: token-utils.slot(focus-outline-color, $config),
+        label-font: token-utils.slot(label-font, $config),
+        label-font-size: token-utils.slot(label-font-size, $config),
+        label-letter-spacing: token-utils.slot(label-letter-spacing, $config),
+        label-font-weight: token-utils.slot(label-font-weight, $config),
+      )
+    );
+
+    display: none;
+  }
+
+  .ang-header-shell--right {
+    flex-shrink: 0;
+  }
+
+  .ang-header-shell--actions,
+  .ang-header-shell--right-fixed,
+  .ang-header-shell--apps {
+    display: flex;
+    align-items: center;
+  }
+
+  .ang-header-shell--icon-button:focus-visible,
+  .ang-header-shell--logo:focus-visible {
+    outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
+  }
+
+  .ang-header-shell--actions ::ng-deep .ang-header-shell--action :focus-visible {
+    outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
+  }
+
+  .ang-header-shell--navigation-button {
+    @include mat.button-overrides(
+      (
+        text-container-height: 3rem,
+        text-label-text-color: token-utils.slot(label-color, $config),
+        text-icon-spacing: 0.125rem,
+        text-label-text-font: token-utils.slot(label-font, $config),
+        text-label-text-size: token-utils.slot(label-font-size, $config),
+        text-label-text-tracking: token-utils.slot(label-letter-spacing, $config),
+        text-label-text-weight: token-utils.slot(label-font-weight, $config),
+        text-with-icon-horizontal-padding: 0.75rem,
+        text-state-layer-color: transparent,
+      )
+    );
+
+    &:focus-visible {
+      outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
+    }
+
+    :is(&:hover, &:active, &:focus-visible) {
+      .ang-header-shell--navigation-text {
+        text-decoration: underline;
+        text-underline-offset: 0.25rem;
+        text-decoration-thickness: 0.125rem;
+        text-decoration-color: token-utils.slot(underline-color, $config);
+      }
+    }
+  }
+
+  @include breakpoints.breakpoint(medium) {
+    .ang-header-shell {
+      padding: 0 0.5rem;
+    }
+    .ang-header-shell--menu-button {
+      display: none;
+    }
+    .ang-header-shell--divider {
+      display: unset;
+    }
+
+    .ang-header-shell--desktop-nav {
+      min-width: 0;
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  }
+}

@@ -20,7 +20,7 @@ import {
   HeaderShellAction,
   type HeaderShellNavigationItem,
   NavigationContainer,
-} from '@atlasng/labs/header-shell';
+} from '@atlasng/design-system/header-shell';
 import { type Args, argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { KgExplorerFilter } from '../models';
@@ -289,7 +289,7 @@ function explorerTemplate(args: Args, content = ''): string {
       </button>
     </ang-header-shell>
 
-    <ang-navigation-container [navigationItems]="navigationItems" #navigation>
+    <ang-navigation-container [leftNavigationItems]="navigationItems" #navigation>
       <main angSkipLinkTarget class="explorer-main">
         <ang-kg-explorer-table-view
           style="${spacingStyle(args['density'], args['cellSpacing'])}"
@@ -473,8 +473,7 @@ export const WithFooter: Story = {
     renderExplorer(
       args,
       `
-        <ang-footer logoSrc="" organization="Organization">
-          <ang-footer-logo>Logo</ang-footer-logo>
+        <ang-footer logoSrc="assets/illustration-placeholder.svg" organization="Organization">
           <a angFooterAction matButton>Privacy</a>
           <a angFooterAction matButton>Accessibility</a>
         </ang-footer>

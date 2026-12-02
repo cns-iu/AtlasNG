@@ -1,0 +1,4 @@
+// Component token overrides
+@forward './tokens/table-view' as table-view-* show table-view-overrides;
+@forward './tokens/filter-drawer' as filter-drawer-* show filter-drawer-overrides;
+@forward './tokens/metadata-view' as metadata-view-* show metadata-view-overrides;
