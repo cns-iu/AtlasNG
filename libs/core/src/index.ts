@@ -35,20 +35,20 @@ export {
 } from './lib/i18n/localization-context';
 export {
   createMessageBundle,
-  createMessageToken,
-  injectMessages,
-  injectUnresolvedMessages,
   type BundleMessages,
-  type InjectMessagesOptions,
-  type InjectUnresolvedMessagesOptions,
   type MessageBundle,
   type MessageBundleOptions,
+} from './lib/i18n/message-bundle';
+export type { MessageSource } from './lib/i18n/message-source';
+export { createMessageToken, type MessageToken, type MessageTokenOptions } from './lib/i18n/message-token';
+export {
+  injectMessages,
+  injectUnresolvedMessages,
+  type InjectMessagesOptions,
+  type InjectUnresolvedMessagesOptions,
   type MessageKeys,
   type MessageParams,
   type MessageParamsOptions,
-  type MessageSource,
-  type MessageToken,
-  type MessageTokenOptions,
   type ResolvedMessages,
   type SelectedMessageKeys,
   type UnresolvedMessage,
