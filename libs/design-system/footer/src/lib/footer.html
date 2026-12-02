@@ -1,3 +1,5 @@
+@let text = resolvedMessages();
+
 <footer class="ang-footer--container">
   <div class="ang-footer--logo-container">
     <ng-content select="ang-footer-logo, [angFooterLogo]">
@@ -5,11 +7,11 @@
         class="ang-footer--logo"
         angEventScope="logo"
         angTrackClick
-        [matTooltip]="logoTooltip()"
+        [matTooltip]="text.logoTooltip"
         [angAnyLink]="logoLink()"
-        [attr.aria-label]="resolvedLogoLabel()"
+        [attr.aria-label]="text.logoLabel"
       >
-        <img class="ang-footer--logo-image" fill alt="Logo" [ngSrc]="logoSrc()" />
+        <img class="ang-footer--logo-image" fill [alt]="text.logoAlt" [ngSrc]="logoSrc()" />
       </a>
     </ng-content>
   </div>
@@ -19,7 +21,7 @@
     <div
       class="ang-footer--social-icons"
       role="group"
-      [attr.aria-label]="socialsLabel()"
+      [attr.aria-label]="text.socialsLabel"
       [style.--ang-footer--social-icon-count]="socials.length"
     >
       @for (social of socials; track $index) {
@@ -38,7 +40,7 @@
         angTrackClick
         (click)="privacyPreferencesClick.emit()"
       >
-        Privacy Preferences
+        {{ text.privacyPreferencesLabel }}
       </button>
       <button
         type="button"
@@ -48,12 +50,12 @@
         angTrackClick
         (click)="privacyPolicyClick.emit()"
       >
-        Privacy Policy
+        {{ text.privacyPolicyLabel }}
       </button>
     </ng-content>
   </div>
 
   <span class="ang-footer--copyright">
-    © {{ copyrightYear() }} Copyright {{ organization() }}. All rights reserved.
+    {{ text.copyright }}
   </span>
 </footer>

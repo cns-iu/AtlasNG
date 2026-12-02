@@ -1,6 +1,8 @@
+@let text = resolvedMessages();
+
 <ang-error-page>
-  <ang-error-page-title>Oops! We’re having a moment.</ang-error-page-title>
-  <ang-error-page-description>Try refreshing the page or report the issue if it continues.</ang-error-page-description>
+  <ang-error-page-title>{{ text.title }}</ang-error-page-title>
+  <ang-error-page-description>{{ text.description }}</ang-error-page-description>
   <a
     angErrorPageAction
     matButton="filled"
@@ -9,7 +11,7 @@
     target="_blank"
     [angAnyLink]="reportIssueLink()"
   >
-    Report issue
+    {{ text.reportIssueLabel }}
   </a>
-  <a angErrorPageAction matButton angEventScope="homepage" angTrackClick angAnyLink="/"> Go to homepage </a>
+  <a angErrorPageAction matButton angEventScope="homepage" angTrackClick angAnyLink="/">{{ text.homeLabel }}</a>
 </ang-error-page>
