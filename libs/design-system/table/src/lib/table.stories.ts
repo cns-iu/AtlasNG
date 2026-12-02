@@ -491,12 +491,31 @@ export const Appearances: Story = {
   }),
 };
 
+/** Row padding of the comfortable density. */
+const COMFORTABLE_TOKENS = ['--ang-table-cell-top-padding: 16px', '--ang-table-cell-bottom-padding: 16px'].join('; ');
+
 /**
- * The default condensed style, for tables that share the screen with other panes: 10px above and below the text in
- * each row, stripes, and a summary row with the header's background. Chips, checkboxes, and buttons are centered on
- * the first line of text.
+ * The comfortable density: 16px above and below the text in each row, instead of the default 12px. Set it with
+ * `@include ds.table-overrides((cell-top-padding: 16px, cell-bottom-padding: 16px))`. The `header-top-padding`,
+ * `header-bottom-padding`, `cell-horizontal-padding`, `cell-vertical-alignment`, `header-vertical-alignment`, and
+ * `summary-row-background-color` tokens change the rest of the style the same way.
  */
-export const Condensed: Story = {
+export const Comfortable: Story = {
+  render: (args) => ({
+    props: args,
+    template: `<ang-table style="max-height: 480px; ${COMFORTABLE_TOKENS}" ${argsToTemplate(args)} />`,
+  }),
+};
+
+/** Row padding of the compact density. */
+const COMPACT_TOKENS = ['--ang-table-cell-top-padding: 8px', '--ang-table-cell-bottom-padding: 8px'].join('; ');
+
+/**
+ * The compact density, for tables that share the screen with other panes: 8px above and below the text in each row,
+ * and a summary row with the header's background. Chips, checkboxes, and buttons stay centered on the first line of
+ * text.
+ */
+export const Compact: Story = {
   args: {
     summaryRow: true,
     summaryPosition: 'bottom',
@@ -511,21 +530,9 @@ export const Condensed: Story = {
       }
     }),
   },
-};
-
-/** Row padding of the spacious style. */
-const SPACIOUS_TOKENS = ['--ang-table-cell-top-padding: 18px', '--ang-table-cell-bottom-padding: 18px'].join('; ');
-
-/**
- * The spacious style, for tables that fill the whole view, such as KG Explorer's. Set it with
- * `@include ds.table-overrides((cell-top-padding: 18px, cell-bottom-padding: 18px))`. The `header-top-padding`,
- * `header-bottom-padding`, `cell-vertical-alignment`, `header-vertical-alignment`, and `summary-row-background-color`
- * tokens change the rest of the style the same way.
- */
-export const Spacious: Story = {
   render: (args) => ({
     props: args,
-    template: `<ang-table style="max-height: 480px; ${SPACIOUS_TOKENS}" ${argsToTemplate(args)} />`,
+    template: `<ang-table style="max-height: 480px; ${COMPACT_TOKENS}" ${argsToTemplate(args)} />`,
   }),
 };
 

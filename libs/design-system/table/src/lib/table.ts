@@ -100,7 +100,7 @@ const FORWARDED_ARIA_ATTRIBUTES = ['aria-label', 'aria-labelledby', 'aria-descri
  * Summary row height used when the body row height is not a fixed number: one line of text with the default cell
  * padding. Content-sized tables override it with the content's height.
  */
-const DEFAULT_SUMMARY_HEIGHT = 40;
+const DEFAULT_SUMMARY_HEIGHT = 44;
 
 /**
  * Body row height: a fixed pixel height, `'auto'` to size rows to their
@@ -202,7 +202,7 @@ export class Table<TRow extends Row = Row> {
 
   /**
    * Height of the summary row in pixels. Defaults to {@link rowHeight} when it is a number, to the content's height
-   * when it is `'auto'`, and to 40px when it is a function.
+   * when it is `'auto'`, and to 44px when it is a function.
    */
   readonly summaryHeight = input(undefined, { transform: optionalNumberAttribute });
 

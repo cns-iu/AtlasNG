@@ -409,7 +409,7 @@ describe('Table', () => {
 
       expect(table).toHaveClass('ang-table--summary-bottom');
       expect(table).not.toHaveClass('ang-table--summary-top');
-      expect(row).toHaveStyle({ height: '40px' });
+      expect(row).toHaveStyle({ height: '44px' });
     });
 
     it('uses an explicit summary height', async () => {
@@ -470,7 +470,7 @@ describe('Table', () => {
       expect(datatable).not.toHaveClass('fixed-row');
       expect(datatable).not.toHaveClass('scroll-vertical');
       expect(screen.getByText('Ada')).toBeInTheDocument();
-      expect(summary).toHaveStyle({ height: '40px' });
+      expect(summary).toHaveStyle({ height: '44px' });
     });
 
     it('parses numeric row heights', async () => {
