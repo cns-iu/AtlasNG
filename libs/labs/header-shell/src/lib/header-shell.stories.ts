@@ -105,6 +105,8 @@ const meta: Meta<HeaderShell & WithMenuItems> = {
       url: 'https://www.figma.com/design/BCEJn9KCIbBJ5MzqnojKQp/AtlasNG-Components?node-id=6715-15323',
     },
     layout: 'fullscreen',
+    // The navigation container fills the window, so docs stories render in frames instead of the page.
+    docs: { story: { inline: false, height: '25rem' } },
   },
   decorators: [
     moduleMetadata({

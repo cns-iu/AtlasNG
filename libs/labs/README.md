@@ -23,6 +23,8 @@ Labs builds on `@atlasng/design-system`, so follow its [setup steps](../design-s
 
 Token override mixins (`cookie-modal-overrides` and `header-shell-overrides`) are available through `@use '@atlasng/labs' as labs;`.
 
+`NavigationContainer` fills the visible window below the header shell. When the header shell is taller than 3.5rem, put both in a full-height flex column (for example `display: flex; flex-direction: column; height: 100dvh`) and the container fills the space left below the header.
+
 `NavigationContainer` sets `--ang-header-shell-height` to the header shell's height (3.5rem) for the page content inside it, so sticky elements can stay below the header.
 
 ## Localization
