@@ -8,7 +8,7 @@ import { injectMessages, injectUnresolvedMessages } from './messages';
 interface GreetingMessages {
   hello: LocalizedText;
   count: LocalizedMessage<{ count: number }>;
-  hint?: LocalizedText;
+  hint: LocalizedText;
 }
 
 interface FarewellMessages {
@@ -35,6 +35,7 @@ const GREETING_MESSAGES = createMessageToken({
   key: 'greeting',
   defaults: {
     hello: 'Hello',
+    hint: 'Hint',
     count: ({ count }, { number, plural }) =>
       `${number(count)} ${plural(count, { one: 'visitor', other: 'visitors' })}`,
   },
@@ -60,7 +61,7 @@ describe('injectMessages', () => {
     setup([{ provide: LOCALE_ID, useValue: 'sv-SE' }]);
     const result = resolve({ params: { count: () => ({ count: 2000 }) } });
 
-    expect(result()).toEqual({ hello: 'Hello', count: expect.stringMatching(/^2\s000 visitors$/) });
+    expect(result()).toEqual({ hello: 'Hello', hint: 'Hint', count: expect.stringMatching(/^2\s000 visitors$/) });
   });
 
   it('prefers overrides over providers and ignores undefined overrides', () => {
@@ -81,7 +82,7 @@ describe('injectMessages', () => {
 
     hello.set('Bonjour');
     count.set(3);
-    expect(result()).toEqual({ hello: 'Bonjour', count: '3 visitors' });
+    expect(result()).toEqual({ hello: 'Bonjour', hint: 'Hint', count: '3 visitors' });
   });
 
   it('leaves out excluded keys', () => {
@@ -89,7 +90,7 @@ describe('injectMessages', () => {
     const result = TestBed.runInInjectionContext(() => injectMessages(GREETING_MESSAGES, { exclude: ['count'] }));
 
     expect(result()).toEqual({ hello: 'Hello', hint: 'Tipp' });
-    expectTypeOf(result()).toEqualTypeOf<{ readonly hello: string; readonly hint: string | undefined }>();
+    expectTypeOf(result()).toEqualTypeOf<{ readonly hello: string; readonly hint: string }>();
   });
 
   it('keeps only included keys', () => {
@@ -191,11 +192,11 @@ describe('injectUnresolvedMessages', () => {
 
     expect(result().hello()).toBe('Hello');
     expect(result().count({ count: 2000 })).toMatch(/^2\s000 visitors$/);
-    expect(result().hint).toBeUndefined();
+    expect(result().hint()).toBe('Hint');
     expectTypeOf(result()).toEqualTypeOf<{
       readonly hello: () => string;
       readonly count: (params: { count: number }) => string;
-      readonly hint: (() => string) | undefined;
+      readonly hint: () => string;
     }>();
   });
 
@@ -220,11 +221,11 @@ describe('injectUnresolvedMessages', () => {
     );
 
     expect(Object.keys(included())).toEqual(['count']);
-    expect(Object.keys(excluded())).toEqual(['hello']);
+    expect(Object.keys(excluded())).toEqual(['hello', 'hint']);
     expectTypeOf(included()).toEqualTypeOf<{ readonly count: (params: { count: number }) => string }>();
     expectTypeOf(excluded()).toEqualTypeOf<{
       readonly hello: () => string;
-      readonly hint: (() => string) | undefined;
+      readonly hint: () => string;
     }>();
   });
 

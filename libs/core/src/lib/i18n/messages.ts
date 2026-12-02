@@ -8,10 +8,10 @@ import { injectLocalizationContext } from './localization-context';
 import type { MessageToken } from './message-token';
 
 /** Keys of a messages object whose values are {@link LocalizedMessage}s, which need parameters. */
-export type MessageKeys<TMessages> = Exclude<keyof TMessages, ConditionalKeys<TMessages, LocalizedText | undefined>>;
+export type MessageKeys<TMessages> = Exclude<keyof TMessages, ConditionalKeys<TMessages, LocalizedText>>;
 
 /** Parameters of a {@link LocalizedMessage}. */
-export type MessageParams<TMessage> = NonNullable<TMessage> extends LocalizedMessage<infer TParams> ? TParams : never;
+export type MessageParams<TMessage> = TMessage extends LocalizedMessage<infer TParams> ? TParams : never;
 
 /**
  * Keys selected by the `include` and `exclude` options: the included keys when given, otherwise every key that is not
@@ -25,25 +25,22 @@ export type SelectedMessageKeys<
 
 /** Messages resolved by {@link injectMessages}: one string per selected key. */
 export type ResolvedMessages<TMessages, TKeys extends keyof TMessages = keyof TMessages> = {
-  readonly [K in Extract<TKeys, PropertyKey>]: undefined extends TMessages[K] ? string | undefined : string;
+  readonly [K in TKeys]: string;
 };
 
 /**
  * Message returned by {@link injectUnresolvedMessages}, with the localization context bound: a function of the
  * parameters for a {@link LocalizedMessage}, and a function without parameters for a {@link LocalizedText}.
  */
-export type UnresolvedMessage<TMessage> =
-  NonNullable<TMessage> extends LocalizedText
-    ? () => string
-    : NonNullable<TMessage> extends LocalizedMessage<infer TParams>
-      ? (params: TParams) => string
-      : never;
+export type UnresolvedMessage<TMessage> = TMessage extends LocalizedText
+  ? () => string
+  : TMessage extends LocalizedMessage<infer TParams>
+    ? (params: TParams) => string
+    : never;
 
 /** Messages returned by {@link injectUnresolvedMessages}: one {@link UnresolvedMessage} per selected key. */
 export type UnresolvedMessages<TMessages, TKeys extends keyof TMessages = keyof TMessages> = {
-  readonly [K in Extract<TKeys, PropertyKey>]: undefined extends TMessages[K]
-    ? UnresolvedMessage<TMessages[K]> | undefined
-    : UnresolvedMessage<TMessages[K]>;
+  readonly [K in TKeys]: UnresolvedMessage<TMessages[K]>;
 };
 
 /** Options of {@link injectUnresolvedMessages}. `include` and `exclude` cannot be combined. */
@@ -229,9 +226,9 @@ export function injectMessages<
 export function injectMessages(
   token: MessageToken<object>,
   options: MessageOptions = {},
-): Signal<Record<string, string | undefined>> {
+): Signal<Record<string, string>> {
   const injector = resolveInjector(injectMessages, options);
-  const messages = token.inject({ injector }) as Signal<Record<string, MessageValue | undefined>>;
+  const messages = token.inject({ injector }) as Signal<Record<string, MessageValue>>;
   const overrides = options.overrides as SignalLike<Record<string, MessageValue | undefined> | undefined> | undefined;
   const context = injectLocalizationContext({ injector });
   const isSelected = createKeyFilter(options);
@@ -269,12 +266,9 @@ export function injectMessages(
 
   return computed(
     () => {
-      const result: Record<string, string | undefined> = { ...texts() };
+      const result: Record<string, string> = { ...texts() };
       for (const [key, resolved] of resolvedParamMessages) {
-        const value = resolved();
-        if (value !== undefined) {
-          result[key] = value;
-        }
+        result[key] = resolved();
       }
 
       return result;
@@ -284,15 +278,14 @@ export function injectMessages(
 }
 
 /**
- * Merges messages with their overrides and lists the entries whose value is defined.
+ * Merges messages with their overrides and lists the entries.
  *
  * @param messages Provided messages.
  * @param overrides Messages that take precedence. `undefined` values are ignored.
- * @returns The defined entries of the merged messages.
+ * @returns The entries of the merged messages.
  */
 function mergedEntries(messages: object, overrides: object | undefined): [string, MessageValue][] {
-  const merged = mergeDefined(messages, overrides) as Record<string, MessageValue | undefined>;
-  return Object.entries(merged).filter((entry): entry is [string, MessageValue] => entry[1] !== undefined);
+  return Object.entries(mergeDefined(messages, overrides) as Record<string, MessageValue>);
 }
 
 /**
