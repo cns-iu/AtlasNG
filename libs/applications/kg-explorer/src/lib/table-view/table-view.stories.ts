@@ -420,6 +420,12 @@ export const ReverseDownloadFormatsSort: Story = {
   },
 };
 
+export const WithoutDownloadDescriptions: Story = {
+  args: {
+    config: { ...SAMPLE_CONFIG, downloadFormats: sampleFormatsFor, disableDownloadDescriptions: true },
+  },
+};
+
 export const WithFooter: Story = {
   args: {
     items: SAMPLE_ITEMS,

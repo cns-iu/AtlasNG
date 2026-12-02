@@ -153,21 +153,22 @@ Content projected into the table view, such as a footer, renders after the table
 
 `config` takes a `KgExplorerTableViewConfig`. Every option is optional.
 
-| Option                     | Default     | Description                                                                                                        |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
-| `pageHeading`              | none        | Page heading, rendered as a visually hidden h1 that names the page for screen readers and search engines.          |
-| `searchFields`             | all values  | Fields to search: row keys or computed fields. Defaults to every string, number, and array of them.                |
-| `searchSuggestionField`    | row `title` | Field whose values are suggested below the search field.                                                           |
-| `disableSearchSuggestions` | `false`     | Turns the suggestions off.                                                                                         |
-| `disableSearch`            | `false`     | Hides the search field.                                                                                            |
-| `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                |
-| `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                |
-| `scrollFade`               | `false`     | Shows fades at the top and bottom edges of the results' scroll area.                                               |
-| `downloadFormats`          | none        | File formats of the download column. The column is only shown when this is set.                                    |
-| `downloadFormatsSort`      | `'label'`   | Order of the formats in the download menu: `'label'`, `'none'`, or a compare function (see below).                 |
-| `downloadLabel`            | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                               |
-| `filtersDockBreakpoint`    | `'large'`   | Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`, from which the filter menu is docked. |
-| `filterOptions`            | see below   | Content of the filter drawer, as a `KgExplorerFilterDrawerConfig` (see [Filter drawer](#filter-drawer)).           |
+| Option                        | Default     | Description                                                                                                        |
+| ----------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pageHeading`                 | none        | Page heading, rendered as a visually hidden h1 that names the page for screen readers and search engines.          |
+| `searchFields`                | all values  | Fields to search: row keys or computed fields. Defaults to every string, number, and array of them.                |
+| `searchSuggestionField`       | row `title` | Field whose values are suggested below the search field.                                                           |
+| `disableSearchSuggestions`    | `false`     | Turns the suggestions off.                                                                                         |
+| `disableSearch`               | `false`     | Hides the search field.                                                                                            |
+| `disableResultsCounter`       | `false`     | Hides the "Viewing X of Y" counter.                                                                                |
+| `disableEndOfResults`         | `false`     | Hides the end-of-results indicator.                                                                                |
+| `scrollFade`                  | `false`     | Shows fades at the top and bottom edges of the results' scroll area.                                               |
+| `downloadFormats`             | none        | File formats of the download column. The column is only shown when this is set.                                    |
+| `downloadFormatsSort`         | `'label'`   | Order of the formats in the download menu: `'label'`, `'none'`, or a compare function (see below).                 |
+| `disableDownloadDescriptions` | `false`     | Hides the supporting text of the formats in the download menu.                                                     |
+| `downloadLabel`               | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                               |
+| `filtersDockBreakpoint`       | `'large'`   | Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`, from which the filter menu is docked. |
+| `filterOptions`               | see below   | Content of the filter drawer, as a `KgExplorerFilterDrawerConfig` (see [Filter drawer](#filter-drawer)).           |
 
 Set defaults for every table view below an injector with `provideKgExplorerTableView`. The `config` input is merged over them, and options left out or set to `undefined` keep the provided value.
 
@@ -227,9 +228,11 @@ The menu lists formats alphabetically by label. Set `downloadFormatsSort` to `'n
 config = { downloadFormats: formats, downloadFormatsSort: (a, b) => b.label.localeCompare(a.label) };
 ```
 
+The menu shows each format's description under its label. The built-in formats such as `CSV_FILE_FORMAT` all have one; set `disableDownloadDescriptions` to hide them when they do not describe your files.
+
 Each button names its row for screen readers, for example "Download CSV for Heart atlas" or "Choose download format for Heart atlas", while its tooltip leaves out the row. `downloadLabel` sets the row name, from a row key or a function.
 
-Formats can be any type that extends `VersionControlFileFormat`, for example with a `url`; `(download)` emits the picked format object unchanged. `KgExplorerDownloadCellDefinition` is the same download button as an `ang-table` cell definition for use in your own tables, which requires a `labelFn` or `labelProp` in place of `downloadLabel`. Pair it with `KgExplorerDownloadHeaderCellDefinition`, which keeps the header visually empty but gives it the column `name`.
+Formats can be any type that extends `VersionControlFileFormat`, for example with a `url`; `(download)` emits the picked format object unchanged. `KgExplorerDownloadCellDefinition` is the same download button as an `ang-table` cell definition for use in your own tables, which requires a `labelFn` or `labelProp` in place of `downloadLabel` and takes `disableDescriptions` in place of `disableDownloadDescriptions`. Pair it with `KgExplorerDownloadHeaderCellDefinition`, which keeps the header visually empty but gives it the column `name`.
 
 The format menu is at most half the window tall, so it opens above or below its button without covering it, and longer lists scroll. Set `--ang-kg-explorer-download-cell-menu-container-color` (default `surface-container`), `--ang-kg-explorer-download-cell-option-label-color` (`on-surface`), or `--ang-kg-explorer-download-cell-option-description-color` (`on-surface-variant`) to change its colors.
 

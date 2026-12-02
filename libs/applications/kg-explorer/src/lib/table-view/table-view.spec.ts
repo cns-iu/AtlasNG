@@ -158,6 +158,18 @@ describe('KgExplorerTableView', () => {
     });
   });
 
+  it('hides the download format descriptions when they are disabled', async () => {
+    const { user } = await setup({
+      config: { downloadFormats: [CSV_FILE_FORMAT, JSON_FILE_FORMAT], disableDownloadDescriptions: true },
+    });
+
+    await user.click(await screen.findByRole('button', { name: `Choose download format for ${ITEMS[0].title}` }));
+
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText(CSV_FILE_FORMAT.label)).toBeInTheDocument();
+    expect(within(menu).queryByText(CSV_FILE_FORMAT.description)).not.toBeInTheDocument();
+  });
+
   it('names the download column header without showing it', async () => {
     await setup();
 
