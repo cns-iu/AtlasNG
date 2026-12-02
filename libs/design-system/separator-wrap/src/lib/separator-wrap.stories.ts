@@ -74,7 +74,7 @@ export const CustomCharacters: Story = {
   },
 };
 
-/** The same text with and without the directive, so the difference in wrapping is visible side by side. */
+/** The same text with and without the component, so the difference in wrapping is visible side by side. */
 export const Comparison: Story = {
   render: (args) => ({
     props: args,

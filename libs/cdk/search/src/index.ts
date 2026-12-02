@@ -1,12 +1,7 @@
 export { DefaultSearchEngine } from './lib/default-engine/default-engine';
 export { DefaultSearchIndex } from './lib/default-engine/default-index';
 export { SearchMatchTier } from './lib/default-engine/matching';
-export {
-  highlightSegments,
-  SEARCH_HIGHLIGHT_MATCH_CLASS,
-  SearchHighlight,
-  type HighlightSegment,
-} from './lib/highlight/highlight';
+export { highlightSegments, type HighlightSegment } from './lib/highlight/highlight';
 export { injectSearch, type InjectSearchOptions } from './lib/resource/inject-search';
 export type { SearchResourceRef } from './lib/resource/search-resource';
 export { SearchEngine } from './lib/engine/search-engine';

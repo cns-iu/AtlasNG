@@ -1,0 +1,9 @@
+@use 'internal/token-utils';
+@use 'tokens/search-highlight' as *;
+
+.ang-search-highlight--match {
+  border-radius: token-utils.slot(radius, $config);
+  background: token-utils.slot(background, $config);
+  color: token-utils.slot(color, $config);
+  font-weight: token-utils.slot(weight, $config);
+}
