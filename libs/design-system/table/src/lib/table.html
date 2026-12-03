@@ -22,7 +22,11 @@
   [(selected)]="selected"
   [(sorts)]="sorts"
 >
-  <ng-content select="[empty-content]" ngProjectAs="[empty-content]">
-    <!-- TODO default empty state -->
-  </ng-content>
+  <div class="ang-table--empty-row" role="row" ngProjectAs="[empty-content]">
+    <div class="ang-table--empty-cell" role="cell" [attr.aria-colspan]="resolvedColumns().length">
+      <ng-content select="[empty-content]">
+        <!-- TODO default empty state -->
+      </ng-content>
+    </div>
+  </div>
 </ngx-datatable>

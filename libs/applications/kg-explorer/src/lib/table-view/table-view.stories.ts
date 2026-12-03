@@ -439,6 +439,7 @@ export const ExtraLargeFilterBreakpoint: Story = {
 export const NoResults: Story = {
   args: {
     search: 'no matching digital object',
+    filterSelections: { organ: [{ label: 'Kidney' }] },
   },
 };
 
