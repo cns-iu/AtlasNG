@@ -9,9 +9,14 @@
   width: 100%;
   overflow: hidden;
   min-width: token-utils.slot(min-width, $config);
+  min-height: max-content;
   background-color: token-utils.slot(container-color, $config);
   border-radius: token-utils.slot(container-shape, $config);
   border: 1px solid token-utils.slot(outline-color, $config);
+
+  &:has(.ang-version-control--download-option:nth-child(3)) {
+    min-height: token-utils.slot(min-height, $config);
+  }
 
   .ang-version-control--top {
     margin: 1.5rem;

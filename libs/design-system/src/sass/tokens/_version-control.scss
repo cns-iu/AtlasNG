@@ -5,6 +5,7 @@ $config: (
   tokens: (
     min-width: 12.5rem,
     max-width: 30rem,
+    min-height: 24rem,
     container-color: token-utils.sys-token(surface-container-low),
     container-shape: token-utils.sys-token(corner-small),
     outline-color: token-utils.sys-token(outline-variant),
