@@ -29,6 +29,7 @@
     [attr.aria-expanded]="expanded()"
     [attr.aria-controls]="expanded() ? panelId : null"
     (click)="toggle()"
+    #labelButton
   >
     {{ label() }}
   </button>

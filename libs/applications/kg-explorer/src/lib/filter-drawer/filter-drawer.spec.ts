@@ -161,6 +161,25 @@ describe('KgExplorerFilterDrawer', () => {
     expect(screen.queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument();
   });
 
+  it('moves focus to the first view option after the view is reset', async () => {
+    const { user } = await setup({ viewToggleOptions: VIEW_OPTIONS, viewSettings: VIEW_SETTINGS });
+
+    await user.click(screen.getByRole('radio', { name: 'Grid' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(screen.getByRole('radio', { name: 'Table' })).toHaveFocus();
+  });
+
+  it('moves focus to the first view setting after the view is reset without view options', async () => {
+    const { user } = await setup({ viewSettings: VIEW_SETTINGS });
+
+    await user.click(screen.getByRole('combobox', { name: 'Sort by' }));
+    await user.click(await screen.findByRole('option', { name: 'Date' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveFocus();
+  });
+
   it('shows the clear filters button only when a filter has a selection', async () => {
     const { rerender } = await setup({ filterSelections: { type: [] } });
 
@@ -176,6 +195,7 @@ describe('KgExplorerFilterDrawer', () => {
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
 
     expect(clearClick).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Type' })).toHaveFocus();
   });
 
   it('emits the new selection when a chip is removed', async () => {

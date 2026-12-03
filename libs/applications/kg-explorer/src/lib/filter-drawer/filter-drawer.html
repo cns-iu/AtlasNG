@@ -68,7 +68,7 @@
       <div class="ang-kg-explorer-filter-drawer--section-header">
         <h3 class="ang-kg-explorer-filter-drawer--section-title">{{ text.filtersLabel }}</h3>
         @if (hasSelection()) {
-          <button type="button" class="ang-kg-explorer-filter-drawer--action" matButton (click)="clearClick.emit()">
+          <button type="button" class="ang-kg-explorer-filter-drawer--action" matButton (click)="clearFilters()">
             {{ text.clearFiltersLabel }}
           </button>
         }

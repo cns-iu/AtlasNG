@@ -1,4 +1,4 @@
-import { Component, computed, input, model, output, signal } from '@angular/core';
+import { Component, computed, input, model, output, signal, viewChildren } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
@@ -117,6 +117,15 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   /** Distance from the end of a filter row to its search list panel, which opens past the drawer. */
   protected readonly filterPanelOffsetX = FILTER_PANEL_OFFSET_X;
 
+  /** View toggle options, in display order. */
+  private readonly viewToggles = viewChildren(MatButtonToggle);
+
+  /** View setting selects, in display order. */
+  private readonly viewSettingSelects = viewChildren(MatSelect);
+
+  /** Multi-select filters, in display order. */
+  private readonly filterControls = viewChildren(MultiSelectFilter);
+
   /** Whether the "Customize view" section is shown. */
   protected readonly hasCustomizations = computed(
     () => this.viewToggleOptions().length > 0 || this.viewSettings().length > 0,
@@ -174,11 +183,30 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
     this.viewChanged.set(true);
   }
 
-  /** Hides the reset button and asks the consumer to reset the view customizations. */
+  /**
+   * Hides the reset button, asks the consumer to reset the view customizations, and moves focus to the first view
+   * control, so keyboard focus is not lost with the button.
+   */
   protected resetView(): void {
     this.activeToggle.set(this.viewToggleOptions()[0]?.value ?? '');
     this.viewSettingValues.set({});
     this.viewChanged.set(false);
     this.resetClick.emit();
+
+    const firstToggle = this.viewToggles()[0];
+    if (firstToggle) {
+      firstToggle.focus();
+    } else {
+      this.viewSettingSelects()[0]?.focus();
+    }
+  }
+
+  /**
+   * Asks the consumer to clear the filters and moves focus to the first filter, so keyboard focus is not lost with
+   * the clear filters button.
+   */
+  protected clearFilters(): void {
+    this.clearClick.emit();
+    this.filterControls()[0]?.focus();
   }
 }
