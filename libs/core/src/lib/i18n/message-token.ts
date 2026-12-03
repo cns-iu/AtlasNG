@@ -13,8 +13,8 @@ export interface MessageTokenOptions<TRegistry, TKey extends keyof TRegistry> {
   bundle: MessageBundle<TRegistry>;
   /** Key of the component's messages in the bundle. */
   key: TKey;
-  /** Default messages, usually in English. */
-  defaults: TRegistry[TKey];
+  /** Default messages, usually in English. Every key needs one, including keys the interface declares optional. */
+  defaults: Required<TRegistry[TKey]>;
 }
 
 /**

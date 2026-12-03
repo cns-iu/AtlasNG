@@ -97,4 +97,19 @@ describe('createMessageToken', () => {
   it('throws outside an injection context without an injector', () => {
     expect(() => FAREWELL_MESSAGES.inject()).toThrow();
   });
+
+  it('requires a default for every key, including optional ones', () => {
+    const bundle = createMessageBundle<{ optional: { hello: LocalizedText; hint?: LocalizedText } }>({
+      name: 'OPTIONAL',
+    });
+
+    // @ts-expect-error The optional hint key needs a default.
+    createMessageToken({ name: 'OPTIONAL_MESSAGES', bundle, key: 'optional', defaults: { hello: 'Hello' } });
+    createMessageToken({
+      name: 'OPTIONAL_MESSAGES',
+      bundle,
+      key: 'optional',
+      defaults: { hello: 'Hello', hint: 'Hint' },
+    });
+  });
 });
