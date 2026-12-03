@@ -1,6 +1,6 @@
 {
   "name": "@atlasng/cdk",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "description": "CDK library for AtlasNG",
   "license": "MIT",
   "repository": {
@@ -20,7 +20,7 @@
   "peerDependencies": {
     "@angular/cdk": "^22.1.5",
     "@angular/core": "^22.1.5",
-    "@atlasng/core": "^0.0.15",
+    "@atlasng/core": "^0.0.16",
     "rxjs": "^7.8.2"
   },
   "sideEffects": false

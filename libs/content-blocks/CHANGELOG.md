@@ -1,3 +1,25 @@
+## 0.0.16 (2026-12-03)
+
+### 🚀 Features
+
+- ⚠️  remove deprecated text inputs replaced by messages ([#571](https://github.com/cns-iu/AtlasNG/pull/571))
+
+### ⚠️  Breaking Changes
+
+- remove deprecated text inputs replaced by messages  ([#571](https://github.com/cns-iu/AtlasNG/pull/571))
+  Removed text inputs replaced by messages. Use each component's `messages` input
+  or `provideXxxMessages` instead: results-indicator `separator`, `prefix`, `suffix`; help-button
+  `tooltip`; navigation-button and link-snippet `newTabHint`; last-modified `label`;
+  table-of-contents `tagline`; no-results-indicator `description`, `label`; end-of-results-indicator
+  `prefix`, `description`; version-control `versionLabel`, `downloadTagline`; search-list
+  `noResultsLabel`, `clearSearchLabel`; multi-select-filter `infoTooltip`, `countTooltip`,
+  `selectedFiltersLabel`, `removeFilterLabel`, `selectedCountText`, `doneLabel`; footer
+  `socialsLabel`; youtube-player `placeholderButtonLabel`; skip-link `label`.
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+
 ## 0.0.15 (2026-11-20)
 
 This was a version bump only for content-blocks to align it with other projects, there were no code changes.
