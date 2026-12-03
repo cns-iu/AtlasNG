@@ -65,7 +65,7 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
   /** Resolved text, with the `tableLabel` option taking precedence over the `tableLabel` message. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: () => ({ ...this.messages(), tableLabel: this.config().tableLabel ?? this.messages().tableLabel }),
-    exclude: ['resultsCounter'],
+    include: ['tableLabel'],
   });
 
   /** Search over the rows, in their original order. */
