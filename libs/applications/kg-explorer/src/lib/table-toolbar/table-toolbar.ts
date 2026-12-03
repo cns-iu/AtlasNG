@@ -1,4 +1,4 @@
-import { Component, computed, input, model, ViewEncapsulation } from '@angular/core';
+import { Component, computed, input, model, viewChild, ViewEncapsulation } from '@angular/core';
 import type { SearchSuggestion } from '@atlasng/cdk/search';
 import { injectMessages } from '@atlasng/core';
 import { ResultsIndicator, type ResultsIndicatorMessages } from '@atlasng/design-system/indicators/results-indicator';
@@ -61,4 +61,12 @@ export class KgExplorerTableToolbar {
     const counter = this.resolvedMessages().resultsCounter;
     return { summary: () => counter };
   });
+
+  /** Search field of the toolbar; unset when search is disabled. */
+  private readonly searchField = viewChild(SearchField);
+
+  /** Moves focus to the search field. Does nothing when search is disabled. */
+  focusSearch(): void {
+    this.searchField()?.focus();
+  }
 }

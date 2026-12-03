@@ -19,7 +19,7 @@ import {
   TextHeaderCellDefinition,
 } from '@atlasng/design-system/table/columns';
 import type { Row, SelectionType, SortPropDir } from '@swimlane/ngx-datatable';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { SummaryCellTemplateContext } from './definitions/template-context';
 import { SummaryCellDefinition } from './definitions/template-definition';
@@ -504,6 +504,26 @@ describe('Table', () => {
 
     expect(screen.getByRole('table', { name: 'People' })).toHaveAccessibleDescription('All people');
     expect(screen.getByRole('table').closest('ang-table')).not.toHaveAttribute('aria-label');
+  });
+
+  it('renders projected empty content in a cell spanning every column', async () => {
+    await render(
+      `<ang-table [rows]="[]" [columns]="columns">
+        <p empty-content>No archived people.</p>
+      </ang-table>`,
+      {
+        imports: [Table],
+        componentProperties: {
+          columns: [
+            { name: 'Name', prop: 'name' },
+            { name: 'Score', prop: 'score' },
+          ],
+        },
+      },
+    );
+
+    const row = screen.getByRole('row', { name: 'No archived people.' });
+    expect(within(row).getByRole('cell')).toHaveAttribute('aria-colspan', '2');
   });
 
   it('updates and removes forwarded aria attributes when the inputs change', async () => {

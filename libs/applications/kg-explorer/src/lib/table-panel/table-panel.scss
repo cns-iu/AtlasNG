@@ -86,11 +86,9 @@ $gap: 2rem;
       )
     );
 
-    // Spans every column, so it is held to the visible width and pinned while the columns scroll sideways.
+    // Its cell spans every column, so it is held to the visible width and pinned while the columns scroll sideways.
     .ang-kg-explorer-table-panel--empty {
       position: sticky;
-      grid-column: 1 / -1;
-      justify-self: start;
       inline-size: calc(100cqi - 2 * $side-space);
       padding-block: 2.5rem;
       inset-inline-start: 0;

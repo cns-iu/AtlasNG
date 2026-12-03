@@ -162,6 +162,8 @@ Content projected into the table view, such as a footer, renders after the table
 | `searchSuggestionField`    | row `title` | Field whose values are suggested below the search field.                                                           |
 | `disableSearchSuggestions` | `false`     | Turns the suggestions off.                                                                                         |
 | `disableSearch`            | `false`     | Hides the search field.                                                                                            |
+| `noResultsDescription`     | message     | Message shown when no rows match the search and filters.                                                           |
+| `noResultsClearLabel`      | message     | Label of the button that clears the search and filters when no rows match.                                         |
 | `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                |
 | `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                |
 | `scrollFade`               | `false`     | Shows fades at the top and bottom edges of the results' scroll area.                                               |

@@ -149,10 +149,15 @@ export class SearchField<T = string> {
     this.suggestionSelected.emit(suggestion);
   }
 
+  /** Moves focus to the search input, for example after an action outside the field removes the focused element. */
+  focus(): void {
+    this.input().nativeElement.focus();
+  }
+
   /** Clears the term from the clear button and moves focus back to the input. */
   protected clear(): void {
     this.#clear();
-    this.input().nativeElement.focus();
+    this.focus();
   }
 
   /** Clears the term, if any, and closes the suggestions. */
