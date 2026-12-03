@@ -5,6 +5,9 @@ $config: (
   tokens: (
     link-color: ds.sys-token(primary),
     drawer-width: 20rem,
+    cell-top-padding: 0.75rem,
+    cell-bottom-padding: 0.75rem,
+    cell-horizontal-padding: 0.5rem,
   ),
 );
 
