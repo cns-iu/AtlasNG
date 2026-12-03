@@ -1,11 +1,17 @@
-import { computed, type Signal } from '@angular/core';
-import type { ConditionalKeys, IsNever, RequireOneOrNone } from 'type-fest';
+import { computed, type Injector, type Signal } from '@angular/core';
+import type { AllUnionFields, ConditionalKeys, IsNever, RequireOneOrNone, Simplify } from 'type-fest';
 import { resolveInjector, type InjectorOptions } from '../utils/injector';
-import { mergeDefined, shallowEqual } from '../utils/objects';
-import type { SignalLike } from '../utils/signals';
-import { type LocalizedMessage, type LocalizedText } from './localization';
-import { injectLocalizationContext } from './localization-context';
+import { mapObject, mergeDefinedIf, shallowEqual } from '../utils/objects';
+import { asSignal, type SignalLike } from '../utils/signals';
+import { resolveText, type LocalizedMessage, type LocalizedText } from './localization';
+import { injectLocalizationContext, type LocalizationContext } from './localization-context';
 import type { MessageToken } from './message-token';
+
+/** Value of a key in a messages object: a text, or a message that needs parameters. */
+type MessageValue = LocalizedText | LocalizedMessage<unknown>;
+
+/** Messages of any token, as handled at runtime. */
+type AnyMessages = Record<string, MessageValue>;
 
 /** Keys of a messages object whose values are {@link LocalizedMessage}s, which need parameters. */
 export type MessageKeys<TMessages> = Exclude<keyof TMessages, ConditionalKeys<TMessages, LocalizedText>>;
@@ -23,11 +29,6 @@ export type SelectedMessageKeys<
   TExclude extends keyof TMessages = never,
 > = IsNever<TInclude> extends true ? Exclude<keyof TMessages, TExclude> : TInclude;
 
-/** Messages resolved by {@link injectMessages}: one string per selected key. */
-export type ResolvedMessages<TMessages, TKeys extends keyof TMessages = keyof TMessages> = {
-  readonly [K in TKeys]: string;
-};
-
 /**
  * Message returned by {@link injectUnresolvedMessages}, with the localization context bound: a function of the
  * parameters for a {@link LocalizedMessage}, and a function without parameters for a {@link LocalizedText}.
@@ -43,33 +44,40 @@ export type UnresolvedMessages<TMessages, TKeys extends keyof TMessages = keyof 
   readonly [K in TKeys]: UnresolvedMessage<TMessages[K]>;
 };
 
-/** Options of {@link injectUnresolvedMessages}. `include` and `exclude` cannot be combined. */
+/** Messages resolved by {@link injectMessages}: one string per selected key. */
+export type ResolvedMessages<TMessages, TKeys extends keyof TMessages = keyof TMessages> = {
+  readonly [K in TKeys]: string;
+};
+
+/** Options of {@link injectUnresolvedMessages}. `include` and `exclude` are mutually exclusive. */
 export type InjectUnresolvedMessagesOptions<
   TMessages,
   TInclude extends keyof TMessages = never,
   TExclude extends keyof TMessages = never,
-> = InjectorOptions &
-  RequireOneOrNone<
-    {
-      /**
-       * Messages of this instance, such as a component's `messages` input. They take precedence over provided
-       * messages. `undefined` values are ignored.
-       */
-      overrides?: SignalLike<Partial<TMessages> | undefined>;
-      /** Keys to keep in the result, leaving out every other key. */
-      include: readonly TInclude[];
-      /** Keys to leave out of the result, for example to resolve them separately. */
-      exclude: readonly TExclude[];
-    },
-    'include' | 'exclude'
-  >;
+> = Simplify<
+  InjectorOptions &
+    RequireOneOrNone<
+      {
+        /**
+         * Messages of this instance, such as a component's `messages` input. They take precedence over provided
+         * messages. `undefined` values are ignored.
+         */
+        overrides?: SignalLike<Partial<TMessages> | undefined>;
+        /** Keys to keep in the result, leaving out every other key. */
+        include: readonly TInclude[];
+        /** Keys to leave out of the result, for example to resolve them separately. */
+        exclude: readonly TExclude[];
+      },
+      'include' | 'exclude'
+    >
+>;
 
 /** Parameters of each selected {@link LocalizedMessage}. Signals they read are tracked. */
 export type MessageParamsOptions<TMessages, TKeys extends keyof TMessages> = {
   [K in Extract<TKeys, MessageKeys<TMessages>>]: () => MessageParams<TMessages[K]>;
 };
 
-/** Options of {@link injectMessages}. `include` and `exclude` cannot be combined. */
+/** Options of {@link injectMessages}. `include` and `exclude` are mutually exclusive. */
 export type InjectMessagesOptions<
   TMessages,
   TInclude extends keyof TMessages = never,
@@ -93,19 +101,7 @@ type InjectMessagesArgs<TMessages, TInclude extends keyof TMessages, TExclude ex
       ];
 
 /** Runtime shape of the options of {@link injectUnresolvedMessages} and {@link injectMessages}. */
-interface MessageOptions extends InjectorOptions {
-  /** Messages of this instance. */
-  overrides?: SignalLike<object | undefined>;
-  /** Keys to keep. */
-  include?: readonly PropertyKey[];
-  /** Keys to leave out. */
-  exclude?: readonly PropertyKey[];
-  /** Parameters of each message. */
-  params?: object;
-}
-
-/** Value of a key in a messages object: a text, or a message that needs parameters. */
-type MessageValue = LocalizedText | LocalizedMessage<unknown>;
+type MessageOptions = AllUnionFields<InjectMessagesOptions<Record<string, MessageValue>, string, string>>;
 
 /**
  * Injects the messages of a {@link MessageToken} as functions with the localization context bound, for messages a
@@ -149,38 +145,16 @@ export function injectUnresolvedMessages<
  * @returns Signal of the message functions.
  */
 export function injectUnresolvedMessages(
-  token: MessageToken<object>,
+  token: MessageToken<AnyMessages>,
   options: MessageOptions = {},
-): Signal<Record<string, (params?: unknown) => string>> {
+): Signal<Record<string, BoundMessage>> {
   const injector = resolveInjector(injectUnresolvedMessages, options);
-  const messages = token.inject({ injector });
-  const context = injectLocalizationContext({ injector });
-  const isSelected = createKeyFilter(options);
-  const bound = new Map<string, { message: MessageValue; fn: (params?: unknown) => string }>();
-  const bind = (key: string, message: MessageValue) => {
-    const cached = bound.get(key);
-    if (cached?.message === message) {
-      return cached.fn;
-    }
+  const messages = new SelectedMessages(injector, token, options);
+  const binder = new MessageBinder(injectLocalizationContext({ injector }));
 
-    const fn = typeof message === 'function' ? (params?: unknown) => message(params, context) : () => message;
-    bound.set(key, { message, fn });
-    return fn;
-  };
-
-  return computed(
-    () => {
-      const result: Record<string, (params?: unknown) => string> = {};
-      for (const [key, message] of mergedEntries(messages(), options.overrides?.())) {
-        if (isSelected(key)) {
-          result[key] = bind(key, message);
-        }
-      }
-
-      return result;
-    },
-    { equal: shallowEqual },
-  );
+  return computed(() => mapObject(messages.merge(), (message, key) => binder.bind(key, message)), {
+    equal: shallowEqual,
+  });
 }
 
 /**
@@ -224,68 +198,153 @@ export function injectMessages<
  * @returns Signal of the resolved strings.
  */
 export function injectMessages(
-  token: MessageToken<object>,
+  token: MessageToken<AnyMessages>,
   options: MessageOptions = {},
 ): Signal<Record<string, string>> {
   const injector = resolveInjector(injectMessages, options);
-  const messages = token.inject({ injector }) as Signal<Record<string, MessageValue>>;
-  const overrides = options.overrides as SignalLike<Record<string, MessageValue | undefined> | undefined> | undefined;
-  const context = injectLocalizationContext({ injector });
-  const isSelected = createKeyFilter(options);
-  const paramFns = Object.entries((options.params ?? {}) as Record<string, () => unknown>).filter(([key]) =>
-    isSelected(key),
-  );
-  const paramKeys = new Set(paramFns.map(([key]) => key));
-
-  const texts = computed(
-    () => {
-      const result: Record<string, string> = {};
-      for (const [key, text] of mergedEntries(messages(), overrides?.())) {
-        if (isSelected(key) && !paramKeys.has(key)) {
-          result[key] = typeof text === 'function' ? text(undefined, context) : text;
-        }
-      }
-
-      return result;
-    },
-    { equal: shallowEqual },
-  );
-
-  if (paramFns.length === 0) {
-    return texts;
+  const messages = new SelectedMessages(injector, token, options);
+  const paramFns = messages.select(options.params ?? {});
+  const paramKeys = new Set(Object.keys(paramFns));
+  if (paramKeys.size === 0) {
+    return computedTexts(messages);
   }
 
-  const resolvedParamMessages = paramFns.map(([key, params]) => {
-    const resolved = computed(() => {
-      const message = overrides?.()?.[key] ?? messages()[key];
-      return typeof message === 'function' ? message(params(), context) : message;
-    });
+  const context = injectLocalizationContext({ injector });
+  const texts = computedTexts(messages, paramKeys);
+  const paramMessages = mapObject(paramFns, (params, key) => computedParamMessage(messages, key, params, context));
 
-    return [key, resolved] as const;
-  });
+  return computed(() => ({ ...texts(), ...mapObject(paramMessages, (message) => message()) }));
+}
 
-  return computed(
-    () => {
-      const result: Record<string, string> = { ...texts() };
-      for (const [key, resolved] of resolvedParamMessages) {
-        result[key] = resolved();
-      }
+/** Message with its localization context bound, as returned by {@link injectUnresolvedMessages}. */
+type BoundMessage = (params?: unknown) => string;
 
-      return result;
-    },
-    { equal: shallowEqual },
-  );
+/**
+ * Merged messages of a token and its overrides, limited to the keys selected by the `include` and `exclude` options.
+ */
+class SelectedMessages {
+  /** Messages provided for the token. */
+  readonly #provided: Signal<AnyMessages>;
+  /** Messages of this instance, memoized so a function source runs once per change. */
+  readonly #overrides: Signal<Partial<AnyMessages> | undefined> | undefined;
+  /** Whether a key is selected. */
+  readonly #isSelected: (key: string) => boolean;
+
+  /**
+   * Creates the selection.
+   *
+   * @param injector Injector to read the token from.
+   * @param token Token of the messages.
+   * @param options Overrides, and included or excluded keys.
+   */
+  constructor(injector: Injector, token: MessageToken<AnyMessages>, options: MessageOptions) {
+    this.#provided = token.inject({ injector });
+    this.#overrides = options.overrides && asSignal(options.overrides);
+    this.#isSelected = createKeyFilter(options);
+  }
+
+  /**
+   * Merges the overrides over the provided messages, keeping the selected keys. Call it in a reactive context.
+   *
+   * @param skip Selected keys to leave out as well.
+   * @returns The merged messages.
+   */
+  merge(skip?: ReadonlySet<string>): AnyMessages {
+    const isKept = skip ? (key: string) => this.#isSelected(key) && !skip.has(key) : this.#isSelected;
+    return mergeDefinedIf<AnyMessages>([this.#provided(), this.#overrides?.()], (_, key) => isKept(key)) as AnyMessages;
+  }
+
+  /**
+   * Reads one merged message without merging the others. Call it in a reactive context.
+   *
+   * @param key Key of the message.
+   * @returns The override when defined, otherwise the provided message.
+   */
+  get(key: string): MessageValue {
+    return this.#overrides?.()?.[key] ?? this.#provided()[key];
+  }
+
+  /**
+   * Keeps the selected keys of an object, such as the `params` option.
+   *
+   * @param values Values keyed by message key.
+   * @returns The values of the selected keys.
+   */
+  select<T>(values: Record<string, T>): Record<string, T> {
+    return Object.fromEntries(Object.entries(values).filter(([key]) => this.#isSelected(key)));
+  }
 }
 
 /**
- * Merges messages with their overrides and lists the entries.
- *
- * @param messages Provided messages.
- * @param overrides Messages that take precedence. `undefined` values are ignored.
- * @returns The entries of the merged messages.
+ * Binds messages to a localization context, keeping the bound function of a key until its message changes.
  */
-function mergedEntries(messages: object, overrides: object | undefined): [string, MessageValue][] {
-  return Object.entries(mergeDefined(messages, overrides) as Record<string, MessageValue>);
+class MessageBinder {
+  /** Context passed to the messages. */
+  readonly #context: LocalizationContext;
+  /** Bound function and the message it was created from, per key. */
+  readonly #bound = new Map<string, { readonly message: MessageValue; readonly fn: BoundMessage }>();
+
+  /**
+   * Creates the binder.
+   *
+   * @param context Context passed to the messages.
+   */
+  constructor(context: LocalizationContext) {
+    this.#context = context;
+  }
+
+  /**
+   * Returns the bound function of a message.
+   *
+   * @param key Key of the message.
+   * @param message Current message of the key.
+   * @returns The cached function when the message is unchanged, otherwise a new one.
+   */
+  bind(key: string, message: MessageValue): BoundMessage {
+    const cached = this.#bound.get(key);
+    if (cached?.message === message) {
+      return cached.fn;
+    }
+
+    const fn: BoundMessage = typeof message === 'function' ? (params) => message(params, this.#context) : () => message;
+    this.#bound.set(key, { message, fn });
+    return fn;
+  }
+}
+
+/**
+ * Creates a signal of the selected texts, resolved together.
+ *
+ * @param messages Selected messages.
+ * @param skip Keys of messages with parameters, resolved separately.
+ * @returns Signal of the resolved texts.
+ */
+function computedTexts(messages: SelectedMessages, skip?: ReadonlySet<string>): Signal<Record<string, string>> {
+  // Only keys without params remain, and the types require params for every message.
+  return computed(() => mapObject(messages.merge(skip), (text) => resolveText(text as LocalizedText)), {
+    equal: shallowEqual,
+  });
+}
+
+/**
+ * Creates a signal of one message resolved with its parameters.
+ *
+ * @param messages Selected messages.
+ * @param key Key of the message.
+ * @param params Parameters of the message. Signals it reads are tracked.
+ * @param context Context passed to the message.
+ * @returns Signal of the resolved message.
+ */
+function computedParamMessage(
+  messages: SelectedMessages,
+  key: string,
+  params: () => unknown,
+  context: LocalizationContext,
+): Signal<string> {
+  return computed(() => {
+    const message = messages.get(key);
+    return typeof message === 'function' ? message(params(), context) : message;
+  });
 }
 
 /**
@@ -295,12 +354,14 @@ function mergedEntries(messages: object, overrides: object | undefined): [string
  * @param options Included or excluded keys.
  * @returns Whether a key is selected.
  */
-function createKeyFilter(options: Pick<MessageOptions, 'include' | 'exclude'>): (key: string) => boolean {
-  if (options.include) {
-    const included = new Set<PropertyKey>(options.include);
+function createKeyFilter({ include, exclude }: MessageOptions): (key: string) => boolean {
+  if (include) {
+    const included = new Set<string>(include);
     return (key) => included.has(key);
+  } else if (exclude) {
+    const excluded = new Set<string>(exclude);
+    return (key) => !excluded.has(key);
   }
 
-  const excluded = new Set<PropertyKey>(options.exclude);
-  return (key) => !excluded.has(key);
+  return () => true;
 }

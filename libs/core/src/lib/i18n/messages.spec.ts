@@ -150,6 +150,66 @@ describe('injectMessages', () => {
     expect(result()).toBe(first);
   });
 
+  it('prefers overrides of messages with params and falls back when they are undefined', () => {
+    setup();
+    const overrides = signal<Partial<GreetingMessages>>({ count: ({ count }) => `${count} guests` });
+    const result = resolve({ overrides, params: { count: () => ({ count: 2 }) } });
+
+    expect(result().count).toBe('2 guests');
+    overrides.set({ count: undefined });
+    expect(result().count).toBe('2 visitors');
+  });
+
+  it('does not resolve messages with params again when only texts change', () => {
+    const hello = signal('Hello');
+    const count = vi.fn((params: { count: number }) => `${params.count} visitors`);
+    setup([GREETING_MESSAGES.provide({ hello, count })]);
+    const result = resolve({ params: { count: () => ({ count: 1 }) } });
+
+    expect(result().count).toBe('1 visitors');
+    hello.set('Bonjour');
+    expect(result()).toEqual({ hello: 'Bonjour', hint: 'Hint', count: '1 visitors' });
+    expect(count).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs function overrides once per change', () => {
+    setup();
+    const hello = signal('Hej');
+    const overrides = vi.fn(() => ({ hello: hello() }));
+    const value = signal(1);
+    const result = resolve({ overrides, params: { count: () => ({ count: value() }) } });
+
+    expect(result().hello).toBe('Hej');
+    value.set(2);
+    expect(result().count).toBe('2 visitors');
+    expect(overrides).toHaveBeenCalledTimes(1);
+    hello.set('Hallå');
+    expect(result().hello).toBe('Hallå');
+    expect(overrides).toHaveBeenCalledTimes(2);
+  });
+
+  it('resolves included messages with params', () => {
+    setup();
+    const result = TestBed.runInInjectionContext(() =>
+      injectMessages(GREETING_MESSAGES, { include: ['count'], params: { count: () => ({ count: 1 }) } }),
+    );
+
+    expect(result()).toEqual({ count: '1 visitor' });
+    expectTypeOf(result()).toEqualTypeOf<{ readonly count: string }>();
+  });
+
+  it('leaves out overrides of keys that are not selected', () => {
+    setup();
+    const result = TestBed.runInInjectionContext(() =>
+      injectMessages(GREETING_MESSAGES, {
+        overrides: () => ({ count: () => 'many', hint: 'Tipp' }),
+        include: ['hello'],
+      }),
+    );
+
+    expect(result()).toEqual({ hello: 'Hello' });
+  });
+
   it('uses a given injector outside an injection context', () => {
     setup();
     const result = injectMessages(FAREWELL_MESSAGES, { injector: TestBed.inject(Injector) });
@@ -227,6 +287,15 @@ describe('injectUnresolvedMessages', () => {
       readonly hello: () => string;
       readonly hint: () => string;
     }>();
+  });
+
+  it('leaves out overrides of keys that are not selected', () => {
+    setup();
+    const result = TestBed.runInInjectionContext(() =>
+      injectUnresolvedMessages(GREETING_MESSAGES, { overrides: () => ({ hello: 'Hej' }), include: ['count'] }),
+    );
+
+    expect(Object.keys(result())).toEqual(['count']);
   });
 
   it('keeps the identity of functions and the result while their messages are unchanged', () => {
