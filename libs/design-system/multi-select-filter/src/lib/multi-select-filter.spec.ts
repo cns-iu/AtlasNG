@@ -97,6 +97,14 @@ describe('MultiSelectFilter', () => {
     expect(infoButton).not.toHaveAccessibleDescription('Info');
   });
 
+  it('moves focus to the label button', async () => {
+    const { fixture } = await setup();
+
+    fixture.componentInstance.focus();
+
+    expect(screen.getByRole('button', { name: 'Organ' })).toHaveFocus();
+  });
+
   it('opens the search list from the label button', async () => {
     const user = userEvent.setup();
     const { expandedChange } = await setup();

@@ -9,9 +9,10 @@ import {
   input,
   model,
   numberAttribute,
+  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { MatButton, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
@@ -218,6 +219,9 @@ export class MultiSelectFilter<T extends SearchListOption> {
     return (option) => resolved({ option: option.label }, context);
   });
 
+  /** Button that opens the search list, focused by {@link focus}. */
+  private readonly labelButton = viewChild.required('labelButton', { read: MatButton });
+
   /** Number shown by the unique item counter. */
   protected readonly displayedCount = computed(() => this.count() ?? this.options().length);
 
@@ -226,6 +230,14 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * selected shows at the start of the row without scrolling it into view.
    */
   protected readonly selectedNewestFirst = computed(() => [...this.selected()].reverse());
+
+  /**
+   * Moves focus to the button that opens the search list, for example after an action outside the filter removes the
+   * focused element.
+   */
+  focus(): void {
+    this.labelButton().focus();
+  }
 
   /** Toggles the search list panel. */
   protected toggle(): void {
