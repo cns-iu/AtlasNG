@@ -23,9 +23,6 @@ export const TYPESCALE_STYLES = [
   'title-small',
 ] as const;
 
-/** Typescale styles whose emphasized weight is written as `-weight-prominent`. */
-export const PROMINENT_WEIGHT_STYLES: readonly string[] = ['label-large', 'label-medium'];
-
 /**
  * Numeric font weights keyed by normalized weight name.
  *

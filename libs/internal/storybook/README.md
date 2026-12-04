@@ -35,3 +35,5 @@ npx nx run internal-storybook:generate-palettes-scss:<theme>
 npx nx run internal-storybook:generate-shape-scss:<theme>
 npx nx run internal-storybook:generate-typography-scss:<theme>
 ```
+
+Figma's "HRA & CNS" mode feeds both the `cns` and `hra` token files. Before exporting typescale tokens, see the [export note](../../tooling/nx-plugin/README.md#generate-typography-scss) on mode order.

@@ -38,11 +38,13 @@ $themes: (cns, hra, mhu, wpp);
 
   .#{$name}-light-theme {
     @include mat.theme(map.set($theme, color, theme-type, light), $overrides);
+    @include ds.prominent-weights($overrides);
     @include level-colors($variables, light);
   }
 
   .#{$name}-dark-theme {
     @include mat.theme(map.set($theme, color, theme-type, dark), $overrides);
+    @include ds.prominent-weights($overrides);
     @include level-colors($variables, dark);
   }
 }

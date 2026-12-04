@@ -89,6 +89,10 @@ describe('generate-shape-scss executor', () => {
   });
 
   describe('parseShapes', () => {
+    it('ignores the case of the Corner group', () => {
+      expect(parseShapes({ corner: { small: { $value: 8 } } })).toEqual({ small: 8 });
+    });
+
     it.each([{}, { Corner: [] }])('requires a Corner object in %o', (tokens) => {
       expect(() => parseShapes(tokens)).toThrow('Input file must contain a "Corner" object.');
     });
