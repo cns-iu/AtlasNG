@@ -44,6 +44,17 @@ describe('LinkSnippet', () => {
     expect(screen.getByRole('link', { name: 'example.com/resources/example' })).toHaveAttribute('href', url);
   });
 
+  it('lets keyboard users focus the scrollable URL region', async () => {
+    const { user } = await setup();
+
+    await user.tab();
+    await user.tab();
+
+    const region = screen.getByRole('region', { name: 'URL' });
+    expect(region).toHaveTextContent('example.com/resources/example');
+    expect(region).toHaveFocus();
+  });
+
   it('describes that the link opens in a new tab', async () => {
     await setup();
 
