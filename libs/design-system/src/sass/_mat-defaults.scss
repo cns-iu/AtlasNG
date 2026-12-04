@@ -2,6 +2,7 @@
 @use '@angular/material' as mat;
 @use './internal/sass-utils';
 @use './internal/token-utils';
+@use './tokens/snackbar';
 
 $button-defaults: (
   outlined-label-text-color: token-utils.sys-slot(on-surface-variant),
@@ -58,10 +59,17 @@ $tree-defaults: (
   @include mat.tree-overrides($tree-defaults);
 }
 
+@mixin snack-bar-defaults {
+  .ang-snackbar--top-panel {
+    margin-top: calc(#{snackbar.slot(top-offset)} + #{snackbar.slot(top-gap)});
+  }
+}
+
 @mixin all-defaults {
   @include button-defaults;
   @include form-field-defaults;
   @include progress-bar-defaults;
   @include slider-defaults;
+  @include snack-bar-defaults;
   @include tree-defaults;
 }

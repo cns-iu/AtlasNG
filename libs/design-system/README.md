@@ -223,6 +223,7 @@ Include `ds.defaults()` once at your app root to apply every AtlasNG default sty
 | `mat-form-field`   | AtlasNG tokens for Angular Material form fields (`ds.mat-form-field-defaults()`)               |
 | `mat-progress-bar` | AtlasNG tokens for Angular Material progress bars (`ds.mat-progress-bar-defaults()`)           |
 | `mat-slider`       | AtlasNG tokens for Angular Material sliders (`ds.mat-slider-defaults()`)                       |
+| `mat-snack-bar`    | Snackbars with `ang-snackbar--top-panel` below the app header (`ds.mat-snack-bar-defaults()`)  |
 | `mat-tree`         | Transparent background for Angular Material trees (`ds.mat-tree-defaults()`)                   |
 | `text-selection`   | Theme colors for selected text (`ds.text-selection-styles()`)                                  |
 
@@ -231,6 +232,8 @@ Include `ds.defaults()` once at your app root to apply every AtlasNG default sty
 ```
 
 Each feature's mixin can also be included on its own. `ds.mat-all-defaults()` applies every Material feature.
+
+`mat-snack-bar` moves any snackbar with the `ang-snackbar--top-panel` panel class below the app header, so add that class whenever you open a snackbar with `verticalPosition: 'top'`; `createSnackBarConfig` adds it for you. It keeps clear the header height from `--ang-header-shell-height`, falling back to 3.5rem, plus a 1rem gap. Change them with `ds.snackbar-overrides((top-offset: ..., top-gap: ...))`; set `top-offset: 0rem` in apps without a header.
 
 Text selection defaults to the `tertiary-container` and `on-tertiary-container` pair; override both together with `ds.text-selection-overrides((background-color: ..., text-color: ...))`. Forced colors mode keeps the system highlight colors.
 
