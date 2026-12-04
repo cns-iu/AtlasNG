@@ -2,9 +2,9 @@
 @use 'labs/sass' as labs;
 
 .smoke {
-  @include labs.header-shell-overrides(
+  @include labs.cookie-modal-overrides(
     (
-      icon-color: red,
+      container-color: red,
     )
   );
 }

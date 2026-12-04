@@ -1,7 +1,13 @@
+@use 'sass:map';
 @use 'breakpoints';
 @use 'internal/token-utils';
 @use 'tokens/text-link' as text-link;
+@use 'tokens/version-control' as version-control;
 @use './../../sass/tokens/metadata-view' as *;
+
+// Media queries can't read tokens, so this sums their defaults and the header shell's default 3.5rem height.
+$_version-control-pin-min-window-height: map.get(version-control.$config, tokens, min-height) +
+  map.get($config, tokens, padding) * 2 + 3.5rem;
 
 :host {
   @include text-link.overrides(
@@ -27,13 +33,19 @@
     box-sizing: border-box;
 
     @include breakpoints.breakpoint(medium) {
-      grid-template-columns: minmax(0, 1fr) 25rem;
+      grid-template-columns:
+        minmax(0, 1fr)
+        clamp(
+          token-utils.slot(version-control-min-width, $config),
+          token-utils.slot(version-control-width, $config),
+          token-utils.slot(version-control-max-width, $config)
+        );
       grid-template-rows: auto auto 1fr;
       grid-template-areas:
         'header version'
         'first version'
         'rest version';
-      column-gap: 2.5rem;
+      column-gap: token-utils.slot(column-gap, $config);
       padding: token-utils.slot(padding, $config);
     }
   }
@@ -96,11 +108,13 @@
     align-self: start;
 
     @include breakpoints.breakpoint(medium) {
-      position: sticky;
-      max-height: calc(
-        100dvh - (token-utils.slot(padding, $config) * 2) - token-utils.slot(version-control-offset, $config)
-      );
-      top: token-utils.slot(padding, $config);
+      @media (min-height: $_version-control-pin-min-window-height) {
+        position: sticky;
+        max-height: calc(
+          100dvh - (token-utils.slot(padding, $config) * 2) - token-utils.slot(version-control-offset, $config)
+        );
+        top: token-utils.slot(padding, $config);
+      }
     }
   }
 

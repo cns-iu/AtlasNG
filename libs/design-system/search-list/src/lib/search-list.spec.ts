@@ -1,8 +1,11 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
+import type { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideSearch, SearchEngine, SearchResult, withCustomEngine } from '@atlasng/cdk/search';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
+import { provideSearchListMessages } from './config';
 import { SearchList, SearchListOption } from './search-list';
 
 const OPTIONS: SearchListOption[] = [
@@ -25,7 +28,8 @@ interface SearchListInputs {
   selected?: SearchListOption[];
 }
 
-describe('SearchList', () => {
+// The first test in the file pays a one-time warm-up of Material styles and accessible-name queries in jsdom.
+describe('SearchList', { timeout: 10_000 }, () => {
   function setup(inputs: SearchListInputs = {}) {
     return render(SearchList<SearchListOption>, {
       inputs: { options: OPTIONS, ...inputs },
@@ -302,14 +306,13 @@ describe('SearchList', () => {
     expect(screen.getAllByRole('option')).toHaveLength(OPTIONS.length);
   });
 
-  it('uses the no results labels', async () => {
-    await render(
-      '<ang-search-list noResultsLabel="Nothing matches" clearSearchLabel="Reset" search="zzz" [options]="options" />',
-      { imports: [SearchList], componentProperties: { options: OPTIONS } },
-    );
+  it('removes the option list name when aria-label is null', async () => {
+    await render('<ang-search-list [aria-label]="null" [options]="options" />', {
+      imports: [SearchList],
+      componentProperties: { options: OPTIONS },
+    });
 
-    expect(screen.getByText('Nothing matches “zzz”')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Reset' })).toBeVisible();
+    expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-label');
   });
 
   it('announces the message once the search term stops changing', async () => {
@@ -329,5 +332,59 @@ describe('SearchList', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('messages', () => {
+    function setupWithMessages(inputs: Record<string, unknown>, providers: Provider[]) {
+      return render(SearchList<SearchListOption>, {
+        inputs: { options: OPTIONS, search: 'zzz', ...inputs },
+        providers,
+      });
+    }
+
+    it('uses the design-system messages', async () => {
+      await setupWithMessages({}, [
+        provideDesignSystemMessages({
+          searchList: {
+            searchLabel: 'Suchen',
+            listLabel: 'Optionen',
+            noResults: ({ term }) => `Keine Optionen für „${term}“`,
+            clearSearchLabel: 'Suche löschen',
+          },
+        }),
+      ]);
+
+      expect(screen.getByRole('textbox', { name: 'Suchen' })).toBeInTheDocument();
+      expect(screen.getByRole('listbox', { name: 'Optionen' })).toBeInTheDocument();
+      expect(screen.getByText('Keine Optionen für „zzz“')).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Suche löschen' })).toBeVisible();
+    });
+
+    it('prefers the search list messages over the design-system messages', async () => {
+      await setupWithMessages({}, [
+        provideDesignSystemMessages({ searchList: { clearSearchLabel: 'Suche löschen' } }),
+        provideSearchListMessages({ clearSearchLabel: 'Effacer la recherche' }),
+      ]);
+
+      expect(screen.getByRole('button', { name: 'Effacer la recherche' })).toBeVisible();
+    });
+
+    it('prefers the messages input over provided messages', async () => {
+      await setupWithMessages({ messages: { searchLabel: 'Rechercher' } }, [
+        provideSearchListMessages({ searchLabel: 'Suchen' }),
+      ]);
+
+      expect(screen.getByRole('textbox', { name: 'Rechercher' })).toBeInTheDocument();
+    });
+
+    it('prefers the label inputs over all messages', async () => {
+      await setupWithMessages(
+        { searchLabel: 'Find tissue', 'aria-label': 'Tissues', messages: { searchLabel: 'Rechercher' } },
+        [provideSearchListMessages({ searchLabel: 'Suchen', listLabel: 'Optionen' })],
+      );
+
+      expect(screen.getByRole('textbox', { name: 'Find tissue' })).toBeInTheDocument();
+      expect(screen.getByRole('listbox', { name: 'Tissues' })).toBeInTheDocument();
+    });
   });
 });

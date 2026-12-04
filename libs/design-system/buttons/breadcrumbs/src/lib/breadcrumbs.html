@@ -1,4 +1,4 @@
-<nav class="ang-breadcrumbs--navigation" [attr.aria-label]="ariaLabel()">
+<nav class="ang-breadcrumbs--navigation" [attr.aria-label]="resolvedMessages().label">
   <ol class="ang-breadcrumbs--crumbs">
     @for (crumb of items(); track $index) {
       <li class="ang-breadcrumbs--crumb">

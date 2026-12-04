@@ -24,7 +24,7 @@
 - Column arrays must keep a stable identity (`computed` or module constants), because `ang-table` caches cell definitions per column object.
 - Name CSS classes `ang-<component>--<class>` with the component's own root, for example `ang-kg-explorer-download-cell--menu` and `ang-kg-explorer-table-toolbar--search`.
 - The SCSS reads theme values with `token-utils.sys-slot(...)` rather than hard-coded `var(--mat-sys-*)`, and uses plain media queries at the Angular Material breakpoints (600, 960, and 1280px).
-- `ng-package.json` includes only the design-system Sass path, for the `breakpoints` mixin and `internal/token-utils`. Do not add the labs path: labs has an older `internal/token-utils` that would shadow the design-system copy. Storybook's `includePaths` in `project.json` still includes labs for the header shell.
+- `ng-package.json` includes only the design-system Sass path, for the `breakpoints` mixin and `internal/token-utils`. Do not add the labs path: labs has an older `internal/token-utils` that would shadow the design-system copy.
 - Figma: `https://www.figma.com/design/BCEJn9KCIbBJ5MzqnojKQp/AtlasNG-Components?node-id=8695-21`.
 
 ## Metadata View

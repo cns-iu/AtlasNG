@@ -2,7 +2,7 @@
 @use 'tokens/text-link' as text-link;
 @use './../../sass/tokens/table-view' as *;
 
-:host {
+.ang-kg-explorer-table-view {
   @include text-link.overrides(
     (
       color: token-utils.slot(link-color, $config),
@@ -24,12 +24,23 @@
   }
 
   .ang-kg-explorer-table-view--sidenav {
-    width: fit-content;
-    min-width: 20rem;
-    max-width: 100%;
-    border-radius: 0;
+    width: min(token-utils.slot(drawer-width, $config), 100%);
     border-right: 1px solid token-utils.sys-slot(outline);
     background-color: token-utils.sys-slot(surface-container-low);
+
+    &.mat-drawer-side {
+      border-radius: 0;
+    }
+  }
+
+  // Close without animation; 1ms still fires the transitionend Material waits for.
+  .ang-kg-explorer-table-view--sidenav:not(.mat-drawer-opened) {
+    transition-duration: 1ms;
+  }
+
+  // Show and hide the backdrop at once so it doesn't flash when another drawer takes over.
+  .ang-kg-explorer-table-view--container.mat-drawer-transition > .mat-drawer-backdrop {
+    transition: none;
   }
 
   .ang-kg-explorer-table-view--content {

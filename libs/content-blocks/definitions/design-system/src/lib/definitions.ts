@@ -6,6 +6,7 @@ import {
   headingLevel,
   link,
   number,
+  object,
   oneOf,
   optional,
   string,
@@ -189,7 +190,8 @@ export const TEXT_LINK_DEFINITION = {
  *
  * Config: `videoId`, and optional `width` and `height` (largest size in pixels, and aspect ratio), `startSeconds`,
  * `endSeconds`, `suggestedQuality`, `playerVars` (a subset of `YT.PlayerVars`, e.g. `{ "autoplay": 1, "mute": 1 }`),
- * `disablePlaceholder`, `placeholderButtonLabel`, and `placeholderImageQuality` (`high`, `standard`, or `low`).
+ * `disablePlaceholder`, `placeholderImageQuality` (`high`, `standard`, or `low`), and `messages`
+ * (`{ "placeholderButtonLabel": "Play intro" }`).
  * Content: `enableRequest` replaces the default request to enable cookies, whose button requests marketing permission.
  */
 export const YOUTUBE_PLAYER_DEFINITION = {
@@ -204,8 +206,8 @@ export const YOUTUBE_PLAYER_DEFINITION = {
     suggestedQuality: optional(oneOf(['default', 'small', 'medium', 'large', 'hd720', 'hd1080', 'highres'])),
     playerVars: optional(youTubePlayerVars()),
     disablePlaceholder: optional(boolean()),
-    placeholderButtonLabel: optional(string()),
     placeholderImageQuality: optional(oneOf(['high', 'standard', 'low'])),
+    messages: optional(object({ placeholderButtonLabel: optional(string()) })),
   },
   content: {
     enableRequest: '[angYouTubePlayerEnableRequest]',

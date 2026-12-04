@@ -2,10 +2,18 @@
 @use 'tokens/table' as *;
 
 .ang-table--code-cell {
+  $vertical-padding: 2px;
+  $line-height: token-utils.slot('cell-text-line-height', $config);
+  $code-line-height: token-utils.slot('code-cell-text-line-height', $config);
+
   display: inline-block;
   box-sizing: border-box;
   max-width: 100%;
-  padding: 2px 6px;
+  // Centers the padded box on the line without making the row taller.
+  // Baseline alignment would add a fraction of a pixel.
+  vertical-align: top;
+  margin-block: calc((#{$line-height} - #{$code-line-height}) / 2 - #{$vertical-padding});
+  padding: $vertical-padding 6px;
   overflow-wrap: break-word;
   background-color: token-utils.slot('code-cell-background-color', $config);
   border-radius: token-utils.slot('code-cell-border-radius', $config);

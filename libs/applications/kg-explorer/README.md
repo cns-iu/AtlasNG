@@ -67,6 +67,12 @@ Give the table view a height (for example, fill the page below your header) and 
 
 Text links, such as the cells of `kgExplorerLinkColumn` columns, use the theme's `primary` color. Set `--ang-kg-explorer-table-view-link-color` to change it.
 
+Filter labels in the filter menu also use `primary`. Set `--ang-kg-explorer-filter-drawer-filter-label-color` to change them.
+
+The filter menu is 320px wide, or the full width on narrower screens, and long filter chips are truncated to fit. Set `--ang-kg-explorer-table-view-drawer-width` to change its width.
+
+Table rows have 12px of padding above and below their text, the Default density, and cells have 8px on each side. Set `--ang-kg-explorer-table-view-cell-top-padding` and `--ang-kg-explorer-table-view-cell-bottom-padding` to change the row density, for example to 16px for Comfortable or 8px for Compact. Set `--ang-kg-explorer-table-view-cell-horizontal-padding` to change the cell spacing.
+
 ### Data and columns
 
 - `items` takes any row type, and `columns` (required) sets which properties the table shows. There are no built-in default columns.
@@ -83,16 +89,16 @@ filters: KgExplorerFilter<Dataset>[] = [
 ];
 ```
 
-| Property        | Description                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                               |
-| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option.  |
-| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                              |
-| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.      |
-| `disableSearch` | Hides the search field of the filter's list.                                                                       |
-| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to "Search".                     |
-| `dialogTitle`   | Title of the filter's full-screen list below 960px, such as "Organ filters". Defaults to the label plus "filters". |
-| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                           |
+| Property        | Description                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                                        |
+| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option.           |
+| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                                       |
+| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.               |
+| `disableSearch` | Hides the search field of the filter's list.                                                                                |
+| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to the search list's message.             |
+| `dialogTitle`   | Title of the filter's full-screen list below 960px, such as "Organ filters". Defaults to the multi-select filter's message. |
+| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                                    |
 
 - A row is shown when it matches every filter that has a selection; within one filter, any selected option is enough.
 - Filtering is applied by the search after the index is built, so changing a selection does not rebuild the index, and suggestions only come from rows that pass the filters. "Viewing X of Y" counts against all `items`.
@@ -101,7 +107,7 @@ filters: KgExplorerFilter<Dataset>[] = [
 
 ### Filter toggle
 
-The filter drawer has no built-in trigger. Add a button that toggles `[(filtersOpen)]`, for example in the action slot of `ang-header-shell` from `@atlasng/labs/header-shell`:
+The filter drawer has no built-in trigger. Add a button that toggles `[(filtersOpen)]`, for example in the action slot of `ang-header-shell` from `@atlasng/design-system/header-shell`:
 
 ```html
 <ang-header-shell logoSrc="assets/logo.svg">
@@ -121,6 +127,8 @@ The filter drawer has no built-in trigger. Add a button that toggles `[(filtersO
 <ang-kg-explorer-table-view #explorer [items]="items" [columns]="columns" [filters]="filters" />
 ```
 
+Below the dock breakpoint, the filter drawer is registered with `DrawerCoordinator` from `@atlasng/cdk`: opening it closes the `ang-navigation-container` drawers, and opening either navigation drawer closes it.
+
 ### Inputs and outputs
 
 | Name                                        | Description                                                                                                                                                                                                                                                                               |
@@ -128,13 +136,14 @@ The filter drawer has no built-in trigger. Add a button that toggles `[(filtersO
 | `items`, `columns`                          | Rows to display and the columns that show them.                                                                                                                                                                                                                                           |
 | `filters`, `[(filterSelections)]`           | Filter definitions and the selected options of each filter.                                                                                                                                                                                                                               |
 | `config`                                    | Search, download, filter drawer, and visibility options (see below).                                                                                                                                                                                                                      |
+| `messages`                                  | Text of this table view and its filter drawer, merged over the provided messages (see [Localization](#localization)).                                                                                                                                                                     |
 | `[(search)]`, `[(sorts)]`                   | Current search term and column sorts.                                                                                                                                                                                                                                                     |
 | `[(filtersOpen)]`                           | Whether the filter drawer is open below the dock breakpoint.                                                                                                                                                                                                                              |
 | `[(activeToggle)]`, `[(viewSettingValues)]` | Picked view toggle option, and the picked value of each view setting keyed by setting `id`.                                                                                                                                                                                               |
 | `(download)`                                | Emits `{ item, format }` when a user downloads a row.                                                                                                                                                                                                                                     |
 | `(resetView)`                               | Emits when a user clicks "Reset" in the "Customize view" section, after the view toggle is set back to its first option and the view settings are cleared. The button is shown once the user changes the view toggle or a view setting, and hidden again while they match those defaults. |
 
-Content projected into the table view, such as a footer, renders after the table and the end-of-results indicator, and scrolls with them:
+Content projected into the table view, such as a footer, renders after the table and the end-of-results indicator, and scrolls with them. It spans the full width of the table panel, while the table stays within its 100rem maximum width:
 
 ```html
 <ang-kg-explorer-table-view [items]="items" [columns]="columns">
@@ -146,21 +155,22 @@ Content projected into the table view, such as a footer, renders after the table
 
 `config` takes a `KgExplorerTableViewConfig`. Every option is optional.
 
-| Option                     | Default     | Description                                                                                                         |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------- |
-| `pageHeading`              | none        | Page heading, rendered as a visually hidden h1 that names the page for screen readers and search engines.           |
-| `searchFields`             | all values  | Fields to search: row keys or computed fields. Defaults to every string, number, and array of them.                 |
-| `searchSuggestionField`    | row `title` | Field whose values are suggested below the search field.                                                            |
-| `disableSearchSuggestions` | `false`     | Turns the suggestions off.                                                                                          |
-| `disableSearch`            | `false`     | Hides the search field.                                                                                             |
-| `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                 |
-| `resultsCounterPrefix`     | `Viewing`   | Text before the numbers of the results counter.                                                                     |
-| `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                 |
-| `downloadFormats`          | none        | File formats of the download column. The column is only shown when this is set.                                     |
-| `downloadColumnLabel`      | `Download`  | Accessible name of the download column's header, which is visually empty.                                           |
-| `downloadLabel`            | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                                |
-| `filtersDockBreakpoint`    | `'large'`   | Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`, from which the filter menu is docked.  |
-| `filterOptions`            | see below   | Content and labels of the filter drawer, as a `KgExplorerFilterDrawerConfig` (see [Filter drawer](#filter-drawer)). |
+| Option                     | Default     | Description                                                                                                        |
+| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pageHeading`              | none        | Page heading, rendered as a visually hidden h1 that names the page for screen readers and search engines.          |
+| `searchFields`             | all values  | Fields to search: row keys or computed fields. Defaults to every string, number, and array of them.                |
+| `searchSuggestionField`    | row `title` | Field whose values are suggested below the search field.                                                           |
+| `disableSearchSuggestions` | `false`     | Turns the suggestions off.                                                                                         |
+| `disableSearch`            | `false`     | Hides the search field.                                                                                            |
+| `noResultsDescription`     | message     | Message shown when no rows match the search and filters.                                                           |
+| `noResultsClearLabel`      | message     | Label of the button that clears the search and filters when no rows match.                                         |
+| `disableResultsCounter`    | `false`     | Hides the "Viewing X of Y" counter.                                                                                |
+| `disableEndOfResults`      | `false`     | Hides the end-of-results indicator.                                                                                |
+| `scrollFade`               | `false`     | Shows fades at the top and bottom edges of the results' scroll area.                                               |
+| `downloadFormats`          | none        | File formats of the download column. The column is only shown when this is set.                                    |
+| `downloadLabel`            | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                               |
+| `filtersDockBreakpoint`    | `'large'`   | Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`, from which the filter menu is docked. |
+| `filterOptions`            | see below   | Content of the filter drawer, as a `KgExplorerFilterDrawerConfig` (see [Filter drawer](#filter-drawer)).           |
 
 Set defaults for every table view below an injector with `provideKgExplorerTableView`. The `config` input is merged over them, and options left out or set to `undefined` keep the provided value.
 
@@ -170,20 +180,15 @@ providers: [provideKgExplorerTableView({ disableEndOfResults: true })];
 
 #### Filter drawer
 
-`filterOptions` takes a `KgExplorerFilterDrawerConfig`. The `config` input's `filterOptions` is merged option by option over the provided ones, so setting one label keeps the others. A nested `provideKgExplorerTableView` replaces the parent's `filterOptions` as a whole.
+`filterOptions` takes a `KgExplorerFilterDrawerConfig`. The `config` input's `filterOptions` is merged option by option over the provided ones, so setting one option keeps the others. A nested `provideKgExplorerTableView` replaces the parent's `filterOptions` as a whole.
 
-| Option               | Default          | Description                                                                                               |
-| -------------------- | ---------------- | --------------------------------------------------------------------------------------------------------- |
-| `breadcrumbs`        | none             | Breadcrumb trail at the top of the drawer.                                                                |
-| `filtersHeading`     | none             | Heading below the breadcrumbs.                                                                            |
-| `filtersDescription` | none             | Supporting text below the heading.                                                                        |
-| `viewToggleOptions`  | none             | Options of the view button toggle in the "Customize view" section. The first option is picked by default. |
-| `viewSettings`       | none             | Selects in the "Customize view" section, such as "Sort by".                                               |
-| `filtersLabel`       | `Filters`        | Heading of the filters section.                                                                           |
-| `clearFiltersLabel`  | `Clear filters`  | Label of the button that clears every filter selection.                                                   |
-| `customizeViewLabel` | `Customize view` | Heading of the view customization section.                                                                |
-| `resetViewLabel`     | `Reset`          | Label of the button that resets the view customizations.                                                  |
-| `viewOptionsLabel`   | `View`           | Accessible name of the view options button toggle group.                                                  |
+| Option               | Default | Description                                                                                               |
+| -------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `breadcrumbs`        | none    | Breadcrumb trail at the top of the drawer.                                                                |
+| `filtersHeading`     | none    | Heading below the breadcrumbs.                                                                            |
+| `filtersDescription` | none    | Supporting text below the heading.                                                                        |
+| `viewToggleOptions`  | none    | Options of the view button toggle in the "Customize view" section. The first option is picked by default. |
+| `viewSettings`       | none    | Selects in the "Customize view" section, such as "Sort by".                                               |
 
 ```ts
 config: KgExplorerTableViewConfig<Dataset> = {
@@ -231,13 +236,13 @@ The search bar, counter, and table share one scroll area, and the table grows to
 
 ## Metadata view
 
-`ang-kg-explorer-metadata-view` is a page layout template that displays the metadata of a single data entry, such as a knowledge graph digital object. It accepts plain data, so it works with any data source, and renders only the page body. Compose it with a header (for example `ang-header-shell` from `@atlasng/labs/header-shell`) and `ang-footer` from `@atlasng/design-system/footer`.
+`ang-kg-explorer-metadata-view` is a page layout template that displays the metadata of a single data entry, such as a knowledge graph digital object. It accepts plain data, so it works with any data source, and renders only the page body. Compose it with a header (for example `ang-header-shell` from `@atlasng/design-system/header-shell`) and `ang-footer` from `@atlasng/design-system/footer`.
 
 ```html
 <ang-kg-explorer-metadata-view
   [metadata]="entry"
   [breadcrumbs]="breadcrumbs"
-  [config]="{ versionControlTagline: 'Dataset version' }"
+  [messages]="{ versionControlTagline: 'Dataset version' }"
   (download)="downloadFile($event)"
 />
 ```
@@ -249,6 +254,7 @@ The search bar, counter, and table share one scroll area, and the table grows to
 | `metadata`            | required      | `KgExplorerMetadata`: the entry to display (see below).               |
 | `breadcrumbs`         | `[]`          | `BreadcrumbItem[]` from `@atlasng/design-system/buttons/breadcrumbs`. |
 | `config`              | `{}`          | `KgExplorerMetadataViewConfig` options (see below).                   |
+| `messages`            | `{}`          | Text of this view, merged over the provided messages.                 |
 | `[(selectedVersion)]` | first version | Two-way bindable selected version.                                    |
 | `(download)`          |               | Emits `{ item, format }` when a download option is chosen.            |
 
@@ -293,11 +299,10 @@ Use any icon name from the `@atlasng/icons` manifest. `product` icons sit on a `
 
 `config` takes a `KgExplorerMetadataViewConfig`. Every option is optional.
 
-| Option                    | Default                    | Description                                   |
-| ------------------------- | -------------------------- | --------------------------------------------- |
-| `versionControlTagline`   | `'Digital object version'` | Heading of the version control panel.         |
-| `sectionHeadingLevel`     | `2`                        | Heading level of the section titles.          |
-| `sectionDividersDisabled` | `false`                    | Hides the divider beneath each section title. |
+| Option                    | Default | Description                                   |
+| ------------------------- | ------- | --------------------------------------------- |
+| `sectionHeadingLevel`     | `2`     | Heading level of the section titles.          |
+| `sectionDividersDisabled` | `false` | Hides the divider beneath each section title. |
 
 Set defaults for every metadata view below an injector with `provideKgExplorerMetadataView`. The `config` input is merged over them, and options left out or set to `undefined` keep the provided value.
 
@@ -349,23 +354,70 @@ The page does not download files. Choosing a download option emits `download` wi
 ### Responsive layout
 
 - Below the `medium` breakpoint (960px), the page is a single column with 20px side padding, and the version control panel follows the first section.
-- From `medium` up, the version control panel is a 400px column beside the sections, with 40px padding. The layout is centered and at most 1600px wide.
+- From `medium` up, the version control panel sits beside the sections, 48px away, with 40px padding. The panel takes 30% of the layout width, from 300px to 400px, so both columns grow as the window widens. The layout is centered and at most 1600px wide.
 
 Spacing, the link color, the icon colors, and the `MetadataChips` chips can be customized with these CSS variables:
 
-| Variable                                                        | Default                                          | Effect                                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `--ang-kg-explorer-metadata-view-section-gap`                   | `2.5rem`                                         | Space between sections                                                  |
-| `--ang-kg-explorer-metadata-view-padding`                       | `2.5rem`                                         | Page padding from `medium` up                                           |
-| `--ang-kg-explorer-metadata-view-version-control-offset`        | `0rem`                                           | Extra space kept clear above the sticky panel, e.g. for a sticky header |
-| `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                        | Color of the text links, including the breadcrumbs                      |
-| `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary` | Background of `product` icon circles                                    |
-| `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`    | Background of `organ` icon circles                                      |
-| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells      | Corner radius of `MetadataChips` chips                                  |
-| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                             | Background of `MetadataChips` chips                                     |
-| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                          | Label color of `MetadataChips` chips                                    |
+| Variable                                                        | Default                                             | Effect                                                                                           |
+| --------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `--ang-kg-explorer-metadata-view-section-gap`                   | `2.5rem`                                            | Space between sections                                                                           |
+| `--ang-kg-explorer-metadata-view-padding`                       | `2.5rem`                                            | Page padding from `medium` up                                                                    |
+| `--ang-kg-explorer-metadata-view-column-gap`                    | `3rem`                                              | Space between the sections and the version control panel from `medium` up                        |
+| `--ang-kg-explorer-metadata-view-version-control-width`         | `30%`                                               | Width of the version control panel as a share of the layout, kept between the min and max widths |
+| `--ang-kg-explorer-metadata-view-version-control-min-width`     | `18.75rem`                                          | Narrowest width of the version control panel                                                     |
+| `--ang-kg-explorer-metadata-view-version-control-max-width`     | `25rem`                                             | Widest width of the version control panel                                                        |
+| `--ang-kg-explorer-metadata-view-version-control-offset`        | `--ang-header-shell-height`, falling back to `0rem` | Extra space kept clear above the sticky panel, e.g. for a sticky header                          |
+| `--ang-kg-explorer-metadata-view-link-color`                    | `primary`                                           | Color of the text links, including the breadcrumbs                                               |
+| `--ang-kg-explorer-metadata-view-icon-product-background-color` | `--ang-ext-product`, falling back to `secondary`    | Background of `product` icon circles                                                             |
+| `--ang-kg-explorer-metadata-view-icon-organ-background-color`   | `--ang-ext-organ`, falling back to `tertiary`       | Background of `organ` icon circles                                                               |
+| `--ang-kg-explorer-metadata-chips-container-shape`              | `corner-small`, like the table's chip cells         | Corner radius of `MetadataChips` chips                                                           |
+| `--ang-kg-explorer-metadata-chips-container-color`              | `tertiary-container`                                | Background of `MetadataChips` chips                                                              |
+| `--ang-kg-explorer-metadata-chips-label-text-color`             | `on-tertiary-container`                             | Label color of `MetadataChips` chips                                                             |
 
 Colors and typography come from the active Material theme, so the page follows the WPP light and dark themes.
+
+## Token overrides
+
+Instead of setting the `--ang-kg-explorer-*` CSS variables by hand, use the `table-view-overrides`, `filter-drawer-overrides`, and `metadata-view-overrides` mixins from `@use '@atlasng/kg-explorer' as kge;`. Include one at the root of a stylesheet to change the view everywhere, or inside a selector to scope the change. Unknown token names are a compile-time error.
+
+```scss
+@use '@atlasng/kg-explorer' as kge;
+
+:root {
+  @include kge.metadata-view-overrides(
+    (
+      version-control-offset: 4rem,
+    )
+  );
+}
+```
+
+The available tokens for each view are listed in its [token file](src/sass/tokens).
+
+## Localization
+
+Library-owned text, such as "Viewing 5 of 120", "Filters", and the download button labels, comes from messages built on the [core localization API](../../core/README.md#localization). Set every component's text with `provideKgExplorerMessages`, keyed by component:
+
+```ts
+import { provideKgExplorerMessages } from '@atlasng/kg-explorer';
+
+provideKgExplorerMessages({
+  tableView: {
+    resultsCounter: ({ value, total }, { number }) => `${number(value)} von ${number(total)}`,
+    filtersLabel: 'Filter',
+  },
+  downloadCell: { downloadLabel: ({ format, name }) => `${format} für ${name} herunterladen` },
+  metadataView: { versionControlTagline: 'Version des digitalen Objekts' },
+});
+```
+
+| Key            | Provider                                | Messages                                                                                                                                               |
+| -------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tableView`    | `provideKgExplorerTableViewMessages`    | `tableLabel`, `resultsCounter`, `downloadColumnLabel`, `filtersLabel`, `clearFiltersLabel`, `customizeViewLabel`, `resetViewLabel`, `viewOptionsLabel` |
+| `downloadCell` | `provideKgExplorerDownloadCellMessages` | `downloadTooltip`, `downloadLabel`, `chooseFormatTooltip`, `chooseFormatLabel`                                                                         |
+| `metadataView` | `provideKgExplorerMetadataViewMessages` | `versionControlTagline`                                                                                                                                |
+
+Component providers take precedence over the bundle, and the `messages` input of the table and metadata views (or the `messages` of a `KgExplorerDownloadCellDefinition` cell config) over both. Usage-specific options, such as `searchLabel` and `tableLabel`, win over messages. Text of the design-system components inside the views, such as the search field, the no-results indicator, and the version control, comes from `provideDesignSystemMessages`.
 
 ## Development
 

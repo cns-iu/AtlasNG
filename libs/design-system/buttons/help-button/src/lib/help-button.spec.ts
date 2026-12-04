@@ -1,5 +1,7 @@
 import { MatMenuModule } from '@angular/material/menu';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen } from '@testing-library/angular';
+import { provideHelpButtonMessages } from './config';
 import { HelpButton } from './help-button';
 
 describe('HelpButton', () => {
@@ -43,9 +45,41 @@ describe('HelpButton', () => {
     expect(link).toHaveAccessibleDescription(/^Opens the docs/);
   });
 
-  it('uses a custom tooltip', async () => {
-    await render(HelpButton, { inputs: { link: '/docs', tooltip: 'Hilfe' } });
+  it('uses the design-system messages', async () => {
+    await render(HelpButton, {
+      inputs: { link: '/docs' },
+      providers: [provideDesignSystemMessages({ helpButton: { tooltip: 'Hilfe', linkLabel: 'Hilfeseite öffnen' } })],
+    });
 
-    expect(screen.getByRole('link', { name: 'Open help page in a new tab' })).toHaveAccessibleDescription('Hilfe');
+    expect(screen.getByRole('link', { name: 'Hilfeseite öffnen' })).toHaveAccessibleDescription('Hilfe');
+  });
+
+  it('prefers the help button messages over the design-system messages', async () => {
+    await render(`<mat-menu #menu="matMenu" /><ang-help-button [menu]="menu" />`, {
+      imports: [HelpButton, MatMenuModule],
+      providers: [
+        provideDesignSystemMessages({ helpButton: { menuLabel: 'Hilfemenü öffnen' } }),
+        provideHelpButtonMessages({ menuLabel: "Ouvrir le menu d'aide" }),
+      ],
+    });
+
+    expect(screen.getByRole('button', { name: "Ouvrir le menu d'aide" })).toBeInTheDocument();
+  });
+
+  it('prefers the messages input over provided messages', async () => {
+    await render(HelpButton, {
+      inputs: { link: '/docs', messages: { tooltip: 'Aide' } },
+      providers: [provideHelpButtonMessages({ tooltip: 'Hilfe' })],
+    });
+
+    expect(screen.getByRole('link', { name: 'Open help page in a new tab' })).toHaveAccessibleDescription('Aide');
+  });
+
+  it('shows the default tooltip', async () => {
+    await render(HelpButton, { inputs: { link: '/docs' } });
+
+    expect(screen.getByRole('link', { name: 'Open help page in a new tab' })).toHaveAccessibleDescription(
+      'Help & documentation',
+    );
   });
 });

@@ -4,7 +4,12 @@
 
 // Stateless chips are display-only: no hover/focus state layer and selectable text.
 .ang-table--chip-cell {
+  $line-height: token-utils.slot('cell-text-line-height', $config);
+  $chip-height: token-utils.slot('chip-cell-container-height', $config);
+
   display: block;
+  // Centers the first line of chips on the first line of text in the row, without making the row taller.
+  margin-block: calc((#{$line-height} - #{$chip-height}) / 2);
 
   @include mat.chips-overrides(
     (

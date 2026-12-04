@@ -1,3 +1,40 @@
+## 0.0.16 (2026-12-03)
+
+### 🚀 Features
+
+- **design-system:** coordinate header shell drawers and mark external menu links ([#578](https://github.com/cns-iu/AtlasNG/pull/578))
+- ⚠️  **design-system:** move header shell from labs to the design system ([#566](https://github.com/cns-iu/AtlasNG/pull/566))
+- ⚠️  remove deprecated text inputs replaced by messages ([#571](https://github.com/cns-iu/AtlasNG/pull/571))
+- **labs:** add messages bundle and localize component text ([#559](https://github.com/cns-iu/AtlasNG/pull/559))
+- **design-system:** add skip link and skip link target ([#493](https://github.com/cns-iu/AtlasNG/pull/493))
+
+### 🩹 Fixes
+
+- **kg-explorer:** fit the sticky version control below the header shell ([#552](https://github.com/cns-iu/AtlasNG/pull/552))
+- **labs:** use sentence case for the cookie modal allow selection button ([#556](https://github.com/cns-iu/AtlasNG/pull/556))
+
+### ⚠️  Breaking Changes
+
+- **design-system:** move header shell from labs to the design system  ([#566](https://github.com/cns-iu/AtlasNG/pull/566))
+  import the header shell from @atlasng/design-system/header-shell
+  and use ds.header-shell-overrides; its internal classes now use the
+  ang-<component>--<class> pattern.
+- remove deprecated text inputs replaced by messages  ([#571](https://github.com/cns-iu/AtlasNG/pull/571))
+  Removed text inputs replaced by messages. Use each component's `messages` input
+  or `provideXxxMessages` instead: results-indicator `separator`, `prefix`, `suffix`; help-button
+  `tooltip`; navigation-button and link-snippet `newTabHint`; last-modified `label`;
+  table-of-contents `tagline`; no-results-indicator `description`, `label`; end-of-results-indicator
+  `prefix`, `description`; version-control `versionLabel`, `downloadTagline`; search-list
+  `noResultsLabel`, `clearSearchLabel`; multi-select-filter `infoTooltip`, `countTooltip`,
+  `selectedFiltersLabel`, `removeFilterLabel`, `selectedCountText`, `doneLabel`; footer
+  `socialsLabel`; youtube-player `placeholderButtonLabel`; skip-link `label`.
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+- Edward Lu @edlu77
+- Elizabeth Maier @LibbyUX
+
 ## 0.0.15 (2026-11-20)
 
 This was a version bump only for labs to align it with other projects, there were no code changes.

@@ -1,6 +1,8 @@
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { screen } from '@testing-library/angular';
 import { cellContext, renderDefinition, type TestRow } from '../testing/render-definition';
 import { CheckboxCellDefinition } from './checkbox-cell';
+import { provideCheckboxColumnMessages } from './config';
 
 describe('CheckboxCellDefinition', () => {
   it('reflects checked and disabled context state', async () => {
@@ -51,5 +53,29 @@ describe('CheckboxCellDefinition', () => {
     });
 
     expect(screen.getByRole('checkbox', { name: 'Select' })).toBeInTheDocument();
+  });
+
+  it('names the checkbox with the design-system messages', async () => {
+    await renderDefinition(CheckboxCellDefinition, cellContext({ rowIndex: 2, onCheckboxChangeFn: vi.fn() }), {
+      providers: [
+        provideDesignSystemMessages({
+          checkboxColumn: { selectRowLabel: ({ rowNumber }) => `Zeile ${rowNumber} auswählen` },
+        }),
+      ],
+    });
+
+    expect(screen.getByRole('checkbox', { name: 'Zeile 3 auswählen' })).toBeInTheDocument();
+  });
+
+  it('prefers the checkbox column messages over the design-system messages', async () => {
+    await renderDefinition(CheckboxCellDefinition, cellContext({ onCheckboxChangeFn: vi.fn() }), {
+      config: { labelProp: 'name' },
+      providers: [
+        provideDesignSystemMessages({ checkboxColumn: { selectLabel: ({ label }) => `${label} auswählen` } }),
+        provideCheckboxColumnMessages({ selectLabel: ({ label }) => `Sélectionner ${label}` }),
+      ],
+    });
+
+    expect(screen.getByRole('checkbox', { name: 'Sélectionner Ada' })).toBeInTheDocument();
   });
 });

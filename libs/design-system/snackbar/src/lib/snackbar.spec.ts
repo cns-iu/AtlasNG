@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { screen } from '@testing-library/angular';
+import { provideSnackbarMessages } from './config';
 import { createSnackBarConfig, Snackbar } from './snackbar';
 
 describe('createSnackBarConfig', () => {
@@ -106,6 +108,45 @@ describe('SnackbarComponent', () => {
 
   it('should use a custom close button label', async () => {
     matSnackBar.openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { showClose: true, closeLabel: 'Dismiss' }));
+
+    expect(await screen.findByRole('button', { name: 'Dismiss', hidden: true })).toBeInTheDocument();
+  });
+});
+
+describe('Snackbar messages', () => {
+  const MESSAGE = 'Test message';
+
+  afterEach(() => {
+    TestBed.inject(MatSnackBar).dismiss();
+  });
+
+  it('should use the design-system messages', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideDesignSystemMessages({ snackbar: { closeLabel: 'Schließen' } })],
+    });
+    TestBed.inject(MatSnackBar).openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { showClose: true }));
+
+    expect(await screen.findByRole('button', { name: 'Schließen', hidden: true })).toBeInTheDocument();
+  });
+
+  it('should prefer the snackbar messages over the design-system messages', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideDesignSystemMessages({ snackbar: { closeLabel: 'Schließen' } }),
+        provideSnackbarMessages({ closeLabel: 'Fermer' }),
+      ],
+    });
+    TestBed.inject(MatSnackBar).openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { showClose: true }));
+
+    expect(await screen.findByRole('button', { name: 'Fermer', hidden: true })).toBeInTheDocument();
+  });
+
+  it('should prefer the closeLabel option over provided messages', async () => {
+    TestBed.configureTestingModule({ providers: [provideSnackbarMessages({ closeLabel: 'Fermer' })] });
+    TestBed.inject(MatSnackBar).openFromComponent(
+      Snackbar,
+      createSnackBarConfig(MESSAGE, { showClose: true, closeLabel: 'Dismiss' }),
+    );
 
     expect(await screen.findByRole('button', { name: 'Dismiss', hidden: true })).toBeInTheDocument();
   });

@@ -1,9 +1,10 @@
-import { Component, computed, input, model, output, signal } from '@angular/core';
+import { Component, computed, input, model, output, signal, viewChildren } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { injectMessages } from '@atlasng/core';
 import { type BreadcrumbItem, Breadcrumbs } from '@atlasng/design-system/buttons/breadcrumbs';
 import { MultiSelectFilter } from '@atlasng/design-system/multi-select-filter';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
@@ -15,7 +16,7 @@ import type {
   KgExplorerViewSetting,
   KgExplorerViewSettingValues,
 } from '../models';
-import type { KgExplorerFilterDrawerConfig } from '../table-view/config';
+import { KG_EXPLORER_TABLE_VIEW_MESSAGES, type KgExplorerTableViewMessages } from '../table-view/config';
 
 /** Selection of filters without an entry in the selections, shared so their chips are not re-rendered. */
 const NO_SELECTION: SearchListOption[] = [];
@@ -43,6 +44,8 @@ export interface KgExplorerFilterSelectionChange<TRow extends Row = Row> {
  * and a "Filters" section with a multi-select filter for each of
  * {@link filters}. The view customizations are only reported through the
  * models and outputs; the consumer applies them.
+ *
+ * Its text comes from the table view messages.
  */
 @Component({
   selector: 'ang-kg-explorer-filter-drawer',
@@ -93,8 +96,8 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   /** Selected options of each filter, keyed by filter id. */
   readonly filterSelections = input<KgExplorerFilterSelections>({});
 
-  /** Resolved filter drawer options, used for the drawer's labels. */
-  readonly config = input<KgExplorerFilterDrawerConfig>({});
+  /** Text of the table view this drawer belongs to. Takes precedence over provided messages. */
+  readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
 
   /** Emits when the user changes the selected options of a filter. */
   readonly selectionChange = output<KgExplorerFilterSelectionChange<TRow>>();
@@ -105,8 +108,23 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   /** Emits when the user clicks the reset button of the view customizations, shown after the user changes them. */
   readonly resetClick = output<void>();
 
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
+    overrides: this.messages,
+    exclude: ['resultsCounter'],
+  });
+
   /** Distance from the end of a filter row to its search list panel, which opens past the drawer. */
   protected readonly filterPanelOffsetX = FILTER_PANEL_OFFSET_X;
+
+  /** View toggle options, in display order. */
+  private readonly viewToggles = viewChildren(MatButtonToggle);
+
+  /** View setting selects, in display order. */
+  private readonly viewSettingSelects = viewChildren(MatSelect);
+
+  /** Multi-select filters, in display order. */
+  private readonly filterControls = viewChildren(MultiSelectFilter);
 
   /** Whether the "Customize view" section is shown. */
   protected readonly hasCustomizations = computed(
@@ -165,11 +183,30 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
     this.viewChanged.set(true);
   }
 
-  /** Hides the reset button and asks the consumer to reset the view customizations. */
+  /**
+   * Hides the reset button, asks the consumer to reset the view customizations, and moves focus to the first view
+   * control, so keyboard focus is not lost with the button.
+   */
   protected resetView(): void {
     this.activeToggle.set(this.viewToggleOptions()[0]?.value ?? '');
     this.viewSettingValues.set({});
     this.viewChanged.set(false);
     this.resetClick.emit();
+
+    const firstToggle = this.viewToggles()[0];
+    if (firstToggle) {
+      firstToggle.focus();
+    } else {
+      this.viewSettingSelects()[0]?.focus();
+    }
+  }
+
+  /**
+   * Asks the consumer to clear the filters and moves focus to the first filter, so keyboard focus is not lost with
+   * the clear filters button.
+   */
+  protected clearFilters(): void {
+    this.clearClick.emit();
+    this.filterControls()[0]?.focus();
   }
 }

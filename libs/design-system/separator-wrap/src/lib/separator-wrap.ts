@@ -1,5 +1,4 @@
-import { isPlatformServer } from '@angular/common';
-import { Directive, effect, ElementRef, inject, input, PLATFORM_ID, Renderer2 } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 /** Characters that {@link SeparatorWrap} breaks after by default: the separators of URLs, IRIs, IDs, and file names. */
 export const DEFAULT_SEPARATOR_WRAP_CHARACTERS: readonly string[] = ['/', '.', '_', '-', ':', '?', '=', '&', '#'];
@@ -43,20 +42,21 @@ function escapeRegExp(value: string): string {
 
 /**
  * Renders text into its host element with a `<wbr>` after each run of break characters, so URLs, IRIs, IDs, and
- * file names wrap at readable points. The host's existing content is replaced.
+ * file names wrap at readable points. Any content inside the host element is not rendered.
  *
- * The content is built from text nodes, so the text is never parsed as HTML, and `<wbr>` adds no characters, so
- * copied text matches the original string. The directive adds no styles.
- *
- * During server-side rendering, a host with template content keeps it, and the browser replaces it after
- * hydration. Replacing it on the server would remove nodes that hydration expects.
+ * The text is rendered through interpolation, so it is never parsed as HTML, and `<wbr>` adds no characters, so
+ * copied text matches the original string. The component adds no styles.
  *
  * @example
  * <span [angSeparatorWrap]="iri"></span>
  * <span [angSeparatorWrap]="path" angSeparatorWrapCharacters="/"></span>
  */
-@Directive({
+@Component({
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: '[angSeparatorWrap]',
+  // Kept on one line: whitespace around the interpolations would render as spaces in the text.
+  // prettier-ignore
+  template: `@for (segment of segments(); track $index) {@if (!$first) {<wbr />}<ng-container>{{ segment }}</ng-container>}`,
   host: { class: 'ang-separator-wrap' },
 })
 export class SeparatorWrap {
@@ -68,43 +68,6 @@ export class SeparatorWrap {
     alias: 'angSeparatorWrapCharacters',
   });
 
-  /** Host element. */
-  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-  /** Renderer used to build the content. */
-  readonly #renderer = inject(Renderer2);
-
-  /** Rebuilds the host content when the text or characters change. */
-  constructor() {
-    const isServer = isPlatformServer(inject(PLATFORM_ID));
-    /** Whether to leave the host content alone, decided on the first run once the template content exists. */
-    let keepContent: boolean | undefined;
-
-    effect(() => {
-      const segments = separatorWrapSegments(this.text(), this.characters());
-      keepContent ??= isServer && this.#host.hasChildNodes();
-      if (!keepContent) {
-        this.#render(segments);
-      }
-    });
-  }
-
-  /**
-   * Replaces the host content with the segments, separated by `<wbr>` elements.
-   *
-   * @param segments Segments to render.
-   */
-  #render(segments: readonly string[]): void {
-    const renderer = this.#renderer;
-    for (const child of Array.from(this.#host.childNodes)) {
-      renderer.removeChild(this.#host, child);
-    }
-
-    segments.forEach((segment, index) => {
-      if (index > 0) {
-        renderer.appendChild(this.#host, renderer.createElement('wbr'));
-      }
-      renderer.appendChild(this.#host, renderer.createText(segment));
-    });
-  }
+  /** Segments of the text, rendered with a `<wbr>` between each pair. */
+  protected readonly segments = computed(() => separatorWrapSegments(this.text(), this.characters()));
 }

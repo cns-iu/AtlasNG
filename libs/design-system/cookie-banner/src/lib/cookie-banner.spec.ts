@@ -1,15 +1,9 @@
 import { Component, signal, Type, viewChild } from '@angular/core';
 import { RESIZE_OBSERVER } from '@atlasng/core';
-import {
-  createEvent,
-  fireEvent,
-  render,
-  RenderComponentOptions,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/angular';
+import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
+import { render, RenderComponentOptions, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideCookieBannerMessages } from './config';
 import {
   CookieBanner,
   CookieBannerAction,
@@ -229,21 +223,16 @@ describe('CookieBanner', () => {
     expect(bannerElement).toHaveClass('ang-cookie-banner--opened');
   });
 
-  it('hides the banner only when the close animation ends', async () => {
-    await setup();
+  it('hides the banner as soon as it closes', async () => {
+    const { user } = await setup();
     const bannerElement = screen
       .getByRole('region', { name: 'Manage your privacy preferences' })
       .closest('.ang-cookie-banner') as HTMLElement;
 
-    const unrelatedAnimationEnd = createEvent.animationEnd(bannerElement);
-    Object.defineProperty(unrelatedAnimationEnd, 'animationName', { value: 'unrelated-animation' });
-    fireEvent(bannerElement, unrelatedAnimationEnd);
-    expect(bannerElement).not.toHaveStyle({ display: 'none' });
+    await user.click(screen.getByRole('button', { name: 'Allow all' }));
 
-    const closeAnimationEnd = createEvent.animationEnd(bannerElement);
-    Object.defineProperty(closeAnimationEnd, 'animationName', { value: 'ang-cookie-banner-closed' });
-    fireEvent(bannerElement, closeAnimationEnd);
-    expect(bannerElement).toHaveStyle({ display: 'none' });
+    await waitFor(() => expect(bannerElement).not.toBeVisible());
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
   });
 
   it('can be anchored to a container component', async () => {
@@ -306,5 +295,50 @@ describe('CookieBanner', () => {
     emitResize(72);
 
     await waitFor(() => expect(container).toHaveStyle({ '--ang-cookie-banner-spacing': '72px' }));
+  });
+
+  describe('messages', () => {
+    it('uses the design-system messages', async () => {
+      await setup({
+        providers: [
+          provideDesignSystemMessages({
+            cookieBanner: {
+              title: 'Datenschutzeinstellungen',
+              description: 'Wir verwenden Cookies.',
+              allowAllLabel: 'Alle erlauben',
+              allowNecessaryLabel: 'Nur notwendige',
+              customizeLabel: 'Anpassen',
+            },
+          }),
+        ],
+      });
+
+      expect(screen.getByRole('region', { name: 'Datenschutzeinstellungen' })).toHaveAccessibleDescription(
+        'Wir verwenden Cookies.',
+      );
+      expect(screen.getByRole('button', { name: 'Alle erlauben' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Nur notwendige' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Anpassen' })).toBeVisible();
+    });
+
+    it('prefers the cookie banner messages over the design-system messages', async () => {
+      await setup({
+        providers: [
+          provideDesignSystemMessages({ cookieBanner: { allowAllLabel: 'Alle erlauben' } }),
+          provideCookieBannerMessages({ allowAllLabel: 'Tout accepter' }),
+        ],
+      });
+
+      expect(screen.getByRole('button', { name: 'Tout accepter' })).toBeVisible();
+    });
+
+    it('prefers the messages input over provided messages', async () => {
+      await setup({
+        inputs: { messages: { customizeLabel: 'Personnaliser' } },
+        providers: [provideCookieBannerMessages({ customizeLabel: 'Anpassen' })],
+      });
+
+      expect(screen.getByRole('button', { name: 'Personnaliser' })).toBeVisible();
+    });
   });
 });

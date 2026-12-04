@@ -5,16 +5,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { of } from 'rxjs';
 import type { KgExplorerResolvedFilter, KgExplorerViewSetting } from '../models';
-import type { KgExplorerFilterDrawerConfig } from '../table-view/config';
 import { KgExplorerFilterDrawer } from './filter-drawer';
-
-const CONFIG: KgExplorerFilterDrawerConfig = {
-  filtersLabel: 'Filters',
-  clearFiltersLabel: 'Clear filters',
-  customizeViewLabel: 'Customize view',
-  resetViewLabel: 'Reset',
-  viewOptionsLabel: 'View',
-};
 
 const FILTERS: KgExplorerResolvedFilter[] = [
   { id: 'type', label: 'Type', options: [{ label: 'Dataset' }, { label: 'Collection' }], disableSearch: true },
@@ -44,7 +35,7 @@ describe('KgExplorerFilterDrawer', () => {
     const clearClick = vi.fn();
     const resetClick = vi.fn();
     const result = await render(KgExplorerFilterDrawer, {
-      inputs: { filters: FILTERS, config: CONFIG, ...inputs },
+      inputs: { filters: FILTERS, ...inputs },
       on: { selectionChange, clearClick, resetClick },
       providers: [{ provide: LOCATION, useValue: { href: '/' } }, ...providers],
     });
@@ -93,12 +84,12 @@ describe('KgExplorerFilterDrawer', () => {
     expect(screen.getByText('Supporting text')).toBeInTheDocument();
   });
 
-  it('uses the labels of the config', async () => {
+  it('uses the messages input', async () => {
     const { user } = await setup({
       viewToggleOptions: VIEW_OPTIONS,
       viewSettings: VIEW_SETTINGS,
       filterSelections: { type: [FILTERS[0].options[0]] },
-      config: {
+      messages: {
         filtersLabel: 'Facets',
         clearFiltersLabel: 'Clear all',
         customizeViewLabel: 'Layout',
@@ -170,6 +161,25 @@ describe('KgExplorerFilterDrawer', () => {
     expect(screen.queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument();
   });
 
+  it('moves focus to the first view option after the view is reset', async () => {
+    const { user } = await setup({ viewToggleOptions: VIEW_OPTIONS, viewSettings: VIEW_SETTINGS });
+
+    await user.click(screen.getByRole('radio', { name: 'Grid' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(screen.getByRole('radio', { name: 'Table' })).toHaveFocus();
+  });
+
+  it('moves focus to the first view setting after the view is reset without view options', async () => {
+    const { user } = await setup({ viewSettings: VIEW_SETTINGS });
+
+    await user.click(screen.getByRole('combobox', { name: 'Sort by' }));
+    await user.click(await screen.findByRole('option', { name: 'Date' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveFocus();
+  });
+
   it('shows the clear filters button only when a filter has a selection', async () => {
     const { rerender } = await setup({ filterSelections: { type: [] } });
 
@@ -185,6 +195,7 @@ describe('KgExplorerFilterDrawer', () => {
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
 
     expect(clearClick).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Type' })).toHaveFocus();
   });
 
   it('emits the new selection when a chip is removed', async () => {

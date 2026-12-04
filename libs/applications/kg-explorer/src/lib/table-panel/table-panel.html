@@ -1,7 +1,11 @@
 @let matches = results();
 @let options = config();
 
-<ang-scroll-area class="ang-kg-explorer-table-panel--scroll-area" orientation="vertical">
+<ang-scroll-area
+  class="ang-kg-explorer-table-panel--scroll-area"
+  orientation="vertical"
+  [disableFade]="!options.scrollFade"
+>
   <div class="ang-kg-explorer-table-panel--container">
     @if (options.pageHeading; as heading) {
       <h1 angVisuallyHidden>{{ heading }}</h1>
@@ -14,6 +18,7 @@
         [count]="matches.length"
         [total]="rows().length"
         [config]="options"
+        [messages]="messages()"
         [(search)]="search"
       />
     }
@@ -21,18 +26,25 @@
     <ang-table
       class="ang-kg-explorer-table-panel--table"
       appearance="none"
-      [aria-label]="options.tableLabel ?? 'Results'"
+      [aria-label]="resolvedMessages().tableLabel"
       [rows]="matches"
       [columns]="columns()"
       [(sorts)]="sorts"
     >
-      <ang-no-results-indicator class="ang-kg-explorer-table-panel--empty" empty-content (clearClick)="clear()" />
+      <ang-no-results-indicator
+        class="ang-kg-explorer-table-panel--empty"
+        empty-content
+        [messages]="{ description: options.noResultsDescription, clearLabel: options.noResultsClearLabel }"
+        (clearClick)="clear()"
+      />
     </ang-table>
 
     @if (!options.disableEndOfResults && matches.length > 0) {
       <ang-end-of-results-indicator class="ang-kg-explorer-table-panel--end" [count]="matches.length" />
     }
+  </div>
 
+  <div class="ang-kg-explorer-table-panel--projected">
     <ng-content />
   </div>
 </ang-scroll-area>

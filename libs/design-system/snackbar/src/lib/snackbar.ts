@@ -10,6 +10,8 @@ import {
   MatSnackBarRef,
 } from '@angular/material/snack-bar';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
+import { injectMessages } from '@atlasng/core';
+import { SNACKBAR_MESSAGES } from './config';
 
 /** Data passed to the {@link Snackbar} component */
 export interface SnackBarData {
@@ -21,7 +23,7 @@ export interface SnackBarData {
   actionRow?: boolean;
   /** Flag to show/hide the close button */
   showClose?: boolean;
-  /** Accessible name of the close button. Defaults to "Close snack bar". */
+  /** Accessible name of the close button. Takes precedence over the `closeLabel` message ("Close snack bar"). */
   closeLabel?: string;
   /**
    * Duration in milliseconds before the snackbar closes
@@ -61,7 +63,10 @@ export function createSnackBarConfig(message: string, config: SnackBarConfig = {
   };
 }
 
-/** Snackbar component */
+/**
+ * Snackbar component. Localize the close button label with `provideSnackbarMessages` or `provideDesignSystemMessages`
+ * in the injector that opens the snackbar, or with the `closeLabel` option for one snackbar.
+ */
 @Component({
   selector: 'ang-snackbar',
   imports: [
@@ -89,4 +94,9 @@ export class Snackbar {
 
   /** Injection token for the snackbar data*/
   protected readonly data = inject<SnackBarData>(MAT_SNACK_BAR_DATA);
+
+  /** Resolved text, with the `closeLabel` option taking precedence over the `closeLabel` message. */
+  protected readonly resolvedMessages = injectMessages(SNACKBAR_MESSAGES, {
+    overrides: () => ({ closeLabel: this.data.closeLabel }),
+  });
 }

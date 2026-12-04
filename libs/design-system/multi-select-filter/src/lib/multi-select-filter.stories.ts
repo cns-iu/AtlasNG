@@ -50,6 +50,13 @@ const ORGANS_WITH_SYSTEMS: SearchListOption[] = [
   { label: 'Knee', description: 'Musculoskeletal system', count: 7 },
 ];
 
+/** Anatomical structures with labels too long for a narrow filter. */
+const ANATOMICAL_STRUCTURES: SearchListOption[] = [
+  { label: 'cardiac muscle tissue of interatrial septum', count: 412 },
+  { label: 'heart left ventricle', count: 380 },
+  { label: 'common carotid artery plus branches', count: 120 },
+];
+
 const meta: Meta<MultiSelectFilter<SearchListOption>> = {
   title: 'Design System/Multi Select Filter',
   component: MultiSelectFilter,
@@ -64,7 +71,6 @@ const meta: Meta<MultiSelectFilter<SearchListOption>> = {
     options: ORGANS,
     selected: [ORGANS[0], ORGANS[2]],
     disableSearch: false,
-    searchLabel: 'Search',
     sort: 'asc',
   },
   argTypes: {
@@ -139,6 +145,23 @@ export const WithoutInfo: Story = {
       <ang-multi-select-filter
         ${argsToTemplate(args, { exclude: ['infoPanel'] })}
         style="width: 18.5rem"
+      />
+    `,
+  }),
+};
+
+export const LongLabels: Story = {
+  args: {
+    label: 'Anatomical structures',
+    options: ANATOMICAL_STRUCTURES,
+    selected: [ANATOMICAL_STRUCTURES[0], ANATOMICAL_STRUCTURES[1]],
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <ang-multi-select-filter
+        ${argsToTemplate(args, { exclude: ['infoPanel'] })}
+        style="width: 20rem"
       />
     `,
   }),

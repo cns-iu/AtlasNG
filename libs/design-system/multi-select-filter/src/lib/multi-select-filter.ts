@@ -1,26 +1,28 @@
 import { CdkTrapFocus, LiveAnnouncer } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
-import { DecimalPipe, formatNumber } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import {
   booleanAttribute,
   Component,
   computed,
   inject,
   input,
-  LOCALE_ID,
   model,
   numberAttribute,
+  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { MatButton, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { watchBreakpoint } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
+import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
 import { RichTooltip, RichTooltipTrigger } from '@atlasng/design-system/rich-tooltip';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { SearchList, SearchListOption, SearchListSort } from '@atlasng/design-system/search-list';
+import { MULTI_SELECT_FILTER_MESSAGES, type MultiSelectFilterMessages } from './config';
 import { MultiSelectFilterChipList } from './multi-select-filter-chip-list/multi-select-filter-chip-list';
 
 /** Space above the search field inside the search list, in pixels. Matches the search list's top padding. */
@@ -41,6 +43,16 @@ const FULL_SCREEN_POSITIONS: ConnectedPosition[] = [
 ];
 
 /**
+ * Turns a text set by an input into a message that ignores its parameters.
+ *
+ * @param text Text of the input, or `undefined` while it is not set.
+ * @returns Message returning the text, or `undefined` while the text is not set.
+ */
+function fixedMessage(text: string | undefined): (() => string) | undefined {
+  return text === undefined ? undefined : () => text;
+}
+
+/**
  * Multi-select filter: a label button that opens a {@link SearchList} flyout, a unique item
  * counter, a removable chip for every selected option, and an optional info button.
  *
@@ -55,6 +67,9 @@ const FULL_SCREEN_POSITIONS: ConnectedPosition[] = [
  *
  * Takes the same options as the search list. Selections are matched by option object identity,
  * and removing a chip deselects its option in the search list.
+ *
+ * Localize the tooltips, labels, and announcements with `provideMultiSelectFilterMessages`,
+ * `provideDesignSystemMessages`, or the `messages` input. The search list reads `provideSearchListMessages`.
  */
 @Component({
   selector: 'ang-multi-select-filter',
@@ -95,8 +110,11 @@ export class MultiSelectFilter<T extends SearchListOption> {
   /** Whether the search field of the search list is hidden, e.g. for categories with few options. */
   readonly disableSearch = input(false, { transform: booleanAttribute });
 
-  /** Label of the search field of the search list, such as `Search organs`. */
-  readonly searchLabel = input('Search');
+  /**
+   * Label of the search field of the search list, such as `Search organs`. Defaults to the search list's
+   * `searchLabel` message ("Search").
+   */
+  readonly searchLabel = input<string>();
 
   /** Order of the search list options: by label (`'asc'` or `'desc'`), or `'none'` to keep the given order. */
   readonly sort = input<SearchListSort>('asc');
@@ -110,32 +128,20 @@ export class MultiSelectFilter<T extends SearchListOption> {
   /** Rich tooltip opened by the info button. The info button is only shown when this is set. */
   readonly infoPanel = input<RichTooltip>();
 
-  /** Plain tooltip text of the info button. */
-  readonly infoTooltip = input('Info');
-
-  /** Accessible label of the info button. Defaults to `<label> info`. */
+  /**
+   * Accessible label of the info button, such as `About organs`. Takes precedence over the `infoButtonLabel` message
+   * ("[label] info").
+   */
   readonly infoButtonLabel = input<string>();
 
-  /** Plain tooltip text of the unique item counter. */
-  readonly countTooltip = input('Number of unique items per filter category');
-
-  /** Accessible label of the chip set with the selected options. */
-  readonly selectedFiltersLabel = input('Active filters');
-
-  /** Prefix of the accessible label of each chip's remove button, followed by the option label. */
-  readonly removeFilterLabel = input('Remove');
-
   /**
-   * Text announced to screen readers after the number of selected options whenever the user
-   * changes the selection, for example `3 selected`.
+   * Title of the full-screen search list on small screens, such as `Filter by organ`. Takes precedence over the
+   * `dialogTitle` message ("[label] filters").
    */
-  readonly selectedCountText = input('selected');
-
-  /** Text of the button that closes the full-screen search list on small screens. */
-  readonly doneLabel = input('Done');
-
-  /** Title of the full-screen search list on small screens. Defaults to `<label> filters`. */
   readonly dialogTitle = input<string>();
+
+  /** Text of this filter. Takes precedence over provided messages. */
+  readonly messages = input<Partial<MultiSelectFilterMessages>>({});
 
   /**
    * Horizontal distance, in pixels, from the end of the filter row to the search list panel.
@@ -179,14 +185,44 @@ export class MultiSelectFilter<T extends SearchListOption> {
   /** Announces selection changes to screen readers. */
   readonly #announcer = inject(LiveAnnouncer);
 
-  /** Locale used to format the announced number of selected options. */
-  readonly #locale = inject(LOCALE_ID);
+  /** Message functions for the per-option remove button labels. */
+  readonly #messageFns = injectUnresolvedMessages(MULTI_SELECT_FILTER_MESSAGES, {
+    overrides: this.messages,
+    include: ['removeFilterLabel'],
+  });
+
+  /**
+   * Resolved text, except the per-option remove button labels. The label and title inputs take precedence over all
+   * messages.
+   */
+  protected readonly resolvedMessages = injectMessages(MULTI_SELECT_FILTER_MESSAGES, {
+    overrides: () => {
+      const messages = this.messages();
+      return {
+        ...messages,
+        infoButtonLabel: fixedMessage(this.infoButtonLabel()) ?? messages.infoButtonLabel,
+        dialogTitle: fixedMessage(this.dialogTitle()) ?? messages.dialogTitle,
+      };
+    },
+    params: {
+      infoButtonLabel: () => ({ label: this.label() }),
+      selectedCount: () => ({ count: this.selected().length }),
+      dialogTitle: () => ({ label: this.label() }),
+    },
+    exclude: ['removeFilterLabel'],
+  });
+
+  /** Builds the accessible label of a chip's remove button for an option. */
+  protected readonly removeFilterLabelFn = computed((): ((option: T) => string) => {
+    const { removeFilterLabel } = this.#messageFns();
+    return (option) => removeFilterLabel({ option: option.label });
+  });
+
+  /** Button that opens the search list, focused by {@link focus}. */
+  private readonly labelButton = viewChild.required('labelButton', { read: MatButton });
 
   /** Number shown by the unique item counter. */
   protected readonly displayedCount = computed(() => this.count() ?? this.options().length);
-
-  /** Accessible label of the info button. */
-  protected readonly resolvedInfoButtonLabel = computed(() => this.infoButtonLabel() ?? `${this.label()} info`);
 
   /**
    * Selected options with the newest first, for the full-screen tray's single row of chips. The chip just
@@ -194,8 +230,13 @@ export class MultiSelectFilter<T extends SearchListOption> {
    */
   protected readonly selectedNewestFirst = computed(() => [...this.selected()].reverse());
 
-  /** Title of the full-screen search list. */
-  protected readonly resolvedDialogTitle = computed(() => this.dialogTitle() ?? `${this.label()} filters`);
+  /**
+   * Moves focus to the button that opens the search list, for example after an action outside the filter removes the
+   * focused element.
+   */
+  focus(): void {
+    this.labelButton().focus();
+  }
 
   /** Toggles the search list panel. */
   protected toggle(): void {
@@ -238,7 +279,6 @@ export class MultiSelectFilter<T extends SearchListOption> {
 
   /** Announces the number of selected options, for example `3 selected`. */
   private announceSelectedCount(): void {
-    const count = formatNumber(this.selected().length, this.#locale);
-    void this.#announcer.announce(`${count} ${this.selectedCountText()}`);
+    void this.#announcer.announce(this.resolvedMessages().selectedCount);
   }
 }

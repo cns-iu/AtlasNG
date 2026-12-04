@@ -1,0 +1,110 @@
+@use '@angular/material' as mat;
+@use 'internal/token-utils';
+@use 'tokens/header-shell' as *;
+@use 'tokens/scroll-area';
+@use 'tokens/social-media-button';
+
+:host {
+  display: block;
+  height: 100%;
+
+  @include mat.button-overrides(
+    (
+      text-container-height: 3rem,
+      text-icon-spacing: 1rem,
+      text-label-text-color: token-utils.slot(menu-button-text-color, $config),
+      text-state-layer-color: token-utils.slot(menu-state-layer-color, $config),
+    )
+  );
+
+  @include mat.icon-overrides(
+    (
+      color: token-utils.slot(icon-color, $config),
+    )
+  );
+
+  @include mat.divider-overrides(
+    (
+      color: token-utils.slot(menu-divider-color, $config),
+    )
+  );
+
+  .ang-navigation-menu {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    background-color: var(--ang-drawer-background-color);
+  }
+
+  .ang-navigation-menu--scroll-area {
+    @include scroll-area.overrides(
+      (
+        container-color: var(--ang-drawer-background-color),
+      )
+    );
+
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .ang-navigation-menu--links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem;
+  }
+
+  .ang-navigation-menu--link {
+    width: 100%;
+    justify-content: flex-start;
+
+    &:active {
+      @include mat.button-overrides(
+        (
+          text-state-layer-color: token-utils.slot(menu-state-layer-color-active, $config),
+          text-pressed-state-layer-opacity: 1,
+        )
+      );
+    }
+
+    &.ang-navigation-menu--link-active {
+      background-color: token-utils.slot(menu-state-layer-color-active, $config);
+    }
+  }
+
+  .ang-navigation-menu--divider {
+    margin: 0.5rem 0;
+  }
+
+  .ang-navigation-menu--icon {
+    height: 1.5rem;
+    width: 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .ang-navigation-menu--social {
+    @include social-media-button.overrides(
+      (
+        color: token-utils.slot(icon-color, $config),
+      )
+    );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 0.5rem;
+    height: 3rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid token-utils.slot(menu-divider-color, $config);
+    flex: none;
+    overflow: hidden;
+    background-color: inherit;
+
+    .ang-navigation-menu--social-icon {
+      height: 2.5rem;
+      width: 2.5rem;
+      min-width: 0;
+    }
+  }
+}

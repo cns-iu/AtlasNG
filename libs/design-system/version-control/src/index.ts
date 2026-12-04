@@ -1,3 +1,4 @@
+export { provideVersionControlMessages, type VersionControlMessages } from './lib/config';
 export * from './lib/file-formats';
 export {
   VersionControl,

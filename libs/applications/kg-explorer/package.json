@@ -1,6 +1,6 @@
 {
   "name": "@atlasng/kg-explorer",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Knowledge graph explorer application library for AtlasNG",
   "license": "MIT",
   "repository": {
@@ -14,14 +14,19 @@
   "publishConfig": {
     "access": "public"
   },
+  "exports": {
+    ".": {
+      "sass": "./sass/_index.scss"
+    }
+  },
   "peerDependencies": {
     "@angular/common": "^22.1.5",
     "@angular/core": "^22.1.5",
     "@angular/material": "^22.1.5",
-    "@atlasng/cdk": "^0.0.15",
-    "@atlasng/content-blocks": "^0.0.15",
-    "@atlasng/core": "^0.0.15",
-    "@atlasng/design-system": "^0.0.15"
+    "@atlasng/cdk": "^0.0.16",
+    "@atlasng/content-blocks": "^0.0.16",
+    "@atlasng/core": "^0.0.16",
+    "@atlasng/design-system": "^0.0.16"
   },
   "dependencies": {
     "type-fest": "^5.9.0"
