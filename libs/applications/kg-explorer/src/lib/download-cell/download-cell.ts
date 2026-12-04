@@ -1,23 +1,23 @@
-import { Component, ViewEncapsulation } from '@angular/core';
-import { MatIconButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatTooltip } from '@angular/material/tooltip';
-import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
-import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import { Component } from '@angular/core';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
-import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
+import type {
+  VersionControlFileFormat,
+  VersionControlFormats,
+  VersionControlFormatsSort,
+} from '@atlasng/design-system/version-control';
 import type { RequireExactlyOne, Simplify } from 'type-fest';
-import { KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, type KgExplorerDownloadCellMessages } from './config';
+import type { KgExplorerDownloadCellMessages } from './config';
+import { KgExplorerDownloadButton } from './download-button';
 
 /**
  * File formats a row can be downloaded in: the same formats for every row, or
- * a function returning the formats of a row.
+ * a function returning the formats of a row. Formats are one list or a list of
+ * groups, shown with a divider between them.
  */
 export type KgExplorerDownloadFormats<
   TRow extends Row = Row,
   TFormat extends VersionControlFileFormat = VersionControlFileFormat,
-> = readonly TFormat[] | ((row: TRow) => readonly TFormat[]);
+> = VersionControlFormats<TFormat> | ((row: TRow) => VersionControlFormats<TFormat>);
 
 /** Configuration for the download cell definition. */
 export type KgExplorerDownloadCellConfig<
@@ -42,6 +42,10 @@ export type KgExplorerDownloadCellConfig<
        * @param format File format the user picked.
        */
       download: (row: TRow, format: TFormat) => void;
+      /** Order of the formats within their group in the menu. Defaults to `'label'`. */
+      sort?: VersionControlFormatsSort<TFormat>;
+      /** Hides the supporting text of the formats in the menu. Defaults to `false`. */
+      disableDescriptions?: boolean;
       /** Text of the cells of this column. Takes precedence over provided messages. */
       messages?: Partial<KgExplorerDownloadCellMessages>;
     },
@@ -50,29 +54,17 @@ export type KgExplorerDownloadCellConfig<
 >;
 
 /**
- * Reusable body cell with a download icon button. A row with several formats
- * opens a menu of them, a row with one format downloads it directly, and a
- * row without formats renders nothing.
+ * Reusable body cell with a {@link KgExplorerDownloadButton} per row. A row with
+ * several formats opens a menu of them, a row with one format downloads it
+ * directly, and a row without formats renders nothing.
  *
  * Localize the button labels and tooltips with `provideKgExplorerDownloadCellMessages`,
  * `provideKgExplorerMessages`, or the `messages` of the cell config.
  */
 @Component({
   selector: 'ang-kg-explorer-download-cell-definition',
-  imports: [
-    CellTemplateContext,
-    MatIcon,
-    MatIconButton,
-    MatMenu,
-    MatMenuContent,
-    MatMenuItem,
-    MatMenuTrigger,
-    MatTooltip,
-    ScrollArea,
-  ],
+  imports: [CellTemplateContext, KgExplorerDownloadButton],
   templateUrl: './download-cell.html',
-  styleUrl: './download-cell.scss',
-  encapsulation: ViewEncapsulation.None,
 })
 export class KgExplorerDownloadCellDefinition<
   TRow extends Row = Row,
@@ -84,60 +76,17 @@ export class KgExplorerDownloadCellDefinition<
   /** Resolves the name of a row, used in the accessible names of its download button. */
   protected readonly getName = this.#createNameAccessor();
 
-  /** Resolved text, except the per-row and per-format labels. */
-  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
-    overrides: () => this.config.messages,
-    exclude: ['downloadTooltip', 'downloadLabel', 'chooseFormatLabel'],
-  });
-
-  /** Message functions for the per-row and per-format labels. */
-  readonly #messageFns = injectUnresolvedMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
-    overrides: () => this.config.messages,
-    include: ['downloadTooltip', 'downloadLabel', 'chooseFormatLabel'],
-  });
-
-  /**
-   * Builds the tooltip of the button of a row with one format.
-   *
-   * @param format The only format of the row.
-   * @returns The tooltip.
-   */
-  protected downloadTooltip(format: TFormat): string {
-    return this.#messageFns().downloadTooltip({ format: format.label });
-  }
-
-  /**
-   * Builds the accessible label of the button of a row with one format.
-   *
-   * @param format The only format of the row.
-   * @param row Row of the button.
-   * @returns The label.
-   */
-  protected downloadLabel(format: TFormat, row: TRow): string {
-    return this.#messageFns().downloadLabel({ format: format.label, name: this.getName(row) });
-  }
-
-  /**
-   * Builds the accessible label of the button that opens the format menu of a row.
-   *
-   * @param row Row of the button.
-   * @returns The label.
-   */
-  protected chooseFormatLabel(row: TRow): string {
-    return this.#messageFns().chooseFormatLabel({ name: this.getName(row) });
-  }
-
   /**
    * Creates the accessor for the formats of a row from the configured formats.
    *
-   * @returns The configured function, or a function returning the configured list for every row.
+   * @returns The configured function, or a function returning the configured formats for every row.
    */
-  #createFormatsAccessor(): (row: TRow) => readonly TFormat[] {
-    if (typeof this.config.formats === 'function') {
-      return this.config.formats;
+  #createFormatsAccessor(): (row: TRow) => VersionControlFormats<TFormat> {
+    const { formats } = this.config;
+    if (typeof formats === 'function') {
+      return formats;
     }
 
-    const formats = this.config.formats;
     return () => formats;
   }
 

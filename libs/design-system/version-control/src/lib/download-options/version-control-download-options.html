@@ -1,0 +1,23 @@
+<mat-action-list class="ang-version-control-download-options--list" [attr.aria-labelledby]="labelledBy()">
+  @for (group of groups(); track $index) {
+    @if (!$first) {
+      <mat-divider class="ang-version-control-download-options--divider" />
+    }
+    @for (option of group; track option) {
+      <button
+        type="button"
+        mat-list-item
+        lines="3"
+        class="ang-version-control-download-options--option"
+        angTrackClick
+        (click)="download.emit(option)"
+      >
+        <mat-icon matListItemIcon fontIcon="download" />
+        <span matListItemTitle>{{ option.label }}</span>
+        @if (!disableDescriptions() && option.description; as description) {
+          <span class="ang-version-control-download-options--description">{{ description }}</span>
+        }
+      </button>
+    }
+  }
+</mat-action-list>

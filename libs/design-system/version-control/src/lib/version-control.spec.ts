@@ -3,7 +3,12 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideVersionControlMessages } from './config';
 import { CSV_FILE_FORMAT, JSON_FILE_FORMAT, PDF_FILE_FORMAT } from './file-formats';
-import { VersionControl, VersionControlFileFormat, VersionControlItem } from './version-control';
+import {
+  VersionControl,
+  VersionControlFileFormat,
+  VersionControlFormatsSort,
+  VersionControlItem,
+} from './version-control';
 
 describe('VersionControl', () => {
   const versions: VersionControlItem<VersionControlFileFormat>[] = [
@@ -19,13 +24,19 @@ describe('VersionControl', () => {
 
   async function setup(
     customVersions: VersionControlItem<VersionControlFileFormat>[] = versions,
-    selectedVersion?: VersionControlItem<VersionControlFileFormat>,
+    selectedVersion: VersionControlItem<VersionControlFileFormat> | undefined = customVersions[0],
+    formatsSort?: VersionControlFormatsSort,
   ) {
     const user = userEvent.setup();
     const download = vi.fn();
     const selectedVersionChange = vi.fn();
     const result = await render(VersionControl, {
-      inputs: { tagline: 'Digital object version', versions: customVersions, selectedVersion },
+      inputs: {
+        tagline: 'Digital object version',
+        versions: customVersions,
+        selectedVersion,
+        ...(formatsSort && { formatsSort }),
+      },
       on: { download, selectedVersion: selectedVersionChange },
     });
 
@@ -38,7 +49,7 @@ describe('VersionControl', () => {
     expect(screen.getByText('Digital object version')).toBeVisible();
   });
 
-  it('selects the first version and renders its formats by default', async () => {
+  it('renders the formats of the selected version', async () => {
     await setup();
 
     const options = screen.getByRole('group', { name: 'Download options' });
@@ -47,10 +58,63 @@ describe('VersionControl', () => {
     expect(within(options).queryByRole('button', { name: /PDF/ })).not.toBeInTheDocument();
   });
 
+  describe('format order', () => {
+    const unsorted = [
+      {
+        label: '1.0.0',
+        formats: ['PDF', 'CSV', 'JSON'].map((label) => ({ label, description: '' })),
+      },
+    ];
+
+    function formatLabels(): string[] {
+      const options = screen.getByRole('group', { name: 'Download options' });
+      return within(options)
+        .getAllByRole('button')
+        .map((button) => button.textContent?.trim() ?? '');
+    }
+
+    it('sorts the formats by label by default', async () => {
+      await setup(unsorted);
+
+      expect(formatLabels()).toEqual(['CSV', 'JSON', 'PDF']);
+      expect(unsorted[0].formats.map((format) => format.label)).toEqual(['PDF', 'CSV', 'JSON']);
+    });
+
+    it('sorts the formats within their groups and divides the groups', async () => {
+      const [pdf, csv, json] = unsorted[0].formats;
+      const yaml = { label: 'YAML', description: '' };
+      await setup([{ label: '1.0.0', formats: [[pdf, json], [], [yaml, csv]] }]);
+
+      expect(formatLabels()).toEqual(['JSON', 'PDF', 'CSV', 'YAML']);
+      expect(screen.getAllByRole('separator')).toHaveLength(1);
+    });
+
+    it('keeps the given order with no sort', async () => {
+      await setup(unsorted, undefined, 'none');
+
+      expect(formatLabels()).toEqual(['PDF', 'CSV', 'JSON']);
+    });
+
+    it('sorts the formats with a compare function', async () => {
+      await setup(unsorted, undefined, (a, b) => b.label.localeCompare(a.label));
+
+      expect(formatLabels()).toEqual(['PDF', 'JSON', 'CSV']);
+    });
+  });
+
   it('shows the supporting text supplied with each format', async () => {
     await setup([{ label: '3.0.0', formats: [{ label: 'ZIP', description: 'Compressed archive of every file.' }] }]);
 
     expect(screen.getByText('Compressed archive of every file.')).toBeVisible();
+  });
+
+  it('hides the supporting text of every format when descriptions are disabled', async () => {
+    await render(VersionControl, {
+      inputs: { tagline: 'Digital object version', versions, selectedVersion: versions[0], disableDescriptions: true },
+    });
+
+    expect(screen.getByRole('button', { name: CSV_FILE_FORMAT.label })).toBeVisible();
+    expect(screen.queryByText(CSV_FILE_FORMAT.description)).not.toBeInTheDocument();
   });
 
   it('renders a format without supporting text when its description is empty', async () => {
@@ -82,6 +146,12 @@ describe('VersionControl', () => {
     await setup(versions, versions[1]);
 
     expect(screen.getByRole('button', { name: /PDF/ })).toBeVisible();
+  });
+
+  it('does not render download options when no version is selected', async () => {
+    await render(VersionControl, { inputs: { tagline: 'Digital object version', versions } });
+
+    expect(screen.queryByRole('group', { name: 'Download options' })).not.toBeInTheDocument();
   });
 
   it('emits the version and format when a format is chosen', async () => {
@@ -129,7 +199,7 @@ describe('VersionControl', () => {
 
   it('uses the design-system messages', async () => {
     await render(VersionControl, {
-      inputs: { tagline: 'Release', versions: [versions[0]] },
+      inputs: { tagline: 'Release', versions: [versions[0]], selectedVersion: versions[0] },
       providers: [
         provideDesignSystemMessages({
           versionControl: {
@@ -148,7 +218,7 @@ describe('VersionControl', () => {
 
   it('prefers the version control messages over the design-system messages', async () => {
     await render(VersionControl, {
-      inputs: { tagline: 'Release', versions },
+      inputs: { tagline: 'Release', versions, selectedVersion: versions[0] },
       providers: [
         provideDesignSystemMessages({ versionControl: { versionLabel: 'Ausgabe' } }),
         provideVersionControlMessages({ versionLabel: 'Édition' }),
@@ -160,7 +230,12 @@ describe('VersionControl', () => {
 
   it('prefers the messages input over provided messages', async () => {
     await render(VersionControl, {
-      inputs: { tagline: 'Release', versions, messages: { downloadTagline: 'Téléchargements' } },
+      inputs: {
+        tagline: 'Release',
+        versions,
+        selectedVersion: versions[0],
+        messages: { downloadTagline: 'Téléchargements' },
+      },
       providers: [provideVersionControlMessages({ downloadTagline: 'Downloads' })],
     });
 

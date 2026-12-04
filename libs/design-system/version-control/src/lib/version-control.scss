@@ -14,7 +14,7 @@
   border-radius: token-utils.slot(container-shape, $config);
   border: 1px solid token-utils.slot(outline-color, $config);
 
-  &:has(.ang-version-control--download-option:nth-child(3)) {
+  &:has(.ang-version-control-download-options--option:nth-child(3)) {
     min-height: token-utils.slot(min-height, $config);
   }
 
@@ -47,19 +47,6 @@
         container-color: token-utils.slot(container-color, $config),
       )
     );
-  }
-
-  .ang-version-control--download-options {
-    padding: 0;
-
-    .ang-version-control--download-option {
-      height: auto;
-      padding-bottom: 10.5px;
-
-      &:last-child {
-        margin-bottom: calc(1.5rem - 10.5px);
-      }
-    }
   }
 }
 
