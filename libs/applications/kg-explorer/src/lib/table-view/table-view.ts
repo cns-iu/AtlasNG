@@ -4,7 +4,7 @@ import { DrawerCoordinator, watchBreakpoint } from '@atlasng/cdk';
 import { injectMessages } from '@atlasng/core';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
 import type { Row, SortPropDir, TableColumn } from '@atlasng/design-system/table';
-import { groupFileFormats, type VersionControlFileFormat } from '@atlasng/design-system/version-control';
+import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
 import { KgExplorerDownloadCellDefinition, type KgExplorerDownloadCellConfig } from '../download-cell/download-cell';
 import { KgExplorerDownloadHeaderCellDefinition } from '../download-cell/download-header-cell';
 import type {
@@ -172,17 +172,11 @@ export class KgExplorerTableView<
   /** Predicate for the rows matching the filter selections; `undefined` when no filter restricts the rows. */
   protected readonly rowFilter = computed(() => createRowFilter(this.filters(), this.filterSelections()));
 
-  /** Format groups of the download column in menu order, or `undefined` when there is no download column. */
-  private readonly downloadFormats = computed(() => {
-    const { downloadFormats: formats, downloadFormatsSort: sort = 'label' } = this.resolvedConfig();
-    if (formats === undefined) {
-      return undefined;
-    }
+  /** File formats of the download column, or `undefined` when there is no download column. */
+  private readonly downloadFormats = computed(() => this.resolvedConfig().downloadFormats);
 
-    return typeof formats === 'function'
-      ? (row: TRow) => groupFileFormats(formats(row), sort)
-      : groupFileFormats(formats, sort);
-  });
+  /** Order of the formats in the download menu. */
+  private readonly downloadFormatsSort = computed(() => this.resolvedConfig().downloadFormatsSort);
 
   /** Resolved text of the download column header. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
@@ -232,7 +226,7 @@ export class KgExplorerTableView<
     });
   }
 
-  /** Download column, recreated only when its formats, labels, or description setting change; `undefined` without download formats. */
+  /** Download column, recreated only when its formats, sort, labels, or description setting change; `undefined` without download formats. */
   private readonly downloadColumn = computed((): TableColumn<TRow> | undefined => {
     const formats = this.downloadFormats();
     const label = this.downloadLabel();
@@ -252,6 +246,7 @@ export class KgExplorerTableView<
       cellConfig: {
         formats,
         download: (item, format) => this.download.emit({ item, format }),
+        sort: this.downloadFormatsSort(),
         disableDescriptions: this.disableDownloadDescriptions(),
         ...(typeof label === 'function' ? { labelFn: label } : { labelProp: label }),
       } satisfies KgExplorerDownloadCellConfig<TRow, TFormat>,
