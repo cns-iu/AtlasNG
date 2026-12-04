@@ -1,4 +1,4 @@
-import { Component, computed, input, model, output, ViewEncapsulation } from '@angular/core';
+import { Component, computed, input, model, output, viewChild, ViewEncapsulation } from '@angular/core';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
 import { injectSearch } from '@atlasng/cdk/search';
 import { injectMessages } from '@atlasng/core';
@@ -65,7 +65,7 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
   /** Resolved text, with the `tableLabel` option taking precedence over the `tableLabel` message. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: () => ({ ...this.messages(), tableLabel: this.config().tableLabel ?? this.messages().tableLabel }),
-    exclude: ['resultsCounter'],
+    include: ['tableLabel'],
   });
 
   /** Search over the rows, in their original order. */
@@ -90,9 +90,16 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
     return suggestions.hasValue() ? suggestions.value() : [];
   });
 
-  /** Clears the search term and notifies listeners. */
+  /** Toolbar above the table; unset when both the search and the results counter are disabled. */
+  private readonly toolbar = viewChild(KgExplorerTableToolbar);
+
+  /**
+   * Clears the search term, notifies listeners, and moves focus to the search field, since the clear button is
+   * removed with the no-results indicator.
+   */
   protected clear(): void {
     this.search.set('');
     this.clearClick.emit();
+    this.toolbar()?.focusSearch();
   }
 }

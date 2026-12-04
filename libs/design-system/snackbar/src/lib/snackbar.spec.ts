@@ -48,6 +48,18 @@ describe('createSnackBarConfig', () => {
     ]);
   });
 
+  it('should add the top panel class when the snackbar opens at the top', () => {
+    expect(createSnackBarConfig(MESSAGE, { verticalPosition: 'top', panelClass: 'custom-panel' }).panelClass).toEqual([
+      'custom-panel',
+      'ang-snackbar--panel',
+      'ang-snackbar--top-panel',
+    ]);
+  });
+
+  it('should not add the top panel class when the snackbar opens at the bottom', () => {
+    expect(createSnackBarConfig(MESSAGE, { verticalPosition: 'bottom' }).panelClass).toEqual(['ang-snackbar--panel']);
+  });
+
   it.each([
     { action: 'Action', showClose: false },
     { action: undefined, showClose: true },

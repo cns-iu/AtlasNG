@@ -143,6 +143,28 @@ describe('KgExplorerTablePanel', () => {
 
     expect(clearClick).toHaveBeenCalledTimes(1);
     expect(counter('Viewing 3 of 3')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus();
+  });
+
+  it('uses the configured no results text', async () => {
+    await setup({
+      search: 'pancreas',
+      config: { noResultsDescription: 'No datasets match.', noResultsClearLabel: 'Show all datasets' },
+    });
+
+    expect(await screen.findByText('No datasets match.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show all datasets' })).toBeInTheDocument();
+  });
+
+  it('clears the results from the no results indicator without a search field', async () => {
+    const { user, clearClick } = await setup({
+      search: 'pancreas',
+      config: { disableSearch: true, disableResultsCounter: true },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Clear filters' }));
+
+    expect(clearClick).toHaveBeenCalledTimes(1);
   });
 
   it('hides sections with the boolean inputs', async () => {

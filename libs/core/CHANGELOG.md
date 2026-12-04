@@ -1,3 +1,14 @@
+## 0.0.16 (2026-12-03)
+
+### 🚀 Features
+
+- **core:** add injectUnresolvedMessages and resolve messages granularly ([#590](https://github.com/cns-iu/AtlasNG/pull/590))
+- **core:** add localization helpers, messages bundles, and injectMessages ([#558](https://github.com/cns-iu/AtlasNG/pull/558))
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+
 ## 0.0.15 (2026-11-20)
 
 This was a version bump only for core to align it with other projects, there were no code changes.

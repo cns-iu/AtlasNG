@@ -65,6 +65,16 @@ export interface KgExplorerTableViewConfig<
    * ("Results").
    */
   tableLabel?: string;
+  /**
+   * Message shown when no rows match the search and filters. Takes precedence over the no-results indicator's
+   * `description` message ("No results. Adjust filters or search again.").
+   */
+  noResultsDescription?: string;
+  /**
+   * Label of the button that clears the search and filters when no rows match. Takes precedence over the no-results
+   * indicator's `clearLabel` message ("Clear filters").
+   */
+  noResultsClearLabel?: string;
   /** Hides the "Viewing X of Y" results counter. Defaults to `false`. */
   disableResultsCounter?: boolean;
   /** Hides the end-of-results indicator below the table. Defaults to `false`. */

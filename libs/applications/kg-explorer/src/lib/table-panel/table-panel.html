@@ -31,7 +31,12 @@
       [columns]="columns()"
       [(sorts)]="sorts"
     >
-      <ang-no-results-indicator class="ang-kg-explorer-table-panel--empty" empty-content (clearClick)="clear()" />
+      <ang-no-results-indicator
+        class="ang-kg-explorer-table-panel--empty"
+        empty-content
+        [messages]="{ description: options.noResultsDescription, clearLabel: options.noResultsClearLabel }"
+        (clearClick)="clear()"
+      />
     </ang-table>
 
     @if (!options.disableEndOfResults && matches.length > 0) {

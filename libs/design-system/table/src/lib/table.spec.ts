@@ -19,7 +19,7 @@ import {
   TextHeaderCellDefinition,
 } from '@atlasng/design-system/table/columns';
 import type { Row, SelectionType, SortPropDir } from '@swimlane/ngx-datatable';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { SummaryCellTemplateContext } from './definitions/template-context';
 import { SummaryCellDefinition } from './definitions/template-definition';
@@ -409,16 +409,18 @@ describe('Table', () => {
 
       expect(table).toHaveClass('ang-table--summary-bottom');
       expect(table).not.toHaveClass('ang-table--summary-top');
-      expect(row).toHaveStyle({ height: '48px' });
+      expect(row).toHaveStyle({ height: '44px' });
     });
 
     it('uses an explicit summary height', async () => {
-      const { container } = await setup([{ name: 'Score', prop: 'score' }], {
+      const { container, fixture } = await setup([{ name: 'Score', prop: 'score' }], {
         summaryRow: true,
         summaryHeight: 32,
       });
+      const table = fixture.nativeElement.querySelector('ang-table') as HTMLElement;
       const row = summaryRowElement(container)?.querySelector('.datatable-body-row');
 
+      expect(table).not.toHaveClass('ang-table--auto-summary-height');
       expect(row).toHaveStyle({ height: '32px' });
     });
 
@@ -464,17 +466,18 @@ describe('Table', () => {
       const { table, datatable } = await renderRowHeight(undefined, { summaryRow: true });
       const summary = table.querySelector('datatable-summary-row .datatable-body-row');
 
-      expect(table).toHaveClass('ang-table--auto-row-height');
+      expect(table).toHaveClass('ang-table--auto-row-height', 'ang-table--auto-summary-height');
       expect(datatable).not.toHaveClass('fixed-row');
       expect(datatable).not.toHaveClass('scroll-vertical');
       expect(screen.getByText('Ada')).toBeInTheDocument();
-      expect(summary).toHaveStyle({ height: '48px' });
+      expect(summary).toHaveStyle({ height: '44px' });
     });
 
     it('parses numeric row heights', async () => {
       const { table, datatable } = await renderRowHeight('64');
 
       expect(table).not.toHaveClass('ang-table--auto-row-height');
+      expect(table).not.toHaveClass('ang-table--auto-summary-height');
       expect(datatable).toHaveClass('fixed-row', 'scroll-vertical');
       expect(screen.getByText('Ada').closest('datatable-body-row')).toHaveStyle({ height: '64px' });
     });
@@ -501,6 +504,26 @@ describe('Table', () => {
 
     expect(screen.getByRole('table', { name: 'People' })).toHaveAccessibleDescription('All people');
     expect(screen.getByRole('table').closest('ang-table')).not.toHaveAttribute('aria-label');
+  });
+
+  it('renders projected empty content in a cell spanning every column', async () => {
+    await render(
+      `<ang-table [rows]="[]" [columns]="columns">
+        <p empty-content>No archived people.</p>
+      </ang-table>`,
+      {
+        imports: [Table],
+        componentProperties: {
+          columns: [
+            { name: 'Name', prop: 'name' },
+            { name: 'Score', prop: 'score' },
+          ],
+        },
+      },
+    );
+
+    const row = screen.getByRole('row', { name: 'No archived people.' });
+    expect(within(row).getByRole('cell')).toHaveAttribute('aria-colspan', '2');
   });
 
   it('updates and removes forwarded aria attributes when the inputs change', async () => {

@@ -78,7 +78,8 @@
     .datatable-header-cell {
       box-sizing: border-box;
       height: 100%;
-      padding: 0 token-utils.slot('cell-horizontal-padding', $config);
+      padding: token-utils.slot('header-top-padding', $config) token-utils.slot('cell-horizontal-padding', $config)
+        token-utils.slot('header-bottom-padding', $config);
 
       &.sortable {
         padding-right: 0;
@@ -102,9 +103,10 @@
     .datatable-body-cell {
       box-sizing: border-box;
       display: flex;
-      align-items: center;
+      align-items: token-utils.slot('cell-vertical-alignment', $config);
       height: 100%;
-      padding: 0 token-utils.slot('cell-horizontal-padding', $config);
+      padding: token-utils.slot('cell-top-padding', $config) token-utils.slot('cell-horizontal-padding', $config)
+        token-utils.slot('cell-bottom-padding', $config);
 
       .datatable-body-cell-label {
         flex-grow: 1;
@@ -112,17 +114,40 @@
     }
   }
 
-  // Content-sized rows keep the fixed-height default as their minimum and
-  // break long words so cells wrap instead of overflowing their column.
+  .ang-table--empty-row {
+    grid-column: 1 / -1;
+  }
+
+  // Content-sized rows stay one line of text tall when their cells are empty,
+  // and break long words so cells wrap instead of overflowing their column.
   &.ang-table--auto-row-height .datatable-body .datatable-body-row {
-    min-height: token-utils.slot('auto-row-min-height', $config);
+    $top-padding: token-utils.slot('cell-top-padding', $config);
+    $line-height: token-utils.slot('cell-text-line-height', $config);
+    $bottom-padding: token-utils.slot('cell-bottom-padding', $config);
+
+    min-height: token-utils.slot(
+      'auto-row-min-height',
+      $config,
+      calc(#{$top-padding} + #{$line-height} + #{$bottom-padding})
+    );
 
     .datatable-body-cell {
       overflow-wrap: anywhere;
     }
   }
 
+  // ngx-datatable always gives the summary row a fixed height. Content-sized
+  // tables size it like their other rows, so it follows the cell padding tokens.
+  &.ang-table--auto-summary-height .datatable-summary-row .datatable-body-row {
+    height: auto !important;
+  }
+
   .datatable-summary-row .datatable-body-row {
+    background-color: token-utils.slot(
+      'summary-row-background-color',
+      $config,
+      token-utils.slot('header-background-color', $config)
+    );
     font-weight: token-utils.slot('header-text-weight', $config);
   }
 

@@ -1,3 +1,13 @@
+## 0.0.16 (2026-12-03)
+
+### 🚀 Features
+
+- **design-system:** coordinate header shell drawers and mark external menu links ([#578](https://github.com/cns-iu/AtlasNG/pull/578))
+
+### ❤️ Thank You
+
+- Edward Lu @edlu77
+
 ## 0.0.15 (2026-11-20)
 
 This was a version bump only for cdk to align it with other projects, there were no code changes.

@@ -184,10 +184,10 @@ export class KgExplorerTableView<
       : groupFileFormats(formats, sort);
   });
 
-  /** Resolved text. */
+  /** Resolved text of the download column header. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: this.messages,
-    exclude: ['resultsCounter'],
+    include: ['downloadColumnLabel'],
   });
 
   /** Accessible name of the download column's header. */

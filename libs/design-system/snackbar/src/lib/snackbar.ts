@@ -32,12 +32,17 @@ export interface SnackBarData {
   duration?: number;
 }
 
-/** Snackbar configuration accepted by {@link createSnackBarConfig} */
+/**
+ * Snackbar configuration accepted by {@link createSnackBarConfig}.
+ * `verticalPosition: 'top'` adds the `ang-snackbar--top-panel` panel class, which places the snackbar below the app header.
+ */
 export interface SnackBarConfig extends MatSnackBarConfig<never>, Omit<SnackBarData, 'message' | 'duration'> {}
 
 /**
  * Creates a `MatSnackBar` configuration for opening the {@link Snackbar} component.
  * Snackbars with an action or close button stay open until dismissed.
+ * Snackbars with `verticalPosition: 'top'` get the `ang-snackbar--top-panel` panel class, which
+ * `ds.mat-snack-bar-defaults()` uses to place them below the app header.
  * Use Material's `politeness` and `announcementMessage` options to control the screen-reader announcement.
  *
  * @param message Message to show in the snackbar
@@ -45,7 +50,8 @@ export interface SnackBarConfig extends MatSnackBarConfig<never>, Omit<SnackBarD
  * @returns Configuration to pass to `MatSnackBar.openFromComponent`
  */
 export function createSnackBarConfig(message: string, config: SnackBarConfig = {}): MatSnackBarConfig<SnackBarData> {
-  const { action, actionRow = false, showClose = false, closeLabel, panelClass = [] } = config;
+  const { action, actionRow = false, showClose = false, closeLabel, panelClass = [], verticalPosition } = config;
+  const positionClasses = verticalPosition === 'top' ? ['ang-snackbar--top-panel'] : [];
 
   const duration = action || showClose ? undefined : config.duration;
 
@@ -59,7 +65,11 @@ export function createSnackBarConfig(message: string, config: SnackBarConfig = {
       closeLabel,
     },
     duration,
-    panelClass: [...(typeof panelClass === 'string' ? [panelClass] : panelClass), 'ang-snackbar--panel'],
+    panelClass: [
+      ...(typeof panelClass === 'string' ? [panelClass] : panelClass),
+      'ang-snackbar--panel',
+      ...positionClasses,
+    ],
   };
 }
 

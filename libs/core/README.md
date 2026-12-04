@@ -131,8 +131,9 @@ function greet(config: ConfigurationOf<typeof GREETER_CONFIG>): string {
 Libraries localize the text they own without `@angular/localize`, at runtime, through messages: an object per component whose values are `LocalizedText` (a string, or a function such as a signal returning one) or `LocalizedMessage<P>` (a function of parameters and a `LocalizationContext`, whose `number` and `plural` helpers format for the active `LOCALE_ID`).
 
 - `createMessageBundle<Registry>({ name })` creates a library-wide bundle keyed by component. Declare the registry as an empty interface in the library's `i18n` entry point; each component entry point adds its key with `declare module`, so the bundle does not import component code.
-- `createMessageToken({ name, bundle, key, defaults })` creates a component's token. `provide` on a bundle or token accepts messages, a `Signal` of them, or a factory run in an injection context that returns either; nested providers merge over their parent's per key.
-- `injectMessages(token, { overrides, params, exclude })` returns one signal of resolved strings. `params` is required exactly when a message that is not excluded needs parameters.
+- `createMessageToken({ name, bundle, key, defaults })` creates a component's token. Declare every message key as required and give it a default. `provide` on a bundle or token accepts messages, a `Signal` of them, or a factory run in an injection context that returns either; nested providers merge over their parent's per key.
+- `injectMessages(token, { overrides, params, include | exclude })` returns one signal of resolved strings. `params` is required exactly when a selected message needs parameters. Each message with parameters resolves on its own, so changing one parameter does not resolve the other messages again.
+- `injectUnresolvedMessages(token, { overrides, include | exclude })` returns a signal of functions with the localization context bound, `(params) => string` for a message and `() => string` for a text, for messages a component builds itself, for example per row or option.
 
 Text resolves from lowest to highest precedence: the token's defaults, the bundle's entry, the nearest token provider, and the `overrides`, usually the component's `messages` input:
 
@@ -170,7 +171,7 @@ export class Counter {
 }
 ```
 
-Move library-owned text (chrome, the same in every app using a language) into messages, and keep text specific to one usage (content) as inputs. To connect a translation library, provide a signal, for example `provide(() => toSignal(inject(TranslateService).stream('myLib'), { initialValue: {} }))` with ngx-translate. `computedText` and `computedMessage` resolve a single text or message, for example one excluded from `injectMessages` because it changes often. See the [design-system README](../design-system/README.md#localization) for a library bundle in use.
+Move library-owned text (chrome, the same in every app using a language) into messages, and keep text specific to one usage (content) as inputs. To connect a translation library, provide a signal, for example `provide(() => toSignal(inject(TranslateService).stream('myLib'), { initialValue: {} }))` with ngx-translate. `computedText` and `computedMessage` resolve a single text or message that does not come from a token. See the [design-system README](../design-system/README.md#localization) for a library bundle in use.
 
 ### Coded errors
 

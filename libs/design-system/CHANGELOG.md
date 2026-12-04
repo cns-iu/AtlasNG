@@ -1,3 +1,57 @@
+## 0.0.16 (2026-12-03)
+
+### 🚀 Features
+
+- **core:** add injectUnresolvedMessages and resolve messages granularly ([#590](https://github.com/cns-iu/AtlasNG/pull/590))
+- **design-system:** add table padding and alignment tokens ([#587](https://github.com/cns-iu/AtlasNG/pull/587))
+- **kg-explorer:** publish the Sass token override mixins ([#553](https://github.com/cns-iu/AtlasNG/pull/553))
+- **design-system:** coordinate header shell drawers and mark external menu links ([#578](https://github.com/cns-iu/AtlasNG/pull/578))
+- ⚠️  **design-system:** move header shell from labs to the design system ([#566](https://github.com/cns-iu/AtlasNG/pull/566))
+- ⚠️  remove deprecated text inputs replaced by messages ([#571](https://github.com/cns-iu/AtlasNG/pull/571))
+- **design-system:** localize component text with messages ([#560](https://github.com/cns-iu/AtlasNG/pull/560))
+- **core:** add localization helpers, messages bundles, and injectMessages ([#558](https://github.com/cns-iu/AtlasNG/pull/558))
+- **design-system:** add skip link and skip link target ([#493](https://github.com/cns-iu/AtlasNG/pull/493))
+- **design-system:** add chip cell tokens for chip spacing and padding ([#534](https://github.com/cns-iu/AtlasNG/pull/534))
+
+### 🩹 Fixes
+
+- **design-system:** wrap table empty content in a full-width row ([#598](https://github.com/cns-iu/AtlasNG/pull/598))
+- **kg-explorer:** keep keyboard focus after the filter drawer reset and clear buttons ([#599](https://github.com/cns-iu/AtlasNG/pull/599))
+- **design-system:** keep two version control download options visible ([#586](https://github.com/cns-iu/AtlasNG/pull/586))
+- **labs:** fit the navigation container to the visible window below the header ([#585](https://github.com/cns-iu/AtlasNG/pull/585))
+- **design-system:** close drawers and the cookie banner without a slide ([#579](https://github.com/cns-iu/AtlasNG/pull/579), [#517](https://github.com/cns-iu/AtlasNG/issues/517))
+- **design-system:** stop text links underlining a trailing space ([#576](https://github.com/cns-iu/AtlasNG/pull/576))
+- **design-system:** truncate long multi-select filter chips ([#533](https://github.com/cns-iu/AtlasNG/pull/533))
+- keep iOS from squishing lazy-loaded footer and metadata SVGs ([#514](https://github.com/cns-iu/AtlasNG/pull/514))
+- **design-system:** stop the full-screen filter list from flashing on close ([#557](https://github.com/cns-iu/AtlasNG/pull/557))
+- **design-system:** truncate chips too long for their table cell ([#549](https://github.com/cns-iu/AtlasNG/pull/549))
+- **design-system:** give the version select panel a thin scrollbar ([#536](https://github.com/cns-iu/AtlasNG/pull/536))
+- **design-system:** match the version control's bottom space to its top ([#535](https://github.com/cns-iu/AtlasNG/pull/535))
+- **design-system:** keep a gap between search list labels and counts ([#532](https://github.com/cns-iu/AtlasNG/pull/532))
+- **design-system:** keep button labels on one line ([#513](https://github.com/cns-iu/AtlasNG/pull/513))
+
+### ⚠️  Breaking Changes
+
+- **design-system:** move header shell from labs to the design system  ([#566](https://github.com/cns-iu/AtlasNG/pull/566))
+  import the header shell from @atlasng/design-system/header-shell
+  and use ds.header-shell-overrides; its internal classes now use the
+  ang-<component>--<class> pattern.
+- remove deprecated text inputs replaced by messages  ([#571](https://github.com/cns-iu/AtlasNG/pull/571))
+  Removed text inputs replaced by messages. Use each component's `messages` input
+  or `provideXxxMessages` instead: results-indicator `separator`, `prefix`, `suffix`; help-button
+  `tooltip`; navigation-button and link-snippet `newTabHint`; last-modified `label`;
+  table-of-contents `tagline`; no-results-indicator `description`, `label`; end-of-results-indicator
+  `prefix`, `description`; version-control `versionLabel`, `downloadTagline`; search-list
+  `noResultsLabel`, `clearSearchLabel`; multi-select-filter `infoTooltip`, `countTooltip`,
+  `selectedFiltersLabel`, `removeFilterLabel`, `selectedCountText`, `doneLabel`; footer
+  `socialsLabel`; youtube-player `placeholderButtonLabel`; skip-link `label`.
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+- Edward Lu @edlu77
+- Elizabeth Maier @LibbyUX
+
 ## 0.0.15 (2026-11-20)
 
 ### 🚀 Features
