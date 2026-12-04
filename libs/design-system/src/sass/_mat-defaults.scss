@@ -59,10 +59,8 @@ $tree-defaults: (
   @include mat.tree-overrides($tree-defaults);
 }
 
-// Material puts top snackbars 8px from the window's top edge, over the app header. CDK marks a
-// top-anchored overlay only with an inline align-items on its wrapper.
 @mixin snack-bar-defaults {
-  .cdk-global-overlay-wrapper[style*='align-items: flex-start'] > .cdk-overlay-pane > .mat-mdc-snack-bar-container {
+  .ang-snackbar--top-panel {
     margin-top: calc(#{snackbar.slot(top-offset)} + #{snackbar.slot(top-gap)});
   }
 }
