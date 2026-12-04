@@ -74,6 +74,20 @@ export class OptionList {
 }
 ```
 
+`injectSortedGroups` sorts items within groups, keeping each item in its group. Groups are nested arrays, or objects whose items are found with `groupItems`, either a property name or an accessor. Groups keep their input order unless `groupKey` or `groupCompare` is given, with `groupDirection` for their direction. Each result group is a new array of sorted items whose `source` is the input group.
+
+```ts
+readonly formatGroups = injectSortedGroups({ groups: this.nestedFormats, key: (format) => format.label });
+
+readonly sections = injectSortedGroups({
+  groups: this.sections,
+  groupItems: 'formats',
+  key: (format) => format.label,
+  groupKey: (section) => section.label,
+});
+// @for (section of sections(); track section.source) { {{ section.source.label }} @for (format of section; ...) }
+```
+
 Keys are compared with `injectCollator()`, an `Intl.Collator` for `LOCALE_ID` that orders numbers numerically (`Item 2` before `Item 10`) and ignores case and accents. Use it directly when you need a comparator, and change its options with `provideCollatorOptions({ ... })`.
 
 ### Drawer coordinator

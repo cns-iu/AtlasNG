@@ -19,8 +19,13 @@ export {
   COLLATOR_OPTIONS,
   injectCollator,
   injectSorted,
+  injectSortedGroups,
   provideCollatorOptions,
+  type Comparator,
+  type GroupItems,
+  type InjectSortedGroupsOptions,
   type InjectSortedOptions,
+  type SortedGroup,
   type SortDirection,
 } from './lib/sorting';
 export { DrawerCoordinator } from './lib/drawer-coordinator';

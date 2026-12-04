@@ -1,6 +1,14 @@
 import { Injector, LOCALE_ID, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { COLLATOR_OPTIONS, injectCollator, injectSorted, provideCollatorOptions, SortDirection } from './sorting';
+import {
+  COLLATOR_OPTIONS,
+  injectCollator,
+  injectSorted,
+  injectSortedGroups,
+  provideCollatorOptions,
+  SortDirection,
+  type SortedGroup,
+} from './sorting';
 
 interface Item {
   label: string;
@@ -148,6 +156,166 @@ describe('injectSorted', () => {
       injectSorted({ items: unsorted, key: (entry: Item) => entry.label, compare: () => 0 });
       // @ts-expect-error key or compare is required
       injectSorted({ items: unsorted });
+    });
+  });
+});
+
+describe('injectSortedGroups', () => {
+  interface Section {
+    label: string;
+    rank: number;
+    formats: readonly Item[];
+  }
+
+  const nested = [[item('b'), item('a')], [], [item('d', 2), item('c', 1)]];
+  const sections: Section[] = [
+    { label: 'Tables', rank: 2, formats: [item('CSV'), item('Apache Parquet')] },
+    { label: 'Graphs', rank: 1, formats: [item('Turtle'), item('JSON-LD')] },
+  ];
+
+  function groupLabels<G>(groups: readonly SortedGroup<G, Item>[]): string[][] {
+    return groups.map(labels);
+  }
+
+  it('sorts items within nested arrays, keeping group order and empty groups', () => {
+    const sorted = TestBed.runInInjectionContext(() =>
+      injectSortedGroups({ groups: nested, key: (entry) => entry.label }),
+    );
+
+    expect(groupLabels(sorted())).toEqual([['a', 'b'], [], ['c', 'd']]);
+    expect(sorted().map((group) => group.source)).toEqual(nested);
+    expect(sorted()[0].source).toBe(nested[0]);
+    expect(labels(nested[0])).toEqual(['b', 'a']);
+  });
+
+  it('reads items of group objects by property name and keeps the objects as source', () => {
+    const sorted = TestBed.runInInjectionContext(() =>
+      injectSortedGroups({ groups: sections, groupItems: 'formats', key: (format) => format.label }),
+    );
+
+    expect(groupLabels(sorted())).toEqual([
+      ['Apache Parquet', 'CSV'],
+      ['JSON-LD', 'Turtle'],
+    ]);
+    expect(sorted()[1].source).toBe(sections[1]);
+    expect(labels(sections[0].formats)).toEqual(['CSV', 'Apache Parquet']);
+  });
+
+  it('reads items of group objects with an accessor', () => {
+    const sorted = TestBed.runInInjectionContext(() =>
+      injectSortedGroups({
+        groups: sections,
+        groupItems: (section) => section.formats,
+        key: (format) => format.label,
+        direction: 'desc',
+      }),
+    );
+
+    expect(groupLabels(sorted())).toEqual([
+      ['CSV', 'Apache Parquet'],
+      ['Turtle', 'JSON-LD'],
+    ]);
+  });
+
+  it('sorts groups by groupKey and groupDirection', () => {
+    const groupDirection = signal<SortDirection>('asc');
+    const sorted = TestBed.runInInjectionContext(() =>
+      injectSortedGroups({
+        groups: sections,
+        groupItems: 'formats',
+        key: (format) => format.label,
+        groupKey: (section) => section.label,
+        groupDirection,
+      }),
+    );
+
+    expect(sorted().map((group) => group.source.label)).toEqual(['Graphs', 'Tables']);
+
+    groupDirection.set('desc');
+    expect(sorted().map((group) => group.source.label)).toEqual(['Tables', 'Graphs']);
+  });
+
+  it('sorts groups with groupCompare and items with compare, keeping equal items in input order', () => {
+    const groups = [[item('x', 1), item('y', 0), item('z', 1)], [item('w', 5)]];
+    const sorted = TestBed.runInInjectionContext(() =>
+      injectSortedGroups({
+        groups,
+        compare: (a, b) => a.count - b.count,
+        direction: 'desc',
+        groupCompare: (a, b) => a.length - b.length,
+      }),
+    );
+
+    expect(groupLabels(sorted())).toEqual([['w'], ['x', 'z', 'y']]);
+  });
+
+  it('keeps the input order of groups and items while disabled', () => {
+    const disabled = signal(true);
+    const sorted = TestBed.runInInjectionContext(() =>
+      injectSortedGroups({
+        groups: sections,
+        groupItems: 'formats',
+        key: (format) => format.label,
+        groupKey: (section) => section.label,
+        disabled,
+      }),
+    );
+
+    expect(groupLabels(sorted())).toEqual([
+      ['CSV', 'Apache Parquet'],
+      ['Turtle', 'JSON-LD'],
+    ]);
+    expect(sorted()[0]).not.toBe(sections[0].formats);
+    expect(sorted()[0].source).toBe(sections[0]);
+
+    disabled.set(false);
+    expect(sorted().map((group) => group.source.label)).toEqual(['Graphs', 'Tables']);
+  });
+
+  it('updates when the groups change', () => {
+    const groups = signal([[item('b'), item('a')]]);
+    const sorted = TestBed.runInInjectionContext(() => injectSortedGroups({ groups, key: (entry) => entry.label }));
+
+    expect(groupLabels(sorted())).toEqual([['a', 'b']]);
+
+    groups.set([[item('d'), item('c')], [item('e')]]);
+    expect(groupLabels(sorted())).toEqual([['c', 'd'], ['e']]);
+  });
+
+  it('accepts an injector outside an injection context', () => {
+    const sorted = injectSortedGroups({
+      groups: nested,
+      key: (entry) => entry.label,
+      injector: TestBed.inject(Injector),
+    });
+
+    expect(groupLabels(sorted())[0]).toEqual(['a', 'b']);
+  });
+
+  it('throws outside an injection context without an injector', () => {
+    expect(() => injectSortedGroups({ groups: nested, key: (entry) => entry.label })).toThrow();
+  });
+
+  it('rejects invalid option combinations at the type level', () => {
+    TestBed.runInInjectionContext(() => {
+      // @ts-expect-error key and compare are mutually exclusive
+      injectSortedGroups({ groups: nested, key: (entry: Item) => entry.label, compare: () => 0 });
+      // @ts-expect-error groupKey and groupCompare are mutually exclusive
+      injectSortedGroups({ groups: nested, compare: () => 0, groupKey: () => '', groupCompare: () => 0 });
+      // @ts-expect-error groupItems must name an array property
+      injectSortedGroups({ groups: sections, groupItems: 'label', compare: () => 0 });
+      // @ts-expect-error group objects need groupItems
+      injectSortedGroups({ groups: sections, compare: () => 0 });
+    });
+  });
+
+  it('infers item and source types', () => {
+    TestBed.runInInjectionContext(() => {
+      const fromArrays = injectSortedGroups({ groups: nested, key: (entry) => entry.label });
+      const fromKey = injectSortedGroups({ groups: sections, groupItems: 'formats', key: (format) => format.label });
+
+      expectTypeOf(fromArrays()).toEqualTypeOf<readonly SortedGroup<readonly Item[], Item>[]>();
+      expectTypeOf(fromKey()).toEqualTypeOf<readonly SortedGroup<Section, Item>[]>();
     });
   });
 });
