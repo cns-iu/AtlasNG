@@ -1,0 +1,20 @@
+.ang-version-control-download-options {
+  display: block;
+
+  .ang-version-control-download-options--list {
+    padding: 0;
+  }
+
+  .ang-version-control-download-options--divider {
+    margin-block: 0.5rem;
+  }
+
+  .ang-version-control-download-options--option {
+    height: auto;
+    padding-bottom: 10.5px;
+
+    &:last-child {
+      margin-bottom: calc(1.5rem - 10.5px);
+    }
+  }
+}

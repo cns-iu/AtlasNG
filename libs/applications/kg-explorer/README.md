@@ -265,14 +265,14 @@ The search bar, counter, and table share one scroll area, and the table grows to
 
 ### Inputs and outputs
 
-| Name                  | Default       | Description                                                           |
-| --------------------- | ------------- | --------------------------------------------------------------------- |
-| `metadata`            | required      | `KgExplorerMetadata`: the entry to display (see below).               |
-| `breadcrumbs`         | `[]`          | `BreadcrumbItem[]` from `@atlasng/design-system/buttons/breadcrumbs`. |
-| `config`              | `{}`          | `KgExplorerMetadataViewConfig` options (see below).                   |
-| `messages`            | `{}`          | Text of this view, merged over the provided messages.                 |
-| `[(selectedVersion)]` | first version | Two-way bindable selected version.                                    |
-| `(download)`          |               | Emits `{ item, format }` when a download option is chosen.            |
+| Name                  | Default  | Description                                                               |
+| --------------------- | -------- | ------------------------------------------------------------------------- |
+| `metadata`            | required | `KgExplorerMetadata`: the entry to display (see below).                   |
+| `breadcrumbs`         | `[]`     | `BreadcrumbItem[]` from `@atlasng/design-system/buttons/breadcrumbs`.     |
+| `config`              | `{}`     | `KgExplorerMetadataViewConfig` options (see below).                       |
+| `messages`            | `{}`     | Text of this view, merged over the provided messages.                     |
+| `[(selectedVersion)]` | none     | Two-way bindable selected version. Downloads appear once one is selected. |
+| `(download)`          |          | Emits `{ item, format }` when a download option is chosen.                |
 
 `KgExplorerMetadata` describes one entry:
 

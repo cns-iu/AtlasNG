@@ -24,7 +24,7 @@ describe('VersionControl', () => {
 
   async function setup(
     customVersions: VersionControlItem<VersionControlFileFormat>[] = versions,
-    selectedVersion?: VersionControlItem<VersionControlFileFormat>,
+    selectedVersion: VersionControlItem<VersionControlFileFormat> | undefined = customVersions[0],
     formatsSort?: VersionControlFormatsSort,
   ) {
     const user = userEvent.setup();
@@ -49,7 +49,7 @@ describe('VersionControl', () => {
     expect(screen.getByText('Digital object version')).toBeVisible();
   });
 
-  it('selects the first version and renders its formats by default', async () => {
+  it('renders the formats of the selected version', async () => {
     await setup();
 
     const options = screen.getByRole('group', { name: 'Download options' });
@@ -110,7 +110,7 @@ describe('VersionControl', () => {
 
   it('hides the supporting text of every format when descriptions are disabled', async () => {
     await render(VersionControl, {
-      inputs: { tagline: 'Digital object version', versions, disableDescriptions: true },
+      inputs: { tagline: 'Digital object version', versions, selectedVersion: versions[0], disableDescriptions: true },
     });
 
     expect(screen.getByRole('button', { name: CSV_FILE_FORMAT.label })).toBeVisible();
@@ -146,6 +146,12 @@ describe('VersionControl', () => {
     await setup(versions, versions[1]);
 
     expect(screen.getByRole('button', { name: /PDF/ })).toBeVisible();
+  });
+
+  it('does not render download options when no version is selected', async () => {
+    await render(VersionControl, { inputs: { tagline: 'Digital object version', versions } });
+
+    expect(screen.queryByRole('group', { name: 'Download options' })).not.toBeInTheDocument();
   });
 
   it('emits the version and format when a format is chosen', async () => {
@@ -193,7 +199,7 @@ describe('VersionControl', () => {
 
   it('uses the design-system messages', async () => {
     await render(VersionControl, {
-      inputs: { tagline: 'Release', versions: [versions[0]] },
+      inputs: { tagline: 'Release', versions: [versions[0]], selectedVersion: versions[0] },
       providers: [
         provideDesignSystemMessages({
           versionControl: {
@@ -212,7 +218,7 @@ describe('VersionControl', () => {
 
   it('prefers the version control messages over the design-system messages', async () => {
     await render(VersionControl, {
-      inputs: { tagline: 'Release', versions },
+      inputs: { tagline: 'Release', versions, selectedVersion: versions[0] },
       providers: [
         provideDesignSystemMessages({ versionControl: { versionLabel: 'Ausgabe' } }),
         provideVersionControlMessages({ versionLabel: 'Édition' }),
@@ -224,7 +230,12 @@ describe('VersionControl', () => {
 
   it('prefers the messages input over provided messages', async () => {
     await render(VersionControl, {
-      inputs: { tagline: 'Release', versions, messages: { downloadTagline: 'Téléchargements' } },
+      inputs: {
+        tagline: 'Release',
+        versions,
+        selectedVersion: versions[0],
+        messages: { downloadTagline: 'Téléchargements' },
+      },
       providers: [provideVersionControlMessages({ downloadTagline: 'Downloads' })],
     });
 

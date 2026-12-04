@@ -1,23 +1,10 @@
-import {
-  booleanAttribute,
-  Component,
-  computed,
-  inject,
-  input,
-  model,
-  output,
-  Signal,
-  ViewEncapsulation,
-} from '@angular/core';
+import { booleanAttribute, Component, inject, input, model, output, Signal, ViewEncapsulation } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
-import { MatDivider } from '@angular/material/divider';
-import { MatIcon } from '@angular/material/icon';
-import { MatActionList, MatListModule } from '@angular/material/list';
 import { MatSelect } from '@angular/material/select';
-import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
-import { IdGenerator } from '@atlasng/common';
+import { provideEventScope, TrackChange } from '@atlasng/analytics';
 import { injectCollator, injectSortedGroups, type SortedGroup } from '@atlasng/cdk';
+import { IdGenerator } from '@atlasng/common';
 import {
   asSignal,
   asSignalWithDefault,
@@ -28,6 +15,7 @@ import {
 } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config';
+import { VersionControlDownloadOptions } from './download-options/version-control-download-options';
 
 /**
  * A version and the file formats available for it.
@@ -150,18 +138,14 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
 @Component({
   selector: 'ang-version-control',
   imports: [
-    MatActionList,
-    MatDivider,
     MatFormField,
-    MatIcon,
+    MatHint,
     MatLabel,
-    MatListModule,
     MatOption,
     MatSelect,
     ScrollArea,
     TrackChange,
-    TrackClick,
-    MatHint,
+    VersionControlDownloadOptions,
   ],
   templateUrl: './version-control.html',
   styleUrl: './version-control.scss',
@@ -176,7 +160,7 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
-  /** Selected version. Defaults to the first version. */
+  /** Selected version. No download options are shown until a version is selected. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
   /** Order of the download options. Defaults to `'label'`, alphabetical by label. */
@@ -199,12 +183,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
     overrides: this.messages,
   });
 
-  /** Displayed version: the selected version, or the first version. */
-  protected readonly displayedVersion = computed(() => this.selectedVersion() ?? this.versions()[0]);
-
-  /** Non-empty format groups of the displayed version, each in display order. */
+  /** Non-empty format groups of the selected version, each in display order. */
   protected readonly formatGroups = injectSortedFileFormats({
-    formats: () => this.displayedVersion()?.formats ?? [],
+    formats: () => this.selectedVersion()?.formats ?? [],
     sort: this.formatsSort,
   });
 

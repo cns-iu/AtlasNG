@@ -1,4 +1,4 @@
-@let version = displayedVersion();
+@let version = selectedVersion();
 @let text = resolvedMessages();
 
 <div class="ang-version-control--top" role="group" [attr.aria-labelledby]="taglineId">
@@ -28,28 +28,11 @@
 @if (version && formatGroups().length > 0) {
   <span class="ang-version-control--heading" [id]="downloadHeadingId">{{ text.downloadTagline }}</span>
   <ang-scroll-area>
-    <mat-action-list class="ang-version-control--download-options" [attr.aria-labelledby]="downloadHeadingId">
-      @for (group of formatGroups(); track $index) {
-        @if (!$first) {
-          <mat-divider class="ang-version-control--divider" />
-        }
-        @for (option of group; track option) {
-          <button
-            type="button"
-            mat-list-item
-            lines="3"
-            class="ang-version-control--download-option"
-            angTrackClick
-            (click)="download.emit({ item: version, format: option })"
-          >
-            <mat-icon matListItemIcon fontIcon="download" />
-            <span matListItemTitle>{{ option.label }}</span>
-            @if (!disableDescriptions() && option.description; as description) {
-              <span class="ang-version-control--download-description">{{ description }}</span>
-            }
-          </button>
-        }
-      }
-    </mat-action-list>
+    <ang-version-control-download-options
+      [groups]="formatGroups()"
+      [disableDescriptions]="disableDescriptions()"
+      [labelledBy]="downloadHeadingId"
+      (download)="download.emit({ item: version, format: $event })"
+    />
   </ang-scroll-area>
 }
