@@ -13,6 +13,10 @@
     height: auto !important;
     padding-bottom: 10.5px;
 
+    .mat-mdc-list-item-title {
+      margin-top: 6px;
+    }
+
     &:last-child {
       margin-bottom: calc(1.5rem - 10.5px);
     }
