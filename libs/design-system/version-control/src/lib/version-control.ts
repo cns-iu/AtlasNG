@@ -1,4 +1,14 @@
-import { booleanAttribute, Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  Signal,
+  ViewEncapsulation,
+} from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatDivider } from '@angular/material/divider';
@@ -7,7 +17,15 @@ import { MatActionList, MatListModule } from '@angular/material/list';
 import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectCollator, injectSortedGroups, type SortedGroup } from '@atlasng/cdk';
+import {
+  asSignal,
+  asSignalWithDefault,
+  injectMessages,
+  type InjectorOptions,
+  type MaybeSignalLike,
+  resolveInjector,
+} from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config';
 
@@ -49,38 +67,55 @@ export type VersionControlFormats<T extends VersionControlFileFormat = VersionCo
 export type VersionControlFormatsSort<T extends VersionControlFileFormat = VersionControlFileFormat> =
   'label' | 'none' | ((a: T, b: T) => number);
 
-/**
- * Orders file formats without changing the given list.
- *
- * @param formats Formats to order.
- * @param sort How to order them.
- * @returns The formats in order: the given list for `'none'`, otherwise a sorted copy.
- */
-export function sortFileFormats<T extends VersionControlFileFormat>(
-  formats: readonly T[],
-  sort: VersionControlFormatsSort<T>,
-): readonly T[] {
-  if (sort === 'none') {
-    return formats;
-  }
-
-  const compare = sort === 'label' ? (a: T, b: T) => a.label.localeCompare(b.label) : sort;
-  return [...formats].sort(compare);
+/** Options for {@link injectSortedFileFormats}. */
+export interface InjectSortedFileFormatsOptions<T extends VersionControlFileFormat> extends InjectorOptions {
+  /** File formats to sort: one list, or a list of groups. Accepts a value, signal, or function. */
+  formats: MaybeSignalLike<VersionControlFormats<T>>;
+  /** How to order the formats within each group. Defaults to `'label'`. */
+  sort?: MaybeSignalLike<VersionControlFormatsSort<T> | undefined>;
 }
 
 /**
- * Splits file formats into their groups and orders each group, without changing the given lists.
+ * Splits file formats into their groups without changing their order.
  *
  * @param formats One list of formats, or a list of groups.
- * @param sort How to order the formats within each group.
  * @returns The non-empty groups in their given order; one list of formats is a single group.
  */
 export function groupFileFormats<T extends VersionControlFileFormat>(
   formats: VersionControlFormats<T>,
-  sort: VersionControlFormatsSort<T>,
 ): readonly (readonly T[])[] {
   const groups = isGrouped(formats) ? formats : [formats];
-  return groups.filter((group) => group.length > 0).map((group) => sortFileFormats(group, sort));
+  return groups.filter((group) => group.length > 0);
+}
+
+/**
+ * Groups file formats with {@link groupFileFormats} and sorts the formats within each group, as a signal that
+ * updates when the formats or the sort change. `'label'` compares labels with the application collator. Must be
+ * called in an injection context unless an injector is provided.
+ *
+ * @param options Formats and how to sort them.
+ * @returns A signal of the non-empty format groups in their given order, each sorted.
+ * @example
+ * readonly formats = input.required<VersionControlFormats>();
+ * readonly formatGroups = injectSortedFileFormats({ formats: this.formats, sort: 'label' });
+ */
+export function injectSortedFileFormats<T extends VersionControlFileFormat>(
+  options: InjectSortedFileFormatsOptions<T>,
+): Signal<readonly SortedGroup<readonly T[], T>[]> {
+  const injector = resolveInjector(injectSortedFileFormats, options);
+  const collator = injectCollator({ injector });
+  const formats = asSignal(options.formats);
+  const sort = asSignalWithDefault(options.sort, 'label');
+
+  return injectSortedGroups({
+    groups: () => groupFileFormats(formats()),
+    compare: (a, b) => {
+      const current = sort();
+      return typeof current === 'function' ? current(a, b) : collator.compare(a.label, b.label);
+    },
+    disabled: () => sort() === 'none',
+    injector,
+  });
 }
 
 /**
@@ -168,9 +203,10 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   protected readonly displayedVersion = computed(() => this.selectedVersion() ?? this.versions()[0]);
 
   /** Non-empty format groups of the displayed version, each in display order. */
-  protected readonly formatGroups = computed(() =>
-    groupFileFormats(this.displayedVersion()?.formats ?? [], this.formatsSort()),
-  );
+  protected readonly formatGroups = injectSortedFileFormats({
+    formats: () => this.displayedVersion()?.formats ?? [],
+    sort: this.formatsSort,
+  });
 
   /** Id of the tagline, labelling the version selector group. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');

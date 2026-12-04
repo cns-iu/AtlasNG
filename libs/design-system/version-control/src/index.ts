@@ -3,7 +3,8 @@ export * from './lib/file-formats';
 export {
   VersionControl,
   groupFileFormats,
-  sortFileFormats,
+  injectSortedFileFormats,
+  type InjectSortedFileFormatsOptions,
   type VersionControlFileFormat,
   type VersionControlFormats,
   type VersionControlFormatsSort,
