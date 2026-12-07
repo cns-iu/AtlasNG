@@ -197,6 +197,9 @@ export class AnalyticsPermissionedStorage {
   /**
    * Moves the values of registered keys between memory and their backing storage to match the current consent.
    * Called automatically on every access; call it directly to react to consent changes promptly.
+   *
+   * When a key starts being persisted and its backing storage already holds a value, for example one written
+   * by another tab that granted consent first, the stored value wins and the in-memory value is discarded.
    */
   sync(): void {
     for (const [key, entry] of this.#entries) {
@@ -212,7 +215,8 @@ export class AnalyticsPermissionedStorage {
 
       entry.persisted = shouldPersist;
       this.#memory.delete(key);
-      if (value !== null) {
+      const keepStored = shouldPersist && entry.storage.getItem(entry.definition.key) !== null;
+      if (value !== null && !keepStored) {
         this.#write(key, entry, value);
       }
     }

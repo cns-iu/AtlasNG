@@ -128,6 +128,19 @@ describe('AnalyticsPermissionedStorage', () => {
     expect(storage.getItem(ID_KEY)).toBe(id);
   });
 
+  it('keeps a value another tab stored when consent is granted', () => {
+    const { storage, backingStorage, setConsent } = setup();
+    expect(storage.getItem(ID_KEY)).toBe('id-1');
+
+    // Another tab granted consent first and stored its own ID
+    backingStorage.setItem(ID_STORAGE_KEY, '"other-tab-id"');
+    setConsent(true);
+    storage.sync();
+
+    expect(backingStorage.getItem(ID_STORAGE_KEY)).toBe('"other-tab-id"');
+    expect(storage.getItem(ID_KEY)).toBe('other-tab-id');
+  });
+
   it('follows consent changes automatically', () => {
     const { storage, backingStorage, setConsent } = setup();
     const id = storage.getItem(ID_KEY);
