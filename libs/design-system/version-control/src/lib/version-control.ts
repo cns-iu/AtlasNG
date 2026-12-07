@@ -29,7 +29,7 @@ export interface VersionControlItem<T extends VersionControlFileFormat> {
   label: string;
   /**
    * File formats available for this version: one list, or a list of groups shown with a divider
-   * between them. Formats are ordered by the `formatsSort` input within their group.
+   * between them. Formats are ordered by the `sort` input within their group.
    */
   formats: VersionControlFormats<T>;
 }
@@ -92,6 +92,7 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
+  /** File formats of the selected version; empty when no version is selected. */
   readonly formats = computed(() => this.selectedVersion()?.formats ?? []);
 
   /** Selected version. No download options are shown until a version is selected. */
@@ -118,6 +119,7 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Id of the download options heading, labelling the download list. */
   protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
 
+  /** Non-empty format groups of the selected version in their given order; one list of formats is a single group. */
   readonly #groupedFormats = computed(() => {
     const formats = this.formats();
     const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly T[])[];
@@ -136,6 +138,13 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
     overrides: this.messages,
   });
 
+  /**
+   * Creates the item sort options of {@link injectSortedGroups} for the `sort` input: a compare function is
+   * used as `compare`, and a property name, `'label'` when the input is unset, becomes a `key`. The input is
+   * read once, when the component is created, so later changes to it only take effect through `disabled`.
+   *
+   * @returns Either `compare` or `key` for {@link injectSortedGroups}.
+   */
   #getSorter(): { compare: Comparator<T> } | { key: (format: T) => string } {
     const sort = this.sort();
     if (typeof sort === 'function') {
