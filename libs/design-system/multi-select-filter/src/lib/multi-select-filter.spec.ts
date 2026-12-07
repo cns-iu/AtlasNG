@@ -1,10 +1,11 @@
+import { provideAnnounceConfig } from '@atlasng/cdk/a11y';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
 import type { Provider } from '@angular/core';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { RichTooltip } from '@atlasng/design-system/rich-tooltip';
 import { SearchListOption } from '@atlasng/design-system/search-list';
-import { render, screen, within } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
 import { provideMultiSelectFilterMessages } from './config';
@@ -26,7 +27,7 @@ describe('MultiSelectFilter', () => {
     const { breakpoint, providers } = provideBreakpoint(wide);
     const result = await render(MultiSelectFilter, {
       inputs: { label: 'Organ', options, ...inputs },
-      providers: [...providers, ...extraProviders],
+      providers: [...providers, provideAnnounceConfig({ delay: 0 }), ...extraProviders],
     });
     result.fixture.componentInstance.selected.subscribe(selectedChange);
     result.fixture.componentInstance.expanded.subscribe(expandedChange);
@@ -241,7 +242,7 @@ describe('MultiSelectFilter', () => {
     await user.click(screen.getByRole('button', { name: 'Organ' }));
     await user.click(screen.getByRole('option', { name: /Liver/ }));
 
-    expect(announce).toHaveBeenLastCalledWith('2 selected');
+    await waitFor(() => expect(announce.mock.lastCall?.[0]).toBe('2 selected'));
   });
 
   it('announces the number of selected options when a chip is removed', async () => {
@@ -254,7 +255,7 @@ describe('MultiSelectFilter', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove Liver' }));
 
-    expect(announce).toHaveBeenLastCalledWith('1 organs selected');
+    await waitFor(() => expect(announce.mock.lastCall?.[0]).toBe('1 organs selected'));
   });
 
   it('does not announce selections set by the app', async () => {
@@ -262,6 +263,7 @@ describe('MultiSelectFilter', () => {
     const announce = vi.spyOn(fixture.debugElement.injector.get(LiveAnnouncer), 'announce');
 
     await rerender({ inputs: { label: 'Organ', options, selected: [liver] } });
+    await new Promise((resolve) => setTimeout(resolve));
 
     expect(announce).not.toHaveBeenCalled();
   });
@@ -398,7 +400,7 @@ describe('MultiSelectFilter', () => {
 
       expect(screen.getByText('2')).toHaveAccessibleDescription('Eindeutige Einträge');
       await user.click(screen.getByRole('button', { name: 'Liver entfernen' }));
-      expect(announce).toHaveBeenLastCalledWith('1 ausgewählt');
+      await waitFor(() => expect(announce.mock.lastCall?.[0]).toBe('1 ausgewählt'));
       expect(screen.getByRole('list', { name: 'Aktive Filter' })).toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: 'Organ' }));

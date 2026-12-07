@@ -11,10 +11,8 @@ import { ComponentRef, createComponent, DestroyRef, EnvironmentInjector, inject,
 export class StyleLoader {
   /** Reference to the environment injector. */
   readonly #environmentInjector = inject(EnvironmentInjector);
-  /** Set of loaded style provider components. */
-  readonly #loaders = new Set<Type<unknown>>();
-  /** List of created component references. */
-  readonly #refs: ComponentRef<unknown>[] = [];
+  /** Created component references by style provider component. */
+  readonly #refs = new Map<Type<unknown>, ComponentRef<unknown>>();
 
   /**
    * Initialize the style loader and register cleanup logic.
@@ -31,10 +29,8 @@ export class StyleLoader {
    * @param loader Style provider component to load.
    */
   load(loader: Type<unknown>): void {
-    if (!this.#loaders.has(loader)) {
-      const ref = createComponent(loader, { environmentInjector: this.#environmentInjector });
-      this.#loaders.add(loader);
-      this.#refs.push(ref);
+    if (!this.#refs.has(loader)) {
+      this.#refs.set(loader, createComponent(loader, { environmentInjector: this.#environmentInjector }));
     }
   }
 }

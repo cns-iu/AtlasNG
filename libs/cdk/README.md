@@ -88,7 +88,7 @@ readonly sections = injectSortedGroups({
 // @for (section of sections(); track section.source) { {{ section.source.label }} @for (format of section; ...) }
 ```
 
-Keys are compared with `injectCollator()`, an `Intl.Collator` for `LOCALE_ID` that orders numbers numerically (`Item 2` before `Item 10`) and ignores case and accents. Use it directly when you need a comparator, and change its options with `provideCollatorOptions({ ... })`.
+Keys are compared with `injectCollator()`, an `Intl.Collator` for `LOCALE_ID` that orders numbers numerically (`Item 2` before `Item 10`) and ignores case and accents. Use it directly when you need a comparator, and change its options with `provideCollatorOptions({ ... })`, which merges them over the defaults and any parent's options.
 
 ### Drawer coordinator
 
@@ -152,7 +152,7 @@ export class OrganList {
 }
 ```
 
-Every `injectSearch` option accepts a value, a signal, or a function such as `() => this.filter().term`, so options can come from component inputs. Pass `order: 'source'` to keep matches in item order, for example in a filter list. Pass `filter` to restrict the results and suggestions to the items a predicate accepts without rebuilding the index; `limit` is applied after it. Because function options are called to read their value, wrap the predicate in a signal or a function that returns it, such as `filter: () => this.isVisible`. `suggestions.value()` holds values of `suggestionField` (or the items themselves when they are strings or numbers) with their match ranges, ready for `angSearchHighlight`.
+Every `injectSearch` option accepts a value, a signal, or a function such as `() => this.filter().term`, so options can come from component inputs, including required ones. Pass `order: 'source'` to keep matches in item order, for example in a filter list. Pass `filter` to restrict the results and suggestions to the items a predicate accepts without rebuilding the index; `limit` is applied after it, also when the term is shorter than `minLength` and every item is returned. Because function options are called to read their value, wrap the predicate in a signal or a function that returns it, such as `filter: () => this.isVisible`. `suggestions.value()` holds values of `suggestionField` (or the items themselves when they are strings or numbers) with their match ranges, ready for `angSearchHighlight`.
 
 Use `provideSearch({ debounce, minLength, suggestionLimit }, withCustomEngine(...))` in application, route, or component providers to change the defaults or swap the engine. A nested configuration is merged over its parent's, and `withDefaultEngine()` restores the built-in engine below a custom one. Result limits are set per call only, so a global default never truncates a filter list. Engines implement `SearchEngine`, must honour the `filter` of a query and of `suggest`, and may return results synchronously or as a promise. As with every resource, `value()` throws while an asynchronous search is in the `'error'` status, so check `hasValue()` first or read `items()`, which is empty in that case. See the JSDoc in [libs/cdk/search/src](search/src) for the full API.
 

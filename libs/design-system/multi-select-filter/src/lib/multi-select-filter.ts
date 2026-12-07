@@ -1,4 +1,4 @@
-import { CdkTrapFocus, LiveAnnouncer } from '@angular/cdk/a11y';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import { DecimalPipe } from '@angular/common';
 import {
@@ -9,6 +9,7 @@ import {
   input,
   model,
   numberAttribute,
+  signal,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -17,6 +18,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { watchBreakpoint } from '@atlasng/cdk';
+import { Announce } from '@atlasng/cdk/a11y';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
 import { RichTooltip, RichTooltipTrigger } from '@atlasng/design-system/rich-tooltip';
@@ -74,6 +76,7 @@ function fixedMessage(text: string | undefined): (() => string) | undefined {
 @Component({
   selector: 'ang-multi-select-filter',
   imports: [
+    Announce,
     CdkTrapFocus,
     CdkConnectedOverlay,
     CdkOverlayOrigin,
@@ -182,9 +185,6 @@ export class MultiSelectFilter<T extends SearchListOption> {
    */
   protected readonly wide = watchBreakpoint('medium');
 
-  /** Announces selection changes to screen readers. */
-  readonly #announcer = inject(LiveAnnouncer);
-
   /** Message functions for the per-option remove button labels. */
   readonly #messageFns = injectUnresolvedMessages(MULTI_SELECT_FILTER_MESSAGES, {
     overrides: this.messages,
@@ -220,6 +220,12 @@ export class MultiSelectFilter<T extends SearchListOption> {
 
   /** Button that opens the search list, focused by {@link focus}. */
   private readonly labelButton = viewChild.required('labelButton', { read: MatButton });
+
+  /**
+   * Selected count for screen readers to announce, updated only when the user changes the selection so selections set
+   * by the app are not announced.
+   */
+  protected readonly announcement = signal('');
 
   /** Number shown by the unique item counter. */
   protected readonly displayedCount = computed(() => this.count() ?? this.options().length);
@@ -265,7 +271,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    */
   protected updateSelected(selected: T[]): void {
     this.selected.set(selected);
-    this.announceSelectedCount();
+    this.#announceSelectedCount();
   }
 
   /**
@@ -274,11 +280,11 @@ export class MultiSelectFilter<T extends SearchListOption> {
    */
   protected removeFilter(option: T): void {
     this.selected.update((current) => current.filter((item) => item !== option));
-    this.announceSelectedCount();
+    this.#announceSelectedCount();
   }
 
-  /** Announces the number of selected options, for example `3 selected`. */
-  private announceSelectedCount(): void {
-    void this.#announcer.announce(this.resolvedMessages().selectedCount);
+  /** Announces the number of selected options, for example `3 selected`, once the selection stops changing. */
+  #announceSelectedCount(): void {
+    this.announcement.set(this.resolvedMessages().selectedCount);
   }
 }

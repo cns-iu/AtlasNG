@@ -33,10 +33,11 @@ export function debounceTerm(
     },
     computation: (current, previous) => (current.immediate || !previous ? current.value : previous.value),
   });
-  // Read once so the initial term is applied before it can change
-  untracked(applied);
   const effectRef = effect(
     (onCleanup) => {
+      // Apply the current term before scheduling, so the first run applies the initial term immediately. Reading it
+      // here instead of during construction lets the term come from a required input that is not set yet.
+      untracked(applied);
       const value = term();
       if (!immediate(value)) {
         const timeout = setTimeout(() => applied.set(value), delay());
