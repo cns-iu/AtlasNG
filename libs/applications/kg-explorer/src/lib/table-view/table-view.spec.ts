@@ -145,8 +145,8 @@ describe('KgExplorerTableView', () => {
       expect(within(screen.getByRole('menu')).getAllByRole('separator')).toHaveLength(1);
     });
 
-    it('keeps the configured order with no sort', async () => {
-      expect(await menuLabels({ downloadFormats: formats, downloadFormatsSort: 'none' })).toEqual([
+    it('keeps the configured order with a null sort', async () => {
+      expect(await menuLabels({ downloadFormats: formats, downloadFormatsSort: null })).toEqual([
         'Turtle',
         'CSV',
         'JSON-LD',

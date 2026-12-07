@@ -25,11 +25,11 @@ const VERSIONS: readonly VersionControlItem<VersionControlFileFormat>[] = [
   {
     label: '2.3.0',
     formats: [
-      CSV_FILE_FORMAT,
-      JSON_LD_GRAPH_DATA_FILE_FORMAT,
-      JSON_LD_RAW_DATA_FILE_FORMAT,
-      PARQUET_FILE_FORMAT,
       TURTLE_FILE_FORMAT,
+      JSON_LD_RAW_DATA_FILE_FORMAT,
+      CSV_FILE_FORMAT,
+      PARQUET_FILE_FORMAT,
+      JSON_LD_GRAPH_DATA_FILE_FORMAT,
     ],
   },
   {
@@ -87,7 +87,8 @@ const meta: Meta<VersionControl> = {
   },
   render: (args) => ({
     props: args,
-    template: `<ang-version-control ${argsToTemplate(args)} />`,
+    // argsToTemplate binds function args as outputs, so bind the sort function as an input.
+    template: `<ang-version-control ${argsToTemplate(args, { exclude: ['sort'] })} ${'sort' in args ? '[sort]="sort"' : ''} />`,
     styles: [`ang-version-control { max-height: 40rem; }`],
   }),
 };
@@ -114,6 +115,12 @@ export const ScrollableDownloads: Story = {
 export const ReverseSort: Story = {
   args: {
     sort: (a, b) => b.label.localeCompare(a.label),
+  },
+};
+
+export const UnsortedFormats: Story = {
+  args: {
+    sort: null,
   },
 };
 

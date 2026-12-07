@@ -84,10 +84,6 @@ export class KgExplorerDownloadCellDefinition<
   /** Resolves the name of a row, used in the accessible names of its download button. */
   protected readonly getName = this.#createNameAccessor();
 
-  /** Order of the formats in the menu: the configured sort, or `'label'` when none is configured. */
-  protected readonly sort: VersionControlFormatsSort<TFormat> =
-    this.config.sort === undefined ? ('label' as VersionControlFormatsSort<TFormat>) : this.config.sort;
-
   /** Resolved text, except the per-row and per-format labels. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
     overrides: () => this.config.messages,

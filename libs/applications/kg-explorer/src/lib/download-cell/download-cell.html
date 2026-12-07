@@ -27,7 +27,7 @@
 
     <ang-kg-explorer-download-menu
       [groups]="groups"
-      [sort]="sort"
+      [sort]="config.sort"
       [disableDescriptions]="config.disableDescriptions ?? false"
       (download)="config.download(row, $event)"
       #downloadMenu="angKgExplorerDownloadMenu"

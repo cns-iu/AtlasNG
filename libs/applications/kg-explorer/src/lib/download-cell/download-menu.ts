@@ -22,8 +22,8 @@ export class KgExplorerDownloadMenu<TFormat extends VersionControlFileFormat = V
   /** Non-empty format groups, shown in their given order with a divider between them. */
   readonly groups = input.required<readonly (readonly TFormat[])[]>();
 
-  /** Order of the formats within their group. Defaults to `'label'`. */
-  readonly sort = input<VersionControlFormatsSort<TFormat>>('label' as VersionControlFormatsSort<TFormat>);
+  /** Order of the formats within their group. Sorts them by label when unset; `null` keeps the given order. */
+  readonly sort = input<VersionControlFormatsSort<TFormat>>();
 
   /** Hides the supporting text of the formats. Defaults to `false`. */
   readonly disableDescriptions = input(false, { transform: booleanAttribute });
@@ -41,12 +41,12 @@ export class KgExplorerDownloadMenu<TFormat extends VersionControlFileFormat = V
   protected readonly sortedGroups = injectSortedGroups({
     groups: this.groups,
     compare: (a, b) => this.#compare(a, b),
-    disabled: () => this.sort() == null,
+    disabled: () => this.sort() === null,
   });
 
   /**
-   * Compares two formats with the current sort: a compare function is used as is, and a property name
-   * compares that property with the application collator.
+   * Compares two formats with the current sort: a compare function is used as is, and a property name,
+   * `'label'` when the sort is unset, compares that property with the application collator.
    *
    * @param a First format.
    * @param b Second format.
@@ -56,11 +56,11 @@ export class KgExplorerDownloadMenu<TFormat extends VersionControlFileFormat = V
     const sort = this.sort();
     if (typeof sort === 'function') {
       return sort(a, b);
-    } else if (sort == null) {
+    } else if (sort === null) {
       return 0;
     }
 
-    const key = sort as keyof TFormat;
+    const key = (sort ?? 'label') as keyof TFormat;
     return this.#collator.compare(String(a[key] ?? ''), String(b[key] ?? ''));
   }
 }

@@ -3,7 +3,7 @@ import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange } from '@atlasng/analytics';
-import { type Comparator, injectSortedGroups } from '@atlasng/cdk';
+import { type Comparator, injectCollator, injectSortedGroups } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
@@ -43,9 +43,9 @@ export type VersionControlFormats<T extends VersionControlFileFormat = VersionCo
   readonly T[] | readonly (readonly T[])[];
 
 /**
- * Order of a list of file formats: the name of a string property such as `'label'` sorts them
- * alphabetically by that property, a compare function sorts them with it, and `null` or
- * `undefined` keeps the given order.
+ * Order of a list of file formats: the name of a string property sorts them alphabetically by
+ * that property, a compare function sorts them with it, `undefined` sorts them by `'label'`,
+ * and `null` keeps the given order.
  */
 export type VersionControlFormatsSort<T extends VersionControlFileFormat = VersionControlFileFormat> =
   ConditionalKeys<T, string> | Comparator<T> | null | undefined;
@@ -61,26 +61,6 @@ export function asGroupedFormats<T extends VersionControlFileFormat>(
 ): readonly (readonly T[])[] {
   const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly T[])[];
   return groups.filter((group) => group.length > 0);
-}
-
-/**
- * Creates the item sort options of {@link injectSortedGroups} for a format sort: a compare function is used
- * as `compare`, and a property name becomes a `key` that reads that property. The sort is read once, when
- * this is called; `null` or `undefined` gives an empty key, so pair it with `disabled`.
- *
- * @param sort Returns the format sort.
- * @returns Either `compare` or `key` for {@link injectSortedGroups}.
- */
-function getFormatSorter<T extends VersionControlFileFormat>(
-  sort: () => VersionControlFormatsSort<T>,
-): { compare: Comparator<T> } | { key: (format: T) => string } {
-  const current = sort();
-  if (typeof current === 'function') {
-    return { compare: current };
-  }
-
-  const key = current as keyof T | null | undefined;
-  return { key: (format) => (key == null ? '' : String(format[key] ?? '')) };
 }
 
 /** Emitted when a file format is chosen for download. */
@@ -130,8 +110,8 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Selected version. No download options are shown until a version is selected. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
-  /** Order of the download options. Defaults to `'label'`, alphabetical by label. */
-  readonly sort = input<VersionControlFormatsSort<T>>('label' as VersionControlFormatsSort<T>);
+  /** Order of the download options. Sorts them by label when unset; `null` keeps the given order. */
+  readonly sort = input<VersionControlFormatsSort<T>>();
 
   /**
    * Hides the supporting text of every format, for example when the built-in format
@@ -150,11 +130,14 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
     overrides: this.messages,
   });
 
+  /** Collator that compares the formats by property. */
+  readonly #collator = injectCollator();
+
   /** Non-empty format groups of the selected version, each in display order. */
   protected readonly formatGroups = injectSortedGroups({
     groups: () => asGroupedFormats(this.formats()),
-    ...getFormatSorter(this.sort),
-    disabled: () => this.sort() == null,
+    compare: (a, b) => this.#compare(a, b),
+    disabled: () => this.sort() === null,
   });
 
   /** Id of the tagline, labelling the version selector group. */
@@ -162,4 +145,24 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
 
   /** Id of the download options heading, labelling the download list. */
   protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
+
+  /**
+   * Compares two formats with the current sort: a compare function is used as is, and a property name,
+   * `'label'` when the sort is unset, compares that property with the application collator.
+   *
+   * @param a First format.
+   * @param b Second format.
+   * @returns Negative when `a` comes first, positive when `b` comes first, and `0` when they are equal.
+   */
+  #compare(a: T, b: T): number {
+    const sort = this.sort();
+    if (typeof sort === 'function') {
+      return sort(a, b);
+    } else if (sort === null) {
+      return 0;
+    }
+
+    const key = (sort ?? 'label') as keyof T;
+    return this.#collator.compare(String(a[key] ?? ''), String(b[key] ?? ''));
+  }
 }

@@ -90,9 +90,9 @@ export interface KgExplorerTableViewConfig<
    */
   downloadFormats?: KgExplorerDownloadFormats<TRow, TFormat>;
   /**
-   * Order of the formats in the download menu: `'label'` sorts them
-   * alphabetically by label, `'none'` keeps the order of
-   * {@link downloadFormats}, and a compare function sorts them with it.
+   * Order of the formats in the download menu: the name of a string property
+   * such as `'label'` sorts them alphabetically by it, a compare function sorts
+   * them with it, and `null` keeps the order of {@link downloadFormats}.
    * Defaults to `'label'`.
    */
   downloadFormatsSort?: VersionControlFormatsSort<TFormat>;
