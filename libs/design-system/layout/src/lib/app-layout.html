@@ -1,0 +1,27 @@
+<ng-content select="ang-header-shell, [angAppLayoutHeader]" />
+
+<mat-sidenav-container class="ang-app-layout--container">
+  <mat-sidenav
+    class="ang-app-layout--drawer"
+    role="region"
+    [id]="drawerId"
+    [attr.aria-label]="drawerLabel()"
+    [mode]="docked() ? 'side' : 'over'"
+    [disableClose]="docked()"
+    [opened]="drawerShown()"
+    (openedChange)="onOpenedChange($event)"
+  >
+    @for (panel of panels(); track panel) {
+      <div class="ang-app-layout--panel" [attr.data-panel]="panelName(panel)" [hidden]="panel !== activePanel()">
+        <ng-container [angLayoutRegionSlot]="panel" />
+      </div>
+    }
+  </mat-sidenav>
+
+  <mat-sidenav-content class="ang-app-layout--content">
+    <div class="ang-app-layout--main">
+      <ng-content />
+    </div>
+    <ng-content select="ang-footer, [angAppLayoutFooter]" />
+  </mat-sidenav-content>
+</mat-sidenav-container>
