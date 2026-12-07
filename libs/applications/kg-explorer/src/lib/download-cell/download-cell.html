@@ -1,10 +1,36 @@
 <ng-template let-row="row" [angCellTemplateContext]="rowType">
-  <ang-kg-explorer-download-button
-    [formats]="getFormats(row)"
-    [sort]="config.sort"
-    [disableDescriptions]="config.disableDescriptions ?? false"
-    [name]="getName(row)"
-    [messages]="config.messages"
-    (download)="config.download(row, $event)"
-  />
+  @let groups = getFormatGroups(row);
+
+  @if (groups.length === 1 && groups[0].length === 1) {
+    @let format = groups[0][0];
+    <button
+      matIconButton
+      type="button"
+      class="ang-kg-explorer-download-cell--button"
+      [matTooltip]="downloadTooltip(format)"
+      [attr.aria-label]="downloadLabel(format, row)"
+      (click)="config.download(row, format)"
+    >
+      <mat-icon fontIcon="download" />
+    </button>
+  } @else if (groups.length > 0) {
+    <button
+      matIconButton
+      type="button"
+      class="ang-kg-explorer-download-cell--button"
+      [matTooltip]="resolvedMessages().chooseFormatTooltip"
+      [attr.aria-label]="chooseFormatLabel(row)"
+      [matMenuTriggerFor]="downloadMenu.menu()"
+    >
+      <mat-icon fontIcon="download" />
+    </button>
+
+    <ang-kg-explorer-download-menu
+      [groups]="groups"
+      [sort]="sort"
+      [disableDescriptions]="config.disableDescriptions ?? false"
+      (download)="config.download(row, $event)"
+      #downloadMenu="angKgExplorerDownloadMenu"
+    />
+  }
 </ng-template>

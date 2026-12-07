@@ -1,0 +1,22 @@
+<mat-menu class="ang-kg-explorer-download-menu">
+  <ng-template matMenuContent>
+    <ang-scroll-area class="ang-kg-explorer-download-menu--scroll-area" orientation="vertical">
+      @for (group of sortedGroups(); track group.source) {
+        @if (!$first) {
+          <mat-divider class="ang-kg-explorer-download-menu--divider" />
+        }
+        @for (format of group; track format) {
+          <button mat-menu-item type="button" (click)="download.emit(format)">
+            <mat-icon fontIcon="download" />
+            <span class="ang-kg-explorer-download-menu--option">
+              <span class="ang-kg-explorer-download-menu--option-label">{{ format.label }}</span>
+              @if (!disableDescriptions() && format.description) {
+                <span class="ang-kg-explorer-download-menu--option-description">{{ format.description }}</span>
+              }
+            </span>
+          </button>
+        }
+      }
+    </ang-scroll-area>
+  </ng-template>
+</mat-menu>

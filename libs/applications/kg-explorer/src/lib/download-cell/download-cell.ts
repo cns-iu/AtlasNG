@@ -1,13 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
+import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
-import type {
-  VersionControlFileFormat,
-  VersionControlFormats,
-  VersionControlFormatsSort,
+import {
+  asGroupedFormats,
+  type VersionControlFileFormat,
+  type VersionControlFormats,
+  type VersionControlFormatsSort,
 } from '@atlasng/design-system/version-control';
 import type { RequireExactlyOne, Simplify } from 'type-fest';
-import type { KgExplorerDownloadCellMessages } from './config';
-import { KgExplorerDownloadButton } from './download-button';
+import { KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, type KgExplorerDownloadCellMessages } from './config';
+import { KgExplorerDownloadMenu } from './download-menu';
 
 /**
  * File formats a row can be downloaded in: the same formats for every row, or
@@ -42,7 +48,7 @@ export type KgExplorerDownloadCellConfig<
        * @param format File format the user picked.
        */
       download: (row: TRow, format: TFormat) => void;
-      /** Order of the formats within their group in the menu. Defaults to `'label'`. */
+      /** Order of the formats within their group in the menu. Defaults to `'label'`; `null` keeps the given order. */
       sort?: VersionControlFormatsSort<TFormat>;
       /** Hides the supporting text of the formats in the menu. Defaults to `false`. */
       disableDescriptions?: boolean;
@@ -54,40 +60,101 @@ export type KgExplorerDownloadCellConfig<
 >;
 
 /**
- * Reusable body cell with a {@link KgExplorerDownloadButton} per row. A row with
- * several formats opens a menu of them, a row with one format downloads it
- * directly, and a row without formats renders nothing.
+ * Reusable body cell with a download button per row. A row with several formats opens a
+ * {@link KgExplorerDownloadMenu} of them, a row with one format downloads it directly, and a row
+ * without formats renders nothing.
  *
  * Localize the button labels and tooltips with `provideKgExplorerDownloadCellMessages`,
  * `provideKgExplorerMessages`, or the `messages` of the cell config.
  */
 @Component({
   selector: 'ang-kg-explorer-download-cell-definition',
-  imports: [CellTemplateContext, KgExplorerDownloadButton],
+  imports: [CellTemplateContext, KgExplorerDownloadMenu, MatIcon, MatIconButton, MatMenuTrigger, MatTooltip],
   templateUrl: './download-cell.html',
+  styleUrl: './download-cell.scss',
+  encapsulation: ViewEncapsulation.None,
 })
 export class KgExplorerDownloadCellDefinition<
   TRow extends Row = Row,
   TFormat extends VersionControlFileFormat = VersionControlFileFormat,
 > extends CellDefinition<TRow, KgExplorerDownloadCellConfig<TRow, TFormat>> {
-  /** Resolves the file formats offered for a row. */
-  protected readonly getFormats = this.#createFormatsAccessor();
+  /** Resolves the non-empty format groups offered for a row, in their configured order. */
+  protected readonly getFormatGroups = this.#createFormatGroupsAccessor();
 
   /** Resolves the name of a row, used in the accessible names of its download button. */
   protected readonly getName = this.#createNameAccessor();
 
+  /** Order of the formats in the menu: the configured sort, or `'label'` when none is configured. */
+  protected readonly sort: VersionControlFormatsSort<TFormat> =
+    this.config.sort === undefined ? ('label' as VersionControlFormatsSort<TFormat>) : this.config.sort;
+
+  /** Resolved text, except the per-row and per-format labels. */
+  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
+    overrides: () => this.config.messages,
+    exclude: ['downloadTooltip', 'downloadLabel', 'chooseFormatLabel'],
+  });
+
+  /** Message functions for the per-row and per-format labels. */
+  readonly #messageFns = injectUnresolvedMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
+    overrides: () => this.config.messages,
+    include: ['downloadTooltip', 'downloadLabel', 'chooseFormatLabel'],
+  });
+
   /**
-   * Creates the accessor for the formats of a row from the configured formats.
+   * Builds the tooltip of the button of a row with one format.
    *
-   * @returns The configured function, or a function returning the configured formats for every row.
+   * @param format The only format of the row.
+   * @returns The tooltip.
    */
-  #createFormatsAccessor(): (row: TRow) => VersionControlFormats<TFormat> {
+  protected downloadTooltip(format: TFormat): string {
+    return this.#messageFns().downloadTooltip({ format: format.label });
+  }
+
+  /**
+   * Builds the accessible label of the button of a row with one format.
+   *
+   * @param format The only format of the row.
+   * @param row Row of the button.
+   * @returns The label.
+   */
+  protected downloadLabel(format: TFormat, row: TRow): string {
+    return this.#messageFns().downloadLabel({ format: format.label, name: this.getName(row) });
+  }
+
+  /**
+   * Builds the accessible label of the button that opens the format menu of a row.
+   *
+   * @param row Row of the button.
+   * @returns The label.
+   */
+  protected chooseFormatLabel(row: TRow): string {
+    return this.#messageFns().chooseFormatLabel({ name: this.getName(row) });
+  }
+
+  /**
+   * Creates the accessor for the format groups of a row from the configured formats. Groups are cached
+   * per formats array, so a function that returns the same array for an unchanged row returns the same groups.
+   *
+   * @returns A function returning the non-empty format groups of a row.
+   */
+  #createFormatGroupsAccessor(): (row: TRow) => readonly (readonly TFormat[])[] {
     const { formats } = this.config;
     if (typeof formats === 'function') {
-      return formats;
+      const cache = new WeakMap<VersionControlFormats<TFormat>, readonly (readonly TFormat[])[]>();
+      return (row) => {
+        const rowFormats = formats(row);
+        let groups = cache.get(rowFormats);
+        if (!groups) {
+          groups = asGroupedFormats(rowFormats);
+          cache.set(rowFormats, groups);
+        }
+
+        return groups;
+      };
     }
 
-    return () => formats;
+    const groups = asGroupedFormats(formats);
+    return () => groups;
   }
 
   /**

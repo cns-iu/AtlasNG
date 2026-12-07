@@ -1,0 +1,56 @@
+@use '@angular/material' as mat;
+@use 'internal/token-utils';
+@use 'tokens/scroll-area' as scroll;
+@use './../../sass/tokens/download-cell' as *;
+
+.ang-kg-explorer-download-menu {
+  @include mat.menu-overrides(
+    (
+      container-color: token-utils.slot(menu-container-color, $config),
+    )
+  );
+
+  max-width: 20rem;
+
+  // Half the window always fits above or below the button, so the menu never covers it.
+  .ang-kg-explorer-download-menu--scroll-area {
+    @include scroll.overrides(
+      (
+        container-color: token-utils.slot(menu-container-color, $config),
+      )
+    );
+
+    max-height: calc(50dvh - 1.5rem);
+  }
+
+  .mat-mdc-menu-item {
+    align-items: flex-start;
+    padding-block: 0.75rem;
+
+    .mat-icon {
+      margin-top: 0.125rem;
+    }
+  }
+
+  .ang-kg-explorer-download-menu--divider {
+    margin-block: 0.5rem;
+  }
+
+  .ang-kg-explorer-download-menu--option {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .ang-kg-explorer-download-menu--option-label {
+    font: token-utils.sys-slot(label-large);
+    letter-spacing: token-utils.sys-slot(label-large-tracking);
+    color: token-utils.slot(option-label-color, $config);
+  }
+
+  .ang-kg-explorer-download-menu--option-description {
+    font: token-utils.sys-slot(body-small);
+    letter-spacing: token-utils.sys-slot(body-small-tracking);
+    color: token-utils.slot(option-description-color, $config);
+  }
+}
