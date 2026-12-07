@@ -4,6 +4,7 @@ $config: (
   namespace: 'kg-explorer-filter-drawer',
   tokens: (
     heading-color: ds.sys-token(on-surface),
+    heading-weight: ds.sys-token(title-medium-weight-prominent),
     description-color: ds.sys-token(on-surface-variant),
     filter-label-color: ds.sys-token(primary),
   ),
