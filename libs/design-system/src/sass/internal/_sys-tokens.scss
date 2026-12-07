@@ -188,5 +188,9 @@ $prominent-weight-names: (
   title-small-weight-prominent
 );
 
+// Fallback for the prominent weights above, so a slot that reads one stays bold when an app
+// doesn't include `prominent-weights`. Matches Material's label large and label medium defaults.
+$prominent-weight-fallback: 700;
+
 // Every system token name `sys-token` accepts.
 $names: list.join($_material-names, $prominent-weight-names);

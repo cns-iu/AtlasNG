@@ -264,6 +264,8 @@ Angular Material only defines prominent weights for label large and label medium
 }
 ```
 
+`sys-slot` and component slots that read one of these weights fall back to `700` when it isn't set, so text stays bold if an app leaves out `prominent-weights` or a theme has no entry for that style.
+
 ### Extended level colors
 
 `ext-level-colors($name, $palette, $theme-type)` emits status color roles that Angular Material does not provide, as `--ang-ext-*` CSS variables: `--ang-ext-<name>`, `--ang-ext-on-<name>`, `--ang-ext-<name>-container`, `--ang-ext-on-<name>-container`, and `--ang-ext-on-<name>-container-variant`. Include it next to `mat.theme`, once per level:
