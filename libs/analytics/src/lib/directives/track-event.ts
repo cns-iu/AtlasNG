@@ -10,7 +10,7 @@ export interface AnalyticsEventTrackingDef<E extends AnalyticsEvent> {
   /** The payload to log with the analytics event. */
   payload: AnalyticsEventPayloadFor<E>;
   /** Additional options to pass to the analytics backend. */
-  options: Record<string, unknown> | undefined;
+  options?: Record<string, unknown>;
   /** The DOM event that should trigger the analytics event to be logged, or the name of `source`. */
   trigger: string;
   /** A source, such as a component output, to subscribe to instead of listening for a DOM event. */

@@ -140,12 +140,11 @@ describe('initializeTrackEvent', () => {
   it('should group multi-event definitions by trigger and support sources', async () => {
     const output = new EventEmitter<void>();
     const events = signal<AnalyticsEventTrackingDef<AnalyticsEvent>[]>([
-      { event: CoreEvents.Click, payload: { order: 1 }, options: undefined, trigger: 'click' },
+      { event: CoreEvents.Click, payload: { order: 1 }, trigger: 'click' },
       { event: CoreEvents.Focus, payload: { order: 2 }, options: { second: true }, trigger: 'click' },
       {
         event: CoreEvents.Change,
         payload: { order: 3 },
-        options: undefined,
         trigger: 'selectionChange',
         source: output,
       },
@@ -173,12 +172,12 @@ describe('initializeTrackEvent', () => {
   it('should keep pending debounced multi-event calls when only payloads change', async () => {
     vi.useFakeTimers();
     const events = signal<AnalyticsEventTrackingDef<AnalyticsEvent>[]>([
-      { event: CoreEvents.Input, payload: { value: 'a' }, options: undefined, trigger: 'input' },
+      { event: CoreEvents.Input, payload: { value: 'a' }, trigger: 'input' },
     ]);
     const { host, trackEvent, fixture } = await setup(() => ({ events, debounce: () => 300 }));
 
     fireEvent.input(host);
-    events.set([{ event: CoreEvents.Input, payload: { value: 'ab' }, options: undefined, trigger: 'input' }]);
+    events.set([{ event: CoreEvents.Input, payload: { value: 'ab' }, trigger: 'input' }]);
     fixture.detectChanges();
     vi.advanceTimersByTime(300);
 
@@ -191,8 +190,8 @@ describe('initializeTrackEvent', () => {
     const source = { subscribe };
     const { trackEvent } = await setup(() => ({
       events: () => [
-        { event: CoreEvents.Click, payload: {}, options: undefined, trigger: 'opened', source },
-        { event: CoreEvents.Focus, payload: {}, options: undefined, trigger: 'opened', source },
+        { event: CoreEvents.Click, payload: {}, trigger: 'opened', source },
+        { event: CoreEvents.Focus, payload: {}, trigger: 'opened', source },
       ],
     }));
 
