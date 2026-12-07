@@ -1,0 +1,26 @@
+@use 'sass:map';
+@use './internal/sass-utils';
+@use './internal/sys-tokens';
+@use './internal/token-utils';
+
+/// Emits the `--mat-sys-<style>-weight-prominent` system tokens that Angular Material leaves out.
+/// Material only defines prominent weights for label large and label medium, and `mat.theme`
+/// ignores override keys it doesn't define, so include this next to `mat.theme` with the same
+/// overrides. Styles without a `<style>-weight-prominent` entry are skipped.
+///
+/// @param {Map} $overrides - Typescale overrides, such as a generated `$typography-overrides` map.
+/// @example scss
+///   .light-theme {
+///     @include mat.theme($theme, $typography-overrides);
+///     @include ds.prominent-weights($typography-overrides);
+///   }
+@mixin prominent-weights($overrides) {
+  @include sass-utils.current-selector-or-root() {
+    @each $name in sys-tokens.$prominent-weight-names {
+      $value: map.get($overrides, $name);
+      @if $value != null {
+        #{token-utils.sys-token($name)}: #{$value};
+      }
+    }
+  }
+}

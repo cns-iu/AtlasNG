@@ -7,6 +7,12 @@
       crumb-color: red,
     )
   );
+  @include ds.prominent-weights(
+    (
+      title-medium-weight-prominent: 700,
+    )
+  );
+  font-weight: ds.sys-slot(title-medium-weight-prominent);
   @include ds.header-shell-overrides(
     (
       icon-color: red,

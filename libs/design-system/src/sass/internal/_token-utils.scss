@@ -1,6 +1,7 @@
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:meta';
+@use 'sass:string';
 @use './sass-utils';
 @use './sys-tokens';
 
@@ -14,9 +15,38 @@
   @return --mat-sys-#{$token};
 }
 
+// Returns a system token name without its `--mat-sys-` prefix, or the value unchanged if it has none,
+// e.g. _strip-sys-prefix(--mat-sys-primary) => primary
+@function _strip-sys-prefix($value) {
+  $prefix: '--mat-sys-';
+  @if string.index($value, $prefix) == 1 {
+    @return string.slice($value, string.length($prefix) + 1);
+  }
+
+  @return $value;
+}
+
+// Returns the built-in fallback for a system token that `mat.theme` doesn't emit, or null.
+// Accepts a token name or its CSS variable name,
+// e.g. _sys-fallback(title-medium-weight-prominent) => 700
+@function _sys-fallback($token-or-var-name) {
+  $token: _strip-sys-prefix($token-or-var-name);
+  @if list.index(sys-tokens.$prominent-weight-names, $token) {
+    @return sys-tokens.$prominent-weight-fallback;
+  }
+
+  @return null;
+}
+
 // Returns an angular material system token as a CSS variable,
 // e.g. sys-slot(primary) => var(--mat-sys-primary)
+// Prominent weights that `mat.theme` doesn't emit fall back to 700 unless a fallback is given,
+// e.g. sys-slot(title-medium-weight-prominent) => var(--mat-sys-title-medium-weight-prominent, 700)
 @function sys-slot($token, $fallback: null) {
+  @if $fallback == null {
+    $fallback: _sys-fallback($token);
+  }
+
   @return sass-utils.create-var(sys-token($token), $fallback);
 }
 
@@ -60,6 +90,9 @@
 
   $sys-fallback: map.get($tokens, $token);
   @if (sass-utils.is-css-var-name($sys-fallback)) {
+    @if $fallback == null {
+      $fallback: _sys-fallback($sys-fallback);
+    }
     $sys-fallback: sass-utils.create-var($sys-fallback, $fallback);
   } @else if ($sys-fallback == null) {
     $sys-fallback: $fallback;
