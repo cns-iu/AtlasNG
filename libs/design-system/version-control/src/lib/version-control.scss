@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use 'internal/token-utils';
 @use 'tokens/version-control' as *;
 @use 'tokens/scroll-area' as scroll;
@@ -27,12 +28,11 @@
     margin-top: 1rem;
   }
 
-  .ang-version-control--heading {
+  .ang-version-control--heading-container {
     margin: 0.75rem 1.5rem;
   }
 
-  .ang-version-control--version-heading,
-  .ang-version-control--heading {
+  ang-heading {
     color: token-utils.slot(heading-color, $config);
     font-family: token-utils.slot(heading-font, $config);
     font-size: token-utils.slot(heading-size, $config);
@@ -51,6 +51,12 @@
 
   .ang-version-control--download-options {
     padding: 0;
+
+    @include mat.list-overrides(
+      (
+        list-item-leading-icon-start-space: 1.25rem,
+      )
+    );
 
     .ang-version-control--download-option {
       height: auto;

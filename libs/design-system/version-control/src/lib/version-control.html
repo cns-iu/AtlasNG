@@ -2,7 +2,7 @@
 @let text = resolvedMessages();
 
 <div class="ang-version-control--top" role="group" [attr.aria-labelledby]="taglineId">
-  <span class="ang-version-control--version-heading" [id]="taglineId">{{ tagline() }}</span>
+  <ang-heading class="ang-version-control--heading" [level]="headingLevel()" [id]="taglineId" [tagline]="tagline()" />
 
   <mat-form-field class="ang-version-control--version" subscriptSizing="dynamic">
     <mat-label>{{ text.versionLabel }}</mat-label>
@@ -26,7 +26,14 @@
 </div>
 
 @if (version && version.formats.length > 0) {
-  <span class="ang-version-control--heading" [id]="downloadHeadingId">{{ text.downloadTagline }}</span>
+  <div class="ang-version-control--heading-container">
+    <ang-heading
+      class="ang-version-control--heading"
+      [level]="downloadHeadingLevel()"
+      [id]="downloadHeadingId"
+      [tagline]="text.downloadTagline"
+    />
+  </div>
   <ang-scroll-area>
     <mat-action-list class="ang-version-control--download-options" [attr.aria-labelledby]="downloadHeadingId">
       @for (option of version.formats; track option) {

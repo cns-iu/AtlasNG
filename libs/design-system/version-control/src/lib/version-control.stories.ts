@@ -65,6 +65,7 @@ const meta: Meta<VersionControl> = {
   },
   args: {
     tagline: 'Digital object version',
+    headingLevel: 2,
     versions: VERSIONS,
     download: fn(),
   },
