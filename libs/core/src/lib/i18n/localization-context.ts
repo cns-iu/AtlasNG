@@ -1,4 +1,4 @@
-import { inject, InjectionToken, LOCALE_ID, Provider, Service } from '@angular/core';
+import { EnvironmentProviders, inject, InjectionToken, LOCALE_ID, makeEnvironmentProviders, Service } from '@angular/core';
 import { Simplify } from 'type-fest';
 import { InjectorOptions, resolveInjector } from '../utils/injector';
 
@@ -67,16 +67,15 @@ export class LocalizationContextRegistry {
 /**
  * Provides a factory that creates the {@link LocalizationContext} of a locale, for example to add helpers or change how
  * numbers are formatted. Provide it in the application providers: contexts are cached at the root, so a factory provided
- * in a route or component injector is ignored.
+ * in a route's providers is ignored.
  *
  * @param factory Creates the context of a locale.
- * @returns Provider for the factory.
+ * @returns Environment providers for the factory.
  */
-export function provideLocalizationContextFactory(factory: (locale: string) => LocalizationContext): Provider {
-  return {
-    provide: LOCALIZATION_CONTEXT_FACTORY,
-    useValue: factory,
-  };
+export function provideLocalizationContextFactory(
+  factory: (locale: string) => LocalizationContext,
+): EnvironmentProviders {
+  return makeEnvironmentProviders([{ provide: LOCALIZATION_CONTEXT_FACTORY, useValue: factory }]);
 }
 
 /**

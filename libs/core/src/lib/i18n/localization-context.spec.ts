@@ -1,4 +1,4 @@
-import { Injector, LOCALE_ID } from '@angular/core';
+import { createEnvironmentInjector, EnvironmentInjector, Injector, LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   injectLocalizationContext,
@@ -68,12 +68,12 @@ describe('provideLocalizationContextFactory', () => {
     expect(factory).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores a factory provided in a child injector', () => {
+  it('ignores a factory provided in a child environment injector', () => {
     const factory = vi.fn();
-    const child = Injector.create({
-      providers: [{ provide: LOCALE_ID, useValue: 'en-US' }, provideLocalizationContextFactory(factory)],
-      parent: TestBed.inject(Injector),
-    });
+    const child = createEnvironmentInjector(
+      [{ provide: LOCALE_ID, useValue: 'en-US' }, provideLocalizationContextFactory(factory)],
+      TestBed.inject(EnvironmentInjector),
+    );
 
     expect(injectLocalizationContext({ injector: child })).toBe(TestBed.inject(LocalizationContextRegistry).get('en-US'));
     expect(factory).not.toHaveBeenCalled();

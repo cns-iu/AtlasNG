@@ -190,7 +190,7 @@ export class Counter {
 
 Move library-owned text (chrome, the same in every app using a language) into messages, and keep text specific to one usage (content) as inputs. To connect a translation library, provide a signal, for example `provide(() => toSignal(inject(TranslateService).stream('myLib'), { initialValue: {} }))` with ngx-translate. `computedText` and `computedMessage` resolve a single text or message that does not come from a token, and `resolveText` resolves a text once, for use inside your own `computed`.
 
-`injectLocalizationContext()` returns the `LocalizationContext` of the active `LOCALE_ID`, for formatting outside messages. Contexts are created once per locale and cached by the root `LocalizationContextRegistry`. To add helpers or change formatting, pass a factory to `provideLocalizationContextFactory` in the application providers; a factory provided in a route or component injector is ignored. See the [design-system README](../design-system/README.md#localization) for a library bundle in use.
+`injectLocalizationContext()` returns the `LocalizationContext` of the active `LOCALE_ID`, for formatting outside messages. Contexts are created once per locale and cached by the root `LocalizationContextRegistry`. To add helpers or change formatting, pass a factory to `provideLocalizationContextFactory` in the application providers; a factory provided in a route's providers is ignored. See the [design-system README](../design-system/README.md#localization) for a library bundle in use.
 
 ### Coded errors
 
