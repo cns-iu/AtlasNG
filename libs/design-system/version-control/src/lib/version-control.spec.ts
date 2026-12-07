@@ -38,18 +38,11 @@ describe('VersionControl', () => {
     expect(screen.getByText('Digital object version')).toBeVisible();
   });
 
-  it('renders the tagline as a level 2 heading and the download heading one level below by default', async () => {
+  it('renders the tagline and download headings as level 2 headings', async () => {
     await setup();
 
     expect(screen.getByRole('heading', { level: 2, name: 'Digital object version' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'Download options' })).toBeInTheDocument();
-  });
-
-  it('renders headings at the configured level, capping the download heading at 6', async () => {
-    await render(VersionControl, { inputs: { tagline: 'Release', versions, headingLevel: 6 } });
-
-    expect(screen.getByRole('heading', { level: 6, name: 'Release' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 6, name: 'Download options' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Download options' })).toBeInTheDocument();
   });
 
   it('selects the first version and renders its formats by default', async () => {

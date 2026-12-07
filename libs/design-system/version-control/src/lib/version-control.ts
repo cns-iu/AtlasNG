@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import { Component, inject, input, model, output, ViewEncapsulation } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -7,7 +7,7 @@ import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
-import { Heading, headingLevelAttribute } from '@atlasng/design-system/content/heading';
+import { Heading } from '@atlasng/design-system/content/heading';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config';
 
@@ -75,9 +75,6 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Heading displayed beside the version selector. */
   readonly tagline = input.required<string>();
 
-  /** Native heading level used to render the tagline as an `h1` through `h6`. Defaults to 2. */
-  readonly headingLevel = input(2, { transform: headingLevelAttribute });
-
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
@@ -97,9 +94,6 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
 
   /** Id of the tagline, labelling the version selector group. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');
-
-  /** Level of the download options heading, one below the tagline and capped at 6. */
-  protected readonly downloadHeadingLevel = computed(() => Math.min(this.headingLevel() + 1, 6));
 
   /** Id of the download options heading, labelling the download list. */
   protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
