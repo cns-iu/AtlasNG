@@ -85,4 +85,54 @@ describe('Analytics', () => {
     await analytics.trackEvent(CoreEvents.Click, {});
     expect(backend.track).toHaveBeenCalledTimes(1);
   });
+
+  describe('when the backend fails', () => {
+    function runWithProdMode<T>(callback: () => Promise<T>): Promise<T> {
+      const global = globalThis as Record<string, unknown>;
+      const originalNgDevMode = global['ngDevMode'];
+      global['ngDevMode'] = false;
+      return callback().finally(() => {
+        global['ngDevMode'] = originalNgDevMode;
+      });
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('resolves trackEvent and trackPageView when the backend rejects', async () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { backend, analytics } = setup(AnalyticsPermissions.FULL);
+      const error = new Error('Cyclic object value');
+      backend.track.mockRejectedValue(error);
+      backend.page.mockRejectedValue(error);
+
+      await expect(analytics.trackEvent(CoreEvents.Click, {})).resolves.toBeUndefined();
+      await expect(analytics.trackPageView()).resolves.toBeUndefined();
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to track analytics event', CoreEvents.Click, error);
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to track analytics event', CoreEvents.PageView, error);
+    });
+
+    it('resolves trackEvent when the backend throws synchronously', async () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { backend, analytics } = setup(AnalyticsPermissions.FULL);
+      const error = new Error('sync failure');
+      backend.track.mockImplementation(() => {
+        throw error;
+      });
+
+      await expect(analytics.trackEvent(CoreEvents.Click, {})).resolves.toBeUndefined();
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to track analytics event', CoreEvents.Click, error);
+    });
+
+    it('does not log failures in production mode', async () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { backend, analytics } = setup(AnalyticsPermissions.FULL);
+      backend.track.mockRejectedValue(new Error('failure'));
+
+      await runWithProdMode(() => expect(analytics.trackEvent(CoreEvents.Click, {})).resolves.toBeUndefined());
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+    });
+  });
 });

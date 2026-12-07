@@ -5,6 +5,11 @@ import { injectTrackEvent, TrackEventFn } from '../../inject-track-event';
 import type { AnalyticsEventTrackingDef } from '../track-event';
 
 /**
+ * Value of `Node.ELEMENT_NODE`, inlined because the global `Node` may be missing during server-side rendering.
+ */
+const ELEMENT_NODE = 1;
+
+/**
  * A source of trigger notifications, such as a component output, an `EventEmitter`, or an RxJS observable.
  * Emitted values are ignored, so sources can emit objects that cannot be serialized.
  */
@@ -106,7 +111,7 @@ export function initializeTrackEvent<E extends AnalyticsEvent>(
       if (
         (typeof ngDevMode === 'undefined' || ngDevMode) &&
         !warnedNonElementHost &&
-        element.nodeType !== Node.ELEMENT_NODE &&
+        element.nodeType !== ELEMENT_NODE &&
         active.some((binding) => binding.source === true)
       ) {
         const triggerNames = active

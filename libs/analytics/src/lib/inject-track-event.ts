@@ -31,6 +31,6 @@ export function injectTrackEvent(options?: InjectorOptions): TrackEventFn {
   const scope = injector.get(EVENT_SCOPE);
 
   return (event, payload, opts) => {
-    analytics.trackEvent(event, { ...payload, path: scope.path() }, opts);
+    void analytics.trackEvent(event, { ...payload, path: scope.path() }, opts);
   };
 }

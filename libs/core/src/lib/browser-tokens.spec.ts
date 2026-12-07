@@ -1,3 +1,4 @@
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   CUSTOM_ELEMENT_REGISTRY,
@@ -202,6 +203,19 @@ describe('browser tokens', () => {
       expect(TestBed.inject(LOCAL_STORAGE)).toBe(fakeStorage);
     });
 
+    it('should return undefined on the server even when the window has localStorage', () => {
+      const fakeWindow = { localStorage: createStorage() } as unknown as Window;
+
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: PLATFORM_ID, useValue: 'server' },
+          { provide: WINDOW, useValue: fakeWindow },
+        ],
+      });
+
+      expect(TestBed.inject(LOCAL_STORAGE)).toBeUndefined();
+    });
+
     it('should return undefined when window.localStorage is unavailable', () => {
       const fakeWindow = {
         get localStorage() {
@@ -233,6 +247,19 @@ describe('browser tokens', () => {
       });
 
       expect(TestBed.inject(SESSION_STORAGE)).toBe(fakeStorage);
+    });
+
+    it('should return undefined on the server even when the window has sessionStorage', () => {
+      const fakeWindow = { sessionStorage: createStorage() } as unknown as Window;
+
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: PLATFORM_ID, useValue: 'server' },
+          { provide: WINDOW, useValue: fakeWindow },
+        ],
+      });
+
+      expect(TestBed.inject(SESSION_STORAGE)).toBeUndefined();
     });
 
     it('should return undefined when window.sessionStorage is unavailable', () => {

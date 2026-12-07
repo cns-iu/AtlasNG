@@ -137,7 +137,7 @@ const statisticsAllowed = manager.permissions().isCategoryEnabled(AnalyticsEvent
 
 By default, consent is saved to `localStorage` and kept in sync across tabs and across Angular applications on the same page. Use `withPermissionsConfig()` to change the `storage`, `storageKey`, `storageEvents`, or `changeEventName` settings, or set `storage: false` to disable persistence. Use `withInitialPermissions()` (or `provideInitialAnalyticsPermissions()`) to set the permissions used before any stored value is found. If another tab removes the stored value or clears the storage, the manager returns to these initial permissions.
 
-`manager.hasDecision()` is a signal that is `false` until the user has made a choice, either in this session or in a stored value, so a cookie banner can show itself while it is `false`. `manager.permissionsSource()` tells where the current permissions came from: `'initial'` (no decision yet), `'storage'` (loaded from storage), `'local'` (set through the manager in this context), or `'external'` (received from another tab or application). Every call to `setPermissions()`, `setDefaultPermissions()`, `setFullPermissions()`, or `updatePermissions()` counts as a decision and is saved, even when the permissions don't change.
+`manager.hasDecision()` is a signal that is `false` until the user has made a choice, either in this session or in a stored value, so a cookie banner can show itself while it is `false`. `manager.permissionsSource()` tells where the current permissions came from: `'initial'` (no decision yet), `'storage'` (loaded from storage), `'local'` (set through the manager in this context), or `'external'` (received from another tab or application). Before the first decision, every call to `setPermissions()`, `setDefaultPermissions()`, `setFullPermissions()`, or `updatePermissions()` counts as a decision and is saved, even when the permissions don't change. After that, calls that don't change the permissions are ignored.
 
 To ask for a category when a feature needs it, such as `marketing` for embedded videos, call `manager.requestCategories(AnalyticsEventCategory.Marketing)`. The manager passes the requested categories, and the current permissions with them enabled, to the handler set with `provideAnalyticsPermissionsRequestHandler()`, and saves the first permissions the handler's observable emits. When it emits `undefined`, the permissions don't change. Without a handler, the categories are granted directly. `provideCookieModalPermissionsRequest()` from `@atlasng/labs/cookie-modal` provides a handler that opens the cookie modal.
 
@@ -213,6 +213,8 @@ const analytics = inject(Analytics);
 analytics.trackPageView();
 analytics.trackEvent(CoreEvents.Click, { target: 'download' });
 ```
+
+Both methods return promises that never reject: backend failures are logged to the console in dev mode and otherwise ignored, so you don't need to await or catch them.
 
 When neither DOM events nor outputs on the element fit, for example a directive that listens on an ancestor element, use `injectTrackEvent()`. It adds the current scope path, like the directives do:
 
