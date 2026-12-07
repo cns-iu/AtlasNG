@@ -1,3 +1,11 @@
+import {
+  APP_BASE_HREF,
+  BrowserPlatformLocation,
+  Location,
+  LocationStrategy,
+  PathLocationStrategy,
+  PlatformLocation,
+} from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, UrlTree } from '@angular/router';
@@ -40,6 +48,7 @@ class AnyLinkProductionHost {
   template: `
     <a [angAnyLink]="['posts']">relative link</a>
     <a angAnyLink="/search" queryParamsHandling="merge" [queryParams]="{ page: 2 }">merge link</a>
+    <a angAnyLink="/docs" preserveFragment>fragment link</a>
   `,
 })
 class AnyLinkRoutedHost {}
@@ -215,6 +224,19 @@ describe('AnyLink', () => {
     );
   });
 
+  it('keeps the LinkCommand preserveFragment when the input is unbound', async () => {
+    const { handler } = await setup('<a [angAnyLink]="command"></a>', {
+      command: { command: '/from-command', preserveFragment: true },
+    });
+
+    expect(handler.prepareLink).toHaveBeenCalledWith(
+      { command: '/from-command', preserveFragment: true },
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
   it('sets tabindex=0 for non-anchor hosts with a prepared link and no initial tabindex', async () => {
     await setup('<div data-testid="any-link" [angAnyLink]="command"></div>');
 
@@ -340,6 +362,56 @@ describe('AnyLink', () => {
       },
     );
     expect(preventDefaultSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('with the routerless handler', () => {
+    async function setupRouterless(path: string) {
+      history.replaceState(null, '', path);
+      return render(AnyLinkRoutedHost, {
+        // Testing Library always provides a router, which reacts to popstate; let it match any URL
+        routes: [{ path: '**', children: [] }],
+        providers: [
+          Location,
+          { provide: APP_BASE_HREF, useValue: '/' },
+          { provide: LocationStrategy, useClass: PathLocationStrategy },
+          { provide: PlatformLocation, useClass: BrowserPlatformLocation },
+        ],
+      });
+    }
+
+    function changeUrl(view: Awaited<ReturnType<typeof setupRouterless>>, path: string) {
+      history.pushState(null, '', path);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      view.detectChanges();
+    }
+
+    afterEach(() => {
+      history.replaceState(null, '', '/');
+    });
+
+    it('updates relative hrefs after the URL changes', async () => {
+      const view = await setupRouterless('/user/1');
+      expect(screen.getByRole('link', { name: 'relative link' })).toHaveAttribute('href', '/user/1/posts');
+
+      changeUrl(view, '/user/2');
+      expect(screen.getByRole('link', { name: 'relative link' })).toHaveAttribute('href', '/user/2/posts');
+    });
+
+    it('updates merged query params after the URL changes', async () => {
+      const view = await setupRouterless('/user/1?sort=name');
+      expect(screen.getByRole('link', { name: 'merge link' })).toHaveAttribute('href', '/search?sort=name&page=2');
+
+      changeUrl(view, '/user/1?sort=date');
+      expect(screen.getByRole('link', { name: 'merge link' })).toHaveAttribute('href', '/search?sort=date&page=2');
+    });
+
+    it('updates preserved fragments after the URL changes', async () => {
+      const view = await setupRouterless('/user/1#intro');
+      expect(screen.getByRole('link', { name: 'fragment link' })).toHaveAttribute('href', '/docs#intro');
+
+      changeUrl(view, '/user/1#usage');
+      expect(screen.getByRole('link', { name: 'fragment link' })).toHaveAttribute('href', '/docs#usage');
+    });
   });
 
   describe('with the router handler', () => {

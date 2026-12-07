@@ -81,6 +81,12 @@ describe('isUrlActive', () => {
       expect(isUrlActive('/caf%C3%A9/%41', '/café/A', matchOptions())).toBe(true);
     });
 
+    it('keeps encoded slashes and semicolons inside their segment', () => {
+      expect(isUrlActive('/a%2Fb', '/a/b', matchOptions())).toBe(false);
+      expect(isUrlActive('/a%2Fb', '/a%2fb', matchOptions())).toBe(true);
+      expect(isUrlActive('/a%3Bx=1', '/a;x=1', matchOptions())).toBe(false);
+    });
+
     it('falls back to raw pathnames and fragments with malformed percent escapes', () => {
       expect(isUrlActive('/a/%zz#%zz', '/a/%zz#%zz', matchOptions())).toBe(true);
       expect(isUrlActive('/a', '/a/%E0%A4%A', matchOptions({ paths: 'subset' }))).toBe(true);
@@ -193,8 +199,9 @@ describe('isUrlActive', () => {
       expect(isUrlActive('/docs?view=full', '/docs?lang=en', matchOptions({ queryParams: 'ignored' }))).toBe(true);
     });
 
-    it('compares query parameter keys case-insensitively', () => {
-      expect(isUrlActive('/docs?VIEW=full', '/docs?view=full', matchOptions())).toBe(true);
+    it('compares query parameter keys case-sensitively', () => {
+      expect(isUrlActive('/docs?VIEW=full', '/docs?view=full', matchOptions())).toBe(false);
+      expect(isUrlActive('/docs?view=full', '/docs?view=full', matchOptions())).toBe(true);
     });
 
     it('compares decoded query parameter keys and values', () => {

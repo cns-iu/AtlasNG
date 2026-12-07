@@ -12,6 +12,7 @@ import { CUSTOM_ELEMENT_REGISTRY } from '@atlasng/core';
 import { LinkAttributes, LinkCommand, LinkHandler, UrlChangeMatchOptions } from './handler';
 import { RouterlessLinkHandler, RouterlessPreparedLink } from './routerless-handler';
 import { isAnchorLikeElement } from './utils/anchor-element';
+import { opensNewBrowsingContext } from './utils/browsing-context';
 import { isUrlTree, tryParseAbsoluteUrl, urlChangeSignal } from './utils/url';
 
 /**
@@ -52,9 +53,9 @@ export class RouterLinkHandler implements LinkHandler<RouterPreparedLink> {
   readonly #errorHandler = inject(ErrorHandler);
 
   /**
-   * Routerless fallback used for absolute URLs and hard navigations.
+   * Injector used to create the routerless fallback on first use.
    */
-  readonly #routerlessHandler = inject(RouterlessLinkHandler);
+  readonly #injector = inject(Injector);
 
   /**
    * Current browser-visible URL, refreshed whenever Angular's `Location` reports a URL change.
@@ -69,6 +70,16 @@ export class RouterLinkHandler implements LinkHandler<RouterPreparedLink> {
     // so re-read the URL to store a consistent format.
     const unregister = this.#location.onUrlChange(() => this.#currentUrl.set(this.#currentExternalUrl()));
     inject(DestroyRef).onDestroy(unregister);
+  }
+
+  /**
+   * Routerless fallback used for absolute URLs and new browsing contexts. Created lazily so router apps that never
+   * need it do not register its URL listeners.
+   *
+   * @returns The routerless link handler.
+   */
+  get #routerlessHandler(): RouterlessLinkHandler {
+    return this.#injector.get(RouterlessLinkHandler);
   }
 
   /**
@@ -103,8 +114,8 @@ export class RouterLinkHandler implements LinkHandler<RouterPreparedLink> {
   /**
    * Navigates to a prepared link using Angular Router when a `UrlTree` is available.
    *
-   * Preserves native browser behavior for modified clicks, non-`_self` targets,
-   * downloads, and absolute URLs delegated to the routerless handler.
+   * Preserves native browser behavior for modified clicks, non-`_self` targets, and downloads on anchor-like hosts.
+   * Absolute URLs, and non-anchor hosts that ask for a new browsing context, are delegated to the routerless handler.
    *
    * @param link Prepared link metadata from {@link prepareLink}.
    * @param event Triggering DOM event.
@@ -113,24 +124,17 @@ export class RouterLinkHandler implements LinkHandler<RouterPreparedLink> {
    */
   navigateTo(link: RouterPreparedLink, event: Event, options: NavigationBehaviorOptions): boolean | void {
     const { attributes, urlTree } = link;
-    if (!urlTree) {
+    const target = attributes?.target;
+    if (!urlTree || (!link.isAnchorLikeElement && opensNewBrowsingContext(event, target))) {
       return this.#routerlessHandler.navigateTo(link, event, options);
     }
 
-    if (link.isAnchorLikeElement && event instanceof MouseEvent) {
-      const { button, altKey, ctrlKey, metaKey, shiftKey } = event;
-      if (button !== 0 || altKey || ctrlKey || metaKey || shiftKey) {
-        return true;
-      }
-
-      const target = link.attributes?.target;
-      if (target && target !== '_self') {
-        return true;
-      }
-
-      if (typeof attributes?.download === 'string') {
-        return true;
-      }
+    if (
+      link.isAnchorLikeElement &&
+      event instanceof MouseEvent &&
+      (event.altKey || opensNewBrowsingContext(event, target) || typeof attributes?.download === 'string')
+    ) {
+      return true;
     }
 
     this.#router.navigateByUrl(urlTree, options).catch((error) => {
