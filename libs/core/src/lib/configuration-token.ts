@@ -1,4 +1,4 @@
-import { inject, InjectionToken, Provider } from '@angular/core';
+import { inject, InjectionToken, Provider, runInInjectionContext } from '@angular/core';
 import { Simplify } from 'type-fest';
 import type { ProvidableToken } from './utils/providable-token';
 import { InjectorOptions, resolveInjector } from './utils/injector';
@@ -19,7 +19,7 @@ export interface ConfigurationTokenOptions<TConfig extends object, TDefaults ext
   name: string;
   /** Type witness for the complete configuration shape. */
   config: TConfig;
-  /** Factory for the default configuration subset. */
+  /** Factory for the default configuration subset. Runs in the injection context of the injector being read. */
   defaults: () => TDefaults;
   /**
    * Whether a provided configuration is merged over the configuration provided by a parent injector, so that a nested
@@ -101,8 +101,10 @@ class ConfigurationTokenImpl<TConfig extends object, TDefaults extends Partial<T
    * @returns The configuration with defaults applied.
    */
   readonly inject = (options?: InjectorOptions): ConfigurationWithDefaults<TConfig, TDefaults> => {
-    const config = resolveInjector(this.inject, options).get(this.token, null);
-    return mergeDefined<Partial<TConfig>>(this.#options.defaults(), config) as ConfigurationWithDefaults<
+    const injector = resolveInjector(this.inject, options);
+    const config = injector.get(this.token, null);
+    const defaults = runInInjectionContext(injector, this.#options.defaults);
+    return mergeDefined<Partial<TConfig>>(defaults, config) as ConfigurationWithDefaults<
       TConfig,
       TDefaults
     >;

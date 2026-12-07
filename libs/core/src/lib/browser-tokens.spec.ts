@@ -42,7 +42,7 @@ describe('browser tokens', () => {
   }
 
   describe('WINDOW', () => {
-    it('should return DOCUMENT.defaultView when available', () => {
+    it('returns DOCUMENT.defaultView when available', () => {
       const fakeWindow = {} as Window;
       const fakeDocument = { defaultView: fakeWindow } as unknown as Document;
 
@@ -51,7 +51,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(WINDOW)).toBe(fakeWindow);
     });
 
-    it('should fall back to the global window when DOCUMENT.defaultView is missing', () => {
+    it('falls back to the global window when DOCUMENT.defaultView is missing', () => {
       const fakeWindow = {} as Window;
       const fakeDocument = { defaultView: undefined } as unknown as Document;
 
@@ -61,7 +61,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(WINDOW)).toBe(fakeWindow);
     });
 
-    it('should return undefined when DOCUMENT.defaultView and global window are unavailable', () => {
+    it('returns undefined when DOCUMENT.defaultView and global window are unavailable', () => {
       const fakeDocument = { defaultView: undefined } as unknown as Document;
 
       vi.stubGlobal('window', undefined);
@@ -72,7 +72,7 @@ describe('browser tokens', () => {
   });
 
   describe('LOCATION', () => {
-    it('should return DOCUMENT.location', () => {
+    it('returns DOCUMENT.location', () => {
       const fakeLocation = { href: 'https://atlasng.dev' } as Location;
       const fakeDocument = { location: fakeLocation } as unknown as Document;
 
@@ -81,7 +81,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(LOCATION)).toBe(fakeLocation);
     });
 
-    it('should fall back to the window location', () => {
+    it('falls back to the window location', () => {
       const fakeLocation = { href: 'https://atlasng.dev' } as Location;
       const fakeWindow = { location: fakeLocation } as Window;
 
@@ -90,7 +90,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(LOCATION)).toBe(fakeLocation);
     });
 
-    it('should return undefined when no window is available', () => {
+    it('returns undefined when no window is available', () => {
       vi.stubGlobal('window', undefined);
       configureDocument({ defaultView: null, location: null } as unknown as Document);
 
@@ -99,13 +99,13 @@ describe('browser tokens', () => {
   });
 
   describe('CUSTOM_ELEMENT_REGISTRY', () => {
-    it('should return undefined when no window is available', () => {
+    it('returns undefined when no window is available', () => {
       configureWithoutWindow();
 
       expect(TestBed.inject(CUSTOM_ELEMENT_REGISTRY)).toBeUndefined();
     });
 
-    it('should return window.customElements when available', () => {
+    it('returns window.customElements when available', () => {
       const fakeRegistry = {} as CustomElementRegistry;
       const fakeWindow = { customElements: fakeRegistry } as unknown as Window;
 
@@ -116,7 +116,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(CUSTOM_ELEMENT_REGISTRY)).toBe(fakeRegistry);
     });
 
-    it('should return undefined when window.customElements is missing', () => {
+    it('returns undefined when window.customElements is missing', () => {
       const fakeWindow = {} as Window;
 
       TestBed.configureTestingModule({
@@ -128,13 +128,13 @@ describe('browser tokens', () => {
   });
 
   describe('NAVIGATION', () => {
-    it('should return undefined when no window is available', () => {
+    it('returns undefined when no window is available', () => {
       configureWithoutWindow();
 
       expect(TestBed.inject(NAVIGATION)).toBeUndefined();
     });
 
-    it('should return window.navigation when available', () => {
+    it('returns window.navigation when available', () => {
       const fakeNavigation = new EventTarget() as Navigation;
       const fakeWindow = { navigation: fakeNavigation } as unknown as Window;
 
@@ -145,7 +145,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(NAVIGATION)).toBe(fakeNavigation);
     });
 
-    it('should return undefined when the Navigation API is missing', () => {
+    it('returns undefined when the Navigation API is missing', () => {
       const fakeWindow = {} as Window;
 
       TestBed.configureTestingModule({
@@ -157,13 +157,13 @@ describe('browser tokens', () => {
   });
 
   describe('RESIZE_OBSERVER', () => {
-    it('should return undefined when no window is available', () => {
+    it('returns undefined when no window is available', () => {
       configureWithoutWindow();
 
       expect(TestBed.inject(RESIZE_OBSERVER)).toBeUndefined();
     });
 
-    it('should return the ResizeObserver constructor when available', () => {
+    it('returns the ResizeObserver constructor when available', () => {
       const fakeResizeObserver = class {} as unknown as typeof ResizeObserver;
       const fakeWindow = { ResizeObserver: fakeResizeObserver } as unknown as Window;
 
@@ -174,7 +174,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(RESIZE_OBSERVER)).toBe(fakeResizeObserver);
     });
 
-    it('should return undefined when the ResizeObserver is missing', () => {
+    it('returns undefined when the ResizeObserver is missing', () => {
       const fakeWindow = {} as Window;
 
       TestBed.configureTestingModule({
@@ -186,13 +186,13 @@ describe('browser tokens', () => {
   });
 
   describe('LOCAL_STORAGE', () => {
-    it('should return undefined when no window is available', () => {
+    it('returns undefined when no window is available', () => {
       configureWithoutWindow();
 
       expect(TestBed.inject(LOCAL_STORAGE)).toBeUndefined();
     });
 
-    it('should return window.localStorage when available', () => {
+    it('returns window.localStorage when available', () => {
       const fakeStorage = createStorage();
       const fakeWindow = { localStorage: fakeStorage } as Window;
 
@@ -203,7 +203,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(LOCAL_STORAGE)).toBe(fakeStorage);
     });
 
-    it('should return undefined on the server even when the window has localStorage', () => {
+    it('returns undefined on the server even when the window has localStorage', () => {
       const fakeWindow = { localStorage: createStorage() } as unknown as Window;
 
       TestBed.configureTestingModule({
@@ -216,7 +216,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(LOCAL_STORAGE)).toBeUndefined();
     });
 
-    it('should return undefined when window.localStorage is unavailable', () => {
+    it('returns undefined when window.localStorage is unavailable', () => {
       const fakeWindow = {
         get localStorage() {
           throw new Error('storage unavailable');
@@ -232,13 +232,13 @@ describe('browser tokens', () => {
   });
 
   describe('SESSION_STORAGE', () => {
-    it('should return undefined when no window is available', () => {
+    it('returns undefined when no window is available', () => {
       configureWithoutWindow();
 
       expect(TestBed.inject(SESSION_STORAGE)).toBeUndefined();
     });
 
-    it('should return window.sessionStorage when available', () => {
+    it('returns window.sessionStorage when available', () => {
       const fakeStorage = createStorage();
       const fakeWindow = { sessionStorage: fakeStorage } as Window;
 
@@ -249,7 +249,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(SESSION_STORAGE)).toBe(fakeStorage);
     });
 
-    it('should return undefined on the server even when the window has sessionStorage', () => {
+    it('returns undefined on the server even when the window has sessionStorage', () => {
       const fakeWindow = { sessionStorage: createStorage() } as unknown as Window;
 
       TestBed.configureTestingModule({
@@ -262,7 +262,7 @@ describe('browser tokens', () => {
       expect(TestBed.inject(SESSION_STORAGE)).toBeUndefined();
     });
 
-    it('should return undefined when window.sessionStorage is unavailable', () => {
+    it('returns undefined when window.sessionStorage is unavailable', () => {
       const fakeWindow = {
         get sessionStorage() {
           throw new Error('storage unavailable');
@@ -281,7 +281,7 @@ describe('browser tokens', () => {
     ['SAFE_LOCAL_STORAGE', SAFE_LOCAL_STORAGE, LOCAL_STORAGE],
     ['SAFE_SESSION_STORAGE', SAFE_SESSION_STORAGE, SESSION_STORAGE],
   ] as const)('%s', (_name, token, storageToken) => {
-    it('should wrap the storage when available', () => {
+    it('wraps the storage when available', () => {
       const fakeStorage = createStorage();
       vi.mocked(fakeStorage.getItem).mockReturnValue('value');
 
@@ -295,7 +295,7 @@ describe('browser tokens', () => {
       expect(fakeStorage.getItem).toHaveBeenCalledWith('key');
     });
 
-    it('should resolve to an unavailable adapter when no window is available', () => {
+    it('resolves to an unavailable adapter when no window is available', () => {
       configureWithoutWindow();
 
       const storage = TestBed.inject(token);

@@ -29,10 +29,10 @@ export function mergeDefined<T extends object>(base: T, overrides: Partial<T> | 
   const result = { ...base };
 
   if (overrides) {
-    for (const key in overrides) {
+    for (const key of Object.keys(overrides) as (keyof T)[]) {
       const value = overrides[key];
       if (value !== undefined) {
-        result[key] = value as T[typeof key];
+        result[key] = value as T[keyof T];
       }
     }
   }
