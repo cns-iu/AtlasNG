@@ -3,13 +3,20 @@ import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange } from '@atlasng/analytics';
-import { type Comparator, injectCollator, injectSortedGroups } from '@atlasng/cdk';
+import { type Comparator, injectSortedGroups } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import type { ConditionalKeys } from 'type-fest';
 import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config';
 import { VersionControlDownloadOptions } from './download-options/version-control-download-options';
-import type { ConditionalKeys } from 'type-fest';
+
+/**
+ * File formats as one list, or as a list of groups. Groups keep their order, and an
+ * empty group is left out.
+ */
+export type VersionControlFormats<T extends VersionControlFileFormat = VersionControlFileFormat> =
+  readonly T[] | readonly (readonly T[])[];
 
 /**
  * A version and the file formats available for it.
@@ -36,32 +43,12 @@ export interface VersionControlFileFormat {
 }
 
 /**
- * File formats as one list, or as a list of groups. Groups keep their order, and an
- * empty group is left out.
- */
-export type VersionControlFormats<T extends VersionControlFileFormat = VersionControlFileFormat> =
-  readonly T[] | readonly (readonly T[])[];
-
-/**
  * Order of a list of file formats: the name of a string property sorts them alphabetically by
  * that property, a compare function sorts them with it, `undefined` sorts them by `'label'`,
  * and `null` keeps the given order.
  */
 export type VersionControlFormatsSort<T extends VersionControlFileFormat = VersionControlFileFormat> =
   ConditionalKeys<T, string> | Comparator<T> | null | undefined;
-
-/**
- * Splits file formats into their groups without changing their order.
- *
- * @param formats One list of formats, or a list of groups.
- * @returns The non-empty groups in their given order; one list of formats is a single group.
- */
-export function asGroupedFormats<T extends VersionControlFileFormat>(
-  formats: VersionControlFormats<T>,
-): readonly (readonly T[])[] {
-  const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly T[])[];
-  return groups.filter((group) => group.length > 0);
-}
 
 /** Emitted when a file format is chosen for download. */
 export interface VersionDownload<T extends VersionControlFileFormat> {
@@ -125,44 +112,39 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();
 
-  /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
-    overrides: this.messages,
-  });
-
-  /** Collator that compares the formats by property. */
-  readonly #collator = injectCollator();
-
-  /** Non-empty format groups of the selected version, each in display order. */
-  protected readonly formatGroups = injectSortedGroups({
-    groups: () => asGroupedFormats(this.formats()),
-    compare: (a, b) => this.#compare(a, b),
-    disabled: () => this.sort() === null,
-  });
-
   /** Id of the tagline, labelling the version selector group. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');
 
   /** Id of the download options heading, labelling the download list. */
   protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
 
-  /**
-   * Compares two formats with the current sort: a compare function is used as is, and a property name,
-   * `'label'` when the sort is unset, compares that property with the application collator.
-   *
-   * @param a First format.
-   * @param b Second format.
-   * @returns Negative when `a` comes first, positive when `b` comes first, and `0` when they are equal.
-   */
-  #compare(a: T, b: T): number {
+  readonly #groupedFormats = computed(() => {
+    const formats = this.formats();
+    const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly T[])[];
+    return groups.filter((group) => group.length > 0);
+  });
+
+  /** Non-empty format groups of the selected version, each in display order. */
+  protected readonly formatGroups = injectSortedGroups<T>({
+    groups: this.#groupedFormats,
+    ...this.#getSorter(),
+    disabled: () => this.sort() === null,
+  });
+
+  /** Resolved text. */
+  protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
+    overrides: this.messages,
+  });
+
+  #getSorter(): { compare: Comparator<T> } | { key: (format: T) => string } {
     const sort = this.sort();
     if (typeof sort === 'function') {
-      return sort(a, b);
+      return { compare: sort };
     } else if (sort === null) {
-      return 0;
+      return { compare: () => 0 };
     }
 
     const key = (sort ?? 'label') as keyof T;
-    return this.#collator.compare(String(a[key] ?? ''), String(b[key] ?? ''));
+    return { key: (format: T) => String(format[key] ?? '') };
   }
 }
