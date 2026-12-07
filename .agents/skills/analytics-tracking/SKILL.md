@@ -43,7 +43,7 @@ Skip the sub-scope when the event type or trigger already tells the controls apa
 | `<a angTextLink>`                                            | Already tracked by the `TextLink` host directive; add only a scope                        |
 | Native `<input>` / `matInput`                                | `angTrackChange` (fires on commit; avoid `angTrackInput`, which fires on every keystroke) |
 | `mat-checkbox`                                               | `angTrackChange` (the inner native input's `change` bubbles)                              |
-| `mat-slide-toggle`                                           | `angTrackChange angTrackChangeOn="click"` (keyboard activation of the switch also clicks) |
+| `mat-slide-toggle`                                           | `angTrackChange` with `[angTrackChangeOn]="{ change: slideToggle.change }"` (see below)   |
 | `mat-select`, `mat-selection-list`, `mat-autocomplete`, tabs | `angTrackChange` with the output in a `…On` record (see below)                            |
 | Host listeners in directives (`host: { '(click)': ... }`)    | `injectTrackEvent()` in the handler (last resort)                                         |
 
