@@ -34,6 +34,12 @@ describe('getAnalyticsEventCategory', () => {
     expect(getAnalyticsEventCategory(CoreEvents.Identify)).toBe(AnalyticsEventCategory.Marketing);
     expect(getAnalyticsEventCategory(CoreEvents.Click)).toBe(AnalyticsEventCategory.Statistics);
   });
+
+  it('ignores colons in the type', () => {
+    expect(getAnalyticsEventCategory(createAnalyticsEvent('a:b', AnalyticsEventCategory.Marketing))).toBe(
+      AnalyticsEventCategory.Marketing,
+    );
+  });
 });
 
 describe('getAnalyticsEventType', () => {
@@ -44,6 +50,10 @@ describe('getAnalyticsEventType', () => {
   it('returns the type of core events', () => {
     expect(getAnalyticsEventType(CoreEvents.PageView)).toBe('pageView');
     expect(getAnalyticsEventType(CoreEvents.Error)).toBe('error');
+  });
+
+  it('keeps colons in the type', () => {
+    expect(getAnalyticsEventType(createAnalyticsEvent('a:b', AnalyticsEventCategory.Statistics))).toBe('a:b');
   });
 
   it('returns an empty string for an empty type', () => {
