@@ -6,7 +6,6 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
 import {
-  asGroupedFormats,
   type VersionControlFileFormat,
   type VersionControlFormats,
   type VersionControlFormatsSort,
@@ -58,6 +57,19 @@ export type KgExplorerDownloadCellConfig<
     'labelFn' | 'labelProp'
   >
 >;
+
+/**
+ * Splits file formats into their groups without changing their order.
+ *
+ * @param formats One list of formats, or a list of groups.
+ * @returns The non-empty groups in their given order; one list of formats is a single group.
+ */
+function groupFormats<TFormat extends VersionControlFileFormat>(
+  formats: VersionControlFormats<TFormat>,
+): readonly (readonly TFormat[])[] {
+  const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly TFormat[])[];
+  return groups.filter((group) => group.length > 0);
+}
 
 /**
  * Reusable body cell with a download button per row. A row with several formats opens a
@@ -141,7 +153,7 @@ export class KgExplorerDownloadCellDefinition<
         const rowFormats = formats(row);
         let groups = cache.get(rowFormats);
         if (!groups) {
-          groups = asGroupedFormats(rowFormats);
+          groups = groupFormats(rowFormats);
           cache.set(rowFormats, groups);
         }
 
@@ -149,7 +161,7 @@ export class KgExplorerDownloadCellDefinition<
       };
     }
 
-    const groups = asGroupedFormats(formats);
+    const groups = groupFormats(formats);
     return () => groups;
   }
 

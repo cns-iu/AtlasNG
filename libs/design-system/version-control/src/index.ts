@@ -2,7 +2,6 @@ export { provideVersionControlMessages, type VersionControlMessages } from './li
 export * from './lib/file-formats';
 export {
   VersionControl,
-  asGroupedFormats,
   type VersionControlFileFormat,
   type VersionControlFormats,
   type VersionControlFormatsSort,
