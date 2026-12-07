@@ -168,7 +168,7 @@ Content projected into the table view, such as a footer, renders after the table
 | `disableEndOfResults`         | `false`     | Hides the end-of-results indicator.                                                                                |
 | `scrollFade`                  | `false`     | Shows fades at the top and bottom edges of the results' scroll area.                                               |
 | `downloadFormats`             | none        | File formats of the download column. The column is only shown when this is set.                                    |
-| `downloadFormatsSort`         | `'label'`   | Order of the formats in the download menu: `'label'`, `'none'`, or a compare function (see below).                 |
+| `downloadFormatsSort`         | `'label'`   | Order of the formats in the download menu: a string property such as `'label'`, a compare function, or `null`.     |
 | `disableDownloadDescriptions` | `false`     | Hides the supporting text of the formats in the download menu.                                                     |
 | `downloadLabel`               | row `title` | Row key or `(row) => string` that names the row of each download button (see below).                               |
 | `filtersDockBreakpoint`       | `'large'`   | Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`, from which the filter menu is docked. |
@@ -226,7 +226,7 @@ config = { downloadFormats: (dataset: Dataset) => dataset.formats };
 | Several          | Opens a menu of the formats.    |
 | One              | Downloads that format directly. |
 
-The menu lists formats alphabetically by label. Set `downloadFormatsSort` to `'none'` to keep the order of `downloadFormats`, or to a compare function for your own order:
+The menu lists formats alphabetically by label. Set `downloadFormatsSort` to another string property of the formats to sort by it, to `null` to keep the order of `downloadFormats`, or to a compare function for your own order:
 
 ```ts
 config = { downloadFormats: formats, downloadFormatsSort: (a, b) => b.label.localeCompare(a.label) };
