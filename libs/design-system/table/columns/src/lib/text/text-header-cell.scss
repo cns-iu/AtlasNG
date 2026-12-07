@@ -15,7 +15,11 @@
   min-height: calc(#{$top-padding} + 1.5rem + #{$bottom-padding});
   padding: $top-padding token-utils.slot('cell-horizontal-padding', $config) $bottom-padding;
 
+  // Content-sized columns count only the label's longest word, so the label
+  // wraps to the body cells' width and grows to fill the rest.
   .ang-table--text-header-label {
+    flex-grow: 1;
+    width: min-content;
     text-wrap: balance;
   }
 

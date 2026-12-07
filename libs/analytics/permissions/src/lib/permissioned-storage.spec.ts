@@ -128,6 +128,19 @@ describe('AnalyticsPermissionedStorage', () => {
     expect(storage.getItem(ID_KEY)).toBe(id);
   });
 
+  it('keeps a value another tab stored when consent is granted', () => {
+    const { storage, backingStorage, setConsent } = setup();
+    expect(storage.getItem(ID_KEY)).toBe('id-1');
+
+    // Another tab granted consent first and stored its own ID
+    backingStorage.setItem(ID_STORAGE_KEY, '"other-tab-id"');
+    setConsent(true);
+    storage.sync();
+
+    expect(backingStorage.getItem(ID_STORAGE_KEY)).toBe('"other-tab-id"');
+    expect(storage.getItem(ID_KEY)).toBe('other-tab-id');
+  });
+
   it('follows consent changes automatically', () => {
     const { storage, backingStorage, setConsent } = setup();
     const id = storage.getItem(ID_KEY);
@@ -317,20 +330,18 @@ describe('AnalyticsPermissionedStorage', () => {
   });
 
   it('does not use local storage on the server', () => {
-    const backingStorage = createBackingStorage();
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
     const { storage } = createStorage({
       keys: [{ [ID_KEY]: { key: ID_STORAGE_KEY, category: Statistics, generate: () => 'id' } }],
       granted: [Statistics],
-      providers: [
-        { provide: PLATFORM_ID, useValue: 'server' },
-        { provide: LOCAL_STORAGE, useValue: backingStorage },
-      ],
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
     });
 
     storage.getItem(ID_KEY);
 
     expect(storage.config.storage).toBe(false);
-    expect(backingStorage.setItem).not.toHaveBeenCalled();
+    expect(setItemSpy).not.toHaveBeenCalled();
+    setItemSpy.mockRestore();
   });
 
   it('keeps values in memory when storage is disabled', () => {

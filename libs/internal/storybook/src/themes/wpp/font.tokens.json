@@ -1,7 +1,7 @@
 {
-  "Static": {
-    "Font": {
-      "Brand": {
+  "static": {
+    "font": {
+      "brand": {
         "$type": "string",
         "$value": "Montserrat",
         "$extensions": {
@@ -10,7 +10,7 @@
           "com.figma.type": "string"
         }
       },
-      "Plain": {
+      "plain": {
         "$type": "string",
         "$value": "Open Sans",
         "$extensions": {
@@ -19,7 +19,7 @@
           "com.figma.type": "string"
         }
       },
-      "Mono": {
+      "mono": {
         "$type": "string",
         "$value": "Roboto Mono",
         "$extensions": {
@@ -29,8 +29,8 @@
         }
       }
     },
-    "Weight": {
-      "Regular": {
+    "weight": {
+      "regular": {
         "$type": "string",
         "$value": "Regular",
         "$extensions": {
@@ -39,7 +39,7 @@
           "com.figma.type": "string"
         }
       },
-      "Medium": {
+      "medium": {
         "$type": "string",
         "$value": "Medium",
         "$extensions": {
@@ -48,7 +48,7 @@
           "com.figma.type": "string"
         }
       },
-      "Semibold": {
+      "semibold": {
         "$type": "string",
         "$value": "Semibold",
         "$extensions": {
@@ -57,7 +57,7 @@
           "com.figma.type": "string"
         }
       },
-      "Bold": {
+      "bold": {
         "$type": "string",
         "$value": "Bold",
         "$extensions": {
@@ -67,8 +67,8 @@
         }
       }
     },
-    "Weight Italic": {
-      "Regular": {
+    "weight-italic": {
+      "regular": {
         "$type": "string",
         "$value": "Regular Italic",
         "$extensions": {
@@ -77,25 +77,25 @@
           "com.figma.type": "string"
         }
       },
-      "Medium": {
+      "medium": {
         "$type": "string",
-        "$value": "Medium Italic",
+        "$value": "Semibold Italic",
         "$extensions": {
           "com.figma.variableId": "VariableID:14760:29604",
           "com.figma.scopes": ["ALL_SCOPES"],
           "com.figma.type": "string"
         }
       },
-      "Semibold": {
+      "semibold": {
         "$type": "string",
-        "$value": "Bold Italic",
+        "$value": "Semibold Italic",
         "$extensions": {
           "com.figma.variableId": "VariableID:14845:73765",
           "com.figma.scopes": ["ALL_SCOPES"],
           "com.figma.type": "string"
         }
       },
-      "Bold": {
+      "bold": {
         "$type": "string",
         "$value": "Bold Italic",
         "$extensions": {
@@ -104,7 +104,7 @@
           "com.figma.type": "string"
         }
       },
-      "Black": {
+      "black": {
         "$type": "string",
         "$value": "Black Italic",
         "$extensions": {
@@ -115,8 +115,8 @@
       }
     }
   },
-  "Tracking": {
-    "None": {
+  "tracking": {
+    "none": {
       "$type": "number",
       "$value": 0,
       "$extensions": {
@@ -124,7 +124,7 @@
         "com.figma.scopes": ["ALL_SCOPES"]
       }
     },
-    "Small": {
+    "small": {
       "$type": "number",
       "$value": 0.10000000149011612,
       "$extensions": {
@@ -133,8 +133,8 @@
       }
     }
   },
-  "Underline": {
-    "Thickness": {
+  "underline": {
+    "thickness": {
       "$type": "number",
       "$value": 1,
       "$extensions": {
@@ -142,7 +142,7 @@
         "com.figma.scopes": ["ALL_SCOPES"]
       }
     },
-    "Offset": {
+    "offset": {
       "$type": "number",
       "$value": 2,
       "$extensions": {

@@ -5,21 +5,13 @@ import { stringify } from 'qs';
  * Minimal shape used to detect and serialize Zod-like validation errors.
  */
 interface ZodErrorLike {
-  /**
-   * Runtime error name used by Zod implementations.
-   */
+  /** Runtime error name used by Zod implementations. */
   name: 'ZodError' | '$ZodError';
-  /**
-   * Human-readable error summary.
-   */
+  /** Human-readable error summary. */
   message: string;
-  /**
-   * Validation issue entries provided by the parser.
-   */
+  /** Validation issue entries provided by the parser. */
   issues: unknown[];
-  /**
-   * Optional stack trace associated with the error.
-   */
+  /** Optional stack trace associated with the error. */
   stack?: string;
 }
 

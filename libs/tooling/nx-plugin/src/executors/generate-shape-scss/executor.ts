@@ -5,6 +5,7 @@ import { formatOutputData, indent, type OutputData } from '../../utils/output.ts
 import {
   assertJsonObject,
   createScssBanner,
+  findKey,
   getNumberToken,
   readTokensFile,
   type TokensObject,
@@ -66,7 +67,7 @@ export default async function generateShapeScssExecutor(
  * @throws If `Corner` is missing or a supported key has no numeric `$value`.
  */
 export function parseShapes(tokens: TokensObject): Shapes {
-  const corner = tokens['Corner'];
+  const corner = findKey(tokens, 'Corner');
   assertJsonObject(corner, 'Input file must contain a "Corner" object.');
 
   const shapes: Shapes = {};

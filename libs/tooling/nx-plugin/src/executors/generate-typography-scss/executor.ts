@@ -5,6 +5,7 @@ import { formatOutputData, indent, type OutputData } from '../../utils/output.ts
 import {
   assertJsonObject,
   createScssBanner,
+  findKey,
   getTokenValue,
   isJsonObject,
   normalizeKey,
@@ -12,7 +13,6 @@ import {
   type TokensObject,
 } from '../../utils/tokens.ts';
 import {
-  PROMINENT_WEIGHT_STYLES,
   REM_DECIMALS,
   SCSS_IDENTIFIER_REGEX,
   TYPESCALE_STYLES,
@@ -61,7 +61,7 @@ export interface TypescaleStyle {
   lineHeight: string;
   /** Letter spacing in rem. */
   tracking: string;
-  /** Numeric emphasized font weight, when the style defines one. */
+  /** Numeric prominent font weight, when the style defines one. */
   prominentWeight?: number;
 }
 
@@ -188,10 +188,10 @@ function shouldUseVariableFont(fontName: string, typography: Typography, options
  * @throws If `Static.Font.Plain`, `Static.Font.Brand` or `Static.Weight` is missing, or a weight name is unsupported.
  */
 export function parseTypography(tokens: TokensObject, options: VariableFontOptions = {}): Typography {
-  const staticTokens = isJsonObject(tokens['Static']) ? tokens['Static'] : {};
-  const font = isJsonObject(staticTokens['Font']) ? staticTokens['Font'] : {};
-  const plainFamily = getTokenValue(font['Plain']);
-  const brandFamily = getTokenValue(font['Brand']);
+  const staticTokens = findKey(tokens, 'Static');
+  const font = findKey(staticTokens, 'Font');
+  const plainFamily = getTokenValue(findKey(font, 'Plain'));
+  const brandFamily = getTokenValue(findKey(font, 'Brand'));
 
   if (typeof plainFamily !== 'string' || plainFamily.trim().length === 0) {
     throw new Error('Missing required token: Static.Font.Plain.$value');
@@ -201,7 +201,7 @@ export function parseTypography(tokens: TokensObject, options: VariableFontOptio
     throw new Error('Missing required token: Static.Font.Brand.$value');
   }
 
-  const weightGroup = staticTokens['Weight'];
+  const weightGroup = findKey(staticTokens, 'Weight');
   assertJsonObject(weightGroup, 'Missing required token group: Static.Weight');
 
   const weights: Record<string, number> = {};
@@ -237,7 +237,7 @@ export function parseTypescale(
   typography: Typography,
   options: VariableFontOptions = {},
 ): TypescaleStyle[] {
-  const staticTokens = tokens['Static'];
+  const staticTokens = findKey(tokens, 'Static');
   assertJsonObject(staticTokens, 'Missing required token group: Static');
 
   const styles = new Map<string, TypescaleStyle>();
@@ -270,7 +270,7 @@ export function parseTypescale(
  * @param typography The parsed typography.
  * @param options The variable font options.
  * @returns The style, or `undefined` when the group is not a complete typescale style.
- * @throws If the weight or emphasized weight name is unsupported.
+ * @throws If the weight or prominent weight name is unsupported.
  */
 function parseTypescaleStyle(
   rawStyleName: string,
@@ -282,11 +282,11 @@ function parseTypescaleStyle(
     return undefined;
   }
 
-  const font = getTokenValue(styleTokens['Font']);
-  const weightName = getTokenValue(styleTokens['Weight']);
-  const size = getTokenValue(styleTokens['Size']);
-  const lineHeight = getTokenValue(styleTokens['Line height']);
-  const tracking = getTokenValue(styleTokens['Tracking']);
+  const font = getTokenValue(findKey(styleTokens, 'Font'));
+  const weightName = getTokenValue(findKey(styleTokens, 'Weight'));
+  const size = getTokenValue(findKey(styleTokens, 'Size'));
+  const lineHeight = getTokenValue(findKey(styleTokens, 'Line height'));
+  const tracking = getTokenValue(findKey(styleTokens, 'Tracking'));
 
   if (
     typeof font !== 'string' ||
@@ -312,11 +312,11 @@ function parseTypescaleStyle(
     tracking: toRem(tracking),
   };
 
-  const prominentWeightName = getTokenValue(styleTokens['Weight-emphasized']);
+  const prominentWeightName = getTokenValue(findKey(styleTokens, 'weight-prominent'));
   if (typeof prominentWeightName === 'string') {
-    const prominentWeight = parseWeight(prominentWeightName, `${rawStyleName} Weight-emphasized`);
+    const prominentWeight = parseWeight(prominentWeightName, `${rawStyleName} weight-prominent`);
     if (prominentWeight === undefined) {
-      throw new Error(`Unsupported typography emphasized weight name in typescale: ${prominentWeightName}`);
+      throw new Error(`Unsupported typography prominent weight name in typescale: ${prominentWeightName}`);
     }
 
     style.prominentWeight = prominentWeight;
@@ -365,9 +365,7 @@ function typescaleEntries(styles: TypescaleStyle[]): OutputData {
       `${style.name}-size: ${style.size},`,
       `${style.name}-tracking: ${style.tracking},`,
       `${style.name}-weight: ${style.weight},`,
-      PROMINENT_WEIGHT_STYLES.includes(style.name) && style.prominentWeight !== undefined
-        ? `${style.name}-weight-prominent: ${style.prominentWeight},`
-        : [],
+      style.prominentWeight !== undefined ? `${style.name}-weight-prominent: ${style.prominentWeight},` : [],
     ];
   });
 }

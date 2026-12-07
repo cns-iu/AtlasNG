@@ -1,10 +1,36 @@
-import { DOCUMENT, inject, InjectionToken } from '@angular/core';
+import { DOCUMENT, inject, InjectionToken, PLATFORM_ID } from '@angular/core';
 import { isStorageAvailable, SafeStorage } from './utils/storage';
 
 /**
  * Re-export of Angular's platform-agnostic document token.
  */
 export { DOCUMENT };
+
+/**
+ * Platform ID of the browser platform, matching what `isPlatformBrowser` from `@angular/common` checks.
+ * Inlined so that this package does not depend on `@angular/common`.
+ */
+const PLATFORM_BROWSER_ID = 'browser';
+
+/**
+ * Resolves a web storage when running in the browser and the storage is usable.
+ *
+ * @param getStorage Reads the storage from the window; may throw when access is denied
+ * @returns The storage, or `undefined` outside the browser platform, without a window, or when the storage is unusable
+ */
+function injectStorage(getStorage: (window: Window) => Storage): Storage | undefined {
+  if (inject(PLATFORM_ID) !== PLATFORM_BROWSER_ID) {
+    return undefined;
+  }
+
+  const window = inject(WINDOW);
+  if (!window) {
+    return undefined;
+  }
+
+  const get = () => getStorage(window);
+  return isStorageAvailable(get) ? get() : undefined;
+}
 
 /**
  * Injection token for the global {@link Window} object, when available.
@@ -94,37 +120,23 @@ export const RESIZE_OBSERVER = new InjectionToken<typeof ResizeObserver | undefi
 /**
  * Injection token for the browser {@link localStorage} API, when available.
  *
- * Resolves to `undefined` when no window is available, for example during server-side rendering.
+ * Resolves to `undefined` when not running on the browser platform (for example during server-side rendering),
+ * when no window is available, or when the storage is unusable, for example because access is denied.
  */
 export const LOCAL_STORAGE = new InjectionToken<Storage | undefined>('LOCAL_STORAGE', {
   providedIn: 'root',
-  factory: () => {
-    const window = inject(WINDOW);
-    if (!window) {
-      return undefined;
-    }
-
-    const getStorage = () => window.localStorage;
-    return isStorageAvailable(getStorage) ? getStorage() : undefined;
-  },
+  factory: () => injectStorage((window) => window.localStorage),
 });
 
 /**
  * Injection token for the browser {@link sessionStorage} API, when available.
  *
- * Resolves to `undefined` when no window is available, for example during server-side rendering.
+ * Resolves to `undefined` when not running on the browser platform (for example during server-side rendering),
+ * when no window is available, or when the storage is unusable, for example because access is denied.
  */
 export const SESSION_STORAGE = new InjectionToken<Storage | undefined>('SESSION_STORAGE', {
   providedIn: 'root',
-  factory: () => {
-    const window = inject(WINDOW);
-    if (!window) {
-      return undefined;
-    }
-
-    const getStorage = () => window.sessionStorage;
-    return isStorageAvailable(getStorage) ? getStorage() : undefined;
-  },
+  factory: () => injectStorage((window) => window.sessionStorage),
 });
 
 /**

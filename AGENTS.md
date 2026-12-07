@@ -72,6 +72,12 @@
 - Third-party framework classes such as Angular Material icon classes are exempt.
 - When renaming a class, update its templates, styles, TypeScript references, stories, and tests together.
 
+## Design-System Prominent Weights
+
+- Read a prominent weight through `sys-token(<style>-weight-prominent)` in a component token default, or through `sys-slot(<style>-weight-prominent)`, never as a literal weight or a hand-written `var(--mat-sys-...)`.
+- `slot` and `sys-slot` add a `700` fallback for the prominent weights Angular Material doesn't emit, because apps may leave out `ds.prominent-weights`. Don't pass your own fallback unless the design calls for a different weight.
+- When Angular Material adds or drops a prominent weight, update `$prominent-weight-names` in `libs/design-system/src/sass/internal/_sys-tokens.scss`.
+
 ## Localized Messages
 
 - Name the property that holds the `injectMessages` result `resolvedMessages`, for example `protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.

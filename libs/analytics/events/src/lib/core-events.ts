@@ -9,8 +9,8 @@ export type ErrorAnalyticsEventPayload = AnalyticsEventPayload<{
 
 /**
  * Payload for a page view analytics event.
- * Note that page view payloads does not have a trigger or triggerData,
- * and `path` is the url path of the page rather that the scope of the event.
+ * Note that page view payloads do not have a trigger or triggerData,
+ * and `path` is the url path of the page rather than the scope of the event.
  */
 export type PageViewAnalyticsEventPayload = {
   [key: string]: unknown;

@@ -43,7 +43,8 @@ describe('defaultBackendFactory', () => {
       providers: [
         ANALYTICS_CONFIG.provide(analyticsConfig ?? { appName: 'AtlasNG', appVersion: '1.2.3' }),
         { provide: PLATFORM_ID, useValue: platformId },
-        { provide: LOCAL_STORAGE, useValue: localStorageMock },
+        // The real LOCAL_STORAGE resolves to undefined on the server, so only mock it in the browser
+        ...(platformId === 'browser' ? [{ provide: LOCAL_STORAGE, useValue: localStorageMock }] : []),
         provideAnalyticsPermissionedStorageKeys(ANONYMOUS_ID_STORAGE_KEYS),
         {
           provide: AnalyticsPermissionsManager,
@@ -185,11 +186,13 @@ describe('defaultBackendFactory', () => {
   });
 
   it('should not use local storage on the server', () => {
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
     createBackend({ endpoint: 'https://api.atlasng.dev/telemetry' }, undefined, 'server');
     const { storage } = getAnalyticsOptions();
 
     expect(storage.getItem(ANONYMOUS_ID_KEY)).toEqual(expect.any(String));
-    expect(localStorageMock.length).toBe(0);
+    expect(setItemSpy).not.toHaveBeenCalled();
+    setItemSpy.mockRestore();
   });
 
   it('should only write the anonymous ID through the consent storage and never set cookies with the real analytics package', async () => {

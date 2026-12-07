@@ -22,7 +22,7 @@ export class AnalyticsErrorHandler implements ErrorHandler {
       console.error('Unhandled error', error);
     }
 
-    this.#analytics.trackEvent(CoreEvents.Error, {
+    void this.#analytics.trackEvent(CoreEvents.Error, {
       message: 'Unhandled error',
       reason: error,
     });

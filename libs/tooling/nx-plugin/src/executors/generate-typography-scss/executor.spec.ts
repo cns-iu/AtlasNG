@@ -41,8 +41,8 @@ const TYPESCALE_TOKENS = {
   Static: {
     'Title large': style('Metropolis', 'Bold'),
     'Body large': style('Nunito Sans', 'Regular'),
-    'Label large': style('Nunito Sans', 'Medium', { 'Weight-emphasized': { $value: 'Bold' } }),
-    'Body small': style('Nunito Sans', 'Regular', { 'Weight-emphasized': { $value: 'Bold' } }),
+    'Label large': style('Nunito Sans', 'Medium', { 'weight-prominent': { $value: 'Bold' } }),
+    'Body small': style('Nunito Sans', 'Regular', { 'weight-prominent': { $value: 'Bold' } }),
     Custom: style('Nunito Sans', 'Regular'),
     Incomplete: { Font: { $value: 'Nunito Sans' } },
     Scalar: 1,
@@ -119,6 +119,7 @@ describe('generate-typography-scss executor', () => {
         body-small-size: 1rem,
         body-small-tracking: 0.031rem,
         body-small-weight: 400,
+        body-small-weight-prominent: 700,
         label-large: 500 1rem #{'/'} 1.5rem 'Nunito Sans Variable',
         label-large-font: 'Nunito Sans Variable',
         label-large-line-height: 1.5rem,
@@ -171,6 +172,14 @@ describe('generate-typography-scss executor', () => {
       });
     });
 
+    it('ignores case and separators in token names', () => {
+      const tokens = {
+        static: { font: { plain: { $value: 'A' }, brand: { $value: 'B' } }, weight: { bold: { $value: 'Bold' } } },
+      };
+
+      expect(parseTypography(tokens)).toEqual({ plainFamily: 'A', brandFamily: 'B', weights: { bold: 700 } });
+    });
+
     it('uses variable font names when requested', () => {
       expect(parseTypography(FONT_TOKENS, { plainVariable: true, brandVariable: true })).toMatchObject({
         plainFamily: 'Nunito Sans Variable',
@@ -208,6 +217,33 @@ describe('generate-typography-scss executor', () => {
       ]);
     });
 
+    it('ignores case and separators in token names', () => {
+      const tokens = {
+        static: {
+          'title-medium': {
+            font: { $value: 'Nunito Sans' },
+            weight: { $value: 'Medium' },
+            'weight-prominent': { $value: 'Bold' },
+            size: { $value: 16 },
+            'line-height': { $value: 24 },
+            tracking: { $value: 0 },
+          },
+        },
+      };
+
+      expect(parseTypescale(tokens, typography)).toEqual([
+        {
+          name: 'title-medium',
+          font: 'Nunito Sans',
+          weight: 500,
+          prominentWeight: 700,
+          size: '1rem',
+          lineHeight: '1.5rem',
+          tracking: '0rem',
+        },
+      ]);
+    });
+
     it('resolves variable font names per family option', () => {
       const tokens = {
         Static: { 'Body large': style('Nunito Sans', 'Regular'), 'Title large': style('Metropolis', 'Bold') },
@@ -226,8 +262,8 @@ describe('generate-typography-scss executor', () => {
       [{ Static: { Custom: style('A', 'Regular') } }, 'No Material typescale styles'],
       [{ Static: { 'Body large': style('A', 'Chunky') } }, 'Unsupported typography weight name in typescale: Chunky'],
       [
-        { Static: { 'Body large': style('A', 'Regular', { 'Weight-emphasized': { $value: 'Chunky' } }) } },
-        'Unsupported typography emphasized weight name in typescale: Chunky',
+        { Static: { 'Body large': style('A', 'Regular', { 'weight-prominent': { $value: 'Chunky' } }) } },
+        'Unsupported typography prominent weight name in typescale: Chunky',
       ],
     ])('rejects %o', (tokens, message) => {
       expect(() => parseTypescale(tokens, typography)).toThrow(message);

@@ -9,6 +9,12 @@ describe('mergeDefined', () => {
     expect(mergeDefined({ a: 1, b: 2 }, { a: undefined })).toEqual({ a: 1, b: 2 });
   });
 
+  it('ignores inherited override keys', () => {
+    const overrides = Object.create({ b: 3 }) as { b?: number };
+
+    expect(mergeDefined({ a: 1, b: 2 }, overrides)).toEqual({ a: 1, b: 2 });
+  });
+
   it('returns a copy of the base without overrides', () => {
     const base = { a: 1 };
     const result = mergeDefined(base, null);

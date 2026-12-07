@@ -36,6 +36,9 @@ export const ANALYTICS_CONFIG = createConfigurationToken({
  * Events are only forwarded to the backend when the user has granted the
  * event's consent category in {@link AnalyticsPermissionsManager}. This applies
  * to every backend, including those registered with `withCustomBackend()`.
+ *
+ * Tracking never rejects: backend failures are swallowed (and logged to the
+ * console in dev mode), so callers can fire and forget.
  */
 @Service()
 export class Analytics {
@@ -53,7 +56,7 @@ export class Analytics {
    *
    * @param payload Overrides for the default page view event properties
    * @param options Additional options to pass to the analytics backend
-   * @returns A promise that resolves when the page view event has been tracked
+   * @returns A promise that resolves when the page view event has been tracked or tracking failed; it never rejects
    */
   trackPageView(payload?: PageViewAnalyticsEventPayload, options?: Record<string, unknown>): Promise<void> {
     return this.#run(CoreEvents.PageView, (backend) => backend.page(payload, options));
@@ -65,7 +68,7 @@ export class Analytics {
    * @param event Event name
    * @param payload Event payload
    * @param options Additional options to pass to the analytics backend
-   * @returns A promise that resolves when the analytics event has been tracked
+   * @returns A promise that resolves when the analytics event has been tracked or tracking failed; it never rejects
    */
   trackEvent<E extends AnalyticsEvent>(
     event: E,
@@ -77,17 +80,27 @@ export class Analytics {
 
   /**
    * Runs an operation against the backend when the user has granted consent for the event's category.
+   * Failures, whether thrown or rejected, are logged in dev mode and never propagate, so a failing backend
+   * cannot cause unhandled rejections that loop back through the `ErrorHandler`.
    *
    * @param event Event whose consent category gates the operation
    * @param operation Operation to run
-   * @returns The operation's promise, or a resolved promise when there is no backend or consent is missing
+   * @returns A promise that resolves when the operation settles, or right away when there is no backend or consent
+   *   is missing; it never rejects
    */
-  #run(event: AnalyticsEvent, operation: (backend: AnalyticsBackend) => Promise<void>): Promise<void> {
+  async #run(event: AnalyticsEvent, operation: (backend: AnalyticsBackend) => Promise<void>): Promise<void> {
     const backend = this.#backend;
     if (!backend || !this.#permissionsManager.permissions().isEventEnabled(event)) {
-      return Promise.resolve();
+      return;
     }
 
-    return operation(backend);
+    try {
+      await operation(backend);
+    } catch (error) {
+      if (typeof ngDevMode === 'undefined' || ngDevMode) {
+        // eslint-disable-next-line no-console
+        console.error('Failed to track analytics event', event, error);
+      }
+    }
   }
 }
