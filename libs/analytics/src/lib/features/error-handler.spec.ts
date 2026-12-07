@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { AnalyticsPermissions, provideInitialAnalyticsPermissions } from '@atlasng/analytics/permissions';
 import { Analytics } from '../analytics';
+import { provideAnalytics, withCustomBackend, withPermissionsConfig } from '../provider';
 import { AnalyticsErrorHandler } from './error-handler';
 import { CoreEvents } from '@atlasng/analytics/events';
 
@@ -28,6 +30,7 @@ describe('AnalyticsErrorHandler', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    TestBed.resetTestingModule();
   });
 
   it('should log unhandled errors to the console in development mode', () => {
@@ -55,5 +58,29 @@ describe('AnalyticsErrorHandler', () => {
       message: 'Unhandled error',
       reason: error,
     });
+  });
+
+  it('should not cause an unhandled rejection when the backend rejects', async () => {
+    const trackError = new Error('Cyclic object value');
+    const track = vi.fn().mockRejectedValue(trackError);
+    TestBed.configureTestingModule({
+      providers: [
+        provideAnalytics(
+          {},
+          withCustomBackend(() => ({ page: vi.fn().mockResolvedValue(undefined), track })),
+          withPermissionsConfig({ storage: false, changeEventName: false, storageEvents: false }),
+        ),
+        provideInitialAnalyticsPermissions(AnalyticsPermissions.FULL),
+      ],
+    });
+    const handler = TestBed.inject(AnalyticsErrorHandler);
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    handler.handleError(error);
+
+    await vi.waitFor(() =>
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to track analytics event', CoreEvents.Error, trackError),
+    );
+    expect(track).toHaveBeenCalledTimes(1);
   });
 });
