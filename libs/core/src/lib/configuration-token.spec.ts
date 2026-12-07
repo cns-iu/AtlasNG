@@ -101,6 +101,18 @@ describe('createConfigurationToken', () => {
     expect(() => TEST_CONFIG.inject()).toThrow();
   });
 
+  it('runs defaults in the given injector outside an injection context', () => {
+    const FOO = new InjectionToken<string>('FOO');
+    const INJECTED_DEFAULTS_CONFIG = createConfigurationToken({
+      name: 'InjectedDefaultsConfig',
+      config: type<TestConfig>(),
+      defaults: () => ({ foo: inject(FOO) }),
+    });
+    const injector = Injector.create({ providers: [{ provide: FOO, useValue: 'from-injector' }] });
+
+    expect(INJECTED_DEFAULTS_CONFIG.inject({ injector })).toEqual({ foo: 'from-injector' });
+  });
+
   describe('with inherit', () => {
     function createChild(config: TestConfig, parent: Injector = TestBed.inject(Injector)) {
       return Injector.create({ providers: [INHERITED_CONFIG.provide(config)], parent });

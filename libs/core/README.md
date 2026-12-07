@@ -14,18 +14,18 @@ npm install @atlasng/core
 
 Inject browser globals through tokens instead of referencing them directly. The tokens resolve through Angular's `DOCUMENT`, so they can be replaced in tests and during server-side rendering. When no window is available (for example during server-side rendering without a DOM), `WINDOW` and the tokens derived from it resolve to `undefined`.
 
-| Token                     | Value                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| `DOCUMENT`                | Re-export of Angular's `DOCUMENT` token                                        |
-| `WINDOW`                  | The global `window` object, or `undefined` when none is available              |
-| `LOCATION`                | `document.location`, or `undefined` when there is no window                    |
-| `LOCAL_STORAGE`           | `localStorage`, or `undefined` when storage is blocked or there is no window   |
-| `SESSION_STORAGE`         | `sessionStorage`, or `undefined` when storage is blocked or there is no window |
-| `SAFE_LOCAL_STORAGE`      | `SafeStorage` wrapping `LOCAL_STORAGE`                                         |
-| `SAFE_SESSION_STORAGE`    | `SafeStorage` wrapping `SESSION_STORAGE`                                       |
-| `NAVIGATION`              | The Navigation API (`window.navigation`), or `undefined` when unsupported      |
-| `RESIZE_OBSERVER`         | The `ResizeObserver` constructor, or `undefined`                               |
-| `CUSTOM_ELEMENT_REGISTRY` | `window.customElements`, or `undefined`                                        |
+| Token                     | Value                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `DOCUMENT`                | Re-export of Angular's `DOCUMENT` token                                         |
+| `WINDOW`                  | The global `window` object, or `undefined` when none is available               |
+| `LOCATION`                | `document.location`, else `window.location`, or `undefined` when neither exists |
+| `LOCAL_STORAGE`           | `localStorage`, or `undefined` when storage is blocked or there is no window    |
+| `SESSION_STORAGE`         | `sessionStorage`, or `undefined` when storage is blocked or there is no window  |
+| `SAFE_LOCAL_STORAGE`      | `SafeStorage` wrapping `LOCAL_STORAGE`                                          |
+| `SAFE_SESSION_STORAGE`    | `SafeStorage` wrapping `SESSION_STORAGE`                                        |
+| `NAVIGATION`              | The Navigation API (`window.navigation`), or `undefined` when unsupported       |
+| `RESIZE_OBSERVER`         | The `ResizeObserver` constructor, or `undefined`                                |
+| `CUSTOM_ELEMENT_REGISTRY` | `window.customElements`, or `undefined`                                         |
 
 ```ts
 import { inject } from '@angular/core';
@@ -116,7 +116,24 @@ export class Greeter {
 }
 ```
 
-The `defaults` factory runs in an injection context, so it may call `inject()`. `GREETER_CONFIG.inject()` must also be called in an injection context, for example in a field initializer or constructor.
+The `defaults` factory runs in an injection context, so it may call `inject()`. `GREETER_CONFIG.inject()` must also be called in an injection context, for example in a field initializer or constructor, unless you pass an injector: `GREETER_CONFIG.inject({ injector })` reads the configuration from that injector and runs `defaults` in it.
+
+By default a provided configuration replaces any configuration provided by a parent injector. Pass `inherit: true` to merge a nested provider over its parent's, so it only sets the properties it changes:
+
+```ts
+const GREETER_CONFIG = createConfigurationToken({
+  name: 'GREETER_CONFIG',
+  config: type<GreeterConfig>(),
+  defaults: () => ({ greeting: 'Hello' }),
+  inherit: true,
+});
+
+// App: { greeting: 'Hi', name: 'Ada' }. Inside the component: { greeting: 'Hi', name: 'Grace' }.
+bootstrapApplication(App, { providers: [GREETER_CONFIG.provide({ greeting: 'Hi', name: 'Ada' })] });
+
+@Component({ providers: [GREETER_CONFIG.provide({ name: 'Grace' })] })
+export class GraceGreeter {}
+```
 
 Use `ConfigurationOf` to name the injected type, for example to pass the configuration around:
 
@@ -171,7 +188,9 @@ export class Counter {
 }
 ```
 
-Move library-owned text (chrome, the same in every app using a language) into messages, and keep text specific to one usage (content) as inputs. To connect a translation library, provide a signal, for example `provide(() => toSignal(inject(TranslateService).stream('myLib'), { initialValue: {} }))` with ngx-translate. `computedText` and `computedMessage` resolve a single text or message that does not come from a token. See the [design-system README](../design-system/README.md#localization) for a library bundle in use.
+Move library-owned text (chrome, the same in every app using a language) into messages, and keep text specific to one usage (content) as inputs. To connect a translation library, provide a signal, for example `provide(() => toSignal(inject(TranslateService).stream('myLib'), { initialValue: {} }))` with ngx-translate. `computedText` and `computedMessage` resolve a single text or message that does not come from a token, and `resolveText` resolves a text once, for use inside your own `computed`.
+
+`injectLocalizationContext()` returns the `LocalizationContext` of the active `LOCALE_ID`, for formatting outside messages. Contexts are created once per locale and cached by the root `LocalizationContextRegistry`. To add helpers or change formatting, pass a factory to `provideLocalizationContextFactory` in the application providers; a factory provided in a route's providers is ignored. See the [design-system README](../design-system/README.md#localization) for a library bundle in use.
 
 ### Coded errors
 

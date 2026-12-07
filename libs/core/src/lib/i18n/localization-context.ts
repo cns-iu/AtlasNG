@@ -1,4 +1,11 @@
-import { inject, InjectionToken, LOCALE_ID, Provider, Service } from '@angular/core';
+import {
+  EnvironmentProviders,
+  inject,
+  InjectionToken,
+  LOCALE_ID,
+  makeEnvironmentProviders,
+  Service,
+} from '@angular/core';
 import { Simplify } from 'type-fest';
 import { InjectorOptions, resolveInjector } from '../utils/injector';
 
@@ -37,8 +44,8 @@ const LOCALIZATION_CONTEXT_FACTORY = new InjectionToken<(locale: string) => Loca
 );
 
 /**
- * Caches the {@link LocalizationContext} of each locale, created with the provided factory, so each locale creates its
- * formatters once per injector that provides the factory.
+ * Caches the {@link LocalizationContext} of each locale, created with the root factory, so each locale creates its
+ * formatters once per application.
  */
 @Service()
 export class LocalizationContextRegistry {
@@ -66,16 +73,16 @@ export class LocalizationContextRegistry {
 
 /**
  * Provides a factory that creates the {@link LocalizationContext} of a locale, for example to add helpers or change how
- * numbers are formatted.
+ * numbers are formatted. Provide it in the application providers: contexts are cached at the root, so a factory provided
+ * in a route's providers is ignored.
  *
  * @param factory Creates the context of a locale.
- * @returns Provider for the factory.
+ * @returns Environment providers for the factory.
  */
-export function provideLocalizationContextFactory(factory: (locale: string) => LocalizationContext): Provider {
-  return {
-    provide: LOCALIZATION_CONTEXT_FACTORY,
-    useValue: factory,
-  };
+export function provideLocalizationContextFactory(
+  factory: (locale: string) => LocalizationContext,
+): EnvironmentProviders {
+  return makeEnvironmentProviders([{ provide: LOCALIZATION_CONTEXT_FACTORY, useValue: factory }]);
 }
 
 /**
@@ -99,6 +106,8 @@ export function injectLocalizationContext(options?: InjectorOptions): Localizati
 class LocalizationContextImpl implements LocalizationContext {
   /** Number format of the locale without options. */
   readonly #numberFormat: Intl.NumberFormat;
+  /** Number formats of the locale by serialized options. */
+  readonly #numberFormats = new Map<string, Intl.NumberFormat>();
   /** Plural rules of the locale. */
   readonly #pluralRules: Intl.PluralRules;
 
@@ -113,14 +122,14 @@ class LocalizationContextImpl implements LocalizationContext {
   }
 
   /**
-   * Formats a number for the locale. Options create a new `Intl.NumberFormat` on each call.
+   * Formats a number for the locale. Formats with options are created once per distinct options and cached.
    *
    * @param value Number to format.
    * @param options Formatting options, for example `{ notation: 'compact' }`.
    * @returns The formatted number.
    */
   readonly number = (value: number, options?: Intl.NumberFormatOptions): string => {
-    const format = options ? new Intl.NumberFormat(this.locale, options) : this.#numberFormat;
+    const format = options ? this.#numberFormatFor(options) : this.#numberFormat;
     return format.format(value);
   };
 
@@ -134,4 +143,21 @@ class LocalizationContextImpl implements LocalizationContext {
   readonly plural = (count: number, forms: PluralForms): string => {
     return forms[this.#pluralRules.select(count)] ?? forms.other;
   };
+
+  /**
+   * Returns the cached number format for options, creating it on first use.
+   *
+   * @param options Formatting options.
+   * @returns The number format.
+   */
+  #numberFormatFor(options: Intl.NumberFormatOptions): Intl.NumberFormat {
+    const key = JSON.stringify(options);
+    let format = this.#numberFormats.get(key);
+    if (!format) {
+      format = new Intl.NumberFormat(this.locale, options);
+      this.#numberFormats.set(key, format);
+    }
+
+    return format;
+  }
 }
