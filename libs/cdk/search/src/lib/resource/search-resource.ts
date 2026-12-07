@@ -21,7 +21,8 @@ import { ContextualResponse, ResolvedResponse, resolveResponse } from './resolve
 /**
  * The search results of `injectSearch` as a read-only resource, with the suggestions as a resource of their own.
  *
- * `value` holds the results in the requested order: every item, without scores, when the term is too short. Like
+ * `value` holds the results in the requested order: every item up to the limit, without scores, when the term is too
+ * short. Like
  * every resource, `value` throws while the status is `'error'`; check `hasValue()` first or read {@link items}.
  */
 export interface SearchResourceRef<T> extends Resource<readonly SearchResult<T>[]> {
@@ -45,12 +46,11 @@ const PRIMITIVE_SUGGESTION_FIELD: SearchFieldDefinition<unknown> = {
   get: (item) => (isSearchPrimitive(item) ? item : undefined),
 };
 
+/** Context of the empty suggestions returned while the term is too short. */
+const INACTIVE_CONTEXT = {};
+
 /**
- * The {@link SearchResourceRef} created by `injectSearch`.
- *
- * The index is rebuilt only when the items, fields, or engine change; the filter is applied per search. Synchronous engines update the results
- * synchronously (after the debounce, if any). While an asynchronous request for a new term is pending, the previous
- * results are kept; when the items or other options changed, the results are empty until the request resolves.
+ * The {@link SearchResourceRef} created by `injectSearch`, which documents its behavior.
  */
 export class SearchResourceImpl<T> implements SearchResourceRef<T> {
   /** Results in the requested order. */
@@ -137,7 +137,7 @@ export class SearchResourceImpl<T> implements SearchResourceRef<T> {
         const { filter: currentFilter } = context;
         if (!active()) {
           const kept = currentFilter ? items().filter((item) => untracked(() => currentFilter(item))) : items();
-          return { response: kept.map((item): SearchResult<T> => ({ item })), context };
+          return { response: kept.slice(0, limit()).map((item): SearchResult<T> => ({ item })), context };
         }
         const currentIndex = index();
         const query = { term: term(), filter: currentFilter, limit: limit(), order: order() };
@@ -154,9 +154,13 @@ export class SearchResourceImpl<T> implements SearchResourceRef<T> {
     const suggested = resolveResponse(
       computed((): ContextualResponse<SearchSuggestion> => {
         this.#version();
+        // Checked first so a too short term does not build the suggestion index
+        if (!active()) {
+          return { response: [], context: INACTIVE_CONTEXT };
+        }
         const context = suggestionContext();
         const currentIndex = context.index;
-        if (!active() || !currentIndex?.suggest) {
+        if (!currentIndex?.suggest) {
           return { response: [], context };
         }
         const currentTerm = term();
