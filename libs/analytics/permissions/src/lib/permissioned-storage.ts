@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { effect, inject, InjectionToken, PLATFORM_ID, Provider, Service } from '@angular/core';
+import { effect, inject, InjectionToken, Provider, Service } from '@angular/core';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { createConfigurationToken, LOCAL_STORAGE, SafeStorage, type } from '@atlasng/core';
 import { AnalyticsPermissionsManager } from './permissions-manager';
@@ -49,7 +48,7 @@ const ANALYTICS_PERMISSIONED_STORAGE_CONFIG = createConfigurationToken({
   name: 'ANALYTICS_PERMISSIONED_STORAGE_CONFIG',
   config: type<AnalyticsPermissionedStorageConfig>(),
   defaults: () => ({
-    storage: (isPlatformBrowser(inject(PLATFORM_ID)) && inject(LOCAL_STORAGE)) || false,
+    storage: inject(LOCAL_STORAGE) ?? false,
   }),
 });
 
