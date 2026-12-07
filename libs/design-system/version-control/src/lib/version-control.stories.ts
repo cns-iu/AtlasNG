@@ -111,9 +111,9 @@ export const ScrollableDownloads: Story = {
   },
 };
 
-export const ReverseFormatsSort: Story = {
+export const ReverseSort: Story = {
   args: {
-    formatsSort: (a, b) => b.label.localeCompare(a.label),
+    sort: (a, b) => b.label.localeCompare(a.label),
   },
 };
 
