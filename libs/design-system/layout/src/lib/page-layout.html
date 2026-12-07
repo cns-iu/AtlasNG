@@ -1,0 +1,25 @@
+<main class="ang-page-layout--main" angSkipLinkTarget>
+  <div class="ang-page-layout--header" [hidden]="headerRegion.fills().length === 0">
+    <ng-container [angLayoutRegionSlot]="headerRegion.hostFills()" />
+  </div>
+
+  <div class="ang-page-layout--intro" [hidden]="introRegion.fills().length === 0">
+    <ng-container [angLayoutRegionSlot]="introRegion.hostFills()" />
+  </div>
+
+  <aside
+    class="ang-page-layout--side-panel"
+    [attr.aria-label]="resolvedMessages().sidePanelLabel"
+    [hidden]="sidePanelRegion.hostFills().length === 0"
+  >
+    <ng-container [angLayoutRegionSlot]="sidePanelRegion.hostFills()" />
+  </aside>
+
+  <div class="ang-page-layout--content">
+    <ng-content />
+  </div>
+
+  <div class="ang-page-layout--end" [hidden]="endRegion.fills().length === 0">
+    <ng-container [angLayoutRegionSlot]="endRegion.hostFills()" />
+  </div>
+</main>

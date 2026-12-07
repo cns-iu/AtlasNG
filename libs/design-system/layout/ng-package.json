@@ -1,5 +1,7 @@
 {
   "lib": {
-    "entryFile": "src/index.ts"
+    "cssUrl": "inline",
+    "entryFile": "src/index.ts",
+    "styleIncludePaths": ["../src/sass"]
   }
 }

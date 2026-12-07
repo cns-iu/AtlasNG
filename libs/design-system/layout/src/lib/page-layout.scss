@@ -1,0 +1,79 @@
+@use 'breakpoints';
+@use 'internal/token-utils';
+@use 'layout';
+@use 'tokens/page-layout' as *;
+
+$_row-gap: token-utils.slot(row-gap, $config);
+
+.ang-page-layout {
+  display: block;
+}
+
+// Regions stack in source order, so the side panel follows the intro when it isn't a column.
+.ang-page-layout--main {
+  display: flex;
+  flex-direction: column;
+  gap: $_row-gap;
+  box-sizing: border-box;
+  max-width: token-utils.slot(max-width, $config);
+  margin-inline: auto;
+  padding-block: token-utils.slot(compact-padding-block, $config);
+  padding-inline: token-utils.slot(compact-padding-inline, $config);
+
+  > [hidden] {
+    display: none;
+  }
+
+  @include breakpoints.breakpoint(medium) {
+    padding-block: token-utils.slot(padding-block, $config);
+    padding-inline: token-utils.slot(padding-inline, $config);
+  }
+}
+
+.ang-page-layout--content {
+  min-width: 0;
+}
+
+// The header spans the page, and the side panel is a sticky column beside the intro, content, and end. Empty rows
+// collapse, so spacing comes from margins between the regions that are shown instead of row gaps.
+.ang-page-layout--with-side-panel > .ang-page-layout--main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) token-utils.slot(side-panel-width, $config);
+  // The last row takes the height a long side panel adds, so the other rows don't stretch.
+  grid-template-rows: auto auto auto auto 1fr;
+  column-gap: token-utils.slot(column-gap, $config);
+  row-gap: 0;
+
+  > .ang-page-layout--header {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  > .ang-page-layout--intro {
+    grid-area: 2 / 1;
+  }
+
+  > .ang-page-layout--content {
+    grid-area: 3 / 1;
+  }
+
+  > .ang-page-layout--end {
+    grid-area: 4 / 1;
+  }
+
+  > .ang-page-layout--side-panel {
+    grid-area: 2 / 2 / -1 / 3;
+    position: sticky;
+    top: layout.header-height();
+    align-self: start;
+  }
+
+  > :is(.ang-page-layout--header, .ang-page-layout--intro, .ang-page-layout--content):not([hidden])
+    ~ :is(.ang-page-layout--intro, .ang-page-layout--content, .ang-page-layout--end),
+  > .ang-page-layout--header:not([hidden]) ~ .ang-page-layout--side-panel {
+    margin-block-start: $_row-gap;
+  }
+}
+
+.ang-page-layout--with-side-panel.ang-page-layout--wide-side-panel > .ang-page-layout--main {
+  grid-template-columns: minmax(0, 1fr) token-utils.slot(wide-side-panel-width, $config);
+}
