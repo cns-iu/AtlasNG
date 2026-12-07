@@ -6,6 +6,7 @@ import {
   PRIMARY_OUTLET,
   type QueryParamsHandling,
   type UrlSegment,
+  UrlSegmentGroup,
   UrlSerializer,
   UrlTree,
 } from '@angular/router';
@@ -33,6 +34,10 @@ export class RouterlessCommandSerializer {
    * Supports absolute URLs, `UrlTree` values, and simple command arrays. Does not
    * support all features of Angular Router command arrays, such as named outlets.
    *
+   * Relative commands resolve against `command.relativeTo` when it is set, otherwise against the current URL. An
+   * explicit `null` resolves the path against the root while query params and fragment still come from the current
+   * URL, matching the Router.
+   *
    * @param command Navigation command and URL creation options.
    * @returns External URL ready for navigation.
    */
@@ -43,7 +48,7 @@ export class RouterlessCommandSerializer {
       return urlObj.toString();
     }
 
-    const relativeTo = command.relativeTo ?? this.#serializer.parse(this.#location.path(true));
+    const relativeTo = command.relativeTo ?? this.#currentUrlTree(command.relativeTo === null);
     const urlTree = this.commandToUrlTree(command, relativeTo);
     const url = this.#serializer.serialize(urlTree);
     return this.#location.prepareExternalUrl(url);
@@ -69,6 +74,15 @@ export class RouterlessCommandSerializer {
     const queryParams = this.#selectQueryParams(currentQueryParams, newQueryParams ?? {}, queryParamsHandling);
     const fragment = this.#selectFragment(currentFragment, newFragment, preserveFragment);
     const urlTree = this.#serializer.parse(path);
+    if (
+      (typeof ngDevMode === 'undefined' || ngDevMode) &&
+      (Object.keys(urlTree.queryParams).length > 0 || urlTree.fragment !== null)
+    ) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `The command path "${path}" contains a query or fragment, which is ignored. Use the queryParams and fragment options instead.`,
+      );
+    }
 
     return new UrlTree(urlTree.root, queryParams, fragment);
   }
@@ -144,10 +158,23 @@ export class RouterlessCommandSerializer {
       return [segments, relativeTo.queryParams, relativeTo.fragment];
     } else if (relativeTo) {
       const snapshot = relativeTo.snapshot;
-      return [snapshot.url, snapshot.queryParams, snapshot.fragment];
+      const segments = snapshot.pathFromRoot.flatMap((route) => route.url);
+      return [segments, snapshot.queryParams, snapshot.fragment];
     }
 
     return [[], {}, null];
+  }
+
+  /**
+   * Parses the current URL into a `UrlTree`.
+   *
+   * @param fromRoot Whether to drop the path, keeping only the query params and fragment, for commands relative to
+   * the root.
+   * @returns The current URL tree.
+   */
+  #currentUrlTree(fromRoot: boolean): UrlTree {
+    const current = this.#serializer.parse(this.#location.path(true));
+    return fromRoot ? new UrlTree(new UrlSegmentGroup([], {}), current.queryParams, current.fragment) : current;
   }
 
   /**
