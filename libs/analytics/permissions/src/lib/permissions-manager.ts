@@ -229,8 +229,8 @@ export class AnalyticsPermissionsManager {
 
   /**
    * Updates the active permissions through a callback and broadcasts the change.
-   * The result is always recorded as a decision, even when it equals the current permissions,
-   * so choosing the defaults (for example "necessary only") is persisted too.
+   * Before the first decision, the result is recorded as a decision even when it equals the current permissions,
+   * so choosing the defaults (for example "necessary only") is persisted too. After that, unchanged results are ignored.
    *
    * @param updater Callback that receives the current permissions and returns the new permissions.
    */
