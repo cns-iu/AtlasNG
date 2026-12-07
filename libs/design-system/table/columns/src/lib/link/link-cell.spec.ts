@@ -35,7 +35,7 @@ describe('LinkCellDefinition', () => {
 
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', ROW.url);
     expect(handler.prepareLink).toHaveBeenCalledWith(
-      { command: ROW.url, preserveFragment: false },
+      { command: ROW.url },
       expect.any(HTMLAnchorElement),
       expect.anything(),
       expect.anything(),

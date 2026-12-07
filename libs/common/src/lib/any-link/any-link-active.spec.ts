@@ -46,6 +46,10 @@ class MockLinkHandler implements LinkHandler {
 }
 
 describe('classListAttribute', () => {
+  it('splits strings on any whitespace', () => {
+    expect(classListAttribute('active\n\tcurrent')).toEqual(['active', 'current']);
+  });
+
   it('splits strings and removes empty class names', () => {
     expect(classListAttribute(' active  selected current ')).toEqual(['active', 'selected', 'current']);
   });

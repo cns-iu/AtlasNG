@@ -92,7 +92,9 @@ describe('RouterLinkHandler', () => {
       errorHandler,
       handler: TestBed.inject(RouterLinkHandler),
       router,
-      routerlessHandler: TestBed.inject(RouterlessLinkHandler),
+      get routerlessHandler() {
+        return TestBed.inject(RouterlessLinkHandler);
+      },
       urlSerializer,
     };
   }
@@ -240,6 +242,15 @@ describe('RouterLinkHandler', () => {
     });
   });
 
+  it('creates the routerless handler only when it is needed', () => {
+    const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
+    const { handler } = setup();
+    expect(addEventListenerSpy).not.toHaveBeenCalledWith('popstate', expect.anything());
+
+    handler.prepareLink({ command: 'https://example.com/' });
+    expect(addEventListenerSpy).toHaveBeenCalledWith('popstate', expect.anything());
+  });
+
   describe('navigateTo', () => {
     it('delegates links without UrlTrees to the routerless handler', () => {
       const { browserLocation, handler, router } = setup();
@@ -252,6 +263,22 @@ describe('RouterLinkHandler', () => {
 
       expect(shouldContinueNativeNavigation).toBe(false);
       expect(browserLocation.assign).toHaveBeenCalledWith('/base/route');
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('opens non-anchor hosts in a new browsing context through the routerless handler', () => {
+      const { browserLocation, handler, router } = setup();
+      const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+
+      const shouldContinueNativeNavigation = handler.navigateTo(
+        preparedLink({ attributes: { target: '_blank' } }),
+        new MouseEvent('click'),
+        defaultOptions(),
+      );
+
+      expect(shouldContinueNativeNavigation).toBe(false);
+      expect(openSpy).toHaveBeenCalledWith('/base/route', '_blank', 'noopener');
+      expect(browserLocation.assign).not.toHaveBeenCalled();
       expect(router.navigateByUrl).not.toHaveBeenCalled();
     });
 
