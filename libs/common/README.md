@@ -24,8 +24,10 @@ import { AnyLink, AnyLinkActive } from '@atlasng/common';
   selector: 'app-nav',
   imports: [AnyLink, AnyLinkActive],
   template: `
-    <nav angAnyLinkActive="active" ariaCurrentWhenActive="page">
-      <a angAnyLink="/docs" [queryParams]="{ tab: 'intro' }">Docs</a>
+    <nav>
+      <a angAnyLink="/docs" [queryParams]="{ tab: 'intro' }" angAnyLinkActive="active" ariaCurrentWhenActive="page">
+        Docs
+      </a>
       <a angAnyLink="https://github.com/cns-iu/AtlasNG" target="_blank">GitHub</a>
     </nav>
   `,
@@ -33,9 +35,9 @@ import { AnyLink, AnyLinkActive } from '@atlasng/common';
 export class Nav {}
 ```
 
-On anchor-like hosts the directive sets `href`, `target`, `rel`, and `download`. On other elements it adds `tabindex="0"` (unless one is set) so the link stays keyboard-reachable, adds `role="link"` unless the host has its own role or is a `<button>`, and navigates when Enter is pressed on the host.
+On anchor-like hosts the directive sets `href`, `target`, `rel`, and `download`. On other elements it adds `tabindex="0"` (unless one is set) so the link stays keyboard-reachable, adds `role="link"` unless the host has its own role or is a `<button>`, and navigates when Enter is pressed on the host. Like an anchor, it opens the link in a new tab with `window.open` when `target` is not `_self` or Ctrl, Meta, or Shift is held.
 
-`AnyLinkActive` (`[angAnyLinkActive]`) applies CSS classes, and optionally `aria-current`, while a link is active. Place it on the link itself or on an ancestor to track every descendant `AnyLink`. Use `angAnyLinkActiveOptions` to control matching (for example `{ exact: true }`) and the `isActiveChange` output to react to changes.
+`AnyLinkActive` (`[angAnyLinkActive]`) applies CSS classes, and optionally `aria-current`, while a link is active. Place it on the link itself or on an ancestor to track every descendant `AnyLink`. Put `ariaCurrentWhenActive` on the link itself: on an ancestor it would mark the container, not the link, as current. Use `angAnyLinkActiveOptions` to control matching (for example `{ exact: true }`) and the `isActiveChange` output to react to changes.
 
 ### Link handlers
 
@@ -56,7 +58,7 @@ bootstrapApplication(App, {
 | `withRouterHandler()`     | Navigates internal routes with the Angular Router.                              |
 | `withCustomHandler(fn)`   | Uses a handler returned by `fn`, for example a subclass of `RouterLinkHandler`. |
 
-The routerless handler still imports `UrlSerializer` and `UrlTree` from `@angular/router`, so the package must be installed, but no router configuration is required. It ignores URLs with unsafe schemes such as `javascript:` instead of passing them to `location.assign`, drops `null` and `undefined` query params the same way the Router does, and updates active state on `popstate`, `hashchange`, and its own navigations.
+The routerless handler still imports `UrlSerializer` and `UrlTree` from `@angular/router`, so the package must be installed, but no router configuration is required. It ignores URLs with unsafe schemes such as `javascript:` instead of passing them to `location.assign`, drops `null` and `undefined` query params the same way the Router does, and updates active state on `popstate`, `hashchange`, the Navigation API's `currententrychange` (where supported), and its own navigations. On the same changes it refreshes hrefs that depend on the current URL: relative commands, `queryParamsHandling`, and `preserveFragment`.
 
 Use `currentUrl()` to react to URL changes, including browser back and forward. It returns a signal that changes when the path changes, plus any matrix params, query params, or fragment that are not disabled:
 

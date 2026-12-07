@@ -4,9 +4,10 @@ import type { IsActiveMatchOptions, NavigationBehaviorOptions } from '@angular/r
 import { CUSTOM_ELEMENT_REGISTRY, LOCATION, NAVIGATION, WINDOW } from '@atlasng/core';
 import type { LinkAttributes, LinkCommand, LinkHandler, PreparedLink, UrlChangeMatchOptions } from './handler';
 import { isAnchorLikeElement } from './utils/anchor-element';
+import { opensNewBrowsingContext } from './utils/browsing-context';
 import { RouterlessCommandSerializer } from './utils/command-serializer';
 import { isUrlActive } from './utils/compare-url';
-import { isSafeNavigationUrl, urlChangeSignal } from './utils/url';
+import { isSafeNavigationUrl, tryParseAbsoluteUrl, urlChangeSignal } from './utils/url';
 
 /**
  * Link metadata prepared by the default routerless handler.
@@ -31,6 +32,11 @@ export class RouterlessLinkHandler implements LinkHandler<RouterlessPreparedLink
    * for example during server-side rendering.
    */
   readonly #location = inject(LOCATION);
+
+  /**
+   * Browser window used to open links in a new browsing context, or `undefined` when none is available.
+   */
+  readonly #window = inject(WINDOW);
 
   /**
    * Platform location used to read the current URL when no browser location is available,
@@ -63,6 +69,9 @@ export class RouterlessLinkHandler implements LinkHandler<RouterlessPreparedLink
   /**
    * Builds a `PreparedLink` from the given command and element context.
    *
+   * Relative commands, `queryParamsHandling`, and `preserveFragment` depend on the current URL, so calling this from a
+   * reactive context re-evaluates after each URL change. Absolute URLs do not track the current URL.
+   *
    * @param command Navigation command and URL creation options.
    * @param element Host element associated with the link.
    * @param attributes Optional link attributes.
@@ -75,6 +84,11 @@ export class RouterlessLinkHandler implements LinkHandler<RouterlessPreparedLink
     attributes?: LinkAttributes,
     _injector?: Injector,
   ): RouterlessPreparedLink {
+    if (!tryParseAbsoluteUrl(command.command)) {
+      // Track URL changes so callers in a reactive context (e.g. `AnyLink.preparedLink`) refresh the href.
+      this.#currentUrl();
+    }
+
     return {
       href: this.#commandSerializer.serializeCommand(command),
       attributes,
@@ -85,14 +99,16 @@ export class RouterlessLinkHandler implements LinkHandler<RouterlessPreparedLink
   /**
    * Navigates to a prepared link using native anchor behavior or `window.location`.
    *
-   * URLs with a scheme outside the safe allowlist (for example `javascript:`) are ignored.
+   * Non-anchor hosts open the link with `window.open` (with `noopener`) when it has a `target` other than `_self` or is
+   * activated with a non-primary button or a Ctrl, Meta, or Shift modifier, matching native anchors. URLs with a
+   * scheme outside the safe allowlist (for example `javascript:`) are ignored.
    *
    * @param link Prepared link to navigate to.
-   * @param _event Triggering event (unused).
+   * @param event Triggering event.
    * @param options Navigation behavior options.
    * @returns `true` when native navigation should continue, otherwise `false`. Always `true` without a browser location.
    */
-  navigateTo(link: RouterlessPreparedLink, _event: Event, options: NavigationBehaviorOptions): boolean {
+  navigateTo(link: RouterlessPreparedLink, event: Event, options: NavigationBehaviorOptions): boolean {
     this.#checkUnsupportedOption('skipLocationChange', options.skipLocationChange);
     this.#checkUnsupportedOption('state', options.state);
     this.#checkUnsupportedOption('browserUrl', options.browserUrl);
@@ -106,6 +122,12 @@ export class RouterlessLinkHandler implements LinkHandler<RouterlessPreparedLink
         console.warn(`Refusing to navigate to the unsafe URL "${link.href}".`);
       }
 
+      return false;
+    }
+
+    const target = link.attributes?.target;
+    if (opensNewBrowsingContext(event, target)) {
+      this.#window?.open(link.href, target && target !== '_self' ? target : '_blank', 'noopener');
       return false;
     }
 

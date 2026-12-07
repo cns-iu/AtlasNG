@@ -59,6 +59,23 @@ class GenericList<T extends { label: string }> {
   });
 }
 
+@Component({ selector: 'ang-required-input-list', template: '' })
+class RequiredInputList {
+  readonly options = input.required<readonly Organ[]>();
+  readonly term = input.required<string>();
+  readonly debounce = input.required<number>();
+  readonly minLength = input.required<number>();
+  readonly limit = input.required<number>();
+  readonly search = injectSearch({
+    items: this.options,
+    term: this.term,
+    debounce: this.debounce,
+    minLength: this.minLength,
+    limit: this.limit,
+    fields: ['label'],
+  });
+}
+
 async function settle(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve));
   TestBed.tick();
@@ -107,6 +124,33 @@ describe('injectSearch', () => {
 
     term.set('hea');
     expect(labels(search.items())).toEqual(['Heart', 'Heartwood']);
+  });
+
+  it('applies the result limit to terms shorter than the minimum length', () => {
+    const search = setup({ items: ORGANS, term: '', limit: 2 });
+
+    expect(search.items()).toEqual(ORGANS.slice(0, 2));
+  });
+
+  it('does not build the suggestion index while the term is too short', () => {
+    const engine = new DefaultSearchEngine();
+    const createIndex = vi.spyOn(engine, 'createIndex');
+    const term = signal('');
+    const search = setup({ items: ORGANS, term, engine, suggestionField: 'label' });
+    expect(search.suggestions.value()).toEqual([]);
+    expect(createIndex).not.toHaveBeenCalledWith(ORGANS, ['label']);
+
+    term.set('heart');
+    expect(values(search.suggestions.value())).toEqual(['Heart', 'Heartwood']);
+    expect(createIndex).toHaveBeenCalledWith(ORGANS, ['label']);
+  });
+
+  it('reads options from required inputs that are not set yet', async () => {
+    const { fixture } = await render(RequiredInputList, {
+      inputs: { options: ORGANS, term: 'heart', debounce: 0, minLength: 1, limit: 1 },
+    });
+
+    expect(labels(fixture.componentInstance.search.items())).toEqual(['Heart']);
   });
 
   it('applies the result limit and order from the options', () => {
@@ -225,7 +269,7 @@ describe('injectSearch', () => {
   it('reads options from functions reactively', () => {
     const state = signal({ term: 'he', limit: 1 });
     const search = setup({ items: ORGANS, term: () => state().term, limit: () => state().limit, minLength: () => 3 });
-    expect(search.items()).toEqual(ORGANS);
+    expect(search.items()).toEqual([ORGANS[0]]);
 
     state.set({ term: 'heart', limit: 1 });
     expect(labels(search.items())).toEqual(['Heart']);
@@ -277,6 +321,7 @@ describe('injectSearch', () => {
       TestBed.configureTestingModule({ providers: [provideSearch({ debounce: 300 })] });
       const term = signal('');
       const search = setup({ items: ORGANS, term });
+      TestBed.tick();
 
       term.set('heart');
       TestBed.tick();

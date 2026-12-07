@@ -73,6 +73,17 @@ export function injectLabel(options: { text: MaybeSignalLike<string> }) {
 
 `asSignalWithDefault(value, fallback)` does the same but returns `fallback` while the value is `undefined`.
 
+Never read these options while the helper is being constructed. `injectX` helpers run in field initializers, before Angular sets the component's inputs, so reading a required input there throws `NG0950`. Read options only inside a `computed`, an effect, or another function that runs later, and create anything that needs an option's value on first read:
+
+```ts
+// Throws for `term: this.term` when `term = input.required<string>()`
+const initial = asSignal(options.term)();
+
+// Reads the term only when the result is read
+const term = asSignal(options.term);
+const normalized = computed(() => term().trim());
+```
+
 ### Injector options
 
 `injectX` style functions must run in an injection context unless the caller passes an injector. Accept `InjectorOptions` and call `resolveInjector`, which returns the given injector or asserts the injection context and injects the current one.

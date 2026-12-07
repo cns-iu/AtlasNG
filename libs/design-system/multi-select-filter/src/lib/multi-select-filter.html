@@ -1,5 +1,7 @@
 @let text = resolvedMessages();
 
+<ng-container [angAnnounce]="announcement()" />
+
 <div class="ang-multi-select-filter--header" cdkOverlayOrigin #panelOrigin="cdkOverlayOrigin">
   @let tooltip = infoPanel();
   @if (tooltip) {

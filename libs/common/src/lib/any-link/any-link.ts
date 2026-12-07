@@ -18,6 +18,16 @@ import { isUrlTree } from '../link-handler/utils/url';
 import { commandAttribute } from './any-link-command';
 
 /**
+ * Coerces a boolean attribute value, keeping `undefined` so an unbound input does not override the command.
+ *
+ * @param value Attribute or bound value.
+ * @returns The coerced boolean, or `undefined` when the value is `undefined`.
+ */
+function optionalBooleanAttribute(value: unknown): boolean | undefined {
+  return value === undefined ? undefined : booleanAttribute(value);
+}
+
+/**
  * Generic navigation directive that works with both internal Angular routes and external URLs.
  */
 @Directive({
@@ -56,8 +66,8 @@ export class AnyLink {
   /** URL fragment to apply during navigation. */
   readonly fragment = input<string>();
 
-  /** Preserves the current fragment when true. */
-  readonly preserveFragment = input(false, { transform: booleanAttribute });
+  /** Preserves the current fragment when true. Overrides the command's own `preserveFragment` when set. */
+  readonly preserveFragment = input(undefined, { transform: optionalBooleanAttribute });
 
   /** Navigates without pushing a new browser history entry when true. */
   readonly skipLocationChange = input(false, { transform: booleanAttribute });
@@ -254,7 +264,10 @@ export class AnyLink {
       result.fragment = fragment;
     }
 
-    result.preserveFragment = this.preserveFragment();
+    const preserveFragment = this.preserveFragment();
+    if (preserveFragment !== undefined) {
+      result.preserveFragment = preserveFragment;
+    }
 
     const relativeTo = this.relativeTo();
     if (relativeTo !== undefined) {

@@ -82,6 +82,10 @@
 
 - Name the property that holds the `injectMessages` result `resolvedMessages`, for example `protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.
 
+## Signal Option Helpers
+
+- In `injectX` helpers that accept `MaybeSignalLike` or `SignalLike` options, never read an option while constructing the helper (including through `untracked`); read it only in a `computed`, an effect, or on first use. Callers pass component inputs from field initializers, where required inputs are not set yet and throw `NG0950`. Cover this with a spec that passes `input.required` options. See "Signal helpers" in [libs/core/README.md](libs/core/README.md).
+
 ## Documentation Map (Link, Don’t Duplicate)
 
 - Repo overview and standard commands: [README.md](README.md)
@@ -128,6 +132,17 @@
 - When adding, renaming, or removing an Nx project, run `npx nx sync` so `conventionalCommits.scopes` in [.vscode/settings.json](.vscode/settings.json) matches.
 - Default to a subject line only. Add a body only when it carries context that neither the subject nor the diff shows, such as the reason behind a non-obvious change, and keep it to a sentence or two.
 - Do not write long paragraphs or restate the diff file by file; reviewers read the diff anyway.
+- Keep every line of the message, including the header, body, and footers, at 100 characters or fewer; commitlint fails CI otherwise. Wrap long lines by hand, especially `BREAKING CHANGE:` footers, which tend to run long.
+- Mark a breaking change with `!` after the type or scope and a `BREAKING CHANGE:` footer that says what consumers must change, for example:
+
+  ```
+  refactor(core)!: rename the configuration token
+
+  BREAKING CHANGE: APP_CONFIG is renamed to APP_SETTINGS; replace every
+  inject(APP_CONFIG) with inject(APP_SETTINGS).
+  ```
+
+- Git worktrees don't get the husky `commit-msg` hook, because `.husky/_` is generated per checkout. Run `npx husky` once in a new worktree, and before pushing any branch run `npx commitlint --from origin/main --to HEAD`. CI lints every commit on the branch, so fixing a bad message means rewording that commit, not adding a new one.
 
 ## Pull Request Descriptions
 

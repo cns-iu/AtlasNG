@@ -1,5 +1,12 @@
-import { computed, InjectionToken, LOCALE_ID, Provider, Signal } from '@angular/core';
-import { asSignal, InjectorOptions, MaybeSignalLike, resolveInjector } from '@atlasng/core';
+import { computed, LOCALE_ID, Provider, Signal } from '@angular/core';
+import {
+  asSignal,
+  createConfigurationToken,
+  InjectorOptions,
+  MaybeSignalLike,
+  resolveInjector,
+  type,
+} from '@atlasng/core';
 import type { ConditionalKeys, RequireExactlyOne, RequireOneOrNone, Simplify } from 'type-fest';
 
 /** Sort direction: ascending (`'asc'`) or descending (`'desc'`). */
@@ -84,20 +91,26 @@ export type InjectSortedOptions<T> = Simplify<
     InjectorOptions
 >;
 
-/** Collator options used by {@link injectCollator}. Defaults to numeric, case- and accent-insensitive comparison. */
-export const COLLATOR_OPTIONS = new InjectionToken<Intl.CollatorOptions>('COLLATOR_OPTIONS', {
-  providedIn: 'root',
-  factory: () => ({ numeric: true, sensitivity: 'base' }),
+/**
+ * Collator options used by {@link injectCollator}. Defaults to numeric, case- and accent-insensitive comparison. A
+ * provided configuration is merged over the configuration of its parent injector.
+ */
+export const COLLATOR_OPTIONS = createConfigurationToken({
+  name: 'COLLATOR_OPTIONS',
+  config: type<Intl.CollatorOptions>(),
+  defaults: () => ({ numeric: true, sensitivity: 'base' }),
+  inherit: true,
 });
 
 /**
  * Overrides the collator options used by {@link injectCollator}, {@link injectSorted}, and {@link injectSortedGroups}.
  *
- * @param options Options passed to `Intl.Collator`. They replace the defaults rather than merging with them.
+ * @param options Options passed to `Intl.Collator`, or a factory run in an injection context that returns them. They
+ * are merged over the defaults and the options of parent injectors.
  * @returns A provider for {@link COLLATOR_OPTIONS}.
  */
-export function provideCollatorOptions(options: Intl.CollatorOptions): Provider {
-  return { provide: COLLATOR_OPTIONS, useValue: options };
+export function provideCollatorOptions(options: Intl.CollatorOptions | (() => Intl.CollatorOptions)): Provider {
+  return COLLATOR_OPTIONS.provide(options);
 }
 
 /**
@@ -112,7 +125,7 @@ export function provideCollatorOptions(options: Intl.CollatorOptions): Provider 
  */
 export function injectCollator(options?: InjectorOptions): Intl.Collator {
   const injector = resolveInjector(injectCollator, options);
-  return new Intl.Collator(injector.get(LOCALE_ID), injector.get(COLLATOR_OPTIONS));
+  return new Intl.Collator(injector.get(LOCALE_ID), COLLATOR_OPTIONS.inject({ injector }));
 }
 
 /**

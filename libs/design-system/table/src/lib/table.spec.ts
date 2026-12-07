@@ -241,7 +241,7 @@ describe('Table', () => {
     expect(screen.getByRole('link', { name: 'Open Ada' })).toHaveAttribute('href', '/ada');
     expect(handler.prepareLink).toHaveBeenCalledTimes(3);
     expect(handler.prepareLink).toHaveBeenCalledWith(
-      { command: '/ada', preserveFragment: false },
+      { command: '/ada' },
       expect.any(HTMLAnchorElement),
       expect.anything(),
       expect.anything(),

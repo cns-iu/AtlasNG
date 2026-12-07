@@ -25,13 +25,29 @@ function labels(items: readonly Item[]): string[] {
 
 describe('COLLATOR_OPTIONS', () => {
   it('defaults to numeric, case- and accent-insensitive comparison', () => {
-    expect(TestBed.inject(COLLATOR_OPTIONS)).toEqual({ numeric: true, sensitivity: 'base' });
+    expect(TestBed.runInInjectionContext(() => COLLATOR_OPTIONS.inject())).toEqual({
+      numeric: true,
+      sensitivity: 'base',
+    });
   });
 
-  it('can be overridden with provideCollatorOptions', () => {
-    TestBed.configureTestingModule({ providers: [provideCollatorOptions({ sensitivity: 'variant' })] });
+  it('merges provideCollatorOptions over the defaults', () => {
+    TestBed.configureTestingModule({ providers: [provideCollatorOptions({ numeric: false })] });
 
-    expect(TestBed.inject(COLLATOR_OPTIONS)).toEqual({ sensitivity: 'variant' });
+    expect(TestBed.runInInjectionContext(() => COLLATOR_OPTIONS.inject())).toEqual({
+      numeric: false,
+      sensitivity: 'base',
+    });
+  });
+
+  it('merges nested options over the parent options', () => {
+    TestBed.configureTestingModule({ providers: [provideCollatorOptions({ sensitivity: 'variant' })] });
+    const child = Injector.create({
+      providers: [provideCollatorOptions({ numeric: false })],
+      parent: TestBed.inject(Injector),
+    });
+
+    expect(COLLATOR_OPTIONS.inject({ injector: child })).toEqual({ numeric: false, sensitivity: 'variant' });
   });
 });
 
