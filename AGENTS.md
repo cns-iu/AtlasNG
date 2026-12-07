@@ -82,6 +82,10 @@
 
 - Name the property that holds the `injectMessages` result `resolvedMessages`, for example `protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.
 
+## Signal Option Helpers
+
+- In `injectX` helpers that accept `MaybeSignalLike` or `SignalLike` options, never read an option while constructing the helper (including through `untracked`); read it only in a `computed`, an effect, or on first use. Callers pass component inputs from field initializers, where required inputs are not set yet and throw `NG0950`. Cover this with a spec that passes `input.required` options. See "Signal helpers" in [libs/core/README.md](libs/core/README.md).
+
 ## Documentation Map (Link, Don’t Duplicate)
 
 - Repo overview and standard commands: [README.md](README.md)
@@ -132,10 +136,10 @@
 - Mark a breaking change with `!` after the type or scope and a `BREAKING CHANGE:` footer that says what consumers must change, for example:
 
   ```
-  fix(cdk)!: address cdk review findings
+  refactor(core)!: rename the configuration token
 
-  BREAKING CHANGE: COLLATOR_OPTIONS is a configuration token; inject it with
-  COLLATOR_OPTIONS.inject() instead of inject(COLLATOR_OPTIONS).
+  BREAKING CHANGE: APP_CONFIG is renamed to APP_SETTINGS; replace every
+  inject(APP_CONFIG) with inject(APP_SETTINGS).
   ```
 
 - Git worktrees don't get the husky `commit-msg` hook, because `.husky/_` is generated per checkout. Run `npx husky` once in a new worktree, and before pushing any branch run `npx commitlint --from origin/main --to HEAD`. CI lints every commit on the branch, so fixing a bad message means rewording that commit, not adding a new one.
@@ -178,7 +182,6 @@
 - Prefer `find`/`grep`/`sed` for shell-based searches by default; `rg` is often unavailable in this workspace.
 - When generating new code, use nearby existing code as the primary guide for naming, structure, patterns, and APIs.
 - Do not use direct DOM manipulation to match a design: no `querySelector` into child or third-party DOM, no `ResizeObserver`, no measuring with `getBoundingClientRect` or `getComputedStyle`, no style writes through `Renderer2`, and no manual scroll syncing. It works around Angular's rendering and complicates server-side rendering. Get as close as templates, bindings, and CSS allow, accept the gap, and propose an issue for the rest.
-- In `injectX` helpers that accept `MaybeSignalLike` or `SignalLike` options, never read an option while constructing the helper (including through `untracked`); read it only in a `computed`, an effect, or on first use. Callers pass component inputs from field initializers, where required inputs are not set yet and throw `NG0950`. Cover this with a spec that passes `input.required` options. See "Signal helpers" in [libs/core/README.md](libs/core/README.md).
 - After generating code, run `npx nx format:write` to ensure the generated files follow workspace formatting conventions.
 - `npx nx show project <name>` may open an interactive project graph UI; use `--json` for non-interactive terminal output.
 - Do not edit generated coverage artifacts under `coverage/` unless explicitly requested.
