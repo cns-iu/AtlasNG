@@ -51,15 +51,15 @@ export function createAnalyticsEvent<P = AnalyticsEventPayload>(
  * @returns The event's category
  */
 export function getAnalyticsEventCategory<E extends AnalyticsEvent>(event: E): AnalyticsEventCategory {
-  return event.split(':')[0] as AnalyticsEventCategory;
+  return event.slice(0, event.indexOf(':')) as AnalyticsEventCategory;
 }
 
 /**
  * Get the type of an analytics event.
  *
  * @param event The analytics event
- * @returns The event's type
+ * @returns The event's type, including any colons it contains
  */
 export function getAnalyticsEventType<E extends AnalyticsEvent>(event: E): AnalyticsEventType {
-  return event.split(':')[1] as AnalyticsEventType;
+  return event.slice(event.indexOf(':') + 1) as AnalyticsEventType;
 }
