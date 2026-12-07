@@ -1,4 +1,11 @@
-import { EnvironmentProviders, inject, InjectionToken, LOCALE_ID, makeEnvironmentProviders, Service } from '@angular/core';
+import {
+  EnvironmentProviders,
+  inject,
+  InjectionToken,
+  LOCALE_ID,
+  makeEnvironmentProviders,
+  Service,
+} from '@angular/core';
 import { Simplify } from 'type-fest';
 import { InjectorOptions, resolveInjector } from '../utils/injector';
 

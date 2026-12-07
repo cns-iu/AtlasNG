@@ -104,10 +104,7 @@ class ConfigurationTokenImpl<TConfig extends object, TDefaults extends Partial<T
     const injector = resolveInjector(this.inject, options);
     const config = injector.get(this.token, null);
     const defaults = runInInjectionContext(injector, this.#options.defaults);
-    return mergeDefined<Partial<TConfig>>(defaults, config) as ConfigurationWithDefaults<
-      TConfig,
-      TDefaults
-    >;
+    return mergeDefined<Partial<TConfig>>(defaults, config) as ConfigurationWithDefaults<TConfig, TDefaults>;
   };
 
   /**

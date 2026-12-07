@@ -29,11 +29,11 @@ describe('LocalizationContextRegistry', () => {
   it('reuses number formats for equal options', () => {
     const { number } = registry.get('en-US');
     const { NumberFormat } = Intl;
-    const spy = vi
-      .spyOn(Intl, 'NumberFormat')
-      .mockImplementation(function (...args: ConstructorParameters<typeof NumberFormat>) {
-        return new NumberFormat(...args);
-      } as typeof NumberFormat);
+    const spy = vi.spyOn(Intl, 'NumberFormat').mockImplementation(function (
+      ...args: ConstructorParameters<typeof NumberFormat>
+    ) {
+      return new NumberFormat(...args);
+    } as typeof NumberFormat);
 
     expect(number(1500, { notation: 'compact' })).toBe('1.5K');
     expect(number(2500, { notation: 'compact' })).toBe('2.5K');
@@ -75,7 +75,9 @@ describe('provideLocalizationContextFactory', () => {
       TestBed.inject(EnvironmentInjector),
     );
 
-    expect(injectLocalizationContext({ injector: child })).toBe(TestBed.inject(LocalizationContextRegistry).get('en-US'));
+    expect(injectLocalizationContext({ injector: child })).toBe(
+      TestBed.inject(LocalizationContextRegistry).get('en-US'),
+    );
     expect(factory).not.toHaveBeenCalled();
   });
 });

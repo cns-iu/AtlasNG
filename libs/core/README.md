@@ -14,18 +14,18 @@ npm install @atlasng/core
 
 Inject browser globals through tokens instead of referencing them directly. The tokens resolve through Angular's `DOCUMENT`, so they can be replaced in tests and during server-side rendering. When no window is available (for example during server-side rendering without a DOM), `WINDOW` and the tokens derived from it resolve to `undefined`.
 
-| Token                     | Value                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| `DOCUMENT`                | Re-export of Angular's `DOCUMENT` token                                        |
-| `WINDOW`                  | The global `window` object, or `undefined` when none is available              |
+| Token                     | Value                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `DOCUMENT`                | Re-export of Angular's `DOCUMENT` token                                         |
+| `WINDOW`                  | The global `window` object, or `undefined` when none is available               |
 | `LOCATION`                | `document.location`, else `window.location`, or `undefined` when neither exists |
-| `LOCAL_STORAGE`           | `localStorage`, or `undefined` when storage is blocked or there is no window   |
-| `SESSION_STORAGE`         | `sessionStorage`, or `undefined` when storage is blocked or there is no window |
-| `SAFE_LOCAL_STORAGE`      | `SafeStorage` wrapping `LOCAL_STORAGE`                                         |
-| `SAFE_SESSION_STORAGE`    | `SafeStorage` wrapping `SESSION_STORAGE`                                       |
-| `NAVIGATION`              | The Navigation API (`window.navigation`), or `undefined` when unsupported      |
-| `RESIZE_OBSERVER`         | The `ResizeObserver` constructor, or `undefined`                               |
-| `CUSTOM_ELEMENT_REGISTRY` | `window.customElements`, or `undefined`                                        |
+| `LOCAL_STORAGE`           | `localStorage`, or `undefined` when storage is blocked or there is no window    |
+| `SESSION_STORAGE`         | `sessionStorage`, or `undefined` when storage is blocked or there is no window  |
+| `SAFE_LOCAL_STORAGE`      | `SafeStorage` wrapping `LOCAL_STORAGE`                                          |
+| `SAFE_SESSION_STORAGE`    | `SafeStorage` wrapping `SESSION_STORAGE`                                        |
+| `NAVIGATION`              | The Navigation API (`window.navigation`), or `undefined` when unsupported       |
+| `RESIZE_OBSERVER`         | The `ResizeObserver` constructor, or `undefined`                                |
+| `CUSTOM_ELEMENT_REGISTRY` | `window.customElements`, or `undefined`                                         |
 
 ```ts
 import { inject } from '@angular/core';
