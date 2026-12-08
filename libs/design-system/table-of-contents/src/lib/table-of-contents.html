@@ -9,7 +9,8 @@
         angTrackClick
         angAnyLink="."
         [fragment]="item.anchor"
-        [activated]="isActive(item)"
+        [class.mdc-list-item--activated]="isActive(item)"
+        [angTableOfContentsCurrent]="isActive(item)"
         [style.--ang-table-of-contents--level]="item.level"
         (click)="activeItem.set(item)"
       >

@@ -57,7 +57,7 @@ describe('TableOfContents', () => {
       inputs: { items, activeItem: { ...items[1] } },
     });
 
-    expect(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Details' })).toHaveAttribute('aria-current', 'location');
     expect(screen.getByRole('link', { name: 'Introduction' })).not.toHaveAttribute('aria-current');
   });
 
@@ -71,6 +71,6 @@ describe('TableOfContents', () => {
 
     expect(fixture.componentInstance.activeItem()).toBe(items[0]);
     expect(activeItemChange).toHaveBeenCalledWith(items[0]);
-    expect(screen.getByRole('link', { name: 'Introduction' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Introduction' })).toHaveAttribute('aria-current', 'location');
   });
 });
