@@ -2,8 +2,9 @@ import { booleanAttribute, Component, computed, input, output, viewChild, ViewEn
 import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem } from '@angular/material/menu';
-import { injectSortedGroups } from '@atlasng/cdk';
+import { injectSortedGroups, toComparator } from '@atlasng/cdk';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import type { ConditionalKeys } from 'type-fest';
 import type {
   VersionControlFileFormat,
   VersionControlFormats,
@@ -48,30 +49,7 @@ export class KgExplorerDownloadMenu<TFormat extends VersionControlFileFormat = V
   /** Non-empty format groups, each sorted by the current sort. */
   protected readonly formatGroups = injectSortedGroups<TFormat>({
     groups: this.#groupedFormats,
-    compare: (a, b) => this.#compare(a, b),
+    compare: toComparator(this.sort, 'label' as ConditionalKeys<TFormat, string>),
     disabled: () => this.sort() === null,
   });
-
-  /**
-   * Compares two formats with the current sort. The sort is read on each comparison, not when the menu is
-   * created, so it works with inputs: a compare function is used as is, and a property name, `'label'` when
-   * the sort is unset, compares the string values of that property.
-   *
-   * @param a First format.
-   * @param b Second format.
-   * @returns Negative when `a` comes first, positive when `b` comes first, and `0` when they are equal.
-   */
-  #compare(a: TFormat, b: TFormat): number {
-    const sort = this.sort();
-    if (typeof sort === 'function') {
-      return sort(a, b);
-    } else if (sort === null) {
-      return 0;
-    }
-
-    const key = (sort ?? 'label') as keyof TFormat;
-    const x = String(a[key] ?? '');
-    const y = String(b[key] ?? '');
-    return x < y ? -1 : x > y ? 1 : 0;
-  }
 }
