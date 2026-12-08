@@ -90,6 +90,17 @@ readonly sections = injectSortedGroups({
 
 Keys are compared with `injectCollator()`, an `Intl.Collator` for `LOCALE_ID` that orders numbers numerically (`Item 2` before `Item 10`) and ignores case and accents. Use it directly when you need a comparator, and change its options with `provideCollatorOptions({ ... })`, which merges them over the defaults and any parent's options.
 
+`toComparator` turns a `SortBy` value into a comparator for `compare`: the name of a string property sorts by that property with the collator, a compare function is used as is, `undefined` sorts by the default property, and `null` treats every pair as equal. The sort is a signal or function read on every comparison, so a component input works, even a required one. Pass a collator, or injector options to create one outside an injection context.
+
+```ts
+readonly sort = input<SortBy<Format>>();
+readonly formatGroups = injectSortedGroups({
+  groups: this.nestedFormats,
+  compare: toComparator(this.sort, 'label'),
+  disabled: () => this.sort() === null,
+});
+```
+
 ### Drawer coordinator
 
 `DrawerCoordinator` keeps overlay drawers from different components mutually exclusive: when one registered drawer group opens, every other open group is closed. Call `register` in an injection context with a function that reports whether the group is open and one that closes it. The registration ends when the component is destroyed.

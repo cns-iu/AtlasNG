@@ -21,10 +21,12 @@ export {
   injectSorted,
   injectSortedGroups,
   provideCollatorOptions,
+  toComparator,
   type Comparator,
   type GroupItems,
   type InjectSortedGroupsOptions,
   type InjectSortedOptions,
+  type SortBy,
   type SortedGroup,
   type SortDirection,
 } from './lib/sorting';

@@ -1,4 +1,4 @@
-import { Injector, LOCALE_ID, runInInjectionContext, signal } from '@angular/core';
+import { Component, computed, Injector, input, LOCALE_ID, runInInjectionContext, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   COLLATOR_OPTIONS,
@@ -6,8 +6,10 @@ import {
   injectSorted,
   injectSortedGroups,
   provideCollatorOptions,
+  type SortBy,
   SortDirection,
   type SortedGroup,
+  toComparator,
 } from './sorting';
 
 interface Item {
@@ -333,5 +335,83 @@ describe('injectSortedGroups', () => {
       expectTypeOf(fromArrays()).toEqualTypeOf<readonly SortedGroup<readonly Item[], Item>[]>();
       expectTypeOf(fromKey()).toEqualTypeOf<readonly SortedGroup<Section, Item>[]>();
     });
+  });
+});
+
+describe('toComparator', () => {
+  interface Format {
+    label: string;
+    description: string;
+  }
+
+  const formats: Format[] = [
+    { label: 'Item 10', description: 'b' },
+    { label: 'item 2', description: 'c' },
+    { label: 'Item 1', description: 'a' },
+  ];
+
+  function sortWith(sort: SortBy<Format>): string[] {
+    const compare = TestBed.runInInjectionContext(() => toComparator(() => sort, 'label'));
+    return formats.toSorted(compare).map((format) => format.label);
+  }
+
+  it('sorts by the default property with the injected collator while the sort is undefined', () => {
+    expect(sortWith(undefined)).toEqual(['Item 1', 'item 2', 'Item 10']);
+  });
+
+  it('sorts by the named property', () => {
+    expect(sortWith('description')).toEqual(['Item 1', 'Item 10', 'item 2']);
+  });
+
+  it('uses a compare function as is', () => {
+    expect(sortWith((a, b) => b.description.localeCompare(a.description))).toEqual(['item 2', 'Item 10', 'Item 1']);
+  });
+
+  it('treats every pair as equal while the sort is null', () => {
+    expect(sortWith(null)).toEqual(['Item 10', 'item 2', 'Item 1']);
+  });
+
+  it('reads the sort on every comparison', () => {
+    const sort = signal<SortBy<Format>>('label');
+    const compare = TestBed.runInInjectionContext(() => toComparator(sort, 'label'));
+    const sorted = computed(() => formats.toSorted(compare).map((format) => format.label));
+
+    expect(sorted()).toEqual(['Item 1', 'item 2', 'Item 10']);
+    sort.set('description');
+    expect(sorted()).toEqual(['Item 1', 'Item 10', 'item 2']);
+  });
+
+  it('uses a given collator', () => {
+    const compare = toComparator<Format>(() => undefined, 'label', new Intl.Collator('en'));
+
+    expect(formats.toSorted(compare).map((format) => format.label)).toEqual(['Item 1', 'Item 10', 'item 2']);
+  });
+
+  it('injects the collator from a given injector outside an injection context', () => {
+    TestBed.configureTestingModule({ providers: [provideCollatorOptions({ numeric: false })] });
+    const compare = toComparator<Format>(() => undefined, 'label', { injector: TestBed.inject(Injector) });
+
+    expect(formats.toSorted(compare).map((format) => format.label)).toEqual(['Item 1', 'Item 10', 'item 2']);
+  });
+
+  it('throws outside an injection context without a collator or injector', () => {
+    expect(() => toComparator<Format>(() => undefined, 'label')).toThrow();
+  });
+
+  it('accepts a required input from a field initializer', () => {
+    @Component({ template: '' })
+    class SortHost {
+      readonly sort = input.required<SortBy<Format>>();
+      readonly compare = toComparator(this.sort, 'label');
+    }
+
+    const fixture = TestBed.createComponent(SortHost);
+    fixture.componentRef.setInput('sort', 'description');
+
+    expect(formats.toSorted(fixture.componentInstance.compare).map((format) => format.label)).toEqual([
+      'Item 1',
+      'Item 10',
+      'item 2',
+    ]);
   });
 });
