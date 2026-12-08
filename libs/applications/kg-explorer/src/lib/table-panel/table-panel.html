@@ -7,10 +7,6 @@
   [disableFade]="!options.scrollFade"
 >
   <div class="ang-kg-explorer-table-panel--container">
-    @if (options.pageHeading; as heading) {
-      <h1 angVisuallyHidden>{{ heading }}</h1>
-    }
-
     @if (!options.disableSearch || !options.disableResultsCounter) {
       <ang-kg-explorer-table-toolbar
         class="ang-kg-explorer-table-panel--toolbar"

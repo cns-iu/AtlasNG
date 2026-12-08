@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, model, output, untracked, ViewEncapsulation } from '@angular/core';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { DrawerCoordinator, watchBreakpoint } from '@atlasng/cdk';
+import { VisuallyHidden } from '@atlasng/cdk/a11y';
 import { injectMessages } from '@atlasng/core';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
 import type { Row, SortPropDir, TableColumn } from '@atlasng/design-system/table';
@@ -62,6 +63,7 @@ import { ScrollArea } from '@atlasng/design-system/scroll-area';
     MatSidenavContainer,
     MatSidenavContent,
     ScrollArea,
+    VisuallyHidden,
   ],
   templateUrl: './table-view.html',
   styleUrl: './table-view.scss',
