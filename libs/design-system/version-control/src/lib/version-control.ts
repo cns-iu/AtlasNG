@@ -94,8 +94,8 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
-  /** File formats of the selected version; empty when no version is selected. */
-  readonly formats = computed(() => this.selectedVersion()?.formats ?? []);
+  /** File formats of the active version; empty when there are no versions. */
+  readonly formats = computed(() => this.activeVersion()?.formats ?? []);
 
   /** Heading level of the tagline. Defaults to 2. */
   readonly headingLevel = input(2);

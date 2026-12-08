@@ -174,12 +174,6 @@ describe('VersionControl', () => {
     expect(screen.getByRole('button', { name: /PDF/ })).toBeVisible();
   });
 
-  it('does not render download options when no version is selected', async () => {
-    await render(VersionControl, { inputs: { tagline: 'Digital object version', versions } });
-
-    expect(screen.queryByRole('group', { name: 'Download options' })).not.toBeInTheDocument();
-  });
-
   it('falls back to the first version when the selected version is no longer supplied', async () => {
     const { download, rerender, user } = await setup(versions, versions[1]);
     const next: VersionControlItem<VersionControlFileFormat>[] = [
