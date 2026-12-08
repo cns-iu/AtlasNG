@@ -1,11 +1,12 @@
 @use '@angular/material' as mat;
+@use 'internal/chip-set';
 @use 'internal/token-utils';
 @use 'tokens/table' as *;
 
 // Stateless chips are display-only: no hover/focus state layer and selectable text.
 .ang-table--chip-cell {
-  $line-height: token-utils.slot('cell-text-line-height', $config);
-  $chip-height: token-utils.slot('chip-cell-container-height', $config);
+  $line-height: token-utils.slot(cell-text-line-height, $config);
+  $chip-height: token-utils.slot(chip-cell-container-height, $config);
 
   display: block;
   // Centers the first line of chips on the first line of text in the row, without making the row taller.
@@ -13,41 +14,27 @@
 
   @include mat.chips-overrides(
     (
-      container-height: token-utils.slot('chip-cell-container-height', $config),
-      container-shape-radius: token-utils.slot('chip-cell-container-shape', $config),
-      elevated-container-color: token-utils.slot('chip-cell-container-color', $config),
-      label-text-color: token-utils.slot('chip-cell-text-color', $config),
-      label-text-font: token-utils.slot('chip-cell-text-font', $config),
-      label-text-line-height: token-utils.slot('chip-cell-text-line-height', $config),
-      label-text-size: token-utils.slot('chip-cell-text-size', $config),
-      label-text-tracking: token-utils.slot('chip-cell-text-tracking', $config),
-      label-text-weight: token-utils.slot('chip-cell-text-weight', $config),
-      outline-color: token-utils.slot('chip-cell-outline-color', $config),
-      outline-width: token-utils.slot('chip-cell-outline-width', $config),
+      container-height: token-utils.slot(chip-cell-container-height, $config),
+      container-shape-radius: token-utils.slot(chip-cell-container-shape, $config),
+      elevated-container-color: token-utils.slot(chip-cell-container-color, $config),
+      label-text-color: token-utils.slot(chip-cell-text-color, $config),
+      label-text-font: token-utils.slot(chip-cell-text-font, $config),
+      label-text-line-height: token-utils.slot(chip-cell-text-line-height, $config),
+      label-text-size: token-utils.slot(chip-cell-text-size, $config),
+      label-text-tracking: token-utils.slot(chip-cell-text-tracking, $config),
+      label-text-weight: token-utils.slot(chip-cell-text-weight, $config),
+      outline-color: token-utils.slot(chip-cell-outline-color, $config),
+      outline-width: token-utils.slot(chip-cell-outline-width, $config),
       hover-state-layer-opacity: 0,
       focus-state-layer-opacity: 0,
     )
   );
 
-  // Replaces Material's chip margins and padding. Material's chip set styles load after these, so
-  // the selectors add its chip set class to win.
   &.mat-mdc-chip-set {
-    .mdc-evolution-chip-set__chips {
-      gap: token-utils.slot('chip-cell-gap', $config);
-      margin: 0;
-    }
-
-    .mdc-evolution-chip {
-      margin: 0;
-    }
+    @include chip-set.reset(token-utils.slot(chip-cell-gap, $config));
 
     .mdc-evolution-chip__action--primary {
-      padding-inline: token-utils.slot('chip-cell-horizontal-padding', $config);
-    }
-
-    // Lets Material's label ellipsis apply to a chip wider than the cell.
-    .mat-mdc-chip {
-      max-width: 100%;
+      padding-inline: token-utils.slot(chip-cell-horizontal-padding, $config);
     }
   }
 

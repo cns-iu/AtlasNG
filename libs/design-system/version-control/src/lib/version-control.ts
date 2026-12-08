@@ -1,8 +1,8 @@
-import { Component, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import { Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
-import { MatActionList, MatListModule } from '@angular/material/list';
+import { MatListModule } from '@angular/material/list';
 import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
@@ -53,7 +53,6 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
   selector: 'ang-version-control',
   imports: [
     Heading,
-    MatActionList,
     MatFormField,
     MatIcon,
     MatLabel,
@@ -79,9 +78,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
   /** Heading level of the tagline. Defaults to 2. */
-  readonly headingLevel = input<number>(2);
+  readonly headingLevel = input(2);
 
-  /** Selected version. Defaults to the first version. */
+  /** Selected version. Defaults to the first version, and is ignored when it is not one of {@link versions}. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
   /** Text of this version control. Takes precedence over provided messages. */
@@ -89,6 +88,16 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
 
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();
+
+  /**
+   * Version shown and used for downloads: {@link selectedVersion} while it is one of {@link versions}, otherwise the
+   * first version, so a stale selection never outlives a change to `versions`.
+   */
+  protected readonly activeVersion = computed(() => {
+    const versions = this.versions();
+    const selected = this.selectedVersion();
+    return selected && versions.includes(selected) ? selected : versions[0];
+  });
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {

@@ -67,6 +67,7 @@ export class Notice {
   /** Icon and screen-reader label for the current variant. */
   protected readonly config = computed(() => {
     const { icon, label } = VARIANT_CONFIGS[this.variant()];
-    return { icon, label: this.resolvedMessages()[label] };
+    const messages = this.resolvedMessages();
+    return { icon, label: messages[label] + messages.labelSeparator };
   });
 }

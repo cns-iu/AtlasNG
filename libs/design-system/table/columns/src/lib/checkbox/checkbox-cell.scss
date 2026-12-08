@@ -9,7 +9,7 @@
   // Centers the checkbox on the first line of text in the row, without making the row taller.
   .mat-mdc-checkbox {
     margin-block: calc(
-      (#{token-utils.slot('cell-text-line-height', $config)} - var(--mat-checkbox-state-layer-size, 40px)) / 2
+      (#{token-utils.slot(cell-text-line-height, $config)} - var(--mat-checkbox-state-layer-size, 40px)) / 2
     );
   }
 }

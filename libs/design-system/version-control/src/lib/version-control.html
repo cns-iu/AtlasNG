@@ -1,4 +1,4 @@
-@let version = this.selectedVersion() ?? this.versions()[0];
+@let version = activeVersion();
 @let text = resolvedMessages();
 
 <div class="ang-version-control--top" role="group" [attr.aria-labelledby]="taglineId">

@@ -20,11 +20,11 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    font-family: token-utils.slot('font', $config);
-    line-height: token-utils.slot('line-height', $config);
-    font-size: token-utils.slot('size', $config);
-    letter-spacing: token-utils.slot('tracking', $config);
-    font-weight: token-utils.slot('weight', $config);
-    color: token-utils.slot('color', $config);
+    font-family: token-utils.slot(font, $config);
+    line-height: token-utils.slot(line-height, $config);
+    font-size: token-utils.slot(size, $config);
+    letter-spacing: token-utils.slot(tracking, $config);
+    font-weight: token-utils.slot(weight, $config);
+    color: token-utils.slot(color, $config);
   }
 }

@@ -7,7 +7,7 @@ import { BREADCRUMBS_MESSAGES, type BreadcrumbsMessages } from './config';
 
 /** Breadcrumb item */
 export interface BreadcrumbItem {
-  /** Name of item */
+  /** Text of the breadcrumb, such as the page title. */
   name: string;
   /** Command to execute when the breadcrumb is clicked */
   command?: AnyLinkCommand;

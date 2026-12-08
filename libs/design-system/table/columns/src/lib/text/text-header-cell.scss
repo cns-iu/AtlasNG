@@ -3,17 +3,17 @@
 @use 'tokens/table' as *;
 
 .ang-table--text-header {
-  $top-padding: token-utils.slot('header-top-padding', $config);
-  $bottom-padding: token-utils.slot('header-bottom-padding', $config);
+  $top-padding: token-utils.slot(header-top-padding, $config);
+  $bottom-padding: token-utils.slot(header-bottom-padding, $config);
 
   display: flex;
-  align-items: token-utils.slot('header-vertical-alignment', $config);
+  align-items: token-utils.slot(header-vertical-alignment, $config);
   box-sizing: border-box;
   width: 100%;
   height: 100%;
   // Keeps headers without a sort arrow as tall as a one-line header with the 24px arrow.
   min-height: calc(#{$top-padding} + 1.5rem + #{$bottom-padding});
-  padding: $top-padding token-utils.slot('cell-horizontal-padding', $config) $bottom-padding;
+  padding: $top-padding token-utils.slot(cell-horizontal-padding, $config) $bottom-padding;
 
   // Content-sized columns count only the label's longest word, so the label
   // wraps to the body cells' width and grows to fill the rest. A `nowrap`
@@ -30,7 +30,7 @@
 
   // Trailing sort arrows sit in the end padding.
   .datatable-header-cell.sortable &:not(.ang-table--text-header-align-end) {
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 
   // The header carries the cell's padding so its ripple fills the cell.
@@ -59,7 +59,7 @@
 }
 
 .datatable-header-cell.sortable:has(.ang-table--text-header) {
-  // Disable builtin sort indicator
+  // Our sort arrow replaces ngx-datatable's sort icon.
   .sort-btn {
     display: none;
   }
@@ -67,7 +67,7 @@
   @media (hover: hover) {
     &:hover {
       background-color: sass-utils.color-with-opacity(
-        token-utils.slot('header-state-layer-color', $config),
+        token-utils.slot(header-state-layer-color, $config),
         token-utils.sys-token(hover-state-layer-opacity)
       );
     }
@@ -76,13 +76,13 @@
   &.cdk-program-focused,
   &.cdk-keyboard-focused {
     background-color: sass-utils.color-with-opacity(
-      token-utils.slot('header-state-layer-color', $config),
+      token-utils.slot(header-state-layer-color, $config),
       token-utils.sys-token(focus-state-layer-opacity)
     );
   }
 
   .ang-table--sort-indicator {
-    color: token-utils.slot('sort-indicator-color', $config);
+    color: token-utils.slot(sort-indicator-color, $config);
     transition:
       opacity 0.2s ease-in-out,
       transform 0.2s ease-in-out;

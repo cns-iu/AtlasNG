@@ -16,6 +16,7 @@ import { NOT_FOUND_PAGE_MESSAGES, type NotFoundPageMessages } from './config';
   templateUrl: './not-found-page.html',
   styleUrl: './not-found-page.scss',
   providers: [provideEventScope('not-found-page')],
+  host: { class: 'ang-not-found-page' },
 })
 export class NotFoundPage {
   /** Text of this page. Takes precedence over provided messages. */

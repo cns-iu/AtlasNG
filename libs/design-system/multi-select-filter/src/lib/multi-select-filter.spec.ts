@@ -160,7 +160,7 @@ describe('MultiSelectFilter', () => {
 
     await user.click(screen.getByRole('button', { name: 'Organ' }));
 
-    expect(screen.getByRole('textbox', { name: 'Search organs' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search organs' })).toBeInTheDocument();
   });
 
   it('hides the search field when disableSearch is set', async () => {
@@ -169,7 +169,7 @@ describe('MultiSelectFilter', () => {
 
     await user.click(screen.getByRole('button', { name: 'Organ' }));
 
-    expect(screen.queryByRole('textbox', { name: 'Search' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Search' })).not.toBeInTheDocument();
   });
 
   it('closes the search list with Escape and returns focus to the label button', async () => {
@@ -219,6 +219,16 @@ describe('MultiSelectFilter', () => {
 
     expect(selectedChange).toHaveBeenLastCalledWith([duplicate]);
     expect(screen.getAllByRole('button', { name: 'Remove Liver' })).toHaveLength(1);
+  });
+
+  it('moves focus to the label button when the last chip is removed', async () => {
+    const user = userEvent.setup();
+    await setup({ selected: [liver] });
+
+    await user.click(screen.getByRole('button', { name: 'Remove Liver' }));
+
+    expect(screen.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Organ' })).toHaveFocus();
   });
 
   it('supports custom chip labels', async () => {
@@ -288,7 +298,7 @@ describe('MultiSelectFilter', () => {
       expect(within(dialog).getByRole('heading', { name: 'Organ filters' })).toBeInTheDocument();
       expect(within(dialog).getByRole('list', { name: 'Active filters' })).toBeInTheDocument();
       expect(within(dialog).getByRole('option', { name: /Liver/ })).toBeInTheDocument();
-      expect(within(dialog).getByRole('textbox', { name: 'Search' })).toBeInTheDocument();
+      expect(within(dialog).getByRole('searchbox', { name: 'Search' })).toBeInTheDocument();
       expect(expandedChange).toHaveBeenLastCalledWith(true);
     });
 
@@ -306,6 +316,17 @@ describe('MultiSelectFilter', () => {
 
       expect(selectedChange).toHaveBeenLastCalledWith([]);
       expect(within(dialog).queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument();
+    });
+
+    it('moves focus to the Done button when the last chip is removed in the full-screen search list', async () => {
+      const user = userEvent.setup();
+      await setup({ selected: [liver] }, false);
+
+      await user.click(screen.getByRole('button', { name: 'Organ' }));
+      const dialog = screen.getByRole('dialog', { name: 'Organ filters' });
+      await user.click(within(dialog).getByRole('button', { name: 'Remove Liver' }));
+
+      expect(within(dialog).getByRole('button', { name: 'Done' })).toHaveFocus();
     });
 
     it('shows the newest chip first in the full-screen search list', async () => {

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { RichTooltip, RichTooltipAction, RichTooltipContent, RichTooltipTagline } from './rich-tooltip';
 import { RichTooltipTrigger } from './rich-tooltip-trigger';
@@ -48,9 +48,8 @@ describe('RichTooltip', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).not.toHaveAttribute('aria-labelledby');
-    expect(dialog.querySelector('.ang-rich-tooltip--tagline-container')).toBeNull();
-    expect(dialog.querySelector('.ang-rich-tooltip--actions')).toBeNull();
-    expect(dialog.querySelector('.ang-rich-tooltip--content-container')).toHaveTextContent('Only text');
+    expect(dialog).toHaveTextContent(/^\s*Only text\s*$/);
+    expect(within(dialog).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('renders custom content and collects every action into the actions row', async () => {

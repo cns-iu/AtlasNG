@@ -24,6 +24,9 @@ import {
 } from '@angular/core';
 import { RichTooltip } from './rich-tooltip';
 
+/** Trigger that currently shows each panel, so a panel shared by several triggers is attached only once. */
+const ACTIVE_TRIGGERS = new WeakMap<RichTooltip, RichTooltipTrigger>();
+
 /**
  * Reason a rich tooltip was closed. Decides whether focus returns to the trigger.
  * - `keyboard`: Escape was pressed
@@ -123,6 +126,9 @@ export class RichTooltipTrigger {
   /** Lazily created overlay. */
   #overlayRef?: OverlayRef;
 
+  /** Panel attached to the overlay while open. */
+  #attachedPanel?: RichTooltip;
+
   /** Sets up reacting to input changes and disposal of the overlay. */
   constructor() {
     effect(() => {
@@ -137,16 +143,18 @@ export class RichTooltipTrigger {
 
     inject(DestroyRef).onDestroy(() => {
       this.isOpen.set(false);
+      this.#detachPanel();
       this.#overlayRef?.dispose();
     });
   }
 
-  /** Opens the panel. Does nothing if it is already open. */
+  /** Opens the panel, closing it first on any other trigger that shows it. Does nothing if it is already open. */
   open(): void {
     if (this.isOpen()) {
       return;
     }
 
+    ACTIVE_TRIGGERS.get(this.panel())?.close();
     this.#attachPanel();
     this.isOpen.set(true);
     this.opened.emit();
@@ -248,10 +256,18 @@ export class RichTooltipTrigger {
     const closedSub = panel.closed.subscribe(() => this.#closeWithReason('panel'));
 
     viewRef.onDestroy(() => closedSub.unsubscribe());
+    this.#attachedPanel = panel;
+    ACTIVE_TRIGGERS.set(panel, this);
   }
 
   /** Detaches the panel from the overlay, if attached. */
   #detachPanel(): void {
+    const panel = this.#attachedPanel;
+    if (panel && ACTIVE_TRIGGERS.get(panel) === this) {
+      ACTIVE_TRIGGERS.delete(panel);
+    }
+
+    this.#attachedPanel = undefined;
     this.#overlayRef?.detach();
   }
 

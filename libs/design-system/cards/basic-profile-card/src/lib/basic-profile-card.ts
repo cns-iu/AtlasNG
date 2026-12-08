@@ -17,7 +17,7 @@ import { TextLink } from '@atlasng/design-system/links/text-link';
   host: { class: 'ang-basic-profile-card' },
 })
 export class BasicProfileCard {
-  /** Field for profile picture URL */
+  /** URL of the profile picture. The picture is decorative, because the name is shown beside it. */
   readonly image = input.required<string>();
 
   /** Field for profile name */

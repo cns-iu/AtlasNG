@@ -164,10 +164,7 @@ $_relative-breakpoint-intervals: (
   }
 }
 
-/// Normalizes and validates a configured width.
-///
-/// @param {Number} $width - A unitless number or supported CSS length.
-/// @returns {Number} The validated length, with unitless values converted to px.
+// Validates a width and converts unitless values to px.
 @function _normalize-width($width) {
   @if meta.type-of($width) != 'number' {
     @error 'Breakpoint widths must be numbers; received #{$width}.';
@@ -188,10 +185,7 @@ $_relative-breakpoint-intervals: (
   @error 'Breakpoint widths must use px, em, rem, or an absolute CSS length unit; received #{$width}.';
 }
 
-/// Creates an inclusive maximum immediately below a breakpoint width.
-///
-/// @param {Number} $width - The next named breakpoint's minimum width.
-/// @returns {Number} A maximum width below the supplied breakpoint.
+// Returns the largest width just below a breakpoint, for an inclusive max-width.
 @function _exclusive-upper-bound($width) {
   $normalized-width: _normalize-width($width);
   $unit: math.unit($normalized-width);
@@ -203,10 +197,7 @@ $_relative-breakpoint-intervals: (
   @return $normalized-width - map.get($_relative-breakpoint-intervals, $unit);
 }
 
-/// Finds the width immediately after a named breakpoint.
-///
-/// @param {String} $name - A key in {@link $breakpoints}.
-/// @returns {Number|null} The next width, or null for the final breakpoint.
+// Returns the width of the breakpoint after `$name`, or null for the last one.
 @function _next-breakpoint-width($name) {
   $keys: map.keys($breakpoints);
   $index: list.index($keys, $name);
@@ -218,11 +209,7 @@ $_relative-breakpoint-intervals: (
   @return map.get($breakpoints, list.nth($keys, $index + 1));
 }
 
-/// Joins minimum and maximum widths into a composable media condition.
-///
-/// @param {Number|null} $min - Inclusive minimum width.
-/// @param {Number|null} $max - Inclusive maximum width.
-/// @returns {String} The combined media condition.
+// Joins optional min and max widths into one media condition.
 @function _join-width-conditions($min: null, $max: null) {
   $query: '';
 
@@ -243,9 +230,7 @@ $_relative-breakpoint-intervals: (
   @return string.unquote($query);
 }
 
-/// Validates the configurable breakpoint values used by the public API.
-///
-/// @returns {Boolean} True when the configuration is valid.
+// Checks `$breakpoints` and returns true when it is valid.
 @function _validate-configuration() {
   $keys: map.keys($breakpoints);
 

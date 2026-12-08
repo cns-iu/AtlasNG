@@ -24,7 +24,8 @@ describe('BasicProfileCard', () => {
   it('renders image, name, and single description without link by default', async () => {
     await setup();
 
-    expect(screen.getByRole('img', { name: 'Profile picture of Jane Doe' })).toHaveAttribute('src', '/profile.jpg');
+    // The name is printed beside the picture, so the picture is decorative.
+    expect(screen.getByRole('presentation')).toHaveAttribute('src', '/profile.jpg');
     expect(screen.getByText('Jane Doe')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Jane Doe' })).not.toBeInTheDocument();
     expect(screen.getByText('Design leader and accessibility advocate.')).toBeVisible();

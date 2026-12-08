@@ -3,6 +3,7 @@ import { OverlayContainer, OverlayRef } from '@angular/cdk/overlay';
 import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { RichTooltip, RichTooltipAction, RichTooltipContent } from './rich-tooltip';
@@ -351,6 +352,28 @@ describe('RichTooltipTrigger', () => {
 
     expect(screen.getByRole('dialog', { name: 'Shared' })).toBeInTheDocument();
     expect(first).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('closes a shared panel on the other trigger when opened programmatically', async () => {
+    const { fixture } = await render(
+      `
+        <ang-rich-tooltip #tip tagline="Shared" />
+        <button type="button" [angRichTooltipTriggerFor]="tip">First</button>
+        <button type="button" [angRichTooltipTriggerFor]="tip">Second</button>
+      `,
+      { imports: IMPORTS },
+    );
+    const [first, second] = fixture.debugElement
+      .queryAll(By.directive(RichTooltipTrigger))
+      .map((element) => element.injector.get(RichTooltipTrigger));
+
+    first.open();
+    second.open();
+    fixture.detectChanges();
+
+    expect(screen.getAllByRole('dialog', { name: 'Shared' })).toHaveLength(1);
+    expect(first.isOpen()).toBe(false);
+    expect(second.isOpen()).toBe(true);
   });
 
   it('closes when the panel input changes while open', async () => {

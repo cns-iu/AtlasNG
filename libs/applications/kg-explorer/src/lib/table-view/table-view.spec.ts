@@ -323,7 +323,7 @@ describe('KgExplorerTableView', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Organ' }));
 
-    expect(await screen.findByRole('textbox', { name: 'Search organs' })).toBeVisible();
+    expect(await screen.findByRole('searchbox', { name: 'Search organs' })).toBeVisible();
   });
 
   it('leaves filters without a field to the consumer', async () => {

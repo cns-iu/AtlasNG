@@ -162,6 +162,34 @@ describe('SearchField', () => {
     expect(cleared).toHaveBeenCalledTimes(1);
   });
 
+  it('lets Escape reach parent handlers only when there is no term to clear', async () => {
+    const user = userEvent.setup();
+    const parentKeydown = vi.fn();
+    await render('<div (keydown)="parentKeydown()"><ang-search-field /></div>', {
+      imports: [SearchField],
+      componentProperties: { parentKeydown },
+    });
+    const input = screen.getByRole('searchbox', { name: 'Search' });
+
+    await user.type(input, 'lu');
+    parentKeydown.mockClear();
+    await user.keyboard('{Escape}');
+
+    expect(input).toHaveValue('');
+    expect(parentKeydown).not.toHaveBeenCalled();
+
+    await user.keyboard('{Escape}');
+    expect(parentKeydown).toHaveBeenCalledOnce();
+  });
+
+  it('renders a plain search input without items or suggestions', async () => {
+    await render(SearchField);
+
+    const input = screen.getByRole('searchbox', { name: 'Search' });
+    expect(input).not.toHaveAttribute('aria-autocomplete');
+    expect(input).not.toHaveAttribute('aria-haspopup');
+  });
+
   it('disables the input and hides the clear button', async () => {
     await setup({ disabled: true, value: 'Heart' });
 
@@ -218,12 +246,12 @@ describe('SearchField', () => {
       { imports: [SearchField] },
     );
 
-    expect(getInput('Organs')).toHaveAccessibleDescription('Search by organ name');
+    expect(screen.getByRole('searchbox', { name: 'Organs' })).toHaveAccessibleDescription('Search by organ name');
   });
 
   describe('messages', () => {
     function setupWithMessages(inputs: Record<string, unknown>, providers: Provider[]) {
-      return render(SearchField, { inputs: { value: 'Heart', ...inputs }, providers });
+      return render(SearchField, { inputs: { items: ORGANS, value: 'Heart', ...inputs }, providers });
     }
 
     it('uses the design-system messages', async () => {

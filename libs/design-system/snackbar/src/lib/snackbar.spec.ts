@@ -3,13 +3,17 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { screen } from '@testing-library/angular';
 import { provideSnackbarMessages } from './config';
-import { createSnackBarConfig, Snackbar } from './snackbar';
+import { createSnackBarConfig, createSnackbarConfig, Snackbar } from './snackbar';
 
-describe('createSnackBarConfig', () => {
+describe('createSnackbarConfig', () => {
+  it('keeps the deprecated SnackBar spelling as an alias', () => {
+    expect(createSnackBarConfig).toBe(createSnackbarConfig);
+  });
+
   const MESSAGE = 'Test message';
 
   it('should create a snackbar config with default data and panel class', () => {
-    expect(createSnackBarConfig(MESSAGE)).toEqual({
+    expect(createSnackbarConfig(MESSAGE)).toEqual({
       data: {
         message: MESSAGE,
         action: undefined,
@@ -23,7 +27,7 @@ describe('createSnackBarConfig', () => {
 
   it('should preserve custom configuration and panel classes', () => {
     expect(
-      createSnackBarConfig(MESSAGE, {
+      createSnackbarConfig(MESSAGE, {
         duration: 5000,
         horizontalPosition: 'end',
         panelClass: ['custom-panel'],
@@ -42,14 +46,14 @@ describe('createSnackBarConfig', () => {
   });
 
   it('should accept a single panel class string', () => {
-    expect(createSnackBarConfig(MESSAGE, { panelClass: 'custom-panel' }).panelClass).toEqual([
+    expect(createSnackbarConfig(MESSAGE, { panelClass: 'custom-panel' }).panelClass).toEqual([
       'custom-panel',
       'ang-snackbar--panel',
     ]);
   });
 
   it('should add the top panel class when the snackbar opens at the top', () => {
-    expect(createSnackBarConfig(MESSAGE, { verticalPosition: 'top', panelClass: 'custom-panel' }).panelClass).toEqual([
+    expect(createSnackbarConfig(MESSAGE, { verticalPosition: 'top', panelClass: 'custom-panel' }).panelClass).toEqual([
       'custom-panel',
       'ang-snackbar--panel',
       'ang-snackbar--top-panel',
@@ -57,14 +61,14 @@ describe('createSnackBarConfig', () => {
   });
 
   it('should not add the top panel class when the snackbar opens at the bottom', () => {
-    expect(createSnackBarConfig(MESSAGE, { verticalPosition: 'bottom' }).panelClass).toEqual(['ang-snackbar--panel']);
+    expect(createSnackbarConfig(MESSAGE, { verticalPosition: 'bottom' }).panelClass).toEqual(['ang-snackbar--panel']);
   });
 
   it.each([
     { action: 'Action', showClose: false },
     { action: undefined, showClose: true },
   ])('should disable the duration when an action or close button is present', ({ action, showClose }) => {
-    expect(createSnackBarConfig(MESSAGE, { action, showClose, duration: 5000 }).duration).toBeUndefined();
+    expect(createSnackbarConfig(MESSAGE, { action, showClose, duration: 5000 }).duration).toBeUndefined();
   });
 });
 
@@ -81,7 +85,7 @@ describe('SnackbarComponent', () => {
   });
 
   it('should show the message and action on the same line by default', async () => {
-    matSnackBar.openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { action: 'Action' }));
+    matSnackBar.openFromComponent(Snackbar, createSnackbarConfig(MESSAGE, { action: 'Action' }));
 
     const label = await screen.findByText(MESSAGE);
     expect(screen.getByRole('button', { name: 'Action', hidden: true })).toBeInTheDocument();
@@ -92,7 +96,7 @@ describe('SnackbarComponent', () => {
   it('should place the action and close button on their own row when actionRow is true', async () => {
     matSnackBar.openFromComponent(
       Snackbar,
-      createSnackBarConfig(MESSAGE, {
+      createSnackbarConfig(MESSAGE, {
         action: 'Action',
         actionRow: true,
         showClose: true,
@@ -106,20 +110,20 @@ describe('SnackbarComponent', () => {
   });
 
   it('should keep the snackbar on one row when actionRow is true without actions', async () => {
-    matSnackBar.openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { actionRow: true }));
+    matSnackBar.openFromComponent(Snackbar, createSnackbarConfig(MESSAGE, { actionRow: true }));
 
     const label = await screen.findByText(MESSAGE);
     expect(label.closest('ang-snackbar')).not.toHaveClass('ang-snackbar--action-row');
   });
 
   it('should label the close button', async () => {
-    matSnackBar.openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { showClose: true }));
+    matSnackBar.openFromComponent(Snackbar, createSnackbarConfig(MESSAGE, { showClose: true }));
 
     expect(await screen.findByRole('button', { name: 'Close snack bar', hidden: true })).toBeInTheDocument();
   });
 
   it('should use a custom close button label', async () => {
-    matSnackBar.openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { showClose: true, closeLabel: 'Dismiss' }));
+    matSnackBar.openFromComponent(Snackbar, createSnackbarConfig(MESSAGE, { showClose: true, closeLabel: 'Dismiss' }));
 
     expect(await screen.findByRole('button', { name: 'Dismiss', hidden: true })).toBeInTheDocument();
   });
@@ -136,7 +140,7 @@ describe('Snackbar messages', () => {
     TestBed.configureTestingModule({
       providers: [provideDesignSystemMessages({ snackbar: { closeLabel: 'Schließen' } })],
     });
-    TestBed.inject(MatSnackBar).openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { showClose: true }));
+    TestBed.inject(MatSnackBar).openFromComponent(Snackbar, createSnackbarConfig(MESSAGE, { showClose: true }));
 
     expect(await screen.findByRole('button', { name: 'Schließen', hidden: true })).toBeInTheDocument();
   });
@@ -148,7 +152,7 @@ describe('Snackbar messages', () => {
         provideSnackbarMessages({ closeLabel: 'Fermer' }),
       ],
     });
-    TestBed.inject(MatSnackBar).openFromComponent(Snackbar, createSnackBarConfig(MESSAGE, { showClose: true }));
+    TestBed.inject(MatSnackBar).openFromComponent(Snackbar, createSnackbarConfig(MESSAGE, { showClose: true }));
 
     expect(await screen.findByRole('button', { name: 'Fermer', hidden: true })).toBeInTheDocument();
   });
@@ -157,7 +161,7 @@ describe('Snackbar messages', () => {
     TestBed.configureTestingModule({ providers: [provideSnackbarMessages({ closeLabel: 'Fermer' })] });
     TestBed.inject(MatSnackBar).openFromComponent(
       Snackbar,
-      createSnackBarConfig(MESSAGE, { showClose: true, closeLabel: 'Dismiss' }),
+      createSnackbarConfig(MESSAGE, { showClose: true, closeLabel: 'Dismiss' }),
     );
 
     expect(await screen.findByRole('button', { name: 'Dismiss', hidden: true })).toBeInTheDocument();

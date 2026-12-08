@@ -54,7 +54,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
     const user = userEvent.setup();
     await setup();
 
-    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'BeTA');
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'BeTA');
 
     expect(screen.getByRole('option', { name: /^Beta/ })).toBeVisible();
     expect(screen.queryByRole('option', { name: /^Alpha/ })).not.toBeInTheDocument();
@@ -65,14 +65,14 @@ describe('SearchList', { timeout: 10_000 }, () => {
     const user = userEvent.setup();
     await setup();
 
-    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'ALPHA DETAILS');
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'ALPHA DETAILS');
 
     expect(screen.getByRole('option', { name: /^Alpha/ })).toBeVisible();
     expect(screen.queryByRole('option', { name: /^Beta/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('option', { name: /^Gamma/ })).not.toBeInTheDocument();
 
-    await user.clear(screen.getByRole('textbox', { name: 'Search' }));
-    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'second');
+    await user.clear(screen.getByRole('searchbox', { name: 'Search' }));
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'second');
 
     expect(screen.getByRole('option', { name: /^Beta/ })).toBeVisible();
     expect(screen.queryByRole('option', { name: /^Alpha/ })).not.toBeInTheDocument();
@@ -112,7 +112,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
       inputs: { options: [{ label: 'Gamma' }, { label: 'Bet' }, { label: 'Alphabet' }] },
     });
 
-    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'bet');
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'bet');
 
     expect(optionLabels()).toEqual(['Alphabet', 'Bet']);
   });
@@ -121,7 +121,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
     const user = userEvent.setup();
     await setup();
 
-    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'alp');
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'alp');
 
     const alpha = screen.getByRole('option', { name: /^Alpha/ });
     const marks = within(alpha).getAllByText(/^alp$/i, { selector: 'mark' });
@@ -135,7 +135,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
   it('removes highlights when the search is cleared', async () => {
     const user = userEvent.setup();
     await setup();
-    const search = screen.getByRole('textbox', { name: 'Search' });
+    const search = screen.getByRole('searchbox', { name: 'Search' });
 
     await user.type(search, 'beta');
     expect(screen.getByText('Beta', { selector: 'mark' })).toBeVisible();
@@ -165,7 +165,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
       ],
     });
 
-    await user.type(screen.getByRole('textbox', { name: 'Search' }), '4');
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), '4');
 
     expect(screen.getAllByRole('option')).toHaveLength(1);
     expect(screen.getByRole('option', { name: /^Beta/ })).toBeVisible();
@@ -175,7 +175,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
   it('hides the search field when search is disabled', async () => {
     await setup({ disableSearch: true });
 
-    expect(screen.queryByRole('textbox', { name: 'Search' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Search' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('option')).toHaveLength(OPTIONS.length);
   });
 
@@ -201,7 +201,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
   it('keeps selections hidden by the search filter', async () => {
     const user = userEvent.setup();
     const { fixture } = await setup();
-    const search = screen.getByRole('textbox', { name: 'Search' });
+    const search = screen.getByRole('searchbox', { name: 'Search' });
 
     await user.click(screen.getByRole('option', { name: /^Alpha/ }));
     await user.type(search, 'beta');
@@ -220,7 +220,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
     const user = userEvent.setup();
     const { fixture } = await setup({ selected: [OPTIONS[0], OPTIONS[1]] });
 
-    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'beta');
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'beta');
     await user.click(screen.getByRole('option', { name: /^Beta/ }));
 
     expect(fixture.componentInstance.selected()).toEqual([OPTIONS[0]]);
@@ -242,7 +242,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
       componentProperties: { options: OPTIONS },
     });
 
-    expect(screen.getByRole('textbox', { name: 'Find tissue' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Find tissue' })).toBeInTheDocument();
     expect(screen.getByRole('listbox', { name: 'Tissues' })).toBeInTheDocument();
   });
 
@@ -260,17 +260,18 @@ describe('SearchList', { timeout: 10_000 }, () => {
     const user = userEvent.setup();
     await setup();
 
-    await user.type(screen.getByRole('textbox', { name: 'Search' }), ' zzz ');
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), ' zzz ');
 
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
     expect(screen.getByText('No options match “zzz”')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Clear search' })).toBeVisible();
+    // The search field's clear button and the button below the message
+    expect(screen.getAllByRole('button', { name: 'Clear search' })).toHaveLength(2);
   });
 
   it('shows no message while options match or the search field is empty', async () => {
     const user = userEvent.setup();
     await setup();
-    const search = screen.getByRole('textbox', { name: 'Search' });
+    const search = screen.getByRole('searchbox', { name: 'Search' });
 
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
 
@@ -285,9 +286,10 @@ describe('SearchList', { timeout: 10_000 }, () => {
   it('clears the search, brings back the options, and focuses the field', async () => {
     const user = userEvent.setup();
     const { fixture } = await setup({ search: 'zzz' });
-    const search = screen.getByRole('textbox', { name: 'Search' });
+    const search = screen.getByRole('searchbox', { name: 'Search' });
 
-    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    const [, clearSearch] = screen.getAllByRole('button', { name: 'Clear search' });
+    await user.click(clearSearch);
 
     expect(search).toHaveValue('');
     expect(search).toHaveFocus();
@@ -354,10 +356,10 @@ describe('SearchList', { timeout: 10_000 }, () => {
         }),
       ]);
 
-      expect(screen.getByRole('textbox', { name: 'Suchen' })).toBeInTheDocument();
+      expect(screen.getByRole('searchbox', { name: 'Suchen' })).toBeInTheDocument();
       expect(screen.getByRole('listbox', { name: 'Optionen' })).toBeInTheDocument();
       expect(screen.getByText('Keine Optionen für „zzz“')).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Suche löschen' })).toBeVisible();
+      expect(screen.getAllByRole('button', { name: 'Suche löschen' })).toHaveLength(2);
     });
 
     it('prefers the search list messages over the design-system messages', async () => {
@@ -366,7 +368,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
         provideSearchListMessages({ clearSearchLabel: 'Effacer la recherche' }),
       ]);
 
-      expect(screen.getByRole('button', { name: 'Effacer la recherche' })).toBeVisible();
+      expect(screen.getAllByRole('button', { name: 'Effacer la recherche' })).toHaveLength(2);
     });
 
     it('prefers the messages input over provided messages', async () => {
@@ -374,7 +376,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
         provideSearchListMessages({ searchLabel: 'Suchen' }),
       ]);
 
-      expect(screen.getByRole('textbox', { name: 'Rechercher' })).toBeInTheDocument();
+      expect(screen.getByRole('searchbox', { name: 'Rechercher' })).toBeInTheDocument();
     });
 
     it('prefers the label inputs over all messages', async () => {
@@ -383,7 +385,7 @@ describe('SearchList', { timeout: 10_000 }, () => {
         [provideSearchListMessages({ searchLabel: 'Suchen', listLabel: 'Optionen' })],
       );
 
-      expect(screen.getByRole('textbox', { name: 'Find tissue' })).toBeInTheDocument();
+      expect(screen.getByRole('searchbox', { name: 'Find tissue' })).toBeInTheDocument();
       expect(screen.getByRole('listbox', { name: 'Tissues' })).toBeInTheDocument();
     });
   });

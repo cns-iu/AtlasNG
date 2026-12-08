@@ -1,5 +1,5 @@
 export { CheckboxCellDefinition, type CheckboxCellConfig } from './lib/checkbox/checkbox-cell';
-export { CheckboxHeaderCellDefinition } from './lib/checkbox/checkbox-header-cell';
+export { CheckboxHeaderCellDefinition, type CheckboxHeaderCellConfig } from './lib/checkbox/checkbox-header-cell';
 export {
   provideCheckboxColumnMessages,
   type CheckboxColumnLabelParams,

@@ -2,7 +2,7 @@
 @use 'internal/token-utils';
 @use 'tokens/social-media-button' as *;
 
-// Keep in sync with `DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS` in social-media-button-definitions.ts
+// Sass can't read TypeScript: keep in sync with `DEFAULT_SOCIAL_MEDIA_IDS` in social-media-button-definitions.ts.
 $builtin-icons: (instagram facebook linkedin github bluesky x youtube);
 
 :host {

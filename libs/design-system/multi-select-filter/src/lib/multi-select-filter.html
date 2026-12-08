@@ -119,7 +119,9 @@
           </div>
         }
         <div class="ang-multi-select-filter--dialog-actions">
-          <button type="button" matButton="filled" angTrackClick (click)="close()">{{ text.doneLabel }}</button>
+          <button type="button" matButton="filled" angEventScope="done" angTrackClick (click)="close()" #doneButton>
+            {{ text.doneLabel }}
+          </button>
         </div>
       </div>
     }

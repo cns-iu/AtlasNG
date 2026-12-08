@@ -33,7 +33,7 @@ describe('NumberSummaryCellDefinition', () => {
   ])('renders an empty cell for %s', async (_, column, tableRows) => {
     const { container } = await setup(column, tableRows);
 
-    expect(container.querySelector('.ang-table--number-cell')).toHaveTextContent(/^$/);
+    expect(container).toHaveTextContent(/^\s*$/);
   });
 
   describe('configuration', () => {

@@ -50,7 +50,7 @@ export class TableOfContents {
   });
 
   /** Id of the tagline element that labels the navigation landmark. */
-  protected readonly taglineId = inject(IdGenerator).getId('ang-table-of-contents-tagline');
+  protected readonly taglineId = inject(IdGenerator).getId('ang-table-of-contents--tagline');
 
   /**
    * Checks whether an item is the active item

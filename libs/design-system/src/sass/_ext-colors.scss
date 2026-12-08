@@ -80,24 +80,13 @@ $_theme-types: (light, dark, color-scheme);
   }
 }
 
-/// Replaces the `#` placeholder in a role name pattern with the level name.
-///
-/// @param {String} $pattern - A role name pattern such as `on-#-container`.
-/// @param {String} $name - The level name.
-/// @returns {String} The role name, e.g. `on-info-container`.
+// Replaces the `#` in a role name pattern with the level name, e.g. `on-#-container` => `on-info-container`.
 @function _token-name($pattern, $name) {
   $index: string.index($pattern, '#');
   @return string.unquote(string.slice($pattern, 1, $index - 1) + '#{$name}' + string.slice($pattern, $index + 1));
 }
 
-/// Reads a role's tone from a palette. A `variant <tone>` value reads from the
-/// palette's `variant` sub-palette when present, otherwise from the palette.
-///
-/// @param {Map} $palette - The level's tonal palette.
-/// @param {Number|List} $tone - A tone, or a `variant <tone>` pair.
-/// @param {String} $token - The role name, for error messages.
-/// @returns {Color} The tone's color.
-/// @throws When the palette does not define the tone.
+// Reads a role's tone from a palette; `variant <tone>` reads the `variant` sub-palette when present.
 @function _tone($palette, $tone, $token) {
   $value: null;
   @if list.length($tone) > 1 {

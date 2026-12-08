@@ -1,22 +1,19 @@
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { booleanAttribute, Component, Directive, inject, input, model, output } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { booleanAttribute, Component, Directive, effect, input, model, output, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
-import { AnyLink, AnyLinkCommand } from '@atlasng/common';
+import { watchBreakpoint } from '@atlasng/cdk';
+import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, AnyLinkCommand } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { HelpButton } from '@atlasng/design-system/buttons/help-button';
 import { NavigationButton } from '@atlasng/design-system/buttons/navigation-button';
 import { SkipLink } from '@atlasng/design-system/links/skip-link';
 import { HEADER_SHELL_MESSAGES, type HeaderShellMessages } from './config';
+import { navigationItemActiveOptions } from './navigation-item-active';
 
-/** Navigation item rendered in the shell navigation rail. */
+/** Navigation item rendered in the header's desktop navigation and the navigation menu. */
 export interface HeaderShellNavigationItem {
   /** Stable key used for rendering and state tracking. */
   id: string;
@@ -48,7 +45,8 @@ export interface HeaderShellNavigationItem {
 export class HeaderShellAction {}
 
 /**
- * Sticky page header shell with responsive desktop/mobile navigation and dynamic icon action overflow.
+ * Sticky page header with desktop navigation links from the `medium` breakpoint up, app-wide actions, and help and
+ * apps buttons.
  *
  * The local navigation and apps buttons expose their open state as `aria-expanded`. Set
  * `localNavigationControls` and `appsMenuControls` to the ids of the panels they open,
@@ -63,16 +61,14 @@ export class HeaderShellAction {}
   selector: 'ang-header-shell',
   imports: [
     AnyLink,
+    AnyLinkActive,
     HelpButton,
     MatButtonModule,
     MatIconModule,
-    MatMenuModule,
     MatTooltipModule,
     NavigationButton,
     EventScope,
     TrackClick,
-    MatSidenavModule,
-    MatFormFieldModule,
     MatDividerModule,
     SkipLink,
   ],
@@ -90,7 +86,7 @@ export class HeaderShell {
   /** Optional help link destination when the help button acts as a link. */
   readonly helpLink = input<AnyLinkCommand>();
 
-  /** Navigation items rendered in the desktop rail and mobile fallback. */
+  /** Navigation items, shown as links from the `medium` breakpoint up. */
   readonly navigationItems = input<HeaderShellNavigationItem[]>([]);
 
   /** Icon used by the local-left navigation toggle trigger. */
@@ -131,15 +127,25 @@ export class HeaderShell {
     overrides: this.messages,
   });
 
+  /** Whether the viewport is at or above the `medium` breakpoint, where the desktop navigation shows. */
+  readonly #desktop = watchBreakpoint('medium');
+
   /** Closes the local navigation whenever the viewport enters the desktop breakpoint. */
   constructor() {
-    inject(BreakpointObserver)
-      .observe('(min-width: 960px)')
-      .pipe(takeUntilDestroyed())
-      .subscribe((state) => {
-        if (state.matches && this.localNavigation()) {
-          this.localNavigationExpanded.set(false);
-        }
-      });
+    effect(() => {
+      if (this.#desktop() && untracked(this.localNavigation)) {
+        this.localNavigationExpanded.set(false);
+      }
+    });
+  }
+
+  /**
+   * Picks how a navigation item's link is matched against the current page.
+   *
+   * @param item Navigation item.
+   * @returns Page matching, or `null` for a link to a fragment.
+   */
+  protected activeOptions(item: HeaderShellNavigationItem): AnyLinkActiveOptions {
+    return navigationItemActiveOptions(item);
   }
 }

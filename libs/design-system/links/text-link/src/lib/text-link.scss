@@ -20,7 +20,8 @@
     overflow-y: visible;
     height: 0;
 
-    // An empty inline-flex box stops a trailing space in the label from collapsing at the line end, so it gets underlined.
+    // Hide when empty: an empty inline-flex box would keep the label's trailing space from collapsing, so it gets
+    // underlined.
     &:empty {
       display: none;
     }

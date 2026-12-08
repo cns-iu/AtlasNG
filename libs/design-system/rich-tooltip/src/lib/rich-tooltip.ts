@@ -50,7 +50,7 @@ export class RichTooltipAction {}
  * Supply `tagline`, `description` and `actionLabel` for the simple variant, or project
  * {@link RichTooltipTagline}, {@link RichTooltipContent} and {@link RichTooltipAction} elements
  * for custom content. The panel renders nothing in place; triggers attach its template to an overlay.
- * A single panel can be shared by several triggers.
+ * A single panel can be shared by several triggers; opening it from one closes it on the others.
  */
 @Component({
   selector: 'ang-rich-tooltip',
