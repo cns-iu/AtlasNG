@@ -78,6 +78,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
+  /** Heading level of the tagline. Defaults to 2. */
+  readonly headingLevel = input<number>(2);
+
   /** Selected version. Defaults to the first version. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 

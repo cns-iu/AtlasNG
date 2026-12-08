@@ -2,7 +2,7 @@
 @let text = resolvedMessages();
 
 <div class="ang-version-control--top" role="group" [attr.aria-labelledby]="taglineId">
-  <ang-heading class="ang-version-control--heading" level="2" [id]="taglineId" [tagline]="tagline()" />
+  <ang-heading class="ang-version-control--heading" [level]="headingLevel()" [id]="taglineId" [tagline]="tagline()" />
 
   <mat-form-field class="ang-version-control--version" subscriptSizing="dynamic">
     <mat-label>{{ text.versionLabel }}</mat-label>
@@ -29,7 +29,7 @@
   <div class="ang-version-control--heading-container">
     <ang-heading
       class="ang-version-control--heading"
-      level="2"
+      [level]="headingLevel()"
       [id]="downloadHeadingId"
       [tagline]="text.downloadTagline"
     />
