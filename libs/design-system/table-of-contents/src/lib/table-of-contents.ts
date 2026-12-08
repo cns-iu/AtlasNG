@@ -1,4 +1,4 @@
-import { Component, inject, input, model } from '@angular/core';
+import { booleanAttribute, Component, Directive, inject, input, model } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, IdGenerator } from '@atlasng/common';
@@ -16,16 +16,31 @@ export interface TableOfContentsItem {
 }
 
 /**
+ * Marks the active item with `aria-current="location"`, the current section within the page. `MatListItem` binds
+ * `aria-current="page"` on activated anchors; as a component, its host bindings run before this directive's, so this
+ * value wins. Items set the activated styles through the `mdc-list-item--activated` class instead of `activated`,
+ * which would rewrite the attribute when it changes.
+ */
+@Directive({
+  selector: '[angTableOfContentsCurrent]',
+  host: { '[attr.aria-current]': 'current() ? "location" : null' },
+})
+export class TableOfContentsCurrent {
+  /** Whether the item is the active one. */
+  readonly current = input(false, { alias: 'angTableOfContentsCurrent', transform: booleanAttribute });
+}
+
+/**
  * Responsive navigation list for page items.
  *
  * The navigation landmark is labelled by the visible tagline. Activating an item
  * updates the two-way `activeItem` model, and the active item is marked with
- * `aria-current`. Localize the tagline with `provideTableOfContentsMessages`, `provideDesignSystemMessages`, or the
+ * `aria-current="location"`. Localize the tagline with `provideTableOfContentsMessages`, `provideDesignSystemMessages`, or the
  * `messages` input.
  */
 @Component({
   selector: 'ang-table-of-contents',
-  imports: [AnyLink, MatListModule, TrackClick],
+  imports: [AnyLink, MatListModule, TableOfContentsCurrent, TrackClick],
   templateUrl: './table-of-contents.html',
   styleUrl: './table-of-contents.scss',
   providers: [provideEventScope('table-of-contents')],
