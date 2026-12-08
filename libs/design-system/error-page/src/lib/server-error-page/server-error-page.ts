@@ -25,6 +25,7 @@ import { SERVER_ERROR_PAGE_MESSAGES, type ServerErrorPageMessages } from './conf
   templateUrl: './server-error-page.html',
   styleUrl: './server-error-page.scss',
   providers: [provideEventScope('server-error-page')],
+  host: { class: 'ang-server-error-page' },
 })
 export class ServerErrorPage {
   /** Link for the report issue CTA */

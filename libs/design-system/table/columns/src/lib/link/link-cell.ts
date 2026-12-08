@@ -4,6 +4,7 @@ import { AnyLink } from '@atlasng/common';
 import { TextLink } from '@atlasng/design-system/links/text-link';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
 import { RequireExactlyOne, Simplify } from 'type-fest';
+import { createRowLabelAccessor } from '../row-label';
 
 /**
  * Supported mutually exclusive link-label strategies.
@@ -45,13 +46,7 @@ export class LinkCellDefinition<TRow extends Row = Row> extends CellDefinition<T
    * @returns Function that derives a link label from a row.
    */
   #createLabelAccessor(): (row: TRow) => string {
-    const { label = '', labelFn, labelProp } = this.config;
-    if (labelFn !== undefined) {
-      return labelFn;
-    } else if (labelProp !== undefined) {
-      return (row: TRow) => String(row[labelProp] ?? '');
-    }
-
-    return () => label;
+    const { label = '' } = this.config;
+    return createRowLabelAccessor(this.config) ?? (() => label);
   }
 }

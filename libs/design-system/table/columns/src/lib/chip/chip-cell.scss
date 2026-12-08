@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'internal/chip-set';
 @use 'internal/token-utils';
 @use 'tokens/table' as *;
 
@@ -29,25 +30,11 @@
     )
   );
 
-  // Replaces Material's chip margins and padding. Material's chip set styles load after these, so
-  // the selectors add its chip set class to win.
   &.mat-mdc-chip-set {
-    .mdc-evolution-chip-set__chips {
-      gap: token-utils.slot('chip-cell-gap', $config);
-      margin: 0;
-    }
-
-    .mdc-evolution-chip {
-      margin: 0;
-    }
+    @include chip-set.reset(token-utils.slot('chip-cell-gap', $config));
 
     .mdc-evolution-chip__action--primary {
       padding-inline: token-utils.slot('chip-cell-horizontal-padding', $config);
-    }
-
-    // Lets Material's label ellipsis apply to a chip wider than the cell.
-    .mat-mdc-chip {
-      max-width: 100%;
     }
   }
 

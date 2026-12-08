@@ -28,7 +28,7 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/buttons/help-button`                 | `HelpButton`, `provideHelpButtonMessages`                                                                                                  |
 | `@atlasng/design-system/buttons/navigation-button`           | `NavigationButton`, `provideNavigationButtonMessages`                                                                                      |
 | `@atlasng/design-system/buttons/navigation-toggle`           | `NavigationToggle`                                                                                                                         |
-| `@atlasng/design-system/buttons/social-media-button`         | `SocialMediaButton`, `provideSocialMediaButtons`, `provideSocialMediaButtonMessages`                                                       |
+| `@atlasng/design-system/buttons/social-media-button`         | `SocialMediaButton`, `DEFAULT_SOCIAL_MEDIA_IDS`, `provideSocialMediaButtons`, `provideSocialMediaButtonMessages`                           |
 | `@atlasng/design-system/cards/basic-profile-card`            | `BasicProfileCard`                                                                                                                         |
 | `@atlasng/design-system/cards/brand-profile-card`            | `BrandProfileCard`, `BrandProfileCardAction`                                                                                               |
 | `@atlasng/design-system/content/content-header`              | `ContentHeader`                                                                                                                            |
@@ -54,7 +54,7 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/search-highlight`                    | `SearchHighlight`                                                                                                                          |
 | `@atlasng/design-system/search-list`                         | `SearchList`, `SearchListOption`, `provideSearchListMessages`                                                                              |
 | `@atlasng/design-system/separator-wrap`                      | `SeparatorWrap`, `separatorWrapSegments`                                                                                                   |
-| `@atlasng/design-system/snackbar`                            | `Snackbar`, `createSnackBarConfig`, `SnackBarConfig`, `SnackBarData`, `provideSnackbarMessages`                                            |
+| `@atlasng/design-system/snackbar`                            | `Snackbar`, `createSnackbarConfig`, `SnackbarConfig`, `SnackbarData` (`SnackBar*` names are deprecated aliases), `provideSnackbarMessages` |
 | `@atlasng/design-system/table`                               | `Table` and its column and template APIs                                                                                                   |
 | `@atlasng/design-system/table/columns`                       | Ready-made header, cell, and summary definitions, `provideCheckboxColumnMessages`                                                          |
 | `@atlasng/design-system/table-of-contents`                   | `TableOfContents`, `provideTableOfContentsMessages`                                                                                        |
@@ -233,7 +233,7 @@ Include `ds.defaults()` once at your app root to apply every AtlasNG default sty
 
 Each feature's mixin can also be included on its own. `ds.mat-all-defaults()` applies every Material feature.
 
-`mat-snack-bar` moves any snackbar with the `ang-snackbar--top-panel` panel class below the app header, so add that class whenever you open a snackbar with `verticalPosition: 'top'`; `createSnackBarConfig` adds it for you. It keeps clear the header height from `--ang-header-shell-height`, falling back to 3.5rem, plus a 1rem gap. Change them with `ds.snackbar-overrides((top-offset: ..., top-gap: ...))`; set `top-offset: 0rem` in apps without a header.
+`mat-snack-bar` moves any snackbar with the `ang-snackbar--top-panel` panel class below the app header, so add that class whenever you open a snackbar with `verticalPosition: 'top'`; `createSnackbarConfig` adds it for you. It keeps clear the header height from `--ang-header-shell-height`, falling back to 3.5rem, plus a 1rem gap. Change them with `ds.snackbar-overrides((top-offset: ..., top-gap: ...))`; set `top-offset: 0rem` in apps without a header.
 
 Text selection defaults to the `tertiary-container` and `on-tertiary-container` pair; override both together with `ds.text-selection-overrides((background-color: ..., text-color: ...))`. Forced colors mode keeps the system highlight colors.
 

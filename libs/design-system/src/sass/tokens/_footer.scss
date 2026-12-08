@@ -7,6 +7,7 @@ $config: (
     action-font: token-utils.sys-token(label-medium-font),
     action-size: token-utils.sys-token(label-medium-size),
     action-weight: token-utils.sys-token(label-medium-weight),
+    // Deprecated: unused, because Material buttons have no line-height token. Will be removed.
     action-line-height: token-utils.sys-token(label-medium-line-height),
     action-tracking: token-utils.sys-token(label-medium-tracking),
     copyright-color: token-utils.sys-token(on-surface-variant),

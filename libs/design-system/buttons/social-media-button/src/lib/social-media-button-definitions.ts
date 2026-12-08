@@ -61,7 +61,7 @@ export const SOCIAL_MEDIA_BUTTON_DEFINITIONS = new InjectionToken<SocialMediaBut
   'SOCIAL_MEDIA_BUTTON_DEFINITIONS',
 );
 
-/** Built-in definitions used when no matching injected definition exists. */
+/** Built-in definitions used when no matching injected definition exists, in the navigation menu's display order. */
 export const DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS: SocialMediaButtonDefinition[] = [
   {
     id: 'linkedin',
@@ -76,18 +76,6 @@ export const DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS: SocialMediaButtonDefinitio
     classes: ['youtube'],
   },
   {
-    id: 'instagram',
-    label: 'Instagram',
-    url: 'https://www.instagram.com/',
-    classes: ['instagram'],
-  },
-  {
-    id: 'facebook',
-    label: 'Facebook',
-    url: 'https://www.facebook.com/',
-    classes: ['facebook'],
-  },
-  {
     id: 'github',
     label: 'GitHub',
     url: 'https://github.com/',
@@ -100,12 +88,27 @@ export const DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS: SocialMediaButtonDefinitio
     classes: ['bluesky'],
   },
   {
+    id: 'instagram',
+    label: 'Instagram',
+    url: 'https://www.instagram.com/',
+    classes: ['instagram'],
+  },
+  {
+    id: 'facebook',
+    label: 'Facebook',
+    url: 'https://www.facebook.com/',
+    classes: ['facebook'],
+  },
+  {
     id: 'x',
     label: 'X (formerly Twitter)',
     url: 'https://twitter.com/',
     classes: ['x'],
   },
 ];
+
+/** Ids of the built-in social media buttons, in display order. */
+export const DEFAULT_SOCIAL_MEDIA_IDS: readonly string[] = DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS.map(({ id }) => id);
 
 /**
  * Fallback definition used in production when no candidate resolves. It renders a disabled button without a link,

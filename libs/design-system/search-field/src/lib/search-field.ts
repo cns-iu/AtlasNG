@@ -4,7 +4,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatFormField, MatLabel, MatPrefix, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
-import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
+import { EventScope, provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { injectSearch, type SearchFieldSpec, type SearchSuggestion } from '@atlasng/cdk/search';
 import { SearchHighlight } from '@atlasng/design-system/search-highlight';
 import { injectMessages } from '@atlasng/core';
@@ -17,7 +17,9 @@ import { SEARCH_FIELD_MESSAGES, type SearchFieldMessages } from './config';
  * values of `suggestionField` in `items`, searched with the injected `SearchEngine`. Provide
  * `provideSearch({}, withCustomEngine(...))` in a parent or in the component providers to swap the engine.
  *
- * Escape clears the term and closes the suggestions. The arrow keys and Enter select suggestions.
+ * Escape clears the term and closes the suggestions; while it clears a term, it doesn't reach parent handlers, such as a
+ * dialog's. The arrow keys and Enter select suggestions. Without `items` or `suggestions`, the field is a plain search
+ * input with no suggestion popup.
  *
  * Localize the default label and the clear button with `provideSearchFieldMessages`, `provideDesignSystemMessages`,
  * or the `messages` input.
@@ -25,6 +27,7 @@ import { SEARCH_FIELD_MESSAGES, type SearchFieldMessages } from './config';
 @Component({
   selector: 'ang-search-field',
   imports: [
+    EventScope,
     MatAutocomplete,
     MatAutocompleteTrigger,
     MatFormField,
@@ -102,6 +105,11 @@ export class SearchField<T = string> {
     overrides: () => ({ ...this.messages(), label: this.label() ?? this.messages().label }),
   });
 
+  /** Whether suggestions can be shown: `items` or `suggestions` is set. */
+  protected readonly hasSuggestionSource = computed(
+    () => this.items() !== undefined || this.suggestions() !== undefined,
+  );
+
   /** Search input element. */
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
@@ -160,9 +168,15 @@ export class SearchField<T = string> {
     this.focus();
   }
 
-  /** Clears the term, if any, and closes the suggestions. */
-  protected handleEscape(): void {
+  /**
+   * Clears the term, if any, and closes the suggestions. Escape that clears a term stops here, so it doesn't also
+   * close a surrounding dialog or panel.
+   *
+   * @param event Escape keydown event of the search input.
+   */
+  protected handleEscape(event: Event): void {
     if (this.value()) {
+      event.stopPropagation();
       this.#clear();
     }
     this.trigger().closePanel();

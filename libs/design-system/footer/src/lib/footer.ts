@@ -1,7 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, Directive, input, output, ViewEncapsulation } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkCommand } from '@atlasng/common';
@@ -35,16 +34,7 @@ export class FooterAction {}
  */
 @Component({
   selector: 'ang-footer',
-  imports: [
-    MatButtonModule,
-    MatIconModule,
-    MatTooltipModule,
-    SocialMediaButton,
-    AnyLink,
-    NgOptimizedImage,
-    EventScope,
-    TrackClick,
-  ],
+  imports: [MatButtonModule, MatTooltipModule, SocialMediaButton, AnyLink, NgOptimizedImage, EventScope, TrackClick],
   templateUrl: './footer.html',
   styleUrl: './footer.scss',
   providers: [provideEventScope('footer')],

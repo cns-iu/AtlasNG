@@ -1,10 +1,7 @@
 import { booleanAttribute, Component, Directive, effect, input, model, output, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { watchBreakpoint } from '@atlasng/cdk';
@@ -67,13 +64,10 @@ export class HeaderShellAction {}
     HelpButton,
     MatButtonModule,
     MatIconModule,
-    MatMenuModule,
     MatTooltipModule,
     NavigationButton,
     EventScope,
     TrackClick,
-    MatSidenavModule,
-    MatFormFieldModule,
     MatDividerModule,
     SkipLink,
   ],
