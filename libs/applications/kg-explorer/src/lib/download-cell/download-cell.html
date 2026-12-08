@@ -1,8 +1,9 @@
 <ng-template let-row="row" [angCellTemplateContext]="rowType">
-  @let groups = getFormatGroups(row);
+  @let formats = getFormats(row);
+  @let count = formatCount(formats);
 
-  @if (groups.length === 1 && groups[0].length === 1) {
-    @let format = groups[0][0];
+  @if (count === 1) {
+    @let format = firstFormat(formats);
     <button
       matIconButton
       type="button"
@@ -13,7 +14,7 @@
     >
       <mat-icon fontIcon="download" />
     </button>
-  } @else if (groups.length > 0) {
+  } @else if (count > 0) {
     <button
       matIconButton
       type="button"
@@ -26,7 +27,7 @@
     </button>
 
     <ang-kg-explorer-download-menu
-      [groups]="groups"
+      [formats]="formats"
       [sort]="config.sort"
       [disableDescriptions]="config.disableDescriptions ?? false"
       (download)="config.download(row, $event)"

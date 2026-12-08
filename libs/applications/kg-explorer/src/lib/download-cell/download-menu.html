@@ -1,7 +1,7 @@
 <mat-menu class="ang-kg-explorer-download-menu">
   <ng-template matMenuContent>
     <ang-scroll-area class="ang-kg-explorer-download-menu--scroll-area" orientation="vertical">
-      @for (group of sortedGroups(); track group.source) {
+      @for (group of formatGroups(); track group.source) {
         @if (!$first) {
           <mat-divider class="ang-kg-explorer-download-menu--divider" />
         }

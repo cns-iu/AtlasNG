@@ -226,7 +226,7 @@ config = { downloadFormats: (dataset: Dataset) => dataset.formats };
 | Several          | Opens a menu of the formats.    |
 | One              | Downloads that format directly. |
 
-The menu lists formats alphabetically by label. Set `downloadFormatsSort` to another string property of the formats to sort by it, to `null` to keep the order of `downloadFormats`, or to a compare function for your own order:
+The menu lists formats by label, comparing them as plain strings, so uppercase letters sort before lowercase. Set `downloadFormatsSort` to another string property of the formats to sort by it, to `null` to keep the order of `downloadFormats`, or to a compare function for your own order:
 
 ```ts
 config = { downloadFormats: formats, downloadFormatsSort: (a, b) => b.label.localeCompare(a.label) };

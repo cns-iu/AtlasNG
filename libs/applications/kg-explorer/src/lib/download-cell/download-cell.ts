@@ -59,19 +59,6 @@ export type KgExplorerDownloadCellConfig<
 >;
 
 /**
- * Splits file formats into their groups without changing their order.
- *
- * @param formats One list of formats, or a list of groups.
- * @returns The non-empty groups in their given order; one list of formats is a single group.
- */
-function groupFormats<TFormat extends VersionControlFileFormat>(
-  formats: VersionControlFormats<TFormat>,
-): readonly (readonly TFormat[])[] {
-  const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly TFormat[])[];
-  return groups.filter((group) => group.length > 0);
-}
-
-/**
  * Reusable body cell with a download button per row. A row with several formats opens a
  * {@link KgExplorerDownloadMenu} of them, a row with one format downloads it directly, and a row
  * without formats renders nothing.
@@ -90,8 +77,8 @@ export class KgExplorerDownloadCellDefinition<
   TRow extends Row = Row,
   TFormat extends VersionControlFileFormat = VersionControlFileFormat,
 > extends CellDefinition<TRow, KgExplorerDownloadCellConfig<TRow, TFormat>> {
-  /** Resolves the non-empty format groups offered for a row, in their configured order. */
-  protected readonly getFormatGroups = this.#createFormatGroupsAccessor();
+  /** Resolves the file formats offered for a row: one list, or a list of groups. */
+  protected readonly getFormats = this.#createFormatsAccessor();
 
   /** Resolves the name of a row, used in the accessible names of its download button. */
   protected readonly getName = this.#createNameAccessor();
@@ -140,29 +127,34 @@ export class KgExplorerDownloadCellDefinition<
   }
 
   /**
-   * Creates the accessor for the format groups of a row from the configured formats. Groups are cached
-   * per formats array, so a function that returns the same array for an unchanged row returns the same groups.
+   * Counts the file formats of every group.
    *
-   * @returns A function returning the non-empty format groups of a row.
+   * @param formats One list of formats, or a list of groups.
+   * @returns The number of formats.
    */
-  #createFormatGroupsAccessor(): (row: TRow) => readonly (readonly TFormat[])[] {
+  protected formatCount(formats: VersionControlFormats<TFormat>): number {
+    return formats.reduce((count, item) => count + (Array.isArray(item) ? item.length : 1), 0);
+  }
+
+  /**
+   * Finds the first file format of the first non-empty group.
+   *
+   * @param formats One list of formats, or a list of groups with at least one format.
+   * @returns The first format.
+   */
+  protected firstFormat(formats: VersionControlFormats<TFormat>): TFormat {
+    const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly TFormat[])[];
+    return groups.find((group) => group.length > 0)?.[0] as TFormat;
+  }
+
+  /**
+   * Creates the accessor for the file formats of a row from the configured formats.
+   *
+   * @returns The configured function, or a function returning the configured formats.
+   */
+  #createFormatsAccessor(): (row: TRow) => VersionControlFormats<TFormat> {
     const { formats } = this.config;
-    if (typeof formats === 'function') {
-      const cache = new WeakMap<VersionControlFormats<TFormat>, readonly (readonly TFormat[])[]>();
-      return (row) => {
-        const rowFormats = formats(row);
-        let groups = cache.get(rowFormats);
-        if (!groups) {
-          groups = groupFormats(rowFormats);
-          cache.set(rowFormats, groups);
-        }
-
-        return groups;
-      };
-    }
-
-    const groups = groupFormats(formats);
-    return () => groups;
+    return typeof formats === 'function' ? formats : () => formats;
   }
 
   /**
