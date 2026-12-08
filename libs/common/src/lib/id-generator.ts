@@ -14,8 +14,8 @@ export interface IdGeneratorConfig {
   infix?: string | boolean;
 }
 
-/** Configuration definition. */
-const ID_GENERATOR_CONFIG = createConfigurationToken({
+/** Configuration token for {@link IdGenerator}. */
+export const ID_GENERATOR_CONFIG = createConfigurationToken({
   name: 'ID_GENERATOR_CONFIG',
   config: type<IdGeneratorConfig>(),
   defaults: () => ({
@@ -41,7 +41,7 @@ export const provideIdGeneratorConfig = ID_GENERATOR_CONFIG.provide;
 @Service()
 export class IdGenerator {
   /** Configuration for the ID generator. */
-  readonly config = ID_GENERATOR_CONFIG.inject();
+  readonly #config = ID_GENERATOR_CONFIG.inject();
 
   /** Angular application ID. */
   readonly #appId = inject(APP_ID);
@@ -50,7 +50,7 @@ export class IdGenerator {
   readonly #transferState = inject(TransferState);
 
   /** Infix for the ID generator or `false` when disabled. */
-  readonly #infix = this.config.infix === true ? this.#getRandomInfix() : this.config.infix;
+  readonly #infix = this.#config.infix === true ? this.#getRandomInfix() : this.#config.infix;
 
   /** Monotonic counter that guarantees uniqueness within this service instance. */
   #counter = 0;

@@ -45,7 +45,7 @@ export function classListAttribute(classes: AnyLinkActiveClassList): string[] {
   }
 
   const result: string[] = [];
-  const list = Array.isArray(classes) ? classes : classes.split(' ');
+  const list = Array.isArray(classes) ? classes : classes.split(/\s+/);
   for (const item of list) {
     const trimmed = item.trim();
     if (trimmed) {

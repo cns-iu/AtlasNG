@@ -250,6 +250,39 @@ export const WithHeaderAlignment: Story = {
   },
 };
 
+/** Columns with a content-sized score column whose header is wider than its values. */
+const CONTENT_SIZED_COLUMNS: TableColumn<Person>[] = COLUMNS.map((column) =>
+  column.prop === 'score' ? { ...column, name: 'Highest score', fitContent: true } : column,
+);
+
+/**
+ * Content-sized (`fitContent`) columns hug their widest value, and their headers wrap to that width. Set the
+ * `header-text-wrap` token to `nowrap` to keep headers on one line, for example on wide screens:
+ * `@include ds.table-overrides((header-text-wrap: nowrap))`. Include it under a column's `headerClass` selector to change
+ * only that column.
+ */
+export const WithContentSizedColumns: Story = {
+  args: {
+    columns: CONTENT_SIZED_COLUMNS,
+  },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="display: grid; gap: 32px;">
+        <section>
+          <h2>Wrapped headers (default)</h2>
+          <ang-table style="max-height: 320px;" ${argsToTemplate(args)} />
+        </section>
+
+        <section>
+          <h2>One-line headers</h2>
+          <ang-table style="max-height: 320px; --ang-table-header-text-wrap: nowrap" ${argsToTemplate(args)} />
+        </section>
+      </div>
+    `,
+  }),
+};
+
 /** Link labels supplied by static, row-property, and computed configurations. */
 export const WithLinkLabels: Story = {
   args: {

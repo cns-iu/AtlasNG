@@ -1,4 +1,5 @@
 import { Location, PlatformLocation } from '@angular/common';
+import { computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   DefaultUrlSerializer,
@@ -109,6 +110,31 @@ describe('RouterlessLinkHandler', () => {
       expect(angularLocation.prepareExternalUrl).toHaveBeenCalledWith('/next');
     });
 
+    it('refreshes relative hrefs inside a computed after the browser URL changes', () => {
+      const { angularLocation, browserLocation, handler } = setup('/current');
+      const href = computed(() => handler.prepareLink({ command: ['next'] }).href);
+      expect(href()).toBe('/base/current/next');
+
+      angularLocation.path.mockReturnValue('/other');
+      browserLocation.href = '/other';
+      window.dispatchEvent(new PopStateEvent('popstate'));
+
+      expect(href()).toBe('/base/other/next');
+    });
+
+    it('does not track the browser URL for absolute URLs', () => {
+      const { browserLocation, handler } = setup('/current');
+      const prepareLink = vi.spyOn(handler, 'prepareLink');
+      const href = computed(() => handler.prepareLink({ command: 'https://example.com/' }).href);
+      href();
+
+      browserLocation.href = '/other';
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      href();
+
+      expect(prepareLink).toHaveBeenCalledTimes(1);
+    });
+
     it('marks native anchor hosts as anchor-like', () => {
       const { handler } = setup();
 
@@ -196,6 +222,55 @@ describe('RouterlessLinkHandler', () => {
 
       expect(browserLocation.assign).not.toHaveBeenCalled();
       expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['a _blank target', { target: '_blank' }, new MouseEvent('click'), '_blank'],
+      ['a named target', { target: 'docs' }, new MouseEvent('click'), 'docs'],
+      ['the ctrl key', undefined, new MouseEvent('click', { ctrlKey: true }), '_blank'],
+      ['the meta key', undefined, new MouseEvent('click', { metaKey: true }), '_blank'],
+      ['the shift key on Enter', undefined, new KeyboardEvent('keydown', { shiftKey: true }), '_blank'],
+    ])('opens non-anchor hosts in a new browsing context for %s', (_name, attributes, event, target) => {
+      const { browserLocation, handler } = setup();
+      const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+
+      const shouldContinueNativeNavigation = handler.navigateTo(
+        { ...preparedLink(), attributes },
+        event,
+        defaultOptions(),
+      );
+
+      expect(shouldContinueNativeNavigation).toBe(false);
+      expect(openSpy).toHaveBeenCalledWith('/base/next', target, 'noopener');
+      expect(browserLocation.assign).not.toHaveBeenCalled();
+    });
+
+    it('navigates in place for a _self target', () => {
+      const { browserLocation, handler } = setup();
+      const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+
+      handler.navigateTo(
+        { ...preparedLink(), attributes: { target: '_self' } },
+        new MouseEvent('click'),
+        defaultOptions(),
+      );
+
+      expect(openSpy).not.toHaveBeenCalled();
+      expect(browserLocation.assign).toHaveBeenCalledWith('/base/next');
+    });
+
+    it('does not open unsafe URLs in a new browsing context', () => {
+      const { handler } = setup();
+      const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      handler.navigateTo(
+        { href: 'javascript:alert(1)', isAnchorLikeElement: false, attributes: { target: '_blank' } },
+        new MouseEvent('click'),
+        defaultOptions(),
+      );
+
+      expect(openSpy).not.toHaveBeenCalled();
     });
 
     it('replaces browser location when replaceUrl is true', () => {

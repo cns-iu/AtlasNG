@@ -83,6 +83,7 @@ describe('RouterlessCommandSerializer', () => {
       const relativeTo = {
         snapshot: {
           url: [new UrlSegment('docs', {}), new UrlSegment('start', {})],
+          pathFromRoot: [{ url: [new UrlSegment('docs', {}), new UrlSegment('start', {})] }],
           queryParams: { existing: '1' },
           fragment: 'section',
         },
@@ -97,6 +98,20 @@ describe('RouterlessCommandSerializer', () => {
 
       expect(location.path).not.toHaveBeenCalled();
       expect(href).toBe('/base/docs/start/child?existing=1#section');
+    });
+
+    it('resolves a null relativeTo against the root, keeping the current query and fragment', () => {
+      const { serializer } = setup('/current/child?existing=1#old');
+
+      const href = serializer.serializeCommand({
+        command: ['docs'],
+        relativeTo: null,
+        queryParamsHandling: 'merge',
+        queryParams: { page: 2 },
+        preserveFragment: true,
+      });
+
+      expect(href).toBe('/base/docs?existing=1&page=2#old');
     });
 
     it('supports UrlTree commands without recalculating the path', () => {
@@ -155,6 +170,7 @@ describe('RouterlessCommandSerializer', () => {
       const relativeTo = {
         snapshot: {
           url: [new UrlSegment('docs', {}), new UrlSegment('guide', {})],
+          pathFromRoot: [{ url: [new UrlSegment('docs', {}), new UrlSegment('guide', {})] }],
           queryParams: { existing: '1' },
           fragment: 'intro',
         },
@@ -170,6 +186,43 @@ describe('RouterlessCommandSerializer', () => {
       );
 
       expect(TestBed.inject(UrlSerializer).serialize(result)).toBe('/docs/api?existing=1#intro');
+    });
+
+    it('includes parent route segments of ActivatedRoute bases', () => {
+      const { serializer } = setup();
+      const relativeTo = {
+        snapshot: {
+          url: [new UrlSegment('guide', {})],
+          pathFromRoot: [{ url: [] }, { url: [new UrlSegment('docs', {})] }, { url: [new UrlSegment('guide', {})] }],
+          queryParams: {},
+          fragment: null,
+        },
+      } as unknown as ActivatedRoute;
+
+      const result = serializer.commandToUrlTree({ command: ['intro'] }, relativeTo);
+
+      expect(TestBed.inject(UrlSerializer).serialize(result)).toBe('/docs/guide/intro');
+    });
+
+    it('warns in dev mode when a command path contains a query or fragment', () => {
+      const { serializer } = setup();
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      const result = serializer.commandToUrlTree({ command: '/docs?tab=api#intro' });
+
+      expect(TestBed.inject(UrlSerializer).serialize(result)).toBe('/docs');
+      expect(warnSpy).toHaveBeenCalledWith(
+        'The command path "/docs?tab=api#intro" contains a query or fragment, which is ignored. Use the queryParams and fragment options instead.',
+      );
+    });
+
+    it('does not warn about command paths without a query or fragment', () => {
+      const { serializer } = setup();
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      serializer.commandToUrlTree({ command: '/docs' });
+
+      expect(warnSpy).not.toHaveBeenCalled();
     });
 
     it('replaces query params and fragment by default', () => {

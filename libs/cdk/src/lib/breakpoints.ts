@@ -122,7 +122,7 @@ export function breakpointQuery(
 
   const names = Object.keys(breakpoints);
   const isNamed = !LENGTH_PATTERN.test(bp);
-  if (isNamed && !(bp in breakpoints)) {
+  if (isNamed && !Object.hasOwn(breakpoints, bp)) {
     throw new AngError(
       CdkErrorCode.UnknownBreakpoint,
       (typeof ngDevMode === 'undefined' || ngDevMode) &&

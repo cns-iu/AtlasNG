@@ -53,20 +53,24 @@ function checkSubsetSize(size1: number, size2: number, exact: boolean): boolean 
 
 /**
  * Test whether a set is a subset of another set.
- * Keys are compared case insensitively.
  *
  * @param iterable1 First set of key/value pairs
  * @param iterable2 Second set of key/value pairs
+ * @param caseSensitive Whether keys are compared case sensitively. Values are always compared exactly.
  * @returns true if the first set is a subset of the second one, false otherwise
  */
-function checkSubset(iterable1: Iterable<[string, string]>, iterable2: Iterable<[string, string]>): boolean {
+function checkSubset(
+  iterable1: Iterable<[string, string]>,
+  iterable2: Iterable<[string, string]>,
+  caseSensitive: boolean,
+): boolean {
+  const normalizeKey = caseSensitive ? (key: string) => key : (key: string) => key.toLowerCase();
   const entries1 = Array.from(iterable1);
   const entries2 = Array.from(iterable2);
   while (entries1.length > 0) {
     const [key1, value1] = entries1.pop() as [string, string];
-    const index = entries2.findIndex(
-      ([key2, value2]) => key1.toLowerCase() === key2.toLowerCase() && value1 === value2,
-    );
+    const normalizedKey1 = normalizeKey(key1);
+    const index = entries2.findIndex(([key2, value2]) => normalizedKey1 === normalizeKey(key2) && value1 === value2);
     if (index < 0) {
       return false;
     }
@@ -78,28 +82,29 @@ function checkSubset(iterable1: Iterable<[string, string]>, iterable2: Iterable<
 }
 
 /**
- * Parse a path segment that may contain matrix parameters.
+ * Parse a path segment that may contain matrix parameters. The name and each matrix key and value are decoded after
+ * splitting, so encoded `;` and `=` do not change the parsed structure.
  *
- * @param segment Raw segment string
- * @returns A parsed segment object
+ * @param segment Raw, percent-encoded segment string
+ * @returns A parsed segment object with decoded parts
  */
 function parseSegment(segment: string): SegmentWithMatrixParams {
   const parts = segment.split(';');
-  const name = parts.shift() as string;
+  const name = safeDecodeURIComponent(parts.shift() as string);
   const matrix: MatrixParams = [];
 
   for (const param of parts) {
     const [key, ...values] = param.split('=');
-    matrix.push([key, values.join('=')]);
+    matrix.push([safeDecodeURIComponent(key), safeDecodeURIComponent(values.join('='))]);
   }
 
   return { segment: name, matrix };
 }
 
 /**
- * Parse a path that may contain matrix parameters in one or more segments.
+ * Parse a path that may contain matrix parameters in one or more segments. Encoded `/` stays inside its segment.
  *
- * @param path Raw path
+ * @param path Raw, percent-encoded path
  * @returns Array of path segments
  */
 function parsePathSegments(path: string): SegmentWithMatrixParams[] {
@@ -126,7 +131,7 @@ function compareMatrixParams(params1: MatrixParams, params2: MatrixParams, optio
     return false;
   }
 
-  return checkSubset(params1, params2);
+  return checkSubset(params1, params2, false);
 }
 
 /**
@@ -178,7 +183,7 @@ function compareQueryParams(
     return false;
   }
 
-  return checkSubset(params1, params2);
+  return checkSubset(params1, params2, true);
 }
 
 /**
@@ -205,15 +210,13 @@ export function isUrlActive(targetUrl: string, currentUrl: string, options: IsAc
   const base = 'http://localhost';
   const target = new URL(targetUrl, base);
   const current = new URL(currentUrl, base);
-  const targetPathname = safeDecodeURIComponent(target.pathname);
-  const currentPathname = safeDecodeURIComponent(current.pathname);
   const targetHash = safeDecodeURIComponent(target.hash);
   const currentHash = safeDecodeURIComponent(current.hash);
   const sameOrigin = target.origin === current.origin || target.origin === base;
 
   return (
     sameOrigin &&
-    comparePathsWithMatrixParams(targetPathname, currentPathname, options) &&
+    comparePathsWithMatrixParams(target.pathname, current.pathname, options) &&
     compareQueryParams(target.searchParams, current.searchParams, options) &&
     compareFragments(targetHash, currentHash, options)
   );

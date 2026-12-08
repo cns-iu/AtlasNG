@@ -1,5 +1,6 @@
 import { MediaMatcher } from '@angular/cdk/layout';
-import { EnvironmentInjector, Injector, runInInjectionContext, signal } from '@angular/core';
+import { Component, EnvironmentInjector, Injector, input, runInInjectionContext, signal } from '@angular/core';
+import { render } from '@testing-library/angular';
 import { TestBed } from '@angular/core/testing';
 import {
   BreakpointExpression,
@@ -90,6 +91,10 @@ describe('breakpointQuery', () => {
 });
 
 describe('provideBreakpoints', () => {
+  it('reports prototype keys as unknown breakpoints', () => {
+    expect(() => breakpointQuery('constructor')).toThrow(/Invalid breakpoint: constructor/);
+  });
+
   it('provides custom breakpoints', () => {
     const breakpoints = { mobile: 0, desktop: 1024 };
     TestBed.configureTestingModule({ providers: [provideBreakpoints(breakpoints)] });
@@ -172,6 +177,19 @@ describe('watchBreakpoint', () => {
 
   it('requires at least one expression', () => {
     expect(() => TestBed.runInInjectionContext(() => watchBreakpoint([]))).toThrow(/at least one/);
+  });
+
+  it('reads expressions from a required input that is not set yet', async () => {
+    @Component({ selector: 'ang-breakpoint-host', template: '' })
+    class BreakpointHost {
+      readonly expression = input.required<string>();
+      readonly matches = watchBreakpoint(this.expression);
+    }
+
+    await mediaMatcher.resize(1000);
+    const { fixture } = await render(BreakpointHost, { inputs: { expression: 'medium' } });
+
+    expect(fixture.componentInstance.matches()).toBe(true);
   });
 
   it('follows expressions given by a signal', async () => {
