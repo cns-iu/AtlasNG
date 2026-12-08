@@ -80,6 +80,16 @@ describe('VersionControl', () => {
       expect(unsorted[0].formats.map((format) => format.label)).toEqual(['PDF', 'CSV', 'JSON']);
     });
 
+    it('sorts the formats by another property', async () => {
+      const formats = [
+        { label: 'A', description: 'second' },
+        { label: 'B', description: 'first' },
+      ];
+      await setup([{ label: '1.0.0', formats }], undefined, 'description');
+
+      expect(formatLabels().map((text) => text.slice(0, 1))).toEqual(['B', 'A']);
+    });
+
     it('sorts the formats within their groups and divides the groups', async () => {
       const [pdf, csv, json] = unsorted[0].formats;
       const yaml = { label: 'YAML', description: '' };
@@ -93,6 +103,21 @@ describe('VersionControl', () => {
       await setup(unsorted, undefined, null);
 
       expect(formatLabels()).toEqual(['PDF', 'CSV', 'JSON']);
+    });
+
+    it('sorts the formats with a compare function', async () => {
+      await setup(unsorted, undefined, (a, b) => b.label.localeCompare(a.label));
+
+      expect(formatLabels()).toEqual(['PDF', 'JSON', 'CSV']);
+    });
+
+    it('re-sorts the formats when the sort changes', async () => {
+      const { rerender } = await setup(unsorted);
+
+      const reverse: VersionControlFormatsSort = (a, b) => b.label.localeCompare(a.label);
+      await rerender({ inputs: { sort: reverse }, partialUpdate: true });
+
+      expect(formatLabels()).toEqual(['PDF', 'JSON', 'CSV']);
     });
   });
 

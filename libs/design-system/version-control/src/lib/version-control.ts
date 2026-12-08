@@ -43,8 +43,8 @@ export interface VersionControlFileFormat {
 }
 
 /**
- * Order of a list of file formats: the name of a string property sorts them alphabetically by
- * that property, a compare function sorts them with it, `undefined` sorts them by `'label'`,
+ * Order of a list of file formats: the name of a string property sorts them by the plain string
+ * order of that property, a compare function sorts them with it, `undefined` sorts them by `'label'`,
  * and `null` keeps the given order.
  */
 export type VersionControlFormatsSort<T extends VersionControlFileFormat = VersionControlFileFormat> =
@@ -98,10 +98,7 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Selected version. No download options are shown until a version is selected. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
-  /**
-   * Order of the download options: unset sorts them by label, and `null` keeps the given order.
-   * Other values are read only when the component is created, before inputs are set, so they have no effect.
-   */
+  /** Order of the download options. Sorts them by label when unset; `null` keeps the given order. */
   readonly sort = input<VersionControlFormatsSort<T>>();
 
   /**
@@ -132,7 +129,7 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Non-empty format groups of the selected version, each in display order. */
   protected readonly formatGroups = injectSortedGroups<T>({
     groups: this.#groupedFormats,
-    ...this.#getSorter(),
+    compare: (a, b) => this.#compare(a, b),
     disabled: () => this.sort() === null,
   });
 
@@ -142,21 +139,25 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   });
 
   /**
-   * Creates the item sort options of {@link injectSortedGroups} for the `sort` input: a compare function is
-   * used as `compare`, and a property name, `'label'` when the input is unset, becomes a `key`. The input is
-   * read once, when the component is created, so later changes to it only take effect through `disabled`.
+   * Compares two formats with the current sort. The sort is read on each comparison, not when the component
+   * is created, so it works with inputs: a compare function is used as is, and a property name, `'label'` when
+   * the sort is unset, compares the string values of that property.
    *
-   * @returns Either `compare` or `key` for {@link injectSortedGroups}.
+   * @param a First format.
+   * @param b Second format.
+   * @returns Negative when `a` comes first, positive when `b` comes first, and `0` when they are equal.
    */
-  #getSorter(): { compare: Comparator<T> } | { key: (format: T) => string } {
+  #compare(a: T, b: T): number {
     const sort = this.sort();
     if (typeof sort === 'function') {
-      return { compare: sort };
+      return sort(a, b);
     } else if (sort === null) {
-      return { compare: () => 0 };
+      return 0;
     }
 
     const key = (sort ?? 'label') as keyof T;
-    return { key: (format: T) => String(format[key] ?? '') };
+    const x = String(a[key] ?? '');
+    const y = String(b[key] ?? '');
+    return x < y ? -1 : x > y ? 1 : 0;
   }
 }
