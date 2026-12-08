@@ -28,7 +28,7 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/buttons/help-button`                 | `HelpButton`, `provideHelpButtonMessages`                                                                                                  |
 | `@atlasng/design-system/buttons/navigation-button`           | `NavigationButton`, `provideNavigationButtonMessages`                                                                                      |
 | `@atlasng/design-system/buttons/navigation-toggle`           | `NavigationToggle`                                                                                                                         |
-| `@atlasng/design-system/buttons/social-media-button`         | `SocialMediaButton`, `provideSocialMediaButtons`                                                                                           |
+| `@atlasng/design-system/buttons/social-media-button`         | `SocialMediaButton`, `provideSocialMediaButtons`, `provideSocialMediaButtonMessages`                                                       |
 | `@atlasng/design-system/cards/basic-profile-card`            | `BasicProfileCard`                                                                                                                         |
 | `@atlasng/design-system/cards/brand-profile-card`            | `BrandProfileCard`, `BrandProfileCardAction`                                                                                               |
 | `@atlasng/design-system/content/content-header`              | `ContentHeader`                                                                                                                            |

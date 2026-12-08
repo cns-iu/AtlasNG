@@ -1,19 +1,26 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { MatMenuModule } from '@angular/material/menu';
+import { provideBreakpoints } from '@atlasng/cdk';
+import { LOCATION } from '@atlasng/core';
 import { provideSkipLinkMessages, SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
-import { render, screen, waitFor } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
 import { provideHeaderShellMessages } from './config';
 import { HeaderShell, HeaderShellAction } from './header-shell';
 
 describe('HeaderShell', () => {
-  it('observes the desktop breakpoint starting at exactly 960px', async () => {
+  it('observes the configured medium breakpoint', async () => {
     const observe = vi.fn(() => new BehaviorSubject<BreakpointState>({ matches: false, breakpoints: {} }));
-    await render(HeaderShell, { providers: [{ provide: BreakpointObserver, useValue: { observe } }] });
+    await render(HeaderShell, {
+      providers: [
+        provideBreakpoints({ small: 0, medium: 1024 }),
+        { provide: BreakpointObserver, useValue: { observe } },
+      ],
+    });
 
-    expect(observe).toHaveBeenCalledWith('(min-width: 960px)');
+    expect(observe).toHaveBeenCalledWith(['(min-width: 1024px)']);
   });
 
   it('closes local navigation when the viewport enters the desktop breakpoint', async () => {
@@ -210,6 +217,37 @@ describe('HeaderShell', () => {
 
     expect(screen.getByRole('link', { name: 'Go to homepage' })).toBeInTheDocument();
     expect(screen.getByAltText('App Logo')).toBeInTheDocument();
+  });
+
+  it('renders no logo image without a logo source', async () => {
+    await render(HeaderShell);
+
+    expect(screen.getByRole('link', { name: 'Go to homepage' })).toBeInTheDocument();
+    expect(screen.queryByAltText('App Logo')).not.toBeInTheDocument();
+  });
+
+  it('marks the desktop navigation link of the current page', async () => {
+    await render(HeaderShell, {
+      inputs: {
+        navigationItems: [
+          { id: 'home', label: 'Home', link: '/' },
+          { id: 'about', label: 'About', link: '/about' },
+          { id: 'contact', label: 'Contact us', link: { command: '/about', fragment: 'contact-us' } },
+        ],
+      },
+      providers: [{ provide: LOCATION, useValue: { href: 'https://example.com/about' } }],
+    });
+
+    // The desktop navigation is hidden below the medium breakpoint, which jsdom stays under.
+    const navigation = screen.getByRole('navigation', { hidden: true });
+    expect(within(navigation).getByRole('link', { name: 'About', hidden: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(navigation).getByRole('link', { name: 'Home', hidden: true })).not.toHaveAttribute('aria-current');
+    expect(within(navigation).getByRole('link', { name: 'Contact us', hidden: true })).not.toHaveAttribute(
+      'aria-current',
+    );
   });
 
   it('starts with a skip link to the skip link target', async () => {

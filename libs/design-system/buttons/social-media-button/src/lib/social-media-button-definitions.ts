@@ -107,11 +107,14 @@ export const DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS: SocialMediaButtonDefinitio
   },
 ];
 
-/** Fallback definition used in production when no candidate resolves. */
+/**
+ * Fallback definition used in production when no candidate resolves. It renders a disabled button without a link,
+ * named by the `unavailableLabel` message.
+ */
 export const FALLBACK_SOCIAL_MEDIA_BUTTON_DEFINITION: SocialMediaButtonDefinition = {
   id: '',
   label: 'Not available',
-  url: '#',
+  url: '',
   classes: ['ang-social-media-button--fallback'],
   fontIcon: 'error',
 };

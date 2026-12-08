@@ -75,6 +75,15 @@ describe('Notice', () => {
     expect(screen.getByRole('note')).toHaveTextContent(/^Warning:\s*Deprecated version/);
   });
 
+  it('localizes the separator after the variant label', async () => {
+    await render('<ang-notice variant="warning" tagline="Version obsolète">Body text</ang-notice>', {
+      imports: [Notice],
+      providers: [provideNoticeMessages({ warningLabel: 'Avertissement', labelSeparator: ' : ' })],
+    });
+
+    expect(screen.getByRole('note')).toHaveTextContent(/^Avertissement : Version obsolète/);
+  });
+
   it('does not announce itself or add to the document outline', async () => {
     await render('<ang-notice variant="critical" tagline="Notice">Body text</ang-notice>', {
       imports: [Notice],
