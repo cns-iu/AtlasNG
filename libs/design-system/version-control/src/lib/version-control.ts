@@ -3,7 +3,7 @@ import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange } from '@atlasng/analytics';
-import { type Comparator, injectSortedGroups } from '@atlasng/cdk';
+import { type Comparator, injectSortedGroups, toComparator } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
@@ -43,8 +43,8 @@ export interface VersionControlFileFormat {
 }
 
 /**
- * Order of a list of file formats: the name of a string property sorts them by the plain string
- * order of that property, a compare function sorts them with it, `undefined` sorts them by `'label'`,
+ * Order of a list of file formats: the name of a string property sorts them alphabetically by
+ * that property, a compare function sorts them with it, `undefined` sorts them by `'label'`,
  * and `null` keeps the given order.
  */
 export type VersionControlFormatsSort<T extends VersionControlFileFormat = VersionControlFileFormat> =
@@ -129,7 +129,7 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Non-empty format groups of the selected version, each in display order. */
   protected readonly formatGroups = injectSortedGroups<T>({
     groups: this.#groupedFormats,
-    compare: (a, b) => this.#compare(a, b),
+    compare: toComparator<T>(this.sort, 'label' as ConditionalKeys<T, string>),
     disabled: () => this.sort() === null,
   });
 
@@ -137,27 +137,4 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
     overrides: this.messages,
   });
-
-  /**
-   * Compares two formats with the current sort. The sort is read on each comparison, not when the component
-   * is created, so it works with inputs: a compare function is used as is, and a property name, `'label'` when
-   * the sort is unset, compares the string values of that property.
-   *
-   * @param a First format.
-   * @param b Second format.
-   * @returns Negative when `a` comes first, positive when `b` comes first, and `0` when they are equal.
-   */
-  #compare(a: T, b: T): number {
-    const sort = this.sort();
-    if (typeof sort === 'function') {
-      return sort(a, b);
-    } else if (sort === null) {
-      return 0;
-    }
-
-    const key = (sort ?? 'label') as keyof T;
-    const x = String(a[key] ?? '');
-    const y = String(b[key] ?? '');
-    return x < y ? -1 : x > y ? 1 : 0;
-  }
 }
