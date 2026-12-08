@@ -98,7 +98,10 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Selected version. No download options are shown until a version is selected. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
-  /** Order of the download options. Sorts them by label when unset; `null` keeps the given order. */
+  /**
+   * Order of the download options: unset sorts them by label, and `null` keeps the given order.
+   * Other values are read only when the component is created, before inputs are set, so they have no effect.
+   */
   readonly sort = input<VersionControlFormatsSort<T>>();
 
   /**
