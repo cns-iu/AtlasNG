@@ -13,7 +13,7 @@ import { SkipLink } from '@atlasng/design-system/links/skip-link';
 import { HEADER_SHELL_MESSAGES, type HeaderShellMessages } from './config';
 import { navigationItemActiveOptions } from './navigation-item-active';
 
-/** Navigation item rendered in the shell navigation rail. */
+/** Navigation item rendered in the header's desktop navigation and the navigation menu. */
 export interface HeaderShellNavigationItem {
   /** Stable key used for rendering and state tracking. */
   id: string;
@@ -45,7 +45,8 @@ export interface HeaderShellNavigationItem {
 export class HeaderShellAction {}
 
 /**
- * Sticky page header shell with responsive desktop/mobile navigation and dynamic icon action overflow.
+ * Sticky page header with desktop navigation links from the `medium` breakpoint up, app-wide actions, and help and
+ * apps buttons.
  *
  * The local navigation and apps buttons expose their open state as `aria-expanded`. Set
  * `localNavigationControls` and `appsMenuControls` to the ids of the panels they open,
@@ -85,7 +86,7 @@ export class HeaderShell {
   /** Optional help link destination when the help button acts as a link. */
   readonly helpLink = input<AnyLinkCommand>();
 
-  /** Navigation items rendered in the desktop rail and mobile fallback. */
+  /** Navigation items, shown as links from the `medium` breakpoint up. */
   readonly navigationItems = input<HeaderShellNavigationItem[]>([]);
 
   /** Icon used by the local-left navigation toggle trigger. */
