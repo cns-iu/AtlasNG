@@ -8,5 +8,12 @@
     "types": []
   },
   "include": ["**/*.ts"],
-  "exclude": [".storybook/**/*", "src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.stories.ts", "src/**/*.stories.js"]
+  "exclude": [
+    ".storybook/**/*",
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "src/**/*.stories.ts",
+    "src/**/*.stories.js",
+    "src/test-setup.ts"
+  ]
 }
