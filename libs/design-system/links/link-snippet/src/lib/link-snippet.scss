@@ -74,9 +74,10 @@
 
   letter-spacing: token-utils.slot(copy-notification-tracking, tokens.$config);
 
-  // Size to the short message instead of the full-width snackbar panel.
+  // Fits the panel to the message on one line instead of the full-width snackbar panel. The panel's max-width still
+  // applies, so long translations wrap at the viewport edge.
   &.ang-snackbar--panel {
-    width: auto;
+    width: max-content;
   }
 
   .mat-mdc-snackbar-surface {
