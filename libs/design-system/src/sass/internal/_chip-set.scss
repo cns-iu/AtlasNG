@@ -1,0 +1,16 @@
+// Replaces Material's chip margins with a uniform `$gap` and lets each chip's label ellipsis apply when the chip is
+// wider than the set. Include it in a selector that repeats `.mat-mdc-chip-set`: Material's chip set styles load later.
+@mixin reset($gap) {
+  .mdc-evolution-chip-set__chips {
+    gap: $gap;
+    margin: 0;
+  }
+
+  .mdc-evolution-chip {
+    margin: 0;
+  }
+
+  .mat-mdc-chip {
+    max-width: 100%;
+  }
+}

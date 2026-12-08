@@ -14,8 +14,9 @@
     [attr.aria-labelledby]="ariaLabelledby()"
     [aria-describedby]="ariaDescribedby() ?? ''"
     [matAutocomplete]="autocomplete"
+    [matAutocompleteDisabled]="!hasSuggestionSource()"
     (input)="updateValue($event)"
-    (keydown.escape)="handleEscape()"
+    (keydown.escape)="handleEscape($event)"
     #input
   />
   @if (value() && !disabled()) {
@@ -23,6 +24,7 @@
       class="ang-search-field--clear"
       matIconButton
       matSuffix
+      angEventScope="clear"
       angTrackClick
       type="button"
       [attr.aria-label]="resolvedMessages().clearLabel"

@@ -40,18 +40,14 @@
       justify-content: space-between;
     }
 
-    // ngx-datatable hides the cells' horizontal overflow, which makes every
-    // cell a vertical scroll container. Clipping keeps cells from scrolling.
-    // TODO: Remove once https://github.com/swimlane/ngx-datatable/issues/2298 is fixed.
     .datatable-header-cell,
     .datatable-body-cell {
+      // ngx-datatable hides the cells' horizontal overflow, which makes every
+      // cell a vertical scroll container. Clipping keeps cells from scrolling.
+      // TODO: Remove once https://github.com/swimlane/ngx-datatable/issues/2298 is fixed.
       overflow: clip;
-    }
-
-    // ngx-datatable sets its own line height on cells, which overrides the
-    // line height tokens the header and rows set.
-    .datatable-header-cell,
-    .datatable-body-cell {
+      // ngx-datatable sets its own line height on cells, which overrides the
+      // line height tokens the header and rows set.
       line-height: inherit;
     }
   }

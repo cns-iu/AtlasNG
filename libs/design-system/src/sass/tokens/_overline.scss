@@ -4,6 +4,11 @@ $config: (
   namespace: 'overline',
   tokens: (
     color: token-utils.sys-token(primary),
+    font: token-utils.sys-token(label-small-font),
+    size: token-utils.sys-token(label-small-size),
+    weight: token-utils.sys-token(label-small-weight-prominent),
+    line-height: token-utils.sys-token(label-small-line-height),
+    tracking: 0.01875rem,
   ),
 );
 

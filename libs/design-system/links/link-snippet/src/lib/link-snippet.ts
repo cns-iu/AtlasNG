@@ -6,7 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, IdGenerator } from '@atlasng/common';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
-import { createSnackBarConfig, Snackbar } from '@atlasng/design-system/snackbar';
+import { createSnackbarConfig, Snackbar } from '@atlasng/design-system/snackbar';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
 import { injectMessages } from '@atlasng/core';
 import { LINK_SNIPPET_MESSAGES, type LinkSnippetMessages } from './config';
@@ -69,7 +69,7 @@ export class LinkSnippet {
     const message = this.#clipboard.copy(this.url()) ? copiedNotification : copyFailedNotification;
     this.#snackbar.openFromComponent(
       Snackbar,
-      createSnackBarConfig(message, {
+      createSnackbarConfig(message, {
         duration: 2000,
         panelClass: 'ang-link-snippet--copy-notification-panel',
         verticalPosition: 'top',

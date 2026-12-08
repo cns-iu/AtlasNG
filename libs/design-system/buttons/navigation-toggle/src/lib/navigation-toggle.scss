@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'internal/nav-text-button';
 @use 'internal/token-utils';
 @use 'tokens/navigation-toggle' as *;
 
@@ -6,19 +7,7 @@
   display: block;
   width: fit-content;
 
-  @include mat.button-overrides(
-    (
-      text-container-height: 3rem,
-      text-label-text-color: token-utils.slot(label-color, $config),
-      text-icon-spacing: 0.125rem,
-      text-label-text-font: token-utils.slot(label-font, $config),
-      text-label-text-size: token-utils.slot(label-font-size, $config),
-      text-label-text-tracking: token-utils.slot(label-letter-spacing, $config),
-      text-label-text-weight: token-utils.slot(label-font-weight, $config),
-      text-with-icon-horizontal-padding: 0.75rem,
-      text-state-layer-color: transparent,
-    )
-  );
+  @include nav-text-button.button-overrides($config);
 
   @include mat.icon-overrides(
     (
@@ -33,10 +22,7 @@
   :is(&.ang-navigation-toggle--expanded, &:hover, &:active),
   .ang-navigation-toggle--button:focus-visible {
     .ang-navigation-toggle--text {
-      text-decoration: underline;
-      text-underline-offset: 0.25rem;
-      text-decoration-thickness: 0.125rem;
-      text-decoration-color: token-utils.slot(underline-color, $config);
+      @include nav-text-button.underline($config);
     }
   }
 

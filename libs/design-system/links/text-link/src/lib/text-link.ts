@@ -23,10 +23,10 @@ import { TrackClick } from '@atlasng/analytics';
 })
 export class TextLink {
   /** Focus manager. */
-  private readonly focusMonitor = inject(FocusMonitor);
+  readonly #focusMonitor = inject(FocusMonitor);
 
   /** Native host anchor element. */
-  private readonly element = inject(ElementRef).nativeElement as HTMLElement;
+  readonly #element = inject(ElementRef).nativeElement as HTMLElement;
 
   /**
    * Moves focus to the host anchor using the Angular CDK focus monitor.
@@ -36,9 +36,9 @@ export class TextLink {
    */
   focus(origin: FocusOrigin = 'program', options?: FocusOptions): void {
     if (origin) {
-      this.focusMonitor.focusVia(this.element, origin, options);
+      this.#focusMonitor.focusVia(this.#element, origin, options);
     } else {
-      this.element.focus(options);
+      this.#element.focus(options);
     }
   }
 }

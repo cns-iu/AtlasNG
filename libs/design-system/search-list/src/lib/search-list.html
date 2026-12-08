@@ -1,11 +1,12 @@
 @let text = resolvedMessages();
 
 @if (!disableSearch()) {
-  <mat-form-field class="ang-search-list--search" subscriptSizing="dynamic">
-    <mat-label>{{ text.searchLabel }}</mat-label>
-    <mat-icon matPrefix fontIcon="search" />
-    <input matInput angTrackChange type="text" [(ngModel)]="search" />
-  </mat-form-field>
+  <ang-search-field
+    class="ang-search-list--search"
+    [label]="text.searchLabel"
+    [messages]="{ clearLabel: text.clearSearchLabel }"
+    [(value)]="search"
+  />
 }
 
 <ang-scroll-area class="ang-search-list--scroll-area" orientation="vertical">
@@ -20,7 +21,7 @@
   >
     @for (result of results(); track result.item) {
       @let option = result.item;
-      <mat-list-option togglePosition="before" [value]="option" [selected]="selected().includes(option)">
+      <mat-list-option togglePosition="before" [value]="option" [selected]="selectedSet().has(option)">
         <div matListItemTitle>
           <div class="ang-search-list--label-count">
             <span
@@ -46,7 +47,14 @@
   @if (noResults()) {
     <div class="ang-search-list--no-results">
       <p class="ang-search-list--no-results-message">{{ text.noResults }}</p>
-      <button class="ang-search-list--clear-search" type="button" matButton angTrackClick (click)="clearSearch()">
+      <button
+        class="ang-search-list--clear-search"
+        type="button"
+        matButton
+        angEventScope="clear-search"
+        angTrackClick
+        (click)="clearSearch()"
+      >
         {{ text.clearSearchLabel }}
       </button>
     </div>

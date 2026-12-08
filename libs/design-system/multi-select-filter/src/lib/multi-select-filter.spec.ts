@@ -160,7 +160,7 @@ describe('MultiSelectFilter', () => {
 
     await user.click(screen.getByRole('button', { name: 'Organ' }));
 
-    expect(screen.getByRole('textbox', { name: 'Search organs' })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search organs' })).toBeInTheDocument();
   });
 
   it('hides the search field when disableSearch is set', async () => {
@@ -169,7 +169,7 @@ describe('MultiSelectFilter', () => {
 
     await user.click(screen.getByRole('button', { name: 'Organ' }));
 
-    expect(screen.queryByRole('textbox', { name: 'Search' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('searchbox', { name: 'Search' })).not.toBeInTheDocument();
   });
 
   it('closes the search list with Escape and returns focus to the label button', async () => {
@@ -298,7 +298,7 @@ describe('MultiSelectFilter', () => {
       expect(within(dialog).getByRole('heading', { name: 'Organ filters' })).toBeInTheDocument();
       expect(within(dialog).getByRole('list', { name: 'Active filters' })).toBeInTheDocument();
       expect(within(dialog).getByRole('option', { name: /Liver/ })).toBeInTheDocument();
-      expect(within(dialog).getByRole('textbox', { name: 'Search' })).toBeInTheDocument();
+      expect(within(dialog).getByRole('searchbox', { name: 'Search' })).toBeInTheDocument();
       expect(expandedChange).toHaveBeenLastCalledWith(true);
     });
 

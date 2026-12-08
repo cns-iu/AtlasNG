@@ -2,7 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Meta, StoryObj } from '@storybook/angular';
-import { createSnackBarConfig, Snackbar } from './snackbar';
+import { createSnackbarConfig, Snackbar } from './snackbar';
 
 @Component({
   selector: 'ang-snackbar-demo',
@@ -20,7 +20,7 @@ class SnackbarDemoComponent {
   open() {
     this.snackbar.openFromComponent(
       Snackbar,
-      createSnackBarConfig(this.message(), {
+      createSnackbarConfig(this.message(), {
         action: this.action(),
         actionRow: this.actionRow(),
         showClose: this.showClose(),

@@ -2,7 +2,7 @@ import { Component, computed, inject, input, model, output, ViewEncapsulation } 
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
-import { MatActionList, MatListModule } from '@angular/material/list';
+import { MatListModule } from '@angular/material/list';
 import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
@@ -51,7 +51,6 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
 @Component({
   selector: 'ang-version-control',
   imports: [
-    MatActionList,
     MatFormField,
     MatIcon,
     MatLabel,

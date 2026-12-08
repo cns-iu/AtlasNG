@@ -5,6 +5,7 @@ import { injectUnresolvedMessages } from '@atlasng/core';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
 import { RequireOneOrNone, Simplify } from 'type-fest';
 import { CHECKBOX_COLUMN_MESSAGES } from './config';
+import { createRowLabelAccessor } from '../row-label';
 
 /**
  * Optional, mutually exclusive strategies for naming each row checkbox.
@@ -78,11 +79,9 @@ export class CheckboxCellDefinition<TRow extends Row = Row> extends CellDefiniti
    */
   #createLabelAccessor(): (row: TRow, rowIndex: number | undefined) => string {
     const { selectLabel, selectRowLabel } = this.#messageFns();
-    const { labelFn, labelProp } = this.config ?? {};
-    if (labelFn !== undefined) {
-      return (row: TRow) => selectLabel({ label: labelFn(row) });
-    } else if (labelProp !== undefined) {
-      return (row: TRow) => selectLabel({ label: String(row[labelProp] ?? '') });
+    const getRowLabel = createRowLabelAccessor(this.config);
+    if (getRowLabel !== undefined) {
+      return (row: TRow) => selectLabel({ label: getRowLabel(row) });
     }
 
     return (_row: TRow, rowIndex: number | undefined) =>
