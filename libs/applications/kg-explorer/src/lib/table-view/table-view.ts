@@ -175,6 +175,9 @@ export class KgExplorerTableView<
   /** File formats of the download column, or `undefined` when there is no download column. */
   private readonly downloadFormats = computed(() => this.resolvedConfig().downloadFormats);
 
+  /** Order of the formats in the download menu. */
+  private readonly downloadFormatsSort = computed(() => this.resolvedConfig().downloadFormatsSort);
+
   /** Resolved text of the download column header. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: this.messages,
@@ -183,6 +186,11 @@ export class KgExplorerTableView<
 
   /** Accessible name of the download column's header. */
   private readonly downloadColumnLabel = computed(() => this.resolvedMessages().downloadColumnLabel);
+
+  /** Whether the download menu hides the supporting text of the formats. */
+  private readonly disableDownloadDescriptions = computed(
+    () => this.resolvedConfig().disableDownloadDescriptions ?? false,
+  );
 
   /** Names the row of each download button: a row key or a function. */
   private readonly downloadLabel = computed(() => this.resolvedConfig().downloadLabel);
@@ -218,7 +226,7 @@ export class KgExplorerTableView<
     });
   }
 
-  /** Download column, recreated only when its formats or labels change; `undefined` without download formats. */
+  /** Download column, recreated only when its formats, sort, labels, or description setting change; `undefined` without download formats. */
   private readonly downloadColumn = computed((): TableColumn<TRow> | undefined => {
     const formats = this.downloadFormats();
     const label = this.downloadLabel();
@@ -238,6 +246,8 @@ export class KgExplorerTableView<
       cellConfig: {
         formats,
         download: (item, format) => this.download.emit({ item, format }),
+        sort: this.downloadFormatsSort(),
+        disableDescriptions: this.disableDownloadDescriptions(),
         ...(typeof label === 'function' ? { labelFn: label } : { labelProp: label }),
       } satisfies KgExplorerDownloadCellConfig<TRow, TFormat>,
     };

@@ -179,7 +179,7 @@ describe('KgExplorerMetadataView', () => {
   });
 
   it('emits download when a download option is chosen', async () => {
-    const { download, user } = await setup();
+    const { download, user } = await setup({ selectedVersion: versions[0] });
 
     const options = screen.getByRole('group', { name: 'Download options' });
     await user.click(within(options).getByRole('button', { name: /CSV/ }));

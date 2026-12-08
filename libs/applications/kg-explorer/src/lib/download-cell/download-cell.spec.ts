@@ -22,6 +22,7 @@ describe('KgExplorerDownloadCellDefinition', () => {
     label: LabelConfig = { labelProp: 'title' },
     messages?: Partial<KgExplorerDownloadCellMessages>,
     providers: Provider[] = [],
+    disableDescriptions?: boolean,
   ) {
     const download = vi.fn();
     const columns: TableColumn<TestRow>[] = [
@@ -29,7 +30,13 @@ describe('KgExplorerDownloadCellDefinition', () => {
         name: '',
         prop: 'name',
         cellTemplate: KgExplorerDownloadCellDefinition,
-        cellConfig: { formats, download, messages, ...label } as KgExplorerDownloadCellConfig<TestRow>,
+        cellConfig: {
+          formats,
+          download,
+          messages,
+          disableDescriptions,
+          ...label,
+        } as KgExplorerDownloadCellConfig<TestRow>,
       },
     ];
     const user = userEvent.setup();
@@ -60,6 +67,37 @@ describe('KgExplorerDownloadCellDefinition', () => {
     expect(within(menu).getAllByRole('menuitem')).toHaveLength(2);
     expect(within(menu).getByText(CSV_FILE_FORMAT.label)).toBeInTheDocument();
     expect(within(menu).getByText(CSV_FILE_FORMAT.description as string)).toBeInTheDocument();
+  });
+
+  it('hides the format descriptions when they are disabled', async () => {
+    const { user } = await setup(undefined, undefined, undefined, [], true);
+
+    await user.click(await screen.findByRole('button', { name: 'Choose download format for Heart atlas' }));
+
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText(CSV_FILE_FORMAT.label)).toBeInTheDocument();
+    expect(within(menu).queryByText(CSV_FILE_FORMAT.description)).not.toBeInTheDocument();
+  });
+
+  it('shows format groups in their order with a divider between them', async () => {
+    const { user } = await setup([[JSON_FILE_FORMAT], [], [CSV_FILE_FORMAT]]);
+
+    await user.click(await screen.findByRole('button', { name: 'Choose download format for Heart atlas' }));
+
+    const menu = await screen.findByRole('menu');
+    const labels = within(menu)
+      .getAllByRole('menuitem')
+      .map((item) => within(item).getByText(/^(CSV|JSON)$/).textContent);
+    expect(labels).toEqual([JSON_FILE_FORMAT.label, CSV_FILE_FORMAT.label]);
+    expect(within(menu).getAllByRole('separator')).toHaveLength(1);
+  });
+
+  it('downloads the only format of a single group without a menu', async () => {
+    const { download, user } = await setup([[], [CSV_FILE_FORMAT]]);
+
+    await user.click(await screen.findByRole('button', { name: 'Download CSV for Heart atlas' }));
+
+    expect(download).toHaveBeenCalledWith(ROW, CSV_FILE_FORMAT);
   });
 
   it('calls the download callback with the row and the picked format', async () => {

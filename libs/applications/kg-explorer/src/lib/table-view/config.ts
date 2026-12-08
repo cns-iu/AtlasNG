@@ -11,7 +11,7 @@ import {
 } from '@atlasng/core';
 import type { BreadcrumbItem } from '@atlasng/design-system/buttons/breadcrumbs';
 import type { Row } from '@atlasng/design-system/table';
-import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
+import type { VersionControlFileFormat, VersionControlFormatsSort } from '@atlasng/design-system/version-control';
 import type { KgExplorerDownloadFormats } from '../download-cell/download-cell';
 import { KG_EXPLORER_MESSAGES } from '../i18n';
 import type { KgExplorerViewOption, KgExplorerViewSetting } from '../models';
@@ -90,6 +90,18 @@ export interface KgExplorerTableViewConfig<
    */
   downloadFormats?: KgExplorerDownloadFormats<TRow, TFormat>;
   /**
+   * Order of the formats in the download menu: the name of a string property
+   * such as `'label'` sorts them alphabetically by it, a compare function sorts
+   * them with it, and `null` keeps the order of {@link downloadFormats}.
+   * Defaults to `'label'`.
+   */
+  downloadFormatsSort?: VersionControlFormatsSort<TFormat>;
+  /**
+   * Hides the supporting text of the formats in the download menu, for example when the
+   * built-in format descriptions do not fit the files. Defaults to `false`.
+   */
+  disableDownloadDescriptions?: boolean;
+  /**
    * Names the row of each download button: a row key or a function returning
    * the name, announced as "Download CSV for <name>" or "Choose download format
    * for <name>" by default (see `provideKgExplorerDownloadCellMessages`). Defaults to the row's `title`.
@@ -131,6 +143,8 @@ export const KG_EXPLORER_TABLE_VIEW_CONFIG = createConfigurationToken({
     disableEndOfResults: false,
     scrollFade: false,
     filtersDockBreakpoint: 'large',
+    downloadFormatsSort: 'label',
+    disableDownloadDescriptions: false,
     downloadLabel: 'title',
   }),
   inherit: true,

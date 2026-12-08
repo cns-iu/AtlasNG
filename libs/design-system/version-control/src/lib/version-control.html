@@ -25,7 +25,7 @@
   </mat-form-field>
 </div>
 
-@if (version && version.formats.length > 0) {
+@if (version && formatGroups().length > 0) {
   <div class="ang-version-control--heading-container">
     <ang-heading
       class="ang-version-control--heading"
@@ -35,23 +35,11 @@
     />
   </div>
   <ang-scroll-area>
-    <mat-action-list class="ang-version-control--download-options" [attr.aria-labelledby]="downloadHeadingId">
-      @for (option of version.formats; track option) {
-        <button
-          type="button"
-          mat-list-item
-          lines="3"
-          class="ang-version-control--download-option"
-          angTrackClick
-          (click)="download.emit({ item: version, format: option })"
-        >
-          <mat-icon matListItemIcon fontIcon="download" />
-          <span matListItemTitle>{{ option.label }}</span>
-          @if (option.description; as description) {
-            <span class="ang-version-control--download-description">{{ description }}</span>
-          }
-        </button>
-      }
-    </mat-action-list>
+    <ang-version-control-download-options
+      [groups]="formatGroups()"
+      [disableDescriptions]="disableDescriptions()"
+      [labelledBy]="downloadHeadingId"
+      (download)="download.emit({ item: version, format: $event })"
+    />
   </ang-scroll-area>
 }

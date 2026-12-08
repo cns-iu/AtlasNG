@@ -128,7 +128,7 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
   /** Text of this metadata view. Takes precedence over provided messages. */
   readonly messages = input<Partial<KgExplorerMetadataViewMessages>>({});
 
-  /** Selected version. Defaults to the first version. */
+  /** Selected version. No download options are shown until a version is selected. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();

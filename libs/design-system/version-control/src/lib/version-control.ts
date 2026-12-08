@@ -1,15 +1,23 @@
-import { Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
-import { MatIcon } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
 import { MatSelect } from '@angular/material/select';
-import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
+import { provideEventScope, TrackChange } from '@atlasng/analytics';
+import { type Comparator, injectSortedGroups, toComparator } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { Heading } from '@atlasng/design-system/content/heading';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import type { ConditionalKeys } from 'type-fest';
 import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config';
+import { VersionControlDownloadOptions } from './download-options/version-control-download-options';
+
+/**
+ * File formats as one list, or as a list of groups. Groups keep their order, and an
+ * empty group is left out.
+ */
+export type VersionControlFormats<T extends VersionControlFileFormat = VersionControlFileFormat> =
+  readonly T[] | readonly (readonly T[])[];
 
 /**
  * A version and the file formats available for it.
@@ -20,8 +28,11 @@ import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config'
 export interface VersionControlItem<T extends VersionControlFileFormat> {
   /** Displayed version identifier. */
   label: string;
-  /** File formats available for this version, in display order. */
-  formats: T[];
+  /**
+   * File formats available for this version: one list, or a list of groups shown with a divider
+   * between them. Formats are ordered by the `sort` input within their group.
+   */
+  formats: VersionControlFormats<T>;
 }
 
 /** A file format offered for download. */
@@ -31,6 +42,14 @@ export interface VersionControlFileFormat {
   /** Supporting text displayed under the file format. Nothing is shown when it is empty. */
   description: string;
 }
+
+/**
+ * Order of a list of file formats: the name of a string property sorts them alphabetically by
+ * that property, a compare function sorts them with it, `undefined` sorts them by `'label'`,
+ * and `null` keeps the given order.
+ */
+export type VersionControlFormatsSort<T extends VersionControlFileFormat = VersionControlFileFormat> =
+  ConditionalKeys<T, string> | Comparator<T> | null | undefined;
 
 /** Emitted when a file format is chosen for download. */
 export interface VersionDownload<T extends VersionControlFileFormat> {
@@ -54,15 +73,13 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
   imports: [
     Heading,
     MatFormField,
-    MatIcon,
+    MatHint,
     MatLabel,
-    MatListModule,
     MatOption,
     MatSelect,
     ScrollArea,
     TrackChange,
-    TrackClick,
-    MatHint,
+    VersionControlDownloadOptions,
   ],
   templateUrl: './version-control.html',
   styleUrl: './version-control.scss',
@@ -77,17 +94,35 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
+  /** File formats of the active version; empty when there are no versions. */
+  readonly formats = computed(() => this.activeVersion()?.formats ?? []);
+
   /** Heading level of the tagline. Defaults to 2. */
   readonly headingLevel = input(2);
 
   /** Selected version. Defaults to the first version, and is ignored when it is not one of {@link versions}. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
+  /** Order of the download options. Sorts them by label when unset; `null` keeps the given order. */
+  readonly sort = input<VersionControlFormatsSort<T>>();
+
+  /**
+   * Hides the supporting text of every format, for example when the built-in format
+   * descriptions do not fit the files. Defaults to `false`.
+   */
+  readonly disableDescriptions = input(false, { transform: booleanAttribute });
+
   /** Text of this version control. Takes precedence over provided messages. */
   readonly messages = input<Partial<VersionControlMessages>>({});
 
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();
+
+  /** Id of the tagline, labelling the version selector group. */
+  protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');
+
+  /** Id of the download options heading, labelling the download list. */
+  protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
 
   /**
    * Version shown and used for downloads: {@link selectedVersion} while it is one of {@link versions}, otherwise the
@@ -99,14 +134,22 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
     return selected && versions.includes(selected) ? selected : versions[0];
   });
 
+  /** Non-empty format groups of the selected version in their given order; one list of formats is a single group. */
+  readonly #groupedFormats = computed(() => {
+    const formats = this.formats();
+    const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly T[])[];
+    return groups.filter((group) => group.length > 0);
+  });
+
+  /** Non-empty format groups of the selected version, each in display order. */
+  protected readonly formatGroups = injectSortedGroups<T>({
+    groups: this.#groupedFormats,
+    compare: toComparator<T>(this.sort, 'label' as ConditionalKeys<T, string>),
+    disabled: () => this.sort() === null,
+  });
+
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
     overrides: this.messages,
   });
-
-  /** Id of the tagline, labelling the version selector group. */
-  protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');
-
-  /** Id of the download options heading, labelling the download list. */
-  protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
 }

@@ -145,6 +145,7 @@ const meta: Meta<KgExplorerMetadataView> = {
       { name: 'Whole Person Physiome (WPP) table for cardiovascular system' },
     ],
     config: {},
+    selectedVersion: VERSIONS[0],
   },
   render: (args) => ({
     props: args,

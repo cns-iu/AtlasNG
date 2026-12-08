@@ -1,23 +1,28 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
-import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { CellDefinition, CellTemplateContext, type Row } from '@atlasng/design-system/table';
-import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
+import {
+  type VersionControlFileFormat,
+  type VersionControlFormats,
+  type VersionControlFormatsSort,
+} from '@atlasng/design-system/version-control';
 import type { RequireExactlyOne, Simplify } from 'type-fest';
 import { KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, type KgExplorerDownloadCellMessages } from './config';
+import { KgExplorerDownloadMenu } from './download-menu';
 
 /**
  * File formats a row can be downloaded in: the same formats for every row, or
- * a function returning the formats of a row.
+ * a function returning the formats of a row. Formats are one list or a list of
+ * groups, shown with a divider between them.
  */
 export type KgExplorerDownloadFormats<
   TRow extends Row = Row,
   TFormat extends VersionControlFileFormat = VersionControlFileFormat,
-> = readonly TFormat[] | ((row: TRow) => readonly TFormat[]);
+> = VersionControlFormats<TFormat> | ((row: TRow) => VersionControlFormats<TFormat>);
 
 /** Configuration for the download cell definition. */
 export type KgExplorerDownloadCellConfig<
@@ -42,6 +47,10 @@ export type KgExplorerDownloadCellConfig<
        * @param format File format the user picked.
        */
       download: (row: TRow, format: TFormat) => void;
+      /** Order of the formats within their group in the menu. Defaults to `'label'`; `null` keeps the given order. */
+      sort?: VersionControlFormatsSort<TFormat>;
+      /** Hides the supporting text of the formats in the menu. Defaults to `false`. */
+      disableDescriptions?: boolean;
       /** Text of the cells of this column. Takes precedence over provided messages. */
       messages?: Partial<KgExplorerDownloadCellMessages>;
     },
@@ -50,26 +59,16 @@ export type KgExplorerDownloadCellConfig<
 >;
 
 /**
- * Reusable body cell with a download icon button. A row with several formats
- * opens a menu of them, a row with one format downloads it directly, and a
- * row without formats renders nothing.
+ * Reusable body cell with a download button per row. A row with several formats opens a
+ * {@link KgExplorerDownloadMenu} of them, a row with one format downloads it directly, and a row
+ * without formats renders nothing.
  *
  * Localize the button labels and tooltips with `provideKgExplorerDownloadCellMessages`,
  * `provideKgExplorerMessages`, or the `messages` of the cell config.
  */
 @Component({
   selector: 'ang-kg-explorer-download-cell-definition',
-  imports: [
-    CellTemplateContext,
-    MatIcon,
-    MatIconButton,
-    MatMenu,
-    MatMenuContent,
-    MatMenuItem,
-    MatMenuTrigger,
-    MatTooltip,
-    ScrollArea,
-  ],
+  imports: [CellTemplateContext, KgExplorerDownloadMenu, MatIcon, MatIconButton, MatMenuTrigger, MatTooltip],
   templateUrl: './download-cell.html',
   styleUrl: './download-cell.scss',
   encapsulation: ViewEncapsulation.None,
@@ -78,7 +77,7 @@ export class KgExplorerDownloadCellDefinition<
   TRow extends Row = Row,
   TFormat extends VersionControlFileFormat = VersionControlFileFormat,
 > extends CellDefinition<TRow, KgExplorerDownloadCellConfig<TRow, TFormat>> {
-  /** Resolves the file formats offered for a row. */
+  /** Resolves the file formats offered for a row: one list, or a list of groups. */
   protected readonly getFormats = this.#createFormatsAccessor();
 
   /** Resolves the name of a row, used in the accessible names of its download button. */
@@ -128,17 +127,34 @@ export class KgExplorerDownloadCellDefinition<
   }
 
   /**
-   * Creates the accessor for the formats of a row from the configured formats.
+   * Counts the file formats of every group.
    *
-   * @returns The configured function, or a function returning the configured list for every row.
+   * @param formats One list of formats, or a list of groups.
+   * @returns The number of formats.
    */
-  #createFormatsAccessor(): (row: TRow) => readonly TFormat[] {
-    if (typeof this.config.formats === 'function') {
-      return this.config.formats;
-    }
+  protected formatCount(formats: VersionControlFormats<TFormat>): number {
+    return formats.reduce((count, item) => count + (Array.isArray(item) ? item.length : 1), 0);
+  }
 
-    const formats = this.config.formats;
-    return () => formats;
+  /**
+   * Finds the first file format of the first non-empty group.
+   *
+   * @param formats One list of formats, or a list of groups with at least one format.
+   * @returns The first format.
+   */
+  protected firstFormat(formats: VersionControlFormats<TFormat>): TFormat {
+    const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly TFormat[])[];
+    return groups.find((group) => group.length > 0)?.[0] as TFormat;
+  }
+
+  /**
+   * Creates the accessor for the file formats of a row from the configured formats.
+   *
+   * @returns The configured function, or a function returning the configured formats.
+   */
+  #createFormatsAccessor(): (row: TRow) => VersionControlFormats<TFormat> {
+    const { formats } = this.config;
+    return typeof formats === 'function' ? formats : () => formats;
   }
 
   /**

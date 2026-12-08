@@ -25,11 +25,11 @@ const VERSIONS: readonly VersionControlItem<VersionControlFileFormat>[] = [
   {
     label: '2.3.0',
     formats: [
-      CSV_FILE_FORMAT,
-      JSON_LD_GRAPH_DATA_FILE_FORMAT,
-      JSON_LD_RAW_DATA_FILE_FORMAT,
-      PARQUET_FILE_FORMAT,
       TURTLE_FILE_FORMAT,
+      JSON_LD_RAW_DATA_FILE_FORMAT,
+      CSV_FILE_FORMAT,
+      PARQUET_FILE_FORMAT,
+      JSON_LD_GRAPH_DATA_FILE_FORMAT,
     ],
   },
   {
@@ -54,6 +54,22 @@ const VERSIONS: readonly VersionControlItem<VersionControlFileFormat>[] = [
   },
 ];
 
+/** Version without any formats. */
+const NO_DOWNLOADS_VERSION: VersionControlItem<VersionControlFileFormat> = { label: '3.0.0', formats: [] };
+
+/** Version with every built-in format, enough to scroll the download options. */
+const SCROLLABLE_VERSION: VersionControlItem<VersionControlFileFormat> = { label: '3.0.0', formats: [...FILE_FORMATS] };
+
+/** Version whose formats are split into groups. */
+const GROUPED_VERSION: VersionControlItem<VersionControlFileFormat> = {
+  label: '3.0.0',
+  formats: [
+    [TSV_FILE_FORMAT, CSV_FILE_FORMAT, PARQUET_FILE_FORMAT],
+    [TURTLE_FILE_FORMAT, JSON_LD_GRAPH_DATA_FILE_FORMAT, N_QUADS_FILE_FORMAT],
+    [SVG_FILE_FORMAT, PDF_FILE_FORMAT, PNG_FILE_FORMAT],
+  ],
+};
+
 const meta: Meta<VersionControl> = {
   component: VersionControl,
   title: 'Design System/Version Control',
@@ -66,11 +82,13 @@ const meta: Meta<VersionControl> = {
   args: {
     tagline: 'Digital object version',
     versions: VERSIONS,
+    selectedVersion: VERSIONS[0],
     download: fn(),
   },
   render: (args) => ({
     props: args,
-    template: `<ang-version-control ${argsToTemplate(args)} />`,
+    // argsToTemplate binds function args as outputs, so bind the sort function as an input.
+    template: `<ang-version-control ${argsToTemplate(args, { exclude: ['sort'] })} ${'sort' in args ? '[sort]="sort"' : ''} />`,
     styles: [`ang-version-control { max-height: 40rem; }`],
   }),
 };
@@ -82,17 +100,39 @@ export const Default: Story = {};
 
 export const NoDownloads: Story = {
   args: {
-    versions: [{ label: '3.0.0', formats: [] }],
+    versions: [NO_DOWNLOADS_VERSION],
+    selectedVersion: NO_DOWNLOADS_VERSION,
   },
 };
 
 export const ScrollableDownloads: Story = {
   args: {
-    versions: [
-      {
-        label: '3.0.0',
-        formats: [...FILE_FORMATS],
-      },
-    ],
+    versions: [SCROLLABLE_VERSION],
+    selectedVersion: SCROLLABLE_VERSION,
+  },
+};
+
+export const ReverseSort: Story = {
+  args: {
+    sort: (a, b) => b.label.localeCompare(a.label),
+  },
+};
+
+export const UnsortedFormats: Story = {
+  args: {
+    sort: null,
+  },
+};
+
+export const WithoutDescriptions: Story = {
+  args: {
+    disableDescriptions: true,
+  },
+};
+
+export const GroupedFormats: Story = {
+  args: {
+    versions: [GROUPED_VERSION],
+    selectedVersion: GROUPED_VERSION,
   },
 };

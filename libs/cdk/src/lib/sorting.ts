@@ -5,6 +5,7 @@ import {
   InjectorOptions,
   MaybeSignalLike,
   resolveInjector,
+  SignalLike,
   type,
 } from '@atlasng/core';
 import type { ConditionalKeys, RequireExactlyOne, RequireOneOrNone, Simplify } from 'type-fest';
@@ -14,6 +15,12 @@ export type SortDirection = 'asc' | 'desc';
 
 /** Compares two values: negative when `a` comes first, positive when `b` comes first, and `0` when they are equal. */
 export type Comparator<T> = (a: T, b: T) => number;
+
+/**
+ * Order of a list: the name of a string property sorts by that property, a compare function sorts with it,
+ * `undefined` sorts by a default property, and `null` keeps the given order.
+ */
+export type SortBy<T> = ConditionalKeys<T, string> | Comparator<T> | null | undefined;
 
 /**
  * Sorted items of a group, tagged with the group they came from. A plain readonly array, so templates can iterate it
@@ -126,6 +133,41 @@ export function provideCollatorOptions(options: Intl.CollatorOptions | (() => In
 export function injectCollator(options?: InjectorOptions): Intl.Collator {
   const injector = resolveInjector(injectCollator, options);
   return new Intl.Collator(injector.get(LOCALE_ID), COLLATOR_OPTIONS.inject({ injector }));
+}
+
+/**
+ * Creates a comparator that follows a sort read on every comparison, so it works with component inputs and a
+ * surrounding `computed` tracks it. Property values are compared with a collator. Without a collator, one is created
+ * with {@link injectCollator}, which must then be called in an injection context unless an injector is provided.
+ *
+ * @param sort Signal or function returning the current sort, for example a component input. Read only when comparing.
+ * @param defaultKey Property to sort by while the sort is `undefined`.
+ * @param options Collator that compares property values, or injector options used to create one.
+ * @returns A comparator that returns `0` for every pair while the sort is `null`.
+ * @example
+ * protected readonly formatGroups = injectSortedGroups({
+ *   groups: this.groups,
+ *   compare: toComparator(this.sort, 'label'),
+ *   disabled: () => this.sort() === null,
+ * });
+ */
+export function toComparator<T>(
+  sort: SignalLike<SortBy<T>>,
+  defaultKey: ConditionalKeys<T, string>,
+  options?: Intl.Collator | InjectorOptions,
+): Comparator<T> {
+  const collator = options instanceof Intl.Collator ? options : injectCollator(options);
+  return (a, b) => {
+    const current = sort();
+    if (typeof current === 'function') {
+      return current(a, b);
+    } else if (current === null) {
+      return 0;
+    }
+
+    const key = current ?? defaultKey;
+    return collator.compare(a[key] as string, b[key] as string);
+  };
 }
 
 /**

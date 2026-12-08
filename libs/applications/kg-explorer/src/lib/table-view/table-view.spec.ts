@@ -123,6 +123,60 @@ describe('KgExplorerTableView', () => {
     expect(download).toHaveBeenCalledWith({ item: ITEMS[1], format: CSV_FILE_FORMAT });
   });
 
+  describe('download format order', () => {
+    const formats = ['Turtle', 'CSV', 'JSON-LD'].map((label) => ({ label, description: '' }));
+
+    async function menuLabels(config: Record<string, unknown>): Promise<string[]> {
+      const { user } = await setup({ config });
+      await user.click(await screen.findByRole('button', { name: `Choose download format for ${ITEMS[0].title}` }));
+      const items = within(await screen.findByRole('menu')).getAllByRole('menuitem');
+      return items.map((item) => item.textContent?.trim() ?? '');
+    }
+
+    it('sorts the formats by label by default', async () => {
+      expect(await menuLabels({ downloadFormats: formats })).toEqual(['CSV', 'JSON-LD', 'Turtle']);
+      expect(formats.map((format) => format.label)).toEqual(['Turtle', 'CSV', 'JSON-LD']);
+    });
+
+    it('sorts the formats within their groups and divides the groups', async () => {
+      const [turtle, csv, jsonLd] = formats;
+
+      expect(await menuLabels({ downloadFormats: [[turtle, jsonLd], [csv]] })).toEqual(['JSON-LD', 'Turtle', 'CSV']);
+      expect(within(screen.getByRole('menu')).getAllByRole('separator')).toHaveLength(1);
+    });
+
+    it('keeps the configured order with a null sort', async () => {
+      expect(await menuLabels({ downloadFormats: formats, downloadFormatsSort: null })).toEqual([
+        'Turtle',
+        'CSV',
+        'JSON-LD',
+      ]);
+    });
+
+    it('sorts the formats of each row with a compare function', async () => {
+      const downloadFormatsSort = (a: VersionControlFileFormat, b: VersionControlFileFormat) =>
+        b.label.localeCompare(a.label);
+
+      expect(await menuLabels({ downloadFormats: () => formats, downloadFormatsSort })).toEqual([
+        'Turtle',
+        'JSON-LD',
+        'CSV',
+      ]);
+    });
+  });
+
+  it('hides the download format descriptions when they are disabled', async () => {
+    const { user } = await setup({
+      config: { downloadFormats: [CSV_FILE_FORMAT, JSON_FILE_FORMAT], disableDownloadDescriptions: true },
+    });
+
+    await user.click(await screen.findByRole('button', { name: `Choose download format for ${ITEMS[0].title}` }));
+
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText(CSV_FILE_FORMAT.label)).toBeInTheDocument();
+    expect(within(menu).queryByText(CSV_FILE_FORMAT.description)).not.toBeInTheDocument();
+  });
+
   it('names the download column header without showing it', async () => {
     await setup();
 
