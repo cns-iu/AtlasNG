@@ -66,7 +66,9 @@ export class CookieBannerTitle {
 }
 
 /**
- * Marks projected description content inside the cookie banner.
+ * Marks projected description content inside the cookie banner. Use it on custom description content: the banner's
+ * `aria-describedby` references this directive's id, so unmarked content in the default slot leaves the banner without
+ * a description.
  */
 @Directive({
   selector: 'ang-cookie-banner-description, [angCookieBannerDescription]',

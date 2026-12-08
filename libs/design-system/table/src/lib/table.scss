@@ -4,18 +4,18 @@
 /// Draws vertical dividers between columns. ngx-datatable wraps the cells of
 /// each pin group (frozen left, center, frozen right) in a separate
 /// `.datatable-row-group`, so dividers are resolved per group: the last frozen
-/// left cell keeps its right border, and the first frozen right cell draws a
-/// left border because the last center cell scrolls underneath it.
+/// start cell keeps its end border, and the first frozen end cell draws a
+/// start border because the last center cell scrolls underneath it.
 @mixin column-dividers {
   $divider: 1px solid token-utils.slot('border-color', $config);
 
   .datatable-row-group > :not(:last-child),
   .datatable-row-left:not(:last-child) > :last-child {
-    border-right: $divider;
+    border-inline-end: $divider;
   }
 
   .datatable-row-center + .datatable-row-right > :first-child {
-    border-left: $divider;
+    border-inline-start: $divider;
   }
 }
 
@@ -82,7 +82,7 @@
         token-utils.slot('header-bottom-padding', $config);
 
       &.sortable {
-        padding-right: 0;
+        padding-inline-end: 0;
       }
     }
   }

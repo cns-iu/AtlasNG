@@ -74,6 +74,11 @@
 
   letter-spacing: token-utils.slot(copy-notification-tracking, tokens.$config);
 
+  // Size to the short message instead of the full-width snackbar panel.
+  &.ang-snackbar--panel {
+    width: auto;
+  }
+
   .mat-mdc-snackbar-surface {
     min-width: 0px !important;
     padding: 0.125rem 1.5rem 0.125rem 1rem;

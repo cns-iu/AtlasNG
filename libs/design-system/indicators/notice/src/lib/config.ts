@@ -14,6 +14,8 @@ export interface NoticeMessages {
   criticalLabel: LocalizedText;
   /** Name of the `unavailable` variant. Defaults to "Unavailable". */
   unavailableLabel: LocalizedText;
+  /** Text after the variant name, before the content. Defaults to ": "; French, for example, uses " : ". */
+  labelSeparator: LocalizedText;
 }
 
 declare module '@atlasng/design-system/i18n' {
@@ -35,6 +37,7 @@ export const NOTICE_MESSAGES = createMessageToken({
     warningLabel: 'Warning',
     criticalLabel: 'Critical',
     unavailableLabel: 'Unavailable',
+    labelSeparator: ': ',
   },
 });
 

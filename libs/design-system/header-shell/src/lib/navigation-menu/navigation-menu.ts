@@ -6,39 +6,21 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
-import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, type AnyLinkCommand, IdGenerator } from '@atlasng/common';
+import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { HeaderShellNavigationItem } from '../header-shell';
+import { navigationItemActiveOptions } from '../navigation-item-active';
 import { NAVIGATION_MENU_MESSAGES, type NavigationMenuMessages } from './config';
 
 /** Supported social media IDs */
 const SOCIAL_MEDIA_IDS = ['linkedin', 'youtube', 'github', 'bluesky', 'instagram', 'facebook', 'x'];
 
-/** Matches a link only on its own page, not on its child routes. */
-const PAGE_OPTIONS: AnyLinkActiveOptions = { paths: 'exact' };
-
-/**
- * Checks whether a link points at a fragment, such as `/about#contact-us`.
- *
- * @param link Link of a navigation item.
- * @returns Whether the link has a fragment.
- */
-function hasFragment(link: AnyLinkCommand): boolean {
-  if (typeof link === 'string') {
-    return link.includes('#');
-  } else if (link && 'command' in link) {
-    return !!link.fragment || hasFragment(link.command);
-  }
-
-  return !!link && 'fragment' in link && link.fragment !== null;
-}
-
 /**
  * Menu used for navigation interactions across breakpoints, apps, and brands.
  *
- * Localize the social links label and the email button with `provideNavigationMenuMessages`, `provideDesignSystemMessages`,
+ * Localize the social links label, the email button, and the new-tab hint with `provideNavigationMenuMessages`, `provideDesignSystemMessages`,
  * or the `messages` input.
  */
 @Component({
@@ -73,8 +55,12 @@ export class NavigationMenu {
   /** Text of this navigation menu. Takes precedence over provided messages. */
   readonly messages = input<Partial<NavigationMenuMessages>>({});
 
-  /** Hidden description of external links, which open in a new tab. */
-  readonly newTabHint = input('Opens in a new tab');
+  /**
+   * Hidden description of external links, which open in a new tab. Takes precedence over the `newTabHint` message.
+   *
+   * @deprecated Use the `newTabHint` message instead, through the `messages` input or a messages provider.
+   */
+  readonly newTabHint = input<string>();
 
   /** Emits the navigation item whose link was activated, including links to the current page. */
   readonly linkClick = output<HeaderShellNavigationItem>();
@@ -82,9 +68,9 @@ export class NavigationMenu {
   /** Id of the element holding {@link newTabHint}, referenced by external links' `aria-describedby`. */
   protected readonly newTabHintId = inject(IdGenerator).getId('ang-navigation-menu--new-tab-hint');
 
-  /** Resolved messages. */
+  /** Resolved messages, with the deprecated `newTabHint` input taking precedence over the `newTabHint` message. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
-    overrides: this.messages,
+    overrides: () => ({ ...this.messages(), newTabHint: this.newTabHint() ?? this.messages().newTabHint }),
   });
 
   /**
@@ -95,6 +81,6 @@ export class NavigationMenu {
    * links that differ only by fragment, such as `/about` and `/about#contact-us`, aren't current together.
    */
   protected activeOptions(item: HeaderShellNavigationItem): AnyLinkActiveOptions {
-    return hasFragment(item.link) ? null : PAGE_OPTIONS;
+    return navigationItemActiveOptions(item);
   }
 }

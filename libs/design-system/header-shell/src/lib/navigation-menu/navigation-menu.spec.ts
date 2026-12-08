@@ -126,12 +126,22 @@ describe('NavigationMenu', () => {
     expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-describedby');
   });
 
-  it('uses a custom new-tab hint', async () => {
+  it('localizes the new-tab hint with the messages', async () => {
+    await render(NavigationMenu, {
+      inputs: { navigationItems: [{ id: 'docs', label: 'Docs', link: 'https://example.com/docs', external: true }] },
+      providers: [provideNavigationMenuMessages({ newTabHint: 'Öffnet in neuem Tab' })],
+    });
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Öffnet in neuem Tab');
+  });
+
+  it('prefers the deprecated new-tab hint input over the messages', async () => {
     await render(NavigationMenu, {
       inputs: {
         navigationItems: [{ id: 'docs', label: 'Docs', link: 'https://example.com/docs', external: true }],
         newTabHint: 'Neuer Tab',
       },
+      providers: [provideNavigationMenuMessages({ newTabHint: 'Öffnet in neuem Tab' })],
     });
 
     expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Neuer Tab');

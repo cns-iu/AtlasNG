@@ -30,7 +30,7 @@
 
   // Trailing sort arrows sit in the end padding.
   .datatable-header-cell.sortable &:not(.ang-table--text-header-align-end) {
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 
   // The header carries the cell's padding so its ripple fills the cell.
