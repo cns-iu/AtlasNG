@@ -6,8 +6,10 @@ import {
   ElementRef,
   HostAttributeToken,
   inject,
+  InjectionToken,
   Injector,
   input,
+  type Signal,
 } from '@angular/core';
 import type { ActivatedRoute, Params, QueryParamsHandling, UrlTree } from '@angular/router';
 import { CommonErrorCode } from '@atlasng/common/errors';
@@ -28,10 +30,34 @@ function optionalBooleanAttribute(value: unknown): boolean | undefined {
 }
 
 /**
+ * Resolved link state of an {@link AnyLink}, which other directives on the same element can read through
+ * {@link ANY_LINK} without depending on the directive class.
+ */
+export interface AnyLinkRef {
+  /** Prepared link model, or `undefined` when no command is set. */
+  readonly preparedLink: Signal<PreparedLink | undefined>;
+  /** Resolved `href` host attribute value. */
+  readonly hrefAttribute: Signal<string | null | undefined>;
+  /** Resolved `target` host attribute value. */
+  readonly targetAttribute: Signal<string | null | undefined>;
+  /** Resolved `rel` host attribute value. */
+  readonly relAttribute: Signal<string | null | undefined>;
+  /** Resolved `download` host attribute value. */
+  readonly downloadAttribute: Signal<string | null | undefined>;
+}
+
+/**
+ * Provides the {@link AnyLink} on an element as an {@link AnyLinkRef}. Inject it with `{ self: true, optional: true }`
+ * to read the link's resolved attributes from another directive on the same element.
+ */
+export const ANY_LINK = new InjectionToken<AnyLinkRef>('ANY_LINK');
+
+/**
  * Generic navigation directive that works with both internal Angular routes and external URLs.
  */
 @Directive({
   selector: '[angAnyLink]',
+  providers: [{ provide: ANY_LINK, useExisting: AnyLink }],
   host: {
     '[attr.href]': 'hrefAttribute()',
     '[attr.target]': 'targetAttribute()',
@@ -44,7 +70,7 @@ function optionalBooleanAttribute(value: unknown): boolean | undefined {
   },
   exportAs: 'angAnyLink',
 })
-export class AnyLink {
+export class AnyLink implements AnyLinkRef {
   /** Primary link command input. */
   readonly command = input(undefined, { alias: 'angAnyLink', transform: commandAttribute });
 
@@ -130,8 +156,8 @@ export class AnyLink {
   /** Whether the host behaves as an anchor-like element for native link semantics. */
   readonly #isAnchorLikeElement = isAnchorLikeElement(this.#element, inject(CUSTOM_ELEMENT_REGISTRY));
 
-  /** Resolved `href` host attribute value. */
-  protected readonly hrefAttribute = computed(() => {
+  /** Resolved `href` host attribute value: the prepared link's URL on anchor-like hosts, otherwise the initial `href`. */
+  readonly hrefAttribute = computed(() => {
     if (!this.#isAnchorLikeElement) {
       return this.#initialHref;
     }
@@ -139,14 +165,14 @@ export class AnyLink {
     return this.preparedLink()?.href;
   });
 
-  /** Resolved `target` host attribute value. */
-  protected readonly targetAttribute = computed(() => this.#getAttributeValue('target'));
+  /** Resolved `target` host attribute value: the prepared link's attribute, falling back to the `target` input. */
+  readonly targetAttribute = computed(() => this.#getAttributeValue('target'));
 
-  /** Resolved `rel` host attribute value. */
-  protected readonly relAttribute = computed(() => this.#getAttributeValue('rel'));
+  /** Resolved `rel` host attribute value: the prepared link's attribute, falling back to the `rel` input. */
+  readonly relAttribute = computed(() => this.#getAttributeValue('rel'));
 
-  /** Resolved `download` host attribute value. */
-  protected readonly downloadAttribute = computed(() => this.#getAttributeValue('download'));
+  /** Resolved `download` host attribute value: the prepared link's attribute, falling back to the `download` input. */
+  readonly downloadAttribute = computed(() => this.#getAttributeValue('download'));
 
   /** Resolved `tabindex` host attribute value for keyboard accessibility on non-anchor hosts. */
   protected readonly tabIndexAttribute = computed(() => {
