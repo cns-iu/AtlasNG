@@ -1,3 +1,18 @@
+## 0.0.17 (2026-12-08)
+
+### 🩹 Fixes
+
+- ⚠️  **core:** address core review findings ([#611](https://github.com/cns-iu/AtlasNG/pull/611))
+- **analytics:** address analytics review findings ([#608](https://github.com/cns-iu/AtlasNG/pull/608))
+
+### ⚠️  Breaking Changes
+
+- **core:** address core review findings  ([#611](https://github.com/cns-iu/AtlasNG/pull/611))
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+
 ## 0.0.16 (2026-12-03)
 
 ### 🚀 Features

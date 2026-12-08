@@ -1,3 +1,18 @@
+## 0.0.17 (2026-12-08)
+
+### 🩹 Fixes
+
+- ⚠️  **common:** address common review findings ([#612](https://github.com/cns-iu/AtlasNG/pull/612))
+
+### ⚠️  Breaking Changes
+
+- **common:** address common review findings  ([#612](https://github.com/cns-iu/AtlasNG/pull/612))
+  IdGenerator no longer exposes its config; inject ID_GENERATOR_CONFIG instead.
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+
 ## 0.0.16 (2026-12-03)
 
 This was a version bump only for common to align it with other projects, there were no code changes.

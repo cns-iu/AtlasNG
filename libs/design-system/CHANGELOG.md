@@ -1,3 +1,34 @@
+## 0.0.17 (2026-12-08)
+
+### 🚀 Features
+
+- sort, group, and hide descriptions of download formats ([#592](https://github.com/cns-iu/AtlasNG/pull/592))
+- **design-system:** let content-sized columns keep their header on one line ([#622](https://github.com/cns-iu/AtlasNG/pull/622))
+- **design-system:** wrap table headers in content-sized columns ([#601](https://github.com/cns-iu/AtlasNG/pull/601))
+- add prominent weights for every typescale style ([#577](https://github.com/cns-iu/AtlasNG/pull/577))
+
+### 🩹 Fixes
+
+- **design-system:** address design-system review bugs ([#618](https://github.com/cns-iu/AtlasNG/pull/618))
+- ⚠️  **cdk:** address cdk review findings ([#616](https://github.com/cns-iu/AtlasNG/pull/616))
+- ⚠️  **common:** address common review findings ([#612](https://github.com/cns-iu/AtlasNG/pull/612))
+- **design-system:** let keyboard users scroll long link snippet URLs ([#602](https://github.com/cns-iu/AtlasNG/pull/602))
+- **design-system:** place top snackbars below the app header ([#567](https://github.com/cns-iu/AtlasNG/pull/567))
+
+### ⚠️  Breaking Changes
+
+- **cdk:** address cdk review findings  ([#616](https://github.com/cns-iu/AtlasNG/pull/616))
+  COLLATOR_OPTIONS is a configuration token; inject it with
+  COLLATOR_OPTIONS.inject() instead of inject(COLLATOR_OPTIONS).
+- **common:** address common review findings  ([#612](https://github.com/cns-iu/AtlasNG/pull/612))
+  IdGenerator no longer exposes its config; inject ID_GENERATOR_CONFIG instead.
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+- Edward Lu @edlu77
+- Elizabeth Maier @LibbyUX
+
 ## 0.0.16 (2026-12-03)
 
 ### 🚀 Features

@@ -1,3 +1,13 @@
+## 0.0.17 (2026-12-08)
+
+### 🩹 Fixes
+
+- **labs:** track cookie toggle on change instead of click ([#607](https://github.com/cns-iu/AtlasNG/pull/607))
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+
 ## 0.0.16 (2026-12-03)
 
 ### 🚀 Features

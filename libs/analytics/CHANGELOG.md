@@ -1,3 +1,13 @@
+## 0.0.17 (2026-12-08)
+
+### 🩹 Fixes
+
+- **analytics:** address analytics review findings ([#608](https://github.com/cns-iu/AtlasNG/pull/608))
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+
 ## 0.0.16 (2026-12-03)
 
 This was a version bump only for analytics to align it with other projects, there were no code changes.

@@ -1,3 +1,21 @@
+## 0.0.7 (2026-12-08)
+
+### 🚀 Features
+
+- sort, group, and hide descriptions of download formats ([#592](https://github.com/cns-iu/AtlasNG/pull/592))
+- **design-system:** let content-sized columns keep their header on one line ([#622](https://github.com/cns-iu/AtlasNG/pull/622))
+- **design-system:** wrap table headers in content-sized columns ([#601](https://github.com/cns-iu/AtlasNG/pull/601))
+
+### 🩹 Fixes
+
+- **kg-explorer:** read the filter drawer heading weight from a token ([#604](https://github.com/cns-iu/AtlasNG/pull/604))
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+- Edward Lu @edlu77
+- Elizabeth Maier @LibbyUX
+
 ## 0.0.6 (2026-12-03)
 
 ### 🚀 Features

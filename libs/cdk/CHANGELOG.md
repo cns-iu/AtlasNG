@@ -1,3 +1,25 @@
+## 0.0.17 (2026-12-08)
+
+### 🚀 Features
+
+- sort, group, and hide descriptions of download formats ([#592](https://github.com/cns-iu/AtlasNG/pull/592))
+- **cdk:** add injectSortedGroups ([#600](https://github.com/cns-iu/AtlasNG/pull/600))
+
+### 🩹 Fixes
+
+- ⚠️  **cdk:** address cdk review findings ([#616](https://github.com/cns-iu/AtlasNG/pull/616))
+
+### ⚠️  Breaking Changes
+
+- **cdk:** address cdk review findings  ([#616](https://github.com/cns-iu/AtlasNG/pull/616))
+  COLLATOR_OPTIONS is a configuration token; inject it with
+  COLLATOR_OPTIONS.inject() instead of inject(COLLATOR_OPTIONS).
+
+### ❤️ Thank You
+
+- Daniel Bolin @axdanbol
+- Edward Lu @edlu77
+
 ## 0.0.16 (2026-12-03)
 
 ### 🚀 Features
