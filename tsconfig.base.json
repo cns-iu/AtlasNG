@@ -12,6 +12,7 @@
       "@atlasng/cdk": ["./libs/cdk/src/index.ts"],
       "@atlasng/cdk/a11y": ["./libs/cdk/a11y/src/index.ts"],
       "@atlasng/cdk/errors": ["./libs/cdk/errors/src/index.ts"],
+      "@atlasng/cdk/i18n": ["./libs/cdk/i18n/src/index.ts"],
       "@atlasng/cdk/search": ["./libs/cdk/search/src/index.ts"],
       "@atlasng/common": ["./libs/common/src/index.ts"],
       "@atlasng/common/errors": ["./libs/common/errors/src/index.ts"],

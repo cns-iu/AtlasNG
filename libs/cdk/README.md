@@ -140,6 +140,16 @@ The delay defaults to 1000 ms. `politeness` and `duration` fall back to the `Liv
 <span angVisuallyHidden>Opens in a new tab</span>
 ```
 
+### New-tab hint
+
+`angNewTabHint` (`@atlasng/cdk/a11y`) describes a link that opens in a new tab with a localized "Opens in a new tab" hint through `aria-describedby`, so it is announced even when the link has an `aria-label`. It reads the target resolved by an `angAnyLink` on the same element, or its own `target` input, and adds the hint only for targets that open a new browsing context. Merge your own descriptions with its `aria-describedby` input.
+
+```html
+<a angNewTabHint angAnyLink="https://example.com" target="_blank">Example</a>
+```
+
+Localize the hint with `provideNewTabHintMessages`, `provideCdkMessages` (`@atlasng/cdk/i18n`), or the `angNewTabHintMessage` input.
+
 ### Search
 
 `@atlasng/cdk/search` is a headless search layer. `injectSearch` searches a list with the injected `SearchEngine` and returns a read-only Angular `Resource` of the results (`value`, `status`, `error`, `isLoading`, `hasValue()`), plus an `items` signal, a `suggestions` resource, and `reload()` and `destroy()`. The default engine ignores case and accents, requires every word of the term to match, and ranks exact matches, then prefixes, then word prefixes, then other matches. Each result carries match ranges; `highlightSegments` splits text at them, and the `SearchHighlight` component from `@atlasng/design-system/search-highlight` renders them with `<mark>`.
