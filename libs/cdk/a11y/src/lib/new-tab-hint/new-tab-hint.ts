@@ -46,6 +46,10 @@ export class NewTabHintText {
  *
  * Localize the hint with `provideNewTabHintMessages`, `provideCdkMessages`, or the `angNewTabHintMessage` input.
  *
+ * Pass other descriptions through the directive's `aria-describedby` input, not `[attr.aria-describedby]`. Don't combine
+ * it with `matTooltip` on the same element: the tooltip writes `aria-describedby` itself, and the two overwrite each
+ * other.
+ *
  * @example
  * ```html
  * <a angNewTabHint target="_blank" angAnyLink="https://example.com">Example</a>
