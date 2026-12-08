@@ -14,6 +14,7 @@ $config: (
     header-text-size: token-utils.sys-token(title-small-size),
     header-text-tracking: token-utils.sys-token(title-small-tracking),
     header-text-weight: token-utils.sys-token(title-small-weight),
+    header-text-wrap: balance,
     header-state-layer-color: token-utils.sys-token(on-surface-variant),
     header-top-padding: 10px,
     header-vertical-alignment: end,
