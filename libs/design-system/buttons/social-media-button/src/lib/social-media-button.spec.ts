@@ -32,6 +32,20 @@ describe('SocialMediaButton', () => {
 
     const link = screen.getByRole('link', { name: 'LinkedIn' });
     expect(link).toHaveAttribute('href', 'https://www.linkedin.com/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAccessibleDescription('Opens in a new tab');
+  });
+
+  it('opens email links in the same tab without a new-tab hint', async () => {
+    await setup({
+      inputs: {
+        social: { id: 'mail', label: 'Email', url: 'mailto:team@example.com', fontIcon: 'mail' },
+      },
+    });
+
+    const link = screen.getByRole('link', { name: 'Email' });
+    expect(link).not.toHaveAttribute('target');
+    expect(link).not.toHaveAccessibleDescription();
   });
 
   it('renders a link when an explicit definition with an icon is provided', async () => {

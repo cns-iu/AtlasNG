@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
+import { NewTabHint } from '@atlasng/cdk/a11y';
 import { AngError, injectMessages } from '@atlasng/core';
 import { DesignSystemErrorCode } from '@atlasng/design-system/errors';
 import {
@@ -22,7 +23,7 @@ import { SOCIAL_MEDIA_BUTTON_MESSAGES } from './config';
  */
 @Component({
   selector: 'ang-social-media-button',
-  imports: [MatButtonModule, MatIconModule, TrackClick],
+  imports: [MatButtonModule, MatIconModule, NewTabHint, TrackClick],
   templateUrl: './social-media-button.html',
   styleUrl: './social-media-button.scss',
   providers: [provideEventScope('social-media-button')],

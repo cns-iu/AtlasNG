@@ -15,6 +15,7 @@ describe('ServerErrorPage', () => {
     const reportIssue = screen.getByRole('link', { name: 'Report issue' });
     expect(reportIssue).toHaveAttribute('href', 'https://example.com/issues');
     expect(reportIssue).toHaveAttribute('target', '_blank');
+    expect(reportIssue).toHaveAccessibleDescription('Opens in a new tab');
     expect(screen.getByRole('link', { name: 'Go to homepage' })).toHaveAttribute('href', '/');
   });
 

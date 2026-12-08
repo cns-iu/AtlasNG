@@ -4,10 +4,11 @@
   class="ang-navigation-button--button"
   target="_blank"
   disableRipple
+  angNewTabHint
   [angAnyLink]="link()"
   [attr.aria-label]="ariaLabel()"
-  [attr.aria-describedby]="describedby()"
+  [aria-describedby]="ariaDescribedby()"
+  [angNewTabHintMessage]="resolvedMessages().newTabHint || undefined"
 >
   <span class="ang-navigation-button--text"><ng-content /></span>
 </a>
-<span angVisuallyHidden [id]="newTabHintId">{{ resolvedMessages().newTabHint }}</span>

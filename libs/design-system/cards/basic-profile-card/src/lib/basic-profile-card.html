@@ -3,7 +3,7 @@
 </div>
 <div class="ang-basic-profile-card--content">
   @if (link()) {
-    <a angTextLink class="ang-basic-profile-card--name" target="_blank" [angAnyLink]="link()">
+    <a angTextLink class="ang-basic-profile-card--name" target="_blank" angNewTabHint [angAnyLink]="link()">
       {{ name() }}
     </a>
   } @else {

@@ -37,6 +37,7 @@ describe('BasicProfileCard', () => {
     const link = screen.getByRole('link', { name: 'Jane Doe' });
     expect(link).toHaveAttribute('href', 'https://example.com/profiles/jane-doe');
     expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAccessibleDescription('Opens in a new tab');
   });
 
   it('renders all description lines when description is an array', async () => {

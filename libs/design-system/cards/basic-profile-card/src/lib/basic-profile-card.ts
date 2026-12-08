@@ -2,6 +2,7 @@ import { coerceArray } from '@angular/cdk/coercion';
 import { NgOptimizedImage } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { provideEventScope } from '@atlasng/analytics';
+import { NewTabHint } from '@atlasng/cdk/a11y';
 import { AnyLink, AnyLinkCommand } from '@atlasng/common';
 import { TextLink } from '@atlasng/design-system/links/text-link';
 
@@ -10,7 +11,7 @@ import { TextLink } from '@atlasng/design-system/links/text-link';
  */
 @Component({
   selector: 'ang-basic-profile-card',
-  imports: [NgOptimizedImage, TextLink, AnyLink],
+  imports: [NgOptimizedImage, TextLink, AnyLink, NewTabHint],
   templateUrl: './basic-profile-card.html',
   styleUrl: './basic-profile-card.scss',
   providers: [provideEventScope('basic-profile-card')],

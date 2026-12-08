@@ -4,7 +4,12 @@ import { DESIGN_SYSTEM_MESSAGES } from '@atlasng/design-system/i18n';
 
 /** User-facing text of the navigation button. */
 export interface NavigationButtonMessages {
-  /** Visually hidden hint announcing that the link opens in a new tab. Defaults to "Opens in a new tab". */
+  /**
+   * Hint announcing that the link opens in a new tab. Empty by default, which uses the `angNewTabHint` hint from
+   * `@atlasng/cdk/a11y`.
+   *
+   * @deprecated Localize the hint with `provideNewTabHintMessages` or `provideCdkMessages` from `@atlasng/cdk`.
+   */
   newTabHint: LocalizedText;
 }
 
@@ -21,7 +26,7 @@ export const NAVIGATION_BUTTON_MESSAGES = createMessageToken({
   name: 'NAVIGATION_BUTTON_MESSAGES',
   bundle: DESIGN_SYSTEM_MESSAGES,
   key: 'navigationButton',
-  defaults: { newTabHint: 'Opens in a new tab' },
+  defaults: { newTabHint: '' },
 });
 
 /**

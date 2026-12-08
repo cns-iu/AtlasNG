@@ -4,7 +4,12 @@ import { DESIGN_SYSTEM_MESSAGES } from '@atlasng/design-system/i18n';
 
 /** User-facing text of the link snippet. */
 export interface LinkSnippetMessages {
-  /** Visually hidden hint announcing that the link opens in a new tab. Defaults to "Opens in a new tab". */
+  /**
+   * Hint announcing that the link opens in a new tab. Empty by default, which uses the `angNewTabHint` hint from
+   * `@atlasng/cdk/a11y`.
+   *
+   * @deprecated Localize the hint with `provideNewTabHintMessages` or `provideCdkMessages` from `@atlasng/cdk`.
+   */
   newTabHint: LocalizedText;
   /** Label of the copy button. Defaults to "Copy". */
   copyLabel: LocalizedText;
@@ -28,7 +33,7 @@ export const LINK_SNIPPET_MESSAGES = createMessageToken({
   bundle: DESIGN_SYSTEM_MESSAGES,
   key: 'linkSnippet',
   defaults: {
-    newTabHint: 'Opens in a new tab',
+    newTabHint: '',
     copyLabel: 'Copy',
     copiedNotification: 'Link copied',
     copyFailedNotification: 'Could not copy link',

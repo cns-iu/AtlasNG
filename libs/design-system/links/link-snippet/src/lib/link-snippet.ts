@@ -7,7 +7,7 @@ import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, IdGenerator } from '@atlasng/common';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { createSnackbarConfig, Snackbar } from '@atlasng/design-system/snackbar';
-import { VisuallyHidden } from '@atlasng/cdk/a11y';
+import { NewTabHint } from '@atlasng/cdk/a11y';
 import { injectMessages } from '@atlasng/core';
 import { LINK_SNIPPET_MESSAGES, type LinkSnippetMessages } from './config';
 
@@ -19,12 +19,12 @@ const URL_PREFIX_REGEX = /^(https?:\/\/)?(www\.)?/i;
  * A URL too long for the available width scrolls horizontally in an {@link ScrollArea}, which is a
  * labelled, keyboard-focusable region so keyboard users can scroll it.
  *
- * Localize the hint, the copy button, and the notifications with `provideLinkSnippetMessages`,
- * `provideDesignSystemMessages`, or the `messages` input.
+ * Localize the copy button and the notifications with `provideLinkSnippetMessages`, `provideDesignSystemMessages`, or
+ * the `messages` input, and the new-tab hint with `provideNewTabHintMessages` from `@atlasng/cdk/a11y`.
  */
 @Component({
   selector: 'ang-link-snippet',
-  imports: [AnyLink, VisuallyHidden, MatIconModule, MatButtonModule, ScrollArea, EventScope, TrackClick],
+  imports: [AnyLink, NewTabHint, MatIconModule, MatButtonModule, ScrollArea, EventScope, TrackClick],
   templateUrl: './link-snippet.html',
   styleUrl: './link-snippet.scss',
   providers: [provideEventScope('link-snippet')],
@@ -50,9 +50,6 @@ export class LinkSnippet {
 
   /** ID for the url label */
   protected readonly labelId = inject(IdGenerator).getId('ang-link-snippet--label');
-
-  /** ID for the hint announcing that the link opens in a new tab */
-  protected readonly newTabHintId = inject(IdGenerator).getId('ang-link-snippet--new-tab-hint');
 
   /** Clipboard service */
   readonly #clipboard = inject(Clipboard);

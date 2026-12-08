@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { EventScope } from '@atlasng/analytics';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
+import { NewTabHint } from '@atlasng/cdk/a11y';
 import { AnyLink, IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import { TextLink } from '@atlasng/design-system/links/text-link';
@@ -32,7 +33,7 @@ export type CookiePermissionProvidersByCategory = Partial<Record<AnalyticsEventC
  */
 @Component({
   selector: 'ang-providers-list',
-  imports: [MatIconModule, AnyLink, TextLink, EventScope],
+  imports: [MatIconModule, AnyLink, NewTabHint, TextLink, EventScope],
   templateUrl: './provider-list.html',
   styleUrl: './provider-list.scss',
   host: {

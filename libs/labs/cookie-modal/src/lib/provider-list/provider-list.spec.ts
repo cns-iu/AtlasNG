@@ -43,5 +43,6 @@ describe('ProviderList', () => {
     expect(firstLink).toHaveAttribute('target', '_blank');
     expect(secondLink).toHaveAttribute('href', 'https://vimeo.com/privacy');
     expect(secondLink).toHaveAttribute('target', '_blank');
+    expect(firstLink).toHaveAccessibleDescription('Opens in a new tab');
   });
 });

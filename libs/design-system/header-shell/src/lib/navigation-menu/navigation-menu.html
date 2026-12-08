@@ -12,10 +12,11 @@
           class="ang-navigation-menu--link"
           angAnyLinkActive="ang-navigation-menu--link-active"
           ariaCurrentWhenActive="page"
+          angNewTabHint
           [angAnyLink]="item.link"
           [angAnyLinkActiveOptions]="activeOptions(item)"
           [target]="item.external ? '_blank' : undefined"
-          [attr.aria-describedby]="item.external ? newTabHintId : null"
+          [angNewTabHintMessage]="resolvedMessages().newTabHint || undefined"
           (click)="linkClick.emit(item)"
         >
           @if (item.external) {
@@ -27,7 +28,6 @@
         </a>
       }
     </div>
-    <span angVisuallyHidden [id]="newTabHintId">{{ resolvedMessages().newTabHint }}</span>
   </ang-scroll-area>
 
   <div class="ang-navigation-menu--social" role="group" [attr.aria-label]="resolvedMessages().socialsLabel">

@@ -1,10 +1,10 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
-import { VisuallyHidden } from '@atlasng/cdk/a11y';
-import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, IdGenerator } from '@atlasng/common';
+import { NewTabHint } from '@atlasng/cdk/a11y';
+import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
 import {
   DEFAULT_SOCIAL_MEDIA_IDS,
@@ -19,8 +19,9 @@ import { NAVIGATION_MENU_MESSAGES, type NavigationMenuMessages } from './config'
 /**
  * Menu used for navigation interactions across breakpoints, apps, and brands.
  *
- * Localize the social links label, the email button, and the new-tab hint with `provideNavigationMenuMessages`, `provideDesignSystemMessages`,
- * or the `messages` input.
+ * Localize the social links label and the email button with `provideNavigationMenuMessages`,
+ * `provideDesignSystemMessages`, or the `messages` input, and the new-tab hint with `provideNewTabHintMessages` from
+ * `@atlasng/cdk/a11y`.
  */
 @Component({
   selector: 'ang-navigation-menu',
@@ -33,7 +34,7 @@ import { NAVIGATION_MENU_MESSAGES, type NavigationMenuMessages } from './config'
     ScrollArea,
     SocialMediaButton,
     TrackClick,
-    VisuallyHidden,
+    NewTabHint,
   ],
   templateUrl: './navigation-menu.html',
   styleUrl: './navigation-menu.scss',
@@ -55,15 +56,12 @@ export class NavigationMenu {
   /**
    * Hidden description of external links, which open in a new tab. Takes precedence over the `newTabHint` message.
    *
-   * @deprecated Use the `newTabHint` message instead, through the `messages` input or a messages provider.
+   * @deprecated Localize the hint with `provideNewTabHintMessages` or `provideCdkMessages` from `@atlasng/cdk`.
    */
   readonly newTabHint = input<string>();
 
   /** Emits the navigation item whose link was activated, including links to the current page. */
   readonly linkClick = output<HeaderShellNavigationItem>();
-
-  /** Id of the element holding {@link newTabHint}, referenced by external links' `aria-describedby`. */
-  protected readonly newTabHintId = inject(IdGenerator).getId('ang-navigation-menu--new-tab-hint');
 
   /** Resolved messages, with the deprecated `newTabHint` input taking precedence over the `newTabHint` message. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {

@@ -1,20 +1,20 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
-import { AnyLink, AnyLinkCommand, IdGenerator } from '@atlasng/common';
-import { VisuallyHidden } from '@atlasng/cdk/a11y';
+import { AnyLink, AnyLinkCommand } from '@atlasng/common';
+import { NewTabHint } from '@atlasng/cdk/a11y';
 import { injectMessages } from '@atlasng/core';
 import { NAVIGATION_BUTTON_MESSAGES, type NavigationButtonMessages } from './config';
 
 /**
  * Text button used in site navigation that links to another page in a new tab.
- * A visually hidden hint announces that the link opens in a new tab. Localize it with
- * `provideNavigationButtonMessages`, `provideDesignSystemMessages`, or the `messages` input.
+ * A hidden hint announces that the link opens in a new tab. Localize it with `provideNewTabHintMessages` or
+ * `provideCdkMessages` from `@atlasng/cdk`.
  * Clicks are tracked in the `navigation-button` analytics event scope.
  */
 @Component({
   selector: 'ang-navigation-button',
-  imports: [MatButtonModule, AnyLink, TrackClick, VisuallyHidden],
+  imports: [MatButtonModule, AnyLink, NewTabHint, TrackClick],
   templateUrl: './navigation-button.html',
   styleUrl: './navigation-button.scss',
   providers: [provideEventScope('navigation-button')],
@@ -41,12 +41,4 @@ export class NavigationButton {
   protected readonly resolvedMessages = injectMessages(NAVIGATION_BUTTON_MESSAGES, {
     overrides: this.messages,
   });
-
-  /** Id of the hint announcing that the link opens in a new tab. */
-  protected readonly newTabHintId = inject(IdGenerator).getId('ang-navigation-button--new-tab-hint');
-
-  /** Ids describing the link: the consumer's descriptions followed by the new-tab hint. */
-  protected readonly describedby = computed(() =>
-    [this.ariaDescribedby(), this.newTabHintId].filter(Boolean).join(' '),
-  );
 }
