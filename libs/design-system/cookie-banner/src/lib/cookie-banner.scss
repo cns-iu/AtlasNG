@@ -36,10 +36,10 @@ body.ang-cookie-banner--container {
   inset: auto 0 0;
   overflow-y: hidden;
   z-index: 1000;
-  background-color: token-utils.slot('container-color', $config);
-  border-top-left-radius: token-utils.slot('container-shape', $config);
-  border-top-right-radius: token-utils.slot('container-shape', $config);
-  box-shadow: token-utils.slot('container-elevation', $config);
+  background-color: token-utils.slot(container-color, $config);
+  border-top-left-radius: token-utils.slot(container-shape, $config);
+  border-top-right-radius: token-utils.slot(container-shape, $config);
+  box-shadow: token-utils.slot(container-elevation, $config);
 
   .ang-cookie-banner--section {
     display: flex;
@@ -58,32 +58,32 @@ body.ang-cookie-banner--container {
 
   .ang-cookie-banner--title {
     margin: 0;
-    color: token-utils.slot('title-color', $config);
-    font-family: token-utils.slot('title-font', $config);
-    font-size: token-utils.slot('title-size', $config);
-    font-weight: token-utils.slot('title-weight', $config);
-    line-height: token-utils.slot('title-line-height', $config);
-    letter-spacing: token-utils.slot('title-tracking', $config);
+    color: token-utils.slot(title-color, $config);
+    font-family: token-utils.slot(title-font, $config);
+    font-size: token-utils.slot(title-size, $config);
+    font-weight: token-utils.slot(title-weight, $config);
+    line-height: token-utils.slot(title-line-height, $config);
+    letter-spacing: token-utils.slot(title-tracking, $config);
   }
 
   .ang-cookie-banner--description {
     margin: 0;
     flex: auto;
-    color: token-utils.slot('description-color', $config);
-    font-family: token-utils.slot('description-font', $config);
-    font-size: token-utils.slot('description-size', $config);
-    font-weight: token-utils.slot('description-weight', $config);
-    line-height: token-utils.slot('description-line-height', $config);
-    letter-spacing: token-utils.slot('description-tracking', $config);
+    color: token-utils.slot(description-color, $config);
+    font-family: token-utils.slot(description-font, $config);
+    font-size: token-utils.slot(description-size, $config);
+    font-weight: token-utils.slot(description-weight, $config);
+    line-height: token-utils.slot(description-line-height, $config);
+    letter-spacing: token-utils.slot(description-tracking, $config);
   }
 
   .ang-cookie-banner--privacy-policy {
-    color: token-utils.slot('privacy-policy-color', $config);
-    font-family: token-utils.slot('privacy-policy-font', $config);
-    font-size: token-utils.slot('privacy-policy-size', $config);
-    font-weight: token-utils.slot('privacy-policy-weight', $config);
-    line-height: token-utils.slot('privacy-policy-line-height', $config);
-    letter-spacing: token-utils.slot('privacy-policy-tracking', $config);
+    color: token-utils.slot(privacy-policy-color, $config);
+    font-family: token-utils.slot(privacy-policy-font, $config);
+    font-size: token-utils.slot(privacy-policy-size, $config);
+    font-weight: token-utils.slot(privacy-policy-weight, $config);
+    line-height: token-utils.slot(privacy-policy-line-height, $config);
+    letter-spacing: token-utils.slot(privacy-policy-tracking, $config);
   }
 
   .ang-cookie-banner--actions {

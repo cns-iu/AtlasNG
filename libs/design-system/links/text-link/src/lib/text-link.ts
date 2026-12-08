@@ -3,7 +3,7 @@ import { Component, ElementRef, inject, ViewEncapsulation } from '@angular/core'
 import { TrackClick } from '@atlasng/analytics';
 
 /**
- * Styled anchor directive for AtlasNG text links.
+ * Styles an anchor as an AtlasNG text link. Apply it as an attribute, `<a angTextLink>`.
  */
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector

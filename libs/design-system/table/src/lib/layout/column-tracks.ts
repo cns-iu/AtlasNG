@@ -55,15 +55,8 @@ function columnTrack(column: ColumnTrackSizing): string {
  * ngx-datatable's own `flex` column mode ignores `maxWidth` while it shares
  * the width
  * ({@link https://github.com/swimlane/ngx-datatable/issues/2297 | swimlane/ngx-datatable#2297}).
- *
- * - Growing columns, with a positive `flexGrow`, start at their `minWidth`
- *   and share the remaining width equally up to their `maxWidth`. Without a
- *   `maxWidth`, they share what the other columns leave in proportion to
- *   their `flexGrow`.
- * - Columns with `fitContent` hug their widest cell; their `minWidth` and
- *   `maxWidth` don't apply.
- * - Other columns, including columns with `canAutoResize: false`, keep their
- *   `width` (150px when unset), within their `minWidth` and `maxWidth`.
+ * The sizing rules are documented on the table's `columns` input. Columns with `canAutoResize: false` keep their
+ * `width` (150px when unset), within their `minWidth` and `maxWidth`.
  *
  * @param columns Columns in input order.
  * @returns Space-separated track sizes, one per column, in render order.

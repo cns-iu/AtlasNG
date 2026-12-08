@@ -2,7 +2,8 @@ import { booleanAttribute, Component, input } from '@angular/core';
 import { ContentHeader } from '@atlasng/design-system/content/content-header';
 
 /**
- * A content section with a linked heading and projected content below it.
+ * A content section with a linked heading and projected content below it. Elements marked with the
+ * `angContentSectionHeader` attribute, such as an overline, are projected above the heading.
  */
 @Component({
   selector: 'ang-content-section',

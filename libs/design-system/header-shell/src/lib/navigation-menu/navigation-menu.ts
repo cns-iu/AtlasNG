@@ -40,7 +40,7 @@ import { NAVIGATION_MENU_MESSAGES, type NavigationMenuMessages } from './config'
   providers: [provideEventScope('navigation-menu')],
 })
 export class NavigationMenu {
-  /** Navigation items rendered in the desktop rail and mobile fallback. */
+  /** Navigation items, listed as links in the menu. */
   readonly navigationItems = input<HeaderShellNavigationItem[]>();
 
   /** Optional email used for the contact button in the menu. */

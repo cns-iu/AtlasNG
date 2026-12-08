@@ -5,8 +5,11 @@
 @use './sass-utils';
 @use './sys-tokens';
 
-// Returns an angular material system token as a CSS variable name, e.g. sys-token(primary) => --mat-sys-primary
-// Unknown token names are a compile-time error.
+/// Returns an Angular Material system token as a CSS variable name. Unknown names are a compile-time error.
+/// @param {String} $token System token name.
+/// @return {String} CSS variable name.
+/// @example scss
+///   sys-token(primary) // --mat-sys-primary
 @function sys-token($token) {
   @if not list.index(sys-tokens.$names, $token) {
     @error "System token '#{$token}' does not exist. Known system tokens are: #{sys-tokens.$names}";
@@ -38,10 +41,14 @@
   @return null;
 }
 
-// Returns an angular material system token as a CSS variable,
-// e.g. sys-slot(primary) => var(--mat-sys-primary)
-// Prominent weights that `mat.theme` doesn't emit fall back to 700 unless a fallback is given,
-// e.g. sys-slot(title-medium-weight-prominent) => var(--mat-sys-title-medium-weight-prominent, 700)
+/// Returns an Angular Material system token as a CSS variable. Prominent weights that `mat.theme` doesn't emit fall
+/// back to 700 unless `$fallback` is given.
+/// @param {String} $token System token name.
+/// @param {*} $fallback [null] Value used when the variable is unset.
+/// @return {String} `var()` expression.
+/// @example scss
+///   sys-slot(primary) // var(--mat-sys-primary)
+///   sys-slot(title-medium-weight-prominent) // var(--mat-sys-title-medium-weight-prominent, 700)
 @function sys-slot($token, $fallback: null) {
   @if $fallback == null {
     $fallback: _sys-fallback($token);
@@ -50,19 +57,32 @@
   @return sass-utils.create-var(sys-token($token), $fallback);
 }
 
-// Returns an AtlasNG extended token as a CSS variable name, e.g. ext-token(info) => --ang-ext-info
+/// Returns an AtlasNG extended token as a CSS variable name.
+/// @param {String} $token Extended token name.
+/// @return {String} CSS variable name.
+/// @example scss
+///   ext-token(info) // --ang-ext-info
 @function ext-token($token) {
   @return --ang-ext-#{$token};
 }
 
-// Returns an AtlasNG extended token as a CSS variable,
-// e.g. ext-slot(info) => var(--ang-ext-info)
+/// Returns an AtlasNG extended token as a CSS variable.
+/// @param {String} $token Extended token name.
+/// @param {*} $fallback [null] Value used when the variable is unset.
+/// @return {String} `var()` expression.
+/// @example scss
+///   ext-slot(info) // var(--ang-ext-info)
 @function ext-slot($token, $fallback: null) {
   @return sass-utils.create-var(ext-token($token), $fallback);
 }
 
-// Returns an AtlasNG extended token as a CSS variable that falls back to an angular material system token,
-// e.g. ext-sys-slot(info, outline) => var(--ang-ext-info, var(--mat-sys-outline))
+/// Returns an AtlasNG extended token as a CSS variable that falls back to an Angular Material system token.
+/// @param {String} $ext-token Extended token name.
+/// @param {String} $sys-token System token name used when the extended token is unset.
+/// @param {*} $fallback [null] Fallback of the system token.
+/// @return {String} `var()` expression.
+/// @example scss
+///   ext-sys-slot(info, outline) // var(--ang-ext-info, var(--mat-sys-outline))
 @function ext-sys-slot($ext-token, $sys-token, $fallback: null) {
   @return ext-slot($ext-token, sys-slot($sys-token, $fallback));
 }
@@ -78,10 +98,15 @@
   @return --ang-#{$namespace}-#{$token};
 }
 
-// Returns a CSS variable for a given token and namespace,
-// e.g. slot(primary, button) => var(--ang-button-primary, var(--mat-sys-primary))
-// A fallback is only allowed when the token's default is a CSS variable name or null; passing one
-// for a token with a complete default value, such as var(...) or a literal, is a compile-time error.
+/// Returns a component token as a CSS variable that falls back to its default. Each token file wraps this as its own
+/// `slot($token, $fallback)`, forwarded as `<component>-slot`. Unknown tokens are a compile-time error, and so is a
+/// `$fallback` for a token whose default is already a complete value, such as `var(...)` or a literal.
+/// @param {String} $token Token name.
+/// @param {Map} $tokens-config Component token config with `namespace` and `tokens`.
+/// @param {*} $fallback [null] Fallback for a token whose default is a CSS variable name or null.
+/// @return {String} `var()` expression.
+/// @example scss
+///   slot(background-color, $config) // var(--ang-footer-background-color, var(--mat-sys-surface-variant))
 @function slot($token, $tokens-config, $fallback: null) {
   $tokens: map.get($tokens-config, tokens);
   @if not map.has-key($tokens, $token) {
@@ -103,7 +128,11 @@
   @return sass-utils.create-var(token($token, $tokens-config), $sys-fallback);
 }
 
-// Mixin to apply a map of token overrides as CSS variables to the current selector.
+/// Sets component tokens as CSS variables on the current selector, or on `:root` at the top level. Each token file
+/// wraps this as its own `overrides($overrides)`, forwarded as `<component>-overrides`. Unknown tokens are a
+/// compile-time error, and null values are skipped.
+/// @param {Map} $overrides Token values by name.
+/// @param {Map} $tokens-config Component token config with `namespace` and `tokens`.
 @mixin apply-overrides($overrides, $tokens-config) {
   $tokens: map.get($tokens-config, tokens);
 
