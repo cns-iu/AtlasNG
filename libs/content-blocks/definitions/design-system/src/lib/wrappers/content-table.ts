@@ -59,6 +59,9 @@ function toTableColumn(column: ContentTableColumn): TableColumn {
     [columns]="tableColumns()"
     [appearance]="appearance()"
     [rowHeight]="rowHeight()"
+    [aria-label]="ariaLabel()"
+    [aria-labelledby]="ariaLabelledby()"
+    [aria-describedby]="ariaDescribedby()"
   />`,
   styles: ':host { display: block; } .ang-content-table--table { max-height: inherit; }',
   host: { class: 'ang-content-table' },
@@ -75,6 +78,15 @@ export class ContentTable {
 
   /** Height of each row in pixels. */
   readonly rowHeight = input<number | 'auto'>('auto');
+
+  /** Accessible name of the table. */
+  readonly ariaLabel = input<string | null>(null);
+
+  /** Space-separated ids of elements labelling the table, such as a heading node's `id`. */
+  readonly ariaLabelledby = input<string | null>(null);
+
+  /** Space-separated ids of elements describing the table. */
+  readonly ariaDescribedby = input<string | null>(null);
 
   /** Columns converted to design-system table columns, recreated only when the JSON columns change. */
   protected readonly tableColumns = computed(() => this.columns().map(toTableColumn));

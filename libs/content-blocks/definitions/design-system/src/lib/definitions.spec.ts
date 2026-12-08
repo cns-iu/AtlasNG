@@ -97,6 +97,7 @@ describe('design-system definitions', () => {
       config: {
         appearance: 'grid',
         rowHeight: 40,
+        ariaLabel: 'Scores',
         columns: [
           { prop: 'name', name: 'Name' },
           { prop: 'score', name: 'Score', type: 'number' },
@@ -112,6 +113,7 @@ describe('design-system definitions', () => {
     });
 
     expect(await screen.findByText('Ada')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Scores' })).toBeInTheDocument();
     expect(screen.getByText('1,234.5')).toBeInTheDocument();
     expect(screen.getByText('Math')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View' })).toHaveAttribute('href', '/ada');

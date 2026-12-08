@@ -150,7 +150,8 @@ export const NOTICE_DEFINITION = {
  *
  * Config: `columns`, each with a row key `prop`, and optional header `name`, cell `type` (`text`, `number`, `code`,
  * `chip`, or `link`), `align`, `sortable`, `minWidth`, `flexGrow`, and, for links, `label` or `labelProp`; and optional
- * `appearance` (`striped`, `grid`, `vertical-rules`, or `none`) and `rowHeight`. Data: `rows`, an array of objects
+ * `appearance` (`striped`, `grid`, `vertical-rules`, or `none`), `rowHeight`, and the accessible name and description
+ * `ariaLabel`, `ariaLabelledby`, and `ariaDescribedby`. Data: `rows`, an array of objects
  * keyed by column `prop`, inline or loaded, e.g. from a CSV file; empty until loaded. The table is virtualized, so give
  * long tables a `maxHeight` style.
  */
@@ -161,6 +162,9 @@ export const TABLE_DEFINITION = {
     columns: arrayOf(tableColumn()),
     appearance: optional(oneOf(['striped', 'grid', 'vertical-rules', 'none'])),
     rowHeight: optional(number()),
+    ariaLabel: optional(string()),
+    ariaLabelledby: optional(string()),
+    ariaDescribedby: optional(string()),
   },
   data: {
     rows: { schema: tableRows(), initialValue: () => [] },
