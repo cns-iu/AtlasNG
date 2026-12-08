@@ -75,8 +75,10 @@ export type TableColumn<TRow extends Row = Row> = Simplify<
     /**
      * Sizes the column to its widest body cell instead of sharing the table's
      * width; text headers wrap to that width but never below their longest
-     * word. `width`, `minWidth`, `maxWidth`, and `flexGrow` don't apply. With a fixed `rowHeight`, only the rendered rows count, so the
-     * column can widen as rows scroll into view.
+     * word. Set the `header-text-wrap` table token to `nowrap` to size the
+     * column to its whole header instead. `width`, `minWidth`, `maxWidth`, and
+     * `flexGrow` don't apply. With a fixed `rowHeight`, only the rendered rows
+     * count, so the column can widen as rows scroll into view.
      */
     fitContent?: boolean;
   }

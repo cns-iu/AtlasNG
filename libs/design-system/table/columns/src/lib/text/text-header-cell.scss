@@ -16,11 +16,12 @@
   padding: $top-padding token-utils.slot('cell-horizontal-padding', $config) $bottom-padding;
 
   // Content-sized columns count only the label's longest word, so the label
-  // wraps to the body cells' width and grows to fill the rest.
+  // wraps to the body cells' width and grows to fill the rest. A `nowrap`
+  // header-text-wrap makes them count the whole label instead.
   .ang-table--text-header-label {
     flex-grow: 1;
     width: min-content;
-    text-wrap: balance;
+    text-wrap: token-utils.slot('header-text-wrap', $config);
   }
 
   .ang-table--sort-indicator {
