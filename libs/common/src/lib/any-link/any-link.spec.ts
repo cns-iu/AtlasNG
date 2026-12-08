@@ -6,7 +6,7 @@ import {
   PathLocationStrategy,
   PlatformLocation,
 } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, Directive, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, UrlTree } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -15,7 +15,7 @@ import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { LinkHandler, type LinkAttributes, type LinkCommand, type PreparedLink } from '../link-handler/handler';
 import { provideLinkHandler, withCustomHandler, withRouterHandler } from '../link-handler/providers';
-import { AnyLink } from './any-link';
+import { ANY_LINK, AnyLink } from './any-link';
 
 class MockLinkHandler implements LinkHandler {
   readonly currentUrl = vi.fn(() => signal(''));
@@ -30,6 +30,11 @@ class MockLinkHandler implements LinkHandler {
   readonly navigateTo = vi.fn((): boolean | void => false);
 
   readonly isActive = vi.fn(() => signal(false));
+}
+
+@Directive({ selector: '[angAnyLinkReader]', exportAs: 'reader' })
+class AnyLinkReader {
+  readonly link = inject(ANY_LINK, { self: true });
 }
 
 @Component({
@@ -182,6 +187,23 @@ describe('AnyLink', () => {
     expect(element).toHaveAttribute('target', '_blank');
     expect(element).toHaveAttribute('rel', 'noopener');
     expect(element).toHaveAttribute('download', 'report.csv');
+  });
+
+  it('provides its resolved attributes through ANY_LINK', async () => {
+    const { fixture } = await render(
+      '<a angAnyLinkReader #reader="reader" angAnyLink="/next" target="_blank" rel="nofollow" download="a.txt"></a>',
+      {
+        imports: [AnyLink, AnyLinkReader],
+        providers: [provideLinkHandler(withCustomHandler(() => new MockLinkHandler()))],
+      },
+    );
+
+    const { link } = fixture.debugElement.children[0].references['reader'] as AnyLinkReader;
+    expect(link.preparedLink()?.href).toBe('/resolved');
+    expect(link.hrefAttribute()).toBe('/resolved');
+    expect(link.targetAttribute()).toBe('_blank');
+    expect(link.relAttribute()).toBe('nofollow');
+    expect(link.downloadAttribute()).toBe('a.txt');
   });
 
   it('merges defined router inputs onto LinkCommand object inputs', async () => {

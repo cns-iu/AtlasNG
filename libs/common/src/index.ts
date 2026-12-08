@@ -1,5 +1,5 @@
 export { CommonErrorCode } from '@atlasng/common/errors';
-export { AnyLink } from './lib/any-link/any-link';
+export { ANY_LINK, AnyLink, type AnyLinkRef } from './lib/any-link/any-link';
 export {
   AnyLinkActive,
   type AnyLinkActiveClassList,
