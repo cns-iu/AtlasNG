@@ -95,6 +95,22 @@ describe('KgExplorerTableView', () => {
     expect(await screen.findByRole('link', { name: ITEMS[0].title })).toHaveAttribute('href', ITEMS[0].url);
   });
 
+  it('renders the page heading as a visually hidden h1 before the filter headings', async () => {
+    await setup({ config: { pageHeading: 'Knowledge Graph Explorer' } });
+
+    const headings = screen.getAllByRole('heading');
+    expect(headings[0]).toHaveAccessibleName('Knowledge Graph Explorer');
+    expect(headings[0]).toHaveClass('cdk-visually-hidden');
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+  });
+
+  it('renders no page heading by default', async () => {
+    await setup();
+
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+  });
+
   it('emits a download request for the picked row and format', async () => {
     const { user, download } = await setup();
 

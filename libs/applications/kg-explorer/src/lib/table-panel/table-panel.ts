@@ -1,5 +1,4 @@
 import { Component, computed, input, model, output, viewChild, ViewEncapsulation } from '@angular/core';
-import { VisuallyHidden } from '@atlasng/cdk/a11y';
 import { injectSearch } from '@atlasng/cdk/search';
 import { injectMessages } from '@atlasng/core';
 import { EndOfResultsIndicator } from '@atlasng/design-system/indicators/end-of-results-indicator';
@@ -29,7 +28,7 @@ import { KgExplorerTableToolbar } from '../table-toolbar/table-toolbar';
  */
 @Component({
   selector: 'ang-kg-explorer-table-panel',
-  imports: [EndOfResultsIndicator, KgExplorerTableToolbar, NoResultsIndicator, ScrollArea, Table, VisuallyHidden],
+  imports: [EndOfResultsIndicator, KgExplorerTableToolbar, NoResultsIndicator, ScrollArea, Table],
   templateUrl: './table-panel.html',
   styleUrl: './table-panel.scss',
   encapsulation: ViewEncapsulation.None,
