@@ -164,8 +164,9 @@ describe('KgExplorerMetadataView', () => {
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.queryByText('example.com/entry')).not.toBeInTheDocument();
-    expect(screen.getByText('Digital object version')).toBeVisible();
-    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 })).toEqual([
+      screen.getByRole('heading', { level: 2, name: 'Digital object version' }),
+    ]);
   });
 
   it('hides the section dividers when they are disabled', async () => {

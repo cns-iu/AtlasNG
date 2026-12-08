@@ -6,6 +6,7 @@ import { provideEventScope, TrackChange } from '@atlasng/analytics';
 import { type Comparator, injectSortedGroups, toComparator } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
+import { Heading } from '@atlasng/design-system/content/heading';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import type { ConditionalKeys } from 'type-fest';
 import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config';
@@ -70,6 +71,7 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
 @Component({
   selector: 'ang-version-control',
   imports: [
+    Heading,
     MatFormField,
     MatHint,
     MatLabel,
@@ -94,6 +96,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
 
   /** File formats of the selected version; empty when no version is selected. */
   readonly formats = computed(() => this.selectedVersion()?.formats ?? []);
+
+  /** Heading level of the tagline. Defaults to 2. */
+  readonly headingLevel = input(2);
 
   /** Selected version. Defaults to the first version, and is ignored when it is not one of {@link versions}. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
