@@ -8,7 +8,12 @@ export interface NavigationMenuMessages {
   socialsLabel: LocalizedText;
   /** Label of the email button shown when an `email` is set. Defaults to "Email". */
   emailLabel: LocalizedText;
-  /** Hidden description of external links, which open in a new tab. Defaults to "Opens in a new tab". */
+  /**
+   * Hint announcing that external links open in a new tab. Empty by default, which uses the `angNewTabHint` hint from
+   * `@atlasng/cdk/a11y`.
+   *
+   * @deprecated Localize the hint with `provideNewTabHintMessages` or `provideCdkMessages` from `@atlasng/cdk`.
+   */
   newTabHint: LocalizedText;
 }
 
@@ -25,7 +30,7 @@ export const NAVIGATION_MENU_MESSAGES = createMessageToken({
   name: 'NAVIGATION_MENU_MESSAGES',
   bundle: DESIGN_SYSTEM_MESSAGES,
   key: 'navigationMenu',
-  defaults: { socialsLabel: 'Social media links', emailLabel: 'Email', newTabHint: 'Opens in a new tab' },
+  defaults: { socialsLabel: 'Social media links', emailLabel: 'Email', newTabHint: '' },
 });
 
 /**

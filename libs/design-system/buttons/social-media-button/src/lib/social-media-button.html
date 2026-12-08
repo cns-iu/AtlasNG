@@ -1,10 +1,12 @@
 @let definition = resolvedDefinition();
 @let isUnavailable = unavailable();
+@let isEmail = definition.url.startsWith('mailto:');
 <a
   matIconButton
   angTrackClick
+  angNewTabHint
   [disabled]="isUnavailable"
-  [attr.target]="isUnavailable ? null : '_blank'"
+  [target]="isUnavailable || isEmail ? null : '_blank'"
   [attr.aria-label]="isUnavailable ? resolvedMessages().unavailableLabel : definition.label"
   [attr.href]="isUnavailable ? null : definition.url"
 >

@@ -27,6 +27,7 @@ describe('YouTubePlayerPlaceholder', () => {
     expect(link).toHaveAttribute('href', 'https://www.youtube.com/watch?v=pzUFmDhQEO8');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).toHaveAccessibleDescription('Opens in a new tab');
     expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
