@@ -3,11 +3,8 @@
 @use 'tokens/footer' as *;
 @use 'breakpoints';
 
-/// Rendered width of a single social media icon.
 $_social-icon-size: 2.5rem;
-/// Minimum width of the logo box.
 $_logo-width: 8rem;
-/// Minimum height of the logo box.
 $_logo-height: 3rem;
 
 .ang-footer {

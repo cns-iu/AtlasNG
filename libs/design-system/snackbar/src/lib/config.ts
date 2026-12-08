@@ -27,7 +27,7 @@ export const SNACKBAR_MESSAGES = createMessageToken({
 /**
  * Provides the messages of every snackbar opened from an injector below the provider, such as the application
  * injector. They take precedence over `provideDesignSystemMessages`, and nested providers are merged over their
- * parent's. The `closeLabel` option of `createSnackBarConfig` takes precedence for one snackbar.
+ * parent's. The `closeLabel` option of `createSnackbarConfig` takes precedence for one snackbar.
  *
  * @example
  * ```ts

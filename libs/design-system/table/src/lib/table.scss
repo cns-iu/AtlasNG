@@ -1,21 +1,18 @@
 @use 'internal/token-utils';
 @use 'tokens/table' as *;
 
-/// Draws vertical dividers between columns. ngx-datatable wraps the cells of
-/// each pin group (frozen left, center, frozen right) in a separate
-/// `.datatable-row-group`, so dividers are resolved per group: the last frozen
-/// left cell keeps its right border, and the first frozen right cell draws a
-/// left border because the last center cell scrolls underneath it.
+// Column dividers, per ngx-datatable pin group: the first frozen end cell draws a start border because the last
+// center cell scrolls underneath it.
 @mixin column-dividers {
-  $divider: 1px solid token-utils.slot('border-color', $config);
+  $divider: 1px solid token-utils.slot(border-color, $config);
 
   .datatable-row-group > :not(:last-child),
   .datatable-row-left:not(:last-child) > :last-child {
-    border-right: $divider;
+    border-inline-end: $divider;
   }
 
   .datatable-row-center + .datatable-row-right > :first-child {
-    border-left: $divider;
+    border-inline-start: $divider;
   }
 }
 
@@ -23,12 +20,15 @@
   display: block;
   overflow: hidden;
 
+  // Passes the host's max-height down to the scrolling grid, so a table with a max height scrolls its rows.
   .ang-table--datatable,
   .datatable-wrapper,
   .datatable-grid {
     max-height: inherit;
   }
 
+  // ngx-datatable's vertical scrolling sets `flex: 1 1 0`, which stretches the grid to fill the host; size it to its
+  // rows instead. Its host-scoped selector wins without `!important`.
   .datatable-grid {
     flex-basis: auto !important;
   }
@@ -40,18 +40,14 @@
       justify-content: space-between;
     }
 
-    // ngx-datatable hides the cells' horizontal overflow, which makes every
-    // cell a vertical scroll container. Clipping keeps cells from scrolling.
-    // TODO: Remove once https://github.com/swimlane/ngx-datatable/issues/2298 is fixed.
     .datatable-header-cell,
     .datatable-body-cell {
+      // ngx-datatable hides the cells' horizontal overflow, which makes every
+      // cell a vertical scroll container. Clipping keeps cells from scrolling.
+      // TODO: Remove once https://github.com/swimlane/ngx-datatable/issues/2298 is fixed.
       overflow: clip;
-    }
-
-    // ngx-datatable sets its own line height on cells, which overrides the
-    // line height tokens the header and rows set.
-    .datatable-header-cell,
-    .datatable-body-cell {
+      // ngx-datatable sets its own line height on cells, which overrides the
+      // line height tokens the header and rows set.
       line-height: inherit;
     }
   }
@@ -61,13 +57,13 @@
   }
 
   .datatable-header {
-    background-color: token-utils.slot('header-background-color', $config);
-    color: token-utils.slot('header-text-color', $config);
-    font-family: token-utils.slot('header-text-font', $config);
-    font-size: token-utils.slot('header-text-size', $config);
-    font-weight: token-utils.slot('header-text-weight', $config);
-    line-height: token-utils.slot('header-text-line-height', $config);
-    letter-spacing: token-utils.slot('header-text-tracking', $config);
+    background-color: token-utils.slot(header-background-color, $config);
+    color: token-utils.slot(header-text-color, $config);
+    font-family: token-utils.slot(header-text-font, $config);
+    font-size: token-utils.slot(header-text-size, $config);
+    font-weight: token-utils.slot(header-text-weight, $config);
+    line-height: token-utils.slot(header-text-line-height, $config);
+    letter-spacing: token-utils.slot(header-text-tracking, $config);
 
     // Frozen groups are sticky and must cover the cells scrolling beneath them.
     .datatable-header-inner,
@@ -78,23 +74,23 @@
     .datatable-header-cell {
       box-sizing: border-box;
       height: 100%;
-      padding: token-utils.slot('header-top-padding', $config) token-utils.slot('cell-horizontal-padding', $config)
-        token-utils.slot('header-bottom-padding', $config);
+      padding: token-utils.slot(header-top-padding, $config) token-utils.slot(cell-horizontal-padding, $config)
+        token-utils.slot(header-bottom-padding, $config);
 
       &.sortable {
-        padding-right: 0;
+        padding-inline-end: 0;
       }
     }
   }
 
   .datatable-body-row {
-    background-color: token-utils.slot('cell-background-color', $config);
-    color: token-utils.slot('cell-text-color', $config);
-    font-family: token-utils.slot('cell-text-font', $config);
-    font-size: token-utils.slot('cell-text-size', $config);
-    font-weight: token-utils.slot('cell-text-weight', $config);
-    line-height: token-utils.slot('cell-text-line-height', $config);
-    letter-spacing: token-utils.slot('cell-text-tracking', $config);
+    background-color: token-utils.slot(cell-background-color, $config);
+    color: token-utils.slot(cell-text-color, $config);
+    font-family: token-utils.slot(cell-text-font, $config);
+    font-size: token-utils.slot(cell-text-size, $config);
+    font-weight: token-utils.slot(cell-text-weight, $config);
+    line-height: token-utils.slot(cell-text-line-height, $config);
+    letter-spacing: token-utils.slot(cell-text-tracking, $config);
 
     .datatable-row-group {
       background-color: inherit;
@@ -103,10 +99,10 @@
     .datatable-body-cell {
       box-sizing: border-box;
       display: flex;
-      align-items: token-utils.slot('cell-vertical-alignment', $config);
+      align-items: token-utils.slot(cell-vertical-alignment, $config);
       height: 100%;
-      padding: token-utils.slot('cell-top-padding', $config) token-utils.slot('cell-horizontal-padding', $config)
-        token-utils.slot('cell-bottom-padding', $config);
+      padding: token-utils.slot(cell-top-padding, $config) token-utils.slot(cell-horizontal-padding, $config)
+        token-utils.slot(cell-bottom-padding, $config);
 
       .datatable-body-cell-label {
         flex-grow: 1;
@@ -121,9 +117,9 @@
   // Content-sized rows stay one line of text tall when their cells are empty,
   // and break long words so cells wrap instead of overflowing their column.
   &.ang-table--auto-row-height .datatable-body .datatable-body-row {
-    $top-padding: token-utils.slot('cell-top-padding', $config);
-    $line-height: token-utils.slot('cell-text-line-height', $config);
-    $bottom-padding: token-utils.slot('cell-bottom-padding', $config);
+    $top-padding: token-utils.slot(cell-top-padding, $config);
+    $line-height: token-utils.slot(cell-text-line-height, $config);
+    $bottom-padding: token-utils.slot(cell-bottom-padding, $config);
 
     min-height: token-utils.slot(
       'auto-row-min-height',
@@ -146,9 +142,9 @@
     background-color: token-utils.slot(
       'summary-row-background-color',
       $config,
-      token-utils.slot('header-background-color', $config)
+      token-utils.slot(header-background-color, $config)
     );
-    font-weight: token-utils.slot('header-text-weight', $config);
+    font-weight: token-utils.slot(header-text-weight, $config);
   }
 
   &.ang-table--appearance-vertical-rules {
@@ -157,28 +153,28 @@
 
   &.ang-table--appearance-grid,
   &.ang-table--appearance-striped {
-    border: 1px solid token-utils.slot('border-color', $config);
-    border-radius: token-utils.slot('border-radius', $config);
+    border: 1px solid token-utils.slot(border-color, $config);
+    border-radius: token-utils.slot(border-radius, $config);
 
     .datatable-header-cell,
     .datatable-row-wrapper:not(:last-child) .datatable-body-cell {
-      border-bottom: 1px solid token-utils.slot('border-color', $config);
+      border-bottom: 1px solid token-utils.slot(border-color, $config);
     }
 
     @include column-dividers;
 
     &.ang-table--summary-top .datatable-summary-row .datatable-body-cell {
-      border-bottom: 1px solid token-utils.slot('border-color', $config);
+      border-bottom: 1px solid token-utils.slot(border-color, $config);
     }
 
     &.ang-table--summary-bottom .datatable-summary-row .datatable-body-cell {
-      border-top: 1px solid token-utils.slot('border-color', $config);
+      border-top: 1px solid token-utils.slot(border-color, $config);
     }
   }
 
   &.ang-table--appearance-striped {
     .datatable-row-wrapper:nth-child(even) .datatable-body-row {
-      background-color: token-utils.slot('striped-row-background-color', $config);
+      background-color: token-utils.slot(striped-row-background-color, $config);
     }
   }
 }

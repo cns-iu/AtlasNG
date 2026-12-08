@@ -29,7 +29,9 @@
       [matTooltip]="text.logoTooltip"
       [angAnyLink]="logoLink()"
     >
-      <img [alt]="text.logoAlt" [src]="logoSrc()" />
+      @if (logoSrc(); as src) {
+        <img [alt]="text.logoAlt" [src]="src" />
+      }
     </a>
     <mat-divider vertical class="ang-header-shell--divider" />
   </div>
@@ -47,7 +49,10 @@
           angTrackClick
           class="ang-header-shell--navigation-button"
           disableRipple
+          angAnyLinkActive
+          ariaCurrentWhenActive="page"
           [angAnyLink]="item.link"
+          [angAnyLinkActiveOptions]="activeOptions(item)"
         >
           <span class="ang-header-shell--navigation-text">{{ item.label }}</span>
         </a>

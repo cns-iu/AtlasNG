@@ -14,7 +14,7 @@ import { injectMessages } from '@atlasng/core';
 import { SNACKBAR_MESSAGES } from './config';
 
 /** Data passed to the {@link Snackbar} component */
-export interface SnackBarData {
+export interface SnackbarData {
   /** Message in the snackbar */
   message: string;
   /** Action button text */
@@ -27,16 +27,16 @@ export interface SnackBarData {
   closeLabel?: string;
   /**
    * Duration in milliseconds before the snackbar closes
-   * @deprecated Never read. Set `duration` on the {@link SnackBarConfig} passed to {@link createSnackBarConfig} instead.
+   * @deprecated Never read. Set `duration` on the {@link SnackbarConfig} passed to {@link createSnackbarConfig} instead.
    */
   duration?: number;
 }
 
 /**
- * Snackbar configuration accepted by {@link createSnackBarConfig}.
+ * Snackbar configuration accepted by {@link createSnackbarConfig}.
  * `verticalPosition: 'top'` adds the `ang-snackbar--top-panel` panel class, which places the snackbar below the app header.
  */
-export interface SnackBarConfig extends MatSnackBarConfig<never>, Omit<SnackBarData, 'message' | 'duration'> {}
+export interface SnackbarConfig extends MatSnackBarConfig<never>, Omit<SnackbarData, 'message' | 'duration'> {}
 
 /**
  * Creates a `MatSnackBar` configuration for opening the {@link Snackbar} component.
@@ -49,7 +49,7 @@ export interface SnackBarConfig extends MatSnackBarConfig<never>, Omit<SnackBarD
  * @param config Additional snackbar configuration
  * @returns Configuration to pass to `MatSnackBar.openFromComponent`
  */
-export function createSnackBarConfig(message: string, config: SnackBarConfig = {}): MatSnackBarConfig<SnackBarData> {
+export function createSnackbarConfig(message: string, config: SnackbarConfig = {}): MatSnackBarConfig<SnackbarData> {
   const { action, actionRow = false, showClose = false, closeLabel, panelClass = [], verticalPosition } = config;
   const positionClasses = verticalPosition === 'top' ? ['ang-snackbar--top-panel'] : [];
 
@@ -103,10 +103,19 @@ export class Snackbar {
   protected readonly snackbarRef = inject(MatSnackBarRef);
 
   /** Injection token for the snackbar data*/
-  protected readonly data = inject<SnackBarData>(MAT_SNACK_BAR_DATA);
+  protected readonly data = inject<SnackbarData>(MAT_SNACK_BAR_DATA);
 
   /** Resolved text, with the `closeLabel` option taking precedence over the `closeLabel` message. */
   protected readonly resolvedMessages = injectMessages(SNACKBAR_MESSAGES, {
     overrides: () => ({ closeLabel: this.data.closeLabel }),
   });
 }
+
+/** @deprecated Use {@link SnackbarData}, which matches the `Snackbar` spelling of the rest of the API. */
+export type SnackBarData = SnackbarData;
+
+/** @deprecated Use {@link SnackbarConfig}, which matches the `Snackbar` spelling of the rest of the API. */
+export type SnackBarConfig = SnackbarConfig;
+
+/** @deprecated Use {@link createSnackbarConfig}, which matches the `Snackbar` spelling of the rest of the API. */
+export const createSnackBarConfig = createSnackbarConfig;

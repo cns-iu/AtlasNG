@@ -1,6 +1,7 @@
 import { MatIconRegistry } from '@angular/material/icon';
 import { FakeMatIconRegistry } from '@angular/material/icon/testing';
 import { render, screen } from '@testing-library/angular';
+import { provideSocialMediaButtonMessages } from './config';
 import { SocialMediaButton } from './social-media-button';
 import { provideSocialMediaButtons, type SocialMediaButtonDefinition } from './social-media-button-definitions';
 
@@ -109,11 +110,24 @@ describe('SocialMediaButton', () => {
         },
       });
 
-      runWithProdMode(() => {
-        fixture.detectChanges();
-        const link = screen.getByRole('link', { name: 'Not available' });
-        expect(link).toHaveAttribute('href', '#');
+      runWithProdMode(() => fixture.detectChanges());
+
+      const button = screen.getByLabelText('Not available');
+      expect(button).not.toHaveAttribute('href');
+      expect(button).not.toHaveAttribute('target');
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('localizes the fallback label', async () => {
+      const { fixture } = await render(SocialMediaButton, {
+        detectChangesOnRender: false,
+        inputs: { social: 'not-a-real-platform' },
+        providers: [provideSocialMediaButtonMessages({ unavailableLabel: 'Non disponible' })],
       });
+
+      runWithProdMode(() => fixture.detectChanges());
+
+      expect(screen.getByLabelText('Non disponible')).toBeInTheDocument();
     });
   });
 

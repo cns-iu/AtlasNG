@@ -48,6 +48,20 @@
       )
     );
   }
+
+  .ang-version-control--download-options {
+    padding: 0;
+
+    .ang-version-control--download-option {
+      height: auto;
+      // Space below each three-line option from the design; the last option adds to it to leave 1.5rem.
+      padding-bottom: 10.5px;
+
+      &:last-child {
+        margin-bottom: calc(1.5rem - 10.5px);
+      }
+    }
+  }
 }
 
 // The select panel renders in an overlay, outside the component.

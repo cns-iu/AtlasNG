@@ -4,6 +4,16 @@ $config: (
   namespace: 'notice',
   tokens: (
     container-shape: token-utils.sys-token(corner-extra-small),
+    tagline-font: token-utils.sys-token(title-medium-font),
+    tagline-size: token-utils.sys-token(title-medium-size),
+    tagline-weight: token-utils.sys-token(title-medium-weight),
+    tagline-line-height: token-utils.sys-token(title-medium-line-height),
+    tagline-tracking: token-utils.sys-token(title-medium-tracking),
+    body-font: token-utils.sys-token(body-large-font),
+    body-size: token-utils.sys-token(body-large-size),
+    body-weight: token-utils.sys-token(body-large-weight),
+    body-line-height: token-utils.sys-token(body-large-line-height),
+    body-tracking: token-utils.sys-token(body-large-tracking),
     info-container-color: token-utils.ext-sys-slot(info-container, surface-container-highest),
     info-color: token-utils.ext-sys-slot(info, outline),
     info-tagline-color: token-utils.ext-sys-slot(on-info-container, on-surface),
@@ -27,12 +37,12 @@ $config: (
   ),
 );
 
+/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
 
-// Returns a CSS variable for one of this component's tokens that falls back to its default value,
-// e.g. slot(primary) => var(--ang-<component>-primary, var(--mat-sys-primary))
+/// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
 @function slot($token, $fallback: null) {
   @return token-utils.slot($token, $config, $fallback);
 }

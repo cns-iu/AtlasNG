@@ -19,6 +19,7 @@ $button-defaults: (
   text-state-layer-color: token-utils.sys-slot(on-primary-container),
 );
 
+/// Applies AtlasNG's button colors and keeps button labels on one line.
 @mixin button-defaults {
   @include mat.button-overrides($button-defaults);
 
@@ -28,6 +29,7 @@ $button-defaults: (
   }
 }
 
+/// Applies AtlasNG's form field hint color.
 @mixin form-field-defaults {
   mat-hint {
     color: token-utils.sys-slot(on-surface-variant);
@@ -38,6 +40,7 @@ $progress-bar-defaults: (
   track-color: token-utils.sys-slot(outline-variant),
 );
 
+/// Applies AtlasNG's progress bar track color.
 @mixin progress-bar-defaults {
   @include mat.progress-bar-overrides($progress-bar-defaults);
 }
@@ -47,6 +50,7 @@ $slider-defaults: (
   inactive-track-color: token-utils.sys-slot(on-surface-variant),
 );
 
+/// Applies AtlasNG's slider inactive track color.
 @mixin slider-defaults {
   @include mat.slider-overrides($slider-defaults);
 }
@@ -55,16 +59,19 @@ $tree-defaults: (
   container-background-color: transparent,
 );
 
+/// Makes tree backgrounds transparent.
 @mixin tree-defaults {
   @include mat.tree-overrides($tree-defaults);
 }
 
+/// Places snackbars with the `ang-snackbar--top-panel` panel class below the app header.
 @mixin snack-bar-defaults {
   .ang-snackbar--top-panel {
     margin-top: calc(#{snackbar.slot(top-offset)} + #{snackbar.slot(top-gap)});
   }
 }
 
+/// Applies every Material default above.
 @mixin all-defaults {
   @include button-defaults;
   @include form-field-defaults;

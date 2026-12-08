@@ -8,6 +8,8 @@ export interface NavigationMenuMessages {
   socialsLabel: LocalizedText;
   /** Label of the email button shown when an `email` is set. Defaults to "Email". */
   emailLabel: LocalizedText;
+  /** Hidden description of external links, which open in a new tab. Defaults to "Opens in a new tab". */
+  newTabHint: LocalizedText;
 }
 
 declare module '@atlasng/design-system/i18n' {
@@ -23,7 +25,7 @@ export const NAVIGATION_MENU_MESSAGES = createMessageToken({
   name: 'NAVIGATION_MENU_MESSAGES',
   bundle: DESIGN_SYSTEM_MESSAGES,
   key: 'navigationMenu',
-  defaults: { socialsLabel: 'Social media links', emailLabel: 'Email' },
+  defaults: { socialsLabel: 'Social media links', emailLabel: 'Email', newTabHint: 'Opens in a new tab' },
 });
 
 /**

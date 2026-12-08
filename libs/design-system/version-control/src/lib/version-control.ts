@@ -95,7 +95,7 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** File formats of the selected version; empty when no version is selected. */
   readonly formats = computed(() => this.selectedVersion()?.formats ?? []);
 
-  /** Selected version. No download options are shown until a version is selected. */
+  /** Selected version. Defaults to the first version, and is ignored when it is not one of {@link versions}. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
 
   /** Order of the download options. Sorts them by label when unset; `null` keeps the given order. */
@@ -118,6 +118,16 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
 
   /** Id of the download options heading, labelling the download list. */
   protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
+
+  /**
+   * Version shown and used for downloads: {@link selectedVersion} while it is one of {@link versions}, otherwise the
+   * first version, so a stale selection never outlives a change to `versions`.
+   */
+  protected readonly activeVersion = computed(() => {
+    const versions = this.versions();
+    const selected = this.selectedVersion();
+    return selected && versions.includes(selected) ? selected : versions[0];
+  });
 
   /** Non-empty format groups of the selected version in their given order; one list of formats is a single group. */
   readonly #groupedFormats = computed(() => {

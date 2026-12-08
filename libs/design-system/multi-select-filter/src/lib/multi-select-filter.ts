@@ -221,6 +221,9 @@ export class MultiSelectFilter<T extends SearchListOption> {
   /** Button that opens the search list, focused by {@link focus}. */
   private readonly labelButton = viewChild.required('labelButton', { read: MatButton });
 
+  /** Done button of the full-screen search list, absent while the panel is closed or wide. */
+  private readonly doneButton = viewChild('doneButton', { read: MatButton });
+
   /**
    * Selected count for screen readers to announce, updated only when the user changes the selection so selections set
    * by the app are not announced.
@@ -281,6 +284,11 @@ export class MultiSelectFilter<T extends SearchListOption> {
   protected removeFilter(option: T): void {
     this.selected.update((current) => current.filter((item) => item !== option));
     this.#announceSelectedCount();
+
+    // The chip list disappears with the last chip, so move focus before it would fall to the document body.
+    if (this.selected().length === 0) {
+      (this.doneButton() ?? this.labelButton()).focus();
+    }
   }
 
   /** Announces the number of selected options, for example `3 selected`, once the selection stops changing. */

@@ -173,6 +173,20 @@ describe('VersionControl', () => {
     expect(screen.queryByRole('group', { name: 'Download options' })).not.toBeInTheDocument();
   });
 
+  it('falls back to the first version when the selected version is no longer supplied', async () => {
+    const { download, rerender, user } = await setup(versions, versions[1]);
+    const next: VersionControlItem<VersionControlFileFormat>[] = [
+      { label: '4.0.0', formats: [JSON_FILE_FORMAT] },
+      { label: '3.0.0', formats: [PDF_FILE_FORMAT] },
+    ];
+
+    await rerender({ partialUpdate: true, inputs: { versions: next }, on: { download } });
+    await user.click(screen.getByRole('button', { name: /JSON/ }));
+
+    expect(screen.getByRole('combobox', { name: 'Version' })).toHaveTextContent('4.0.0');
+    expect(download).toHaveBeenCalledExactlyOnceWith({ item: next[0], format: JSON_FILE_FORMAT });
+  });
+
   it('emits the version and format when a format is chosen', async () => {
     const { download, user } = await setup();
 

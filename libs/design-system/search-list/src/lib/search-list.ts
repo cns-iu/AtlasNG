@@ -1,17 +1,15 @@
 import { DecimalPipe } from '@angular/common';
 import { booleanAttribute, Component, computed, input, model, viewChild, ViewEncapsulation } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatListModule, MatSelectionListChange } from '@angular/material/list';
-import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
+import { EventScope, provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { injectSorted, SortDirection } from '@atlasng/cdk';
 import { Announce } from '@atlasng/cdk/a11y';
 import { injectSearch, SearchRange, SearchResult } from '@atlasng/cdk/search';
 import { SearchHighlight } from '@atlasng/design-system/search-highlight';
 import { injectMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
+import { SearchField } from '@atlasng/design-system/search-field';
 import { SEARCH_LIST_MESSAGES, type SearchListMessages } from './config';
 
 /** Search list option interface */
@@ -55,12 +53,11 @@ export type SearchListSort = SortDirection | 'none';
   imports: [
     Announce,
     DecimalPipe,
-    FormsModule,
+    EventScope,
     MatButtonModule,
-    MatIconModule,
-    MatInputModule,
     MatListModule,
     ScrollArea,
+    SearchField,
     SearchHighlight,
     TrackChange,
     TrackClick,
@@ -125,6 +122,9 @@ export class SearchList<T extends SearchListOption> {
   /** Options matching the search term with their matches; empty if an asynchronous engine fails */
   protected readonly results = computed(() => (this.#search.hasValue() ? this.#search.value() : []));
 
+  /** Selected options, for constant-time lookups while rendering each option */
+  protected readonly selectedSet = computed(() => new Set<T>(this.selected()));
+
   /** Search term without surrounding whitespace */
   readonly #term = computed(() => this.search().trim());
 
@@ -148,8 +148,8 @@ export class SearchList<T extends SearchListOption> {
   /** Text for screen readers to announce: the no results message, or empty while options match */
   protected readonly announcement = computed(() => (this.noResults() ? this.resolvedMessages().noResults : ''));
 
-  /** Search field input, absent while search is disabled */
-  private readonly searchInput = viewChild(MatInput);
+  /** Search field, absent while search is disabled */
+  private readonly searchField = viewChild(SearchField);
 
   /**
    * Empties the search field to bring back every option, and moves focus to the
@@ -157,7 +157,7 @@ export class SearchList<T extends SearchListOption> {
    */
   protected clearSearch(): void {
     this.search.set('');
-    this.searchInput()?.focus();
+    this.searchField()?.focus();
   }
 
   /**

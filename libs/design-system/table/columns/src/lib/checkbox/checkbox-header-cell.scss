@@ -4,7 +4,7 @@
 .ang-table--checkbox-header {
   display: flex;
   justify-content: center;
-  align-items: token-utils.slot('header-vertical-alignment', $config);
+  align-items: token-utils.slot(header-vertical-alignment, $config);
   width: 100%;
   height: 100%;
 

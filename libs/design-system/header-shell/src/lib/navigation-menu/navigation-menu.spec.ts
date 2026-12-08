@@ -1,6 +1,6 @@
 import { LOCATION } from '@atlasng/core';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import type { HeaderShellNavigationItem } from '../header-shell';
 import { provideNavigationMenuMessages } from './config';
@@ -19,34 +19,34 @@ describe('NavigationMenu', () => {
   });
 
   it('renders navigation links from navigationItems input', async () => {
-    const { container } = await render(NavigationMenu, {
+    await render(NavigationMenu, {
       inputs: {
         navigationItems: [
           { id: 'home', label: 'Home', link: '/home' },
           { id: 'about', label: 'About', link: '/about' },
         ],
+        socials: [],
       },
     });
 
-    const linkLabels = Array.from(
-      container.querySelectorAll('.ang-navigation-menu--link .ang-navigation-menu--label'),
-    ).map((label) => label.textContent?.trim());
-
+    const linkLabels = screen.getAllByRole('link').map((link) => link.textContent?.trim());
     expect(linkLabels).toEqual(['Home', 'About']);
   });
 
   it('renders menu icon only for items that provide one', async () => {
-    const { container } = await render(NavigationMenu, {
+    await render(NavigationMenu, {
       inputs: {
         navigationItems: [
           { id: 'home', label: 'Home', link: '/home', icon: 'home' },
           { id: 'about', label: 'About', link: '/about' },
         ],
+        socials: [],
       },
     });
 
-    const icons = container.querySelectorAll('.ang-navigation-menu--icon');
-    expect(icons.length).toBe(1);
+    // Icons are decorative, so they are hidden from assistive technology.
+    expect(within(screen.getByRole('link', { name: 'Home' })).getByRole('img', { hidden: true })).toBeInTheDocument();
+    expect(within(screen.getByRole('link', { name: 'About' })).queryByRole('img', { hidden: true })).toBeNull();
   });
 
   it('does not render dividers by default', async () => {
@@ -78,17 +78,18 @@ describe('NavigationMenu', () => {
   });
 
   it('renders default social buttons and adds email button when email is provided', async () => {
-    const { container, fixture } = await render(NavigationMenu);
+    const { fixture } = await render(NavigationMenu);
+    const socialLinks = () => within(screen.getByRole('group', { name: 'Social media links' })).getAllByRole('link');
 
-    let socialButtons = container.querySelectorAll('ang-social-media-button');
-    expect(socialButtons.length).toBe(7);
+    expect(socialLinks()).toHaveLength(7);
+    expect(screen.queryByRole('link', { name: 'Email' })).not.toBeInTheDocument();
 
     fixture.componentRef.setInput('email', 'example@atlasng.dev');
     fixture.detectChanges();
     await fixture.whenStable();
 
-    socialButtons = container.querySelectorAll('ang-social-media-button');
-    expect(socialButtons.length).toBe(8);
+    expect(socialLinks()).toHaveLength(8);
+    expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:example@atlasng.dev');
   });
 
   it('emits the selected item when a link is activated', async () => {
@@ -126,12 +127,22 @@ describe('NavigationMenu', () => {
     expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-describedby');
   });
 
-  it('uses a custom new-tab hint', async () => {
+  it('localizes the new-tab hint with the messages', async () => {
+    await render(NavigationMenu, {
+      inputs: { navigationItems: [{ id: 'docs', label: 'Docs', link: 'https://example.com/docs', external: true }] },
+      providers: [provideNavigationMenuMessages({ newTabHint: 'Öffnet in neuem Tab' })],
+    });
+
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Öffnet in neuem Tab');
+  });
+
+  it('prefers the deprecated new-tab hint input over the messages', async () => {
     await render(NavigationMenu, {
       inputs: {
         navigationItems: [{ id: 'docs', label: 'Docs', link: 'https://example.com/docs', external: true }],
         newTabHint: 'Neuer Tab',
       },
+      providers: [provideNavigationMenuMessages({ newTabHint: 'Öffnet in neuem Tab' })],
     });
 
     expect(screen.getByRole('link', { name: 'Docs' })).toHaveAccessibleDescription('Neuer Tab');
