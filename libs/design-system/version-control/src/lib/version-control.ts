@@ -7,6 +7,7 @@ import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages } from '@atlasng/core';
+import { Heading } from '@atlasng/design-system/content/heading';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { VERSION_CONTROL_MESSAGES, type VersionControlMessages } from './config';
 
@@ -51,6 +52,7 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
 @Component({
   selector: 'ang-version-control',
   imports: [
+    Heading,
     MatFormField,
     MatIcon,
     MatLabel,
@@ -74,6 +76,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
 
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
+
+  /** Heading level of the tagline. Defaults to 2. */
+  readonly headingLevel = input(2);
 
   /** Selected version. Defaults to the first version, and is ignored when it is not one of {@link versions}. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();

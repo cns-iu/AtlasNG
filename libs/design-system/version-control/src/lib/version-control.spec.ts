@@ -38,6 +38,13 @@ describe('VersionControl', () => {
     expect(screen.getByText('Digital object version')).toBeVisible();
   });
 
+  it('renders the tagline and download headings as level 2 headings', async () => {
+    await setup();
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Digital object version' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Download options' })).toBeInTheDocument();
+  });
+
   it('selects the first version and renders its formats by default', async () => {
     await setup();
 
