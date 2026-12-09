@@ -150,6 +150,22 @@ The delay defaults to 1000 ms. `politeness` and `duration` fall back to the `Liv
 
 Localize the hint with `provideNewTabHintMessages`, `provideCdkMessages` (`@atlasng/cdk/i18n`), or the `angNewTabHintMessage` input.
 
+### ARIA forwarding
+
+When a component passes ARIA attributes on to an element inside a third-party component that offers no input for them, `injectAriaForwarding(element, attributes)` (`@atlasng/cdk/a11y`) writes them after rendering. Prefer binding them in your own template when you can. The attributes are not in server-rendered HTML; hydration adds them.
+
+```ts
+private readonly scrollbar = viewChild.required(NgScrollbar);
+readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+
+constructor() {
+  injectAriaForwarding(
+    () => this.scrollbar().adapter.viewportElement,
+    () => ({ 'aria-label': this.ariaLabel() }),
+  );
+}
+```
+
 ### Search
 
 `@atlasng/cdk/search` is a headless search layer. `injectSearch` searches a list with the injected `SearchEngine` and returns a read-only Angular `Resource` of the results (`value`, `status`, `error`, `isLoading`, `hasValue()`), plus an `items` signal, a `suggestions` resource, and `reload()` and `destroy()`. The default engine ignores case and accents, requires every word of the term to match, and ranks exact matches, then prefixes, then word prefixes, then other matches. Each result carries match ranges; `highlightSegments` splits text at them, and the `SearchHighlight` component from `@atlasng/design-system/search-highlight` renders them with `<mark>`.
