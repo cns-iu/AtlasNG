@@ -392,6 +392,21 @@ Spacing, the link color, the icon colors, and the `MetadataChips` chips can be c
 
 Colors and typography come from the active Material theme, so the page follows the WPP light and dark themes.
 
+## Routes and persistent URLs
+
+The library doesn't add routes. Persistent URL (PURL) servers redirect browsers to fixed paths, so an app must serve these routes before its PURLs point at it:
+
+| Path                                   | Shows                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `/kg-explorer`                         | The table view.                                                                             |
+| `/kg-explorer/<type>`                  | Redirects to `/kg-explorer?do=<type>`, the table view filtered to one digital object type.  |
+| `/kg-explorer/<type>/<name>`           | Redirects to `/kg-explorer/<type>/<name>/latest`.                                           |
+| `/kg-explorer/<type>/<name>/<version>` | The metadata view of that version of the digital object. `latest` shows its latest version. |
+
+For example, HRA's PURL server redirects `purl.humanatlas.io/asct-b/kidney` to `apps.humanatlas.io/kg-explorer/asct-b/kidney/latest`, and `purl.humanatlas.io/asct-b` to `apps.humanatlas.io/kg-explorer/?do=asct-b`.
+
+Keep the filter selections in query parameters, so filtered views can be linked and survive a reload: read them into `[filterSelections]`, and write `(filterSelectionsChange)` back to the URL. `do` holds digital object type ids, as above; each app names the parameters of its other filters.
+
 ## Token overrides
 
 Instead of setting the `--ang-kg-explorer-*` CSS variables by hand, use the `table-view-overrides`, `filter-drawer-overrides`, and `metadata-view-overrides` mixins from `@use '@atlasng/kg-explorer' as kge;`. Include one at the root of a stylesheet to change the view everywhere, or inside a selector to scope the change. Unknown token names are a compile-time error.
