@@ -1,0 +1,42 @@
+{
+  "name": "dashboard",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/applications/dashboard/src",
+  "prefix": "ang",
+  "projectType": "library",
+  "tags": ["library", "layer:app-library"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:package"
+    },
+    "check-sass": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "sass --no-source-map --load-path=dist/libs --load-path=node_modules --load-path=tools/sass-packages tools/sass-smoke/dashboard.scss > /dev/null"
+      }
+    },
+    "build-storybook": {
+      "options": {
+        "stylePreprocessorOptions": {
+          "includePaths": ["libs/design-system/src/sass", "libs/internal/storybook/src/themes", "tools/sass-packages"]
+        }
+      }
+    },
+    "serve-static-storybook": {},
+    "storybook": {
+      "options": {
+        "port": 4405,
+        "stylePreprocessorOptions": {
+          "includePaths": ["libs/design-system/src/sass", "libs/internal/storybook/src/themes", "tools/sass-packages"]
+        }
+      }
+    },
+    "test": {
+      "options": {
+        "setupFiles": ["{projectRoot}/src/test-setup.ts"]
+      }
+    },
+    "nx-release-publish": {}
+  }
+}

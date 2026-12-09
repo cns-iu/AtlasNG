@@ -1,6 +1,6 @@
 # internal-storybook
 
-This internal library provides the shared Storybook configuration and themes for AtlasNG. It also hosts the composition Storybook that combines the design-system, labs, kg-explorer, and content-blocks Storybooks.
+This internal library provides the shared Storybook configuration and themes for AtlasNG. It also hosts the composition Storybook that combines the design-system, labs, content-blocks, kg-explorer, and dashboard Storybooks.
 
 Start the full local composition with:
 
@@ -17,6 +17,7 @@ Nx starts every referenced Storybook before the composition. The local ports are
 | labs           | 4402 |
 | content-blocks | 4403 |
 | kg-explorer    | 4404 |
+| dashboard      | 4405 |
 
 ## Toolbar globals workaround
 
