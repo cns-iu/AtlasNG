@@ -94,6 +94,22 @@ describe('createMessageToken', () => {
     expect(GREETING_MESSAGES.inject({ injector: TestBed.inject(Injector) })().hello).toBe('Salut');
   });
 
+  it('lists every key of the defaults', () => {
+    const bundle = createMessageBundle<{ optional: { hello: LocalizedText; hint?: LocalizedText } }>({
+      name: 'OPTIONAL',
+    });
+    const token = createMessageToken({
+      name: 'OPTIONAL_MESSAGES',
+      bundle,
+      key: 'optional',
+      defaults: { hello: 'Hello', hint: 'Hint' },
+    });
+
+    expect(token.keys).toEqual(['hello', 'hint']);
+    expect(Object.isFrozen(token.keys)).toBe(true);
+    expectTypeOf(token.keys).toEqualTypeOf<readonly ('hello' | 'hint')[]>();
+  });
+
   it('throws outside an injection context without an injector', () => {
     expect(() => FAREWELL_MESSAGES.inject()).toThrow();
   });

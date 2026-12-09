@@ -25,11 +25,14 @@ export interface MessageTokenOptions<TRegistry, TKey extends keyof TRegistry> {
  * messages that take precedence over the bundle, as a {@link MessageSource}; nested providers merge over their
  * parent's.
  */
-export type MessageToken<TMessages> = ProvidableToken<
+export interface MessageToken<TMessages> extends ProvidableToken<
   Signal<Partial<TMessages>>,
   Signal<TMessages>,
   Partial<TMessages> | Signal<Partial<TMessages>>
->;
+> {
+  /** Every message key, taken from the defaults. Overrides of other keys are ignored. */
+  readonly keys: readonly (keyof TMessages)[];
+}
 
 /**
  * Creates a {@link MessageToken} for the messages of one component.
@@ -59,6 +62,8 @@ export function createMessageToken<TRegistry, const TKey extends keyof TRegistry
 class MessageTokenImpl<TRegistry, TKey extends keyof TRegistry> implements MessageToken<TRegistry[TKey]> {
   /** Underlying Angular injection token. */
   readonly token: InjectionToken<Signal<Partial<TRegistry[TKey]>>>;
+  /** Every message key, taken from the defaults. */
+  readonly keys: readonly (keyof TRegistry[TKey])[];
   /** Name, bundle, bundle key, and defaults of the messages. */
   readonly #options: MessageTokenOptions<TRegistry, TKey>;
 
@@ -69,6 +74,7 @@ class MessageTokenImpl<TRegistry, TKey extends keyof TRegistry> implements Messa
    */
   constructor(options: MessageTokenOptions<TRegistry, TKey>) {
     this.token = new InjectionToken(options.name);
+    this.keys = Object.freeze(Object.keys(options.defaults) as (keyof TRegistry[TKey])[]);
     this.#options = options;
   }
 
