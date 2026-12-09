@@ -37,7 +37,7 @@ export class Breadcrumbs {
   readonly separator = input('/');
 
   /** Accessible name of the navigation landmark. Takes precedence over the `label` message. */
-  readonly ariaLabel = input<string>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** Text of these breadcrumbs. Takes precedence over provided messages. */
   readonly messages = input<Partial<BreadcrumbsMessages>>({});

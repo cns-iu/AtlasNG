@@ -93,9 +93,9 @@ export class SearchList<T extends SearchListOption> {
 
   /**
    * Accessible name of the option list, such as the name of the filter it belongs to. Takes precedence over the
-   * `listLabel` message. `null` removes the name.
+   * `listLabel` message.
    */
-  readonly ariaLabel = input<string | null | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** Space-separated ids of elements labelling the option list. Takes precedence over `aria-label`. */
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
@@ -139,11 +139,8 @@ export class SearchList<T extends SearchListOption> {
     params: { noResults: () => ({ term: this.#term() }) },
   });
 
-  /** Accessible name of the option list: the `aria-label` input, or the `listLabel` message while it is undefined */
-  protected readonly resolvedAriaLabel = computed(() => {
-    const ariaLabel = this.ariaLabel();
-    return ariaLabel === undefined ? this.resolvedMessages().listLabel : ariaLabel;
-  });
+  /** Accessible name of the option list: the `aria-label` input, or the `listLabel` message while it is not set */
+  protected readonly resolvedAriaLabel = computed(() => this.ariaLabel() ?? this.resolvedMessages().listLabel);
 
   /** Text for screen readers to announce: the no results message, or empty while options match */
   protected readonly announcement = computed(() => (this.noResults() ? this.resolvedMessages().noResults : ''));

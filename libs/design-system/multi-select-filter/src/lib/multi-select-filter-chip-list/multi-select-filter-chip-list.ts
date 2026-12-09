@@ -20,6 +20,7 @@ import { SearchListOption } from '@atlasng/design-system/search-list';
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'ang-multi-select-filter-chip-list',
+    '[attr.aria-label]': 'null',
     '[class.ang-multi-select-filter-chip-list--single-row]': 'singleRow()',
   },
 })
@@ -27,8 +28,8 @@ export class MultiSelectFilterChipList<T extends SearchListOption> {
   /** Selected options, shown as chips in the given order. */
   readonly options = input.required<T[]>();
 
-  /** Accessible label of the list. */
-  readonly label = input.required<string>();
+  /** Accessible name of the list. */
+  readonly ariaLabel = input.required<string>({ alias: 'aria-label' });
 
   /** Builds the accessible label of each chip's remove button from its option. */
   readonly removeLabel = input.required<(option: T) => string>();

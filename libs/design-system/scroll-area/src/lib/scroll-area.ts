@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  afterRenderEffect,
   booleanAttribute,
   Component,
   DestroyRef,
@@ -11,6 +10,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectAriaForwarding } from '@atlasng/cdk/a11y';
 import {
   NgScrollbar,
   type ScrollbarOrientation,
@@ -97,26 +97,20 @@ export class ScrollArea {
     const renderer = inject(Renderer2);
     const destroyRef = inject(DestroyRef);
 
-    afterRenderEffect({
-      write: () => {
-        const viewport = this.scrollbar().adapter.viewportElement;
+    injectAriaForwarding(
+      () => this.scrollbar().adapter.viewportElement,
+      () => {
         const label = this.ariaLabel();
         const labelledby = this.ariaLabelledby();
-        const attributes = {
-          role: label || labelledby ? 'region' : null,
-          tabindex: label || labelledby ? '0' : null,
+        const region = !!(label || labelledby);
+        return {
+          role: region ? 'region' : null,
+          tabindex: region ? '0' : null,
           'aria-label': label,
           'aria-labelledby': labelledby,
         };
-        for (const [name, value] of Object.entries(attributes)) {
-          if (value) {
-            renderer.setAttribute(viewport, name, value);
-          } else {
-            renderer.removeAttribute(viewport, name);
-          }
-        }
       },
-    });
+    );
 
     afterNextRender(() => {
       const viewport = this.scrollbar().adapter.viewportElement;

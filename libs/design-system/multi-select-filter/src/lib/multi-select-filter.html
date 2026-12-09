@@ -49,7 +49,7 @@
 @if (selected().length > 0) {
   <ang-multi-select-filter-chip-list
     [options]="selected()"
-    [label]="text.selectedFiltersLabel"
+    [aria-label]="text.selectedFiltersLabel"
     [removeLabel]="removeFilterLabelFn()"
     (removed)="removeFilter($event)"
   />
@@ -111,7 +111,7 @@
                 class="ang-multi-select-filter--dialog-chips"
                 singleRow
                 [options]="selectedNewestFirst()"
-                [label]="text.selectedFiltersLabel"
+                [aria-label]="text.selectedFiltersLabel"
                 [removeLabel]="removeFilterLabelFn()"
                 (removed)="removeFilter($event)"
               />
