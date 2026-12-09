@@ -1,6 +1,31 @@
 /** Number of decimals kept when converting pixels to rem. */
 export const REM_DECIMALS = 3;
 
+/** Fallback stack appended to every font family by default. */
+export const DEFAULT_FONT_FALLBACK = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
+/**
+ * CSS generic font family keywords. A font stack needs one so text never falls back to the browser's
+ * default font, which is a serif font in desktop browsers, while web fonts load.
+ *
+ * @see https://developer.mozilla.org/en-US/docs/Web/CSS/font-family#generic-name
+ */
+export const GENERIC_FONT_FAMILIES: ReadonlySet<string> = new Set([
+  'serif',
+  'sans-serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-serif',
+  'ui-sans-serif',
+  'ui-monospace',
+  'ui-rounded',
+  'math',
+  'emoji',
+  'fangsong',
+]);
+
 /** Suffix that marks a variable font family name. */
 export const VARIABLE_FONT_SUFFIX = ' Variable';
 
