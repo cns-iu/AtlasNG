@@ -282,6 +282,59 @@ describe('injectMessages', () => {
     expect(result().hello).toBe('Hallo');
   });
 
+  it('falls back while a per-key signal is null', () => {
+    setup();
+    const hello = signal<string | null>('Hej');
+    const result = resolve({
+      overrides: [{ hello: 'Hallo' }, { hello, hint: null }],
+      params: { count: () => ({ count: 1 }) },
+    });
+
+    expect(result()).toEqual({ hello: 'Hej', hint: 'Hint', count: '1 visitor' });
+    hello.set(null);
+    expect(result().hello).toBe('Hallo');
+  });
+
+  it('falls back for null values returned by function overrides', () => {
+    setup([GREETING_MESSAGES.provide({ hint: 'Tipp' })]);
+    const result = resolve({
+      overrides: [{ hello: 'Hallo' }, () => ({ hello: null, hint: null, count: null })],
+      params: { count: () => ({ count: 2 }) },
+    });
+
+    expect(result()).toEqual({ hello: 'Hallo', hint: 'Tipp', count: '2 visitors' });
+  });
+
+  it('falls back while a function override returns null', () => {
+    setup();
+    const result = resolve({ overrides: () => null, params: { count: () => ({ count: 1 }) } });
+
+    expect(result().hello).toBe('Hello');
+  });
+
+  it('accepts a nullable ARIA input as a per-key override', async () => {
+    @Component({
+      selector: 'ang-test-nullable-field',
+      template: `<p>{{ resolvedMessages().label }}</p>`,
+    })
+    class TestNullableField {
+      readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+
+      protected readonly resolvedMessages = injectMessages(FIELD_MESSAGES, {
+        overrides: { label: this.ariaLabel },
+        include: ['label'],
+      });
+    }
+
+    const { rerender } = await render(TestNullableField, {
+      providers: [{ provide: LOCALE_ID, useValue: 'en-US' }],
+    });
+
+    expect(screen.getByText('Label')).toBeInTheDocument();
+    await rerender({ inputs: aliasedInput('aria-label', 'Search') });
+    expect(screen.getByText('Search')).toBeInTheDocument();
+  });
+
   it('treats plain functions in per-key overrides as messages', () => {
     setup();
     const result = resolve({
