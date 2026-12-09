@@ -12,7 +12,7 @@ describe('VersionControlDownloadOptions', () => {
       <ang-version-control-download-options
         [groups]="groups"
         [disableDescriptions]="disableDescriptions"
-        labelledBy="heading"
+        aria-labelledby="heading"
         (download)="download($event)"
       />`,
       {

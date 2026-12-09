@@ -554,13 +554,13 @@ describe('Table', () => {
       vi.unstubAllGlobals();
     });
 
-    it('forwards aria attributes without render hooks', async () => {
+    it('leaves the aria attributes to hydration', async () => {
       await render(`<ang-table aria-label="People" [rows]="rows" [columns]="columns" />`, {
         imports: [Table],
         componentProperties: { columns: [{ name: 'Name', prop: 'name' }], rows: ROWS },
       });
 
-      expect(screen.getByRole('table', { name: 'People' })).toBeInTheDocument();
+      expect(screen.getByRole('table')).not.toHaveAttribute('aria-label');
     });
   });
 });

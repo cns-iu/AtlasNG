@@ -1,7 +1,7 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatTooltipHarness } from '@angular/material/tooltip/testing';
 import { SearchListOption } from '@atlasng/design-system/search-list';
-import { render, screen, within } from '@testing-library/angular';
+import { aliasedInput, render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { MultiSelectFilterChipList } from './multi-select-filter-chip-list';
 
@@ -14,7 +14,7 @@ describe('MultiSelectFilterChipList', () => {
     const result = await render(MultiSelectFilterChipList, {
       inputs: {
         options: [liver],
-        label: 'Active filters',
+        ...aliasedInput('aria-label', 'Active filters'),
         removeLabel: (option: SearchListOption) => `Remove ${option.label}`,
         ...inputs,
       },

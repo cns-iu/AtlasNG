@@ -18,7 +18,7 @@ import type { VersionControlFileFormat } from '../version-control';
   styleUrl: './version-control-download-options.scss',
   providers: [provideEventScope('download-options')],
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'ang-version-control-download-options' },
+  host: { class: 'ang-version-control-download-options', '[attr.aria-labelledby]': 'null' },
 })
 export class VersionControlDownloadOptions<T extends VersionControlFileFormat = VersionControlFileFormat> {
   /** Non-empty format groups, each in display order. */
@@ -27,8 +27,8 @@ export class VersionControlDownloadOptions<T extends VersionControlFileFormat = 
   /** Hides the supporting text of every format. Defaults to `false`. */
   readonly disableDescriptions = input(false, { transform: booleanAttribute });
 
-  /** Id of the element that labels the list of options. */
-  readonly labelledBy = input<string>();
+  /** Space-separated ids of elements labelling the list of options. */
+  readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
 
   /** Emits the file format whenever a download option is chosen. */
   readonly download = output<T>();

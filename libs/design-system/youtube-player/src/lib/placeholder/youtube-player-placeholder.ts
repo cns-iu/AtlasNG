@@ -26,6 +26,7 @@ const VIDEO_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
   providers: [provideEventScope('youtube-player-placeholder')],
   host: {
     class: 'ang-youtube-player-placeholder',
+    '[attr.aria-label]': 'null',
     '[style.width.px]': 'width()',
     '[style.height.px]': 'height()',
   },
@@ -40,8 +41,8 @@ export class YouTubePlayerPlaceholder {
   /** Placeholder height in pixels. */
   readonly height = input.required<number>();
 
-  /** Accessible label for the link represented by the centered play control. */
-  readonly buttonLabel = input.required<string>();
+  /** Accessible name of the link represented by the centered play control. */
+  readonly ariaLabel = input.required<string>({ alias: 'aria-label' });
 
   /** Requested YouTube thumbnail quality. */
   readonly quality = input.required<PlaceholderImageQuality>();

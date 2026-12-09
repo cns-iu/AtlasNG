@@ -1,4 +1,4 @@
-import { ComponentInput, render, screen } from '@testing-library/angular';
+import { aliasedInput, ComponentInput, render, screen } from '@testing-library/angular';
 import { YouTubePlayerPlaceholder } from './youtube-player-placeholder';
 
 describe('YouTubePlayerPlaceholder', () => {
@@ -12,7 +12,7 @@ describe('YouTubePlayerPlaceholder', () => {
         videoId: 'pzUFmDhQEO8',
         width: 640,
         height: 390,
-        buttonLabel: 'Play example video',
+        ...aliasedInput('aria-label', 'Play example video'),
         quality: 'standard',
         ...inputs,
       },

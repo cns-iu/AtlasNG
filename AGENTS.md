@@ -82,6 +82,12 @@
 
 - Name the property that holds the `injectMessages` result `resolvedMessages`, for example `protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.
 
+## ARIA Inputs
+
+- Declare ARIA inputs as aliased properties named after the attribute in camel case, typed `string | null` with a `null` default, for example `readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' })`. Use `ariaLabelledby` and `ariaDescribedby` (lowercase `by`) for the others.
+- When a component forwards an ARIA input to an inner element, set the host attribute to `null` (`'[attr.aria-label]': 'null'`) so the attribute isn't on both elements, and bind it on the inner element in the template.
+- Use `injectAriaForwarding` from `@atlasng/cdk/a11y` only when the inner element belongs to a third-party component with no input for the attribute.
+
 ## Signal Option Helpers
 
 - In `injectX` helpers that accept `MaybeSignalLike` or `SignalLike` options, never read an option while constructing the helper (including through `untracked`); read it only in a `computed`, an effect, or on first use. Callers pass component inputs from field initializers, where required inputs are not set yet and throw `NG0950`. Cover this with a spec that passes `input.required` options. See "Signal helpers" in [libs/core/README.md](libs/core/README.md).

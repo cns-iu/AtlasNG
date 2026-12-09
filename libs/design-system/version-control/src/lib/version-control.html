@@ -38,7 +38,7 @@
     <ang-version-control-download-options
       [groups]="formatGroups()"
       [disableDescriptions]="disableDescriptions()"
-      [labelledBy]="downloadHeadingId"
+      [aria-labelledby]="downloadHeadingId"
       (download)="download.emit({ item: version, format: $event })"
     />
   </ang-scroll-area>

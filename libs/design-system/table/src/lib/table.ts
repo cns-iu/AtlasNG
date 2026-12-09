@@ -5,16 +5,15 @@ import {
   effect,
   ElementRef,
   forwardRef,
-  inject,
   input,
   model,
   numberAttribute,
-  Renderer2,
   TemplateRef,
   Type,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { injectAriaForwarding } from '@atlasng/cdk/a11y';
 import { provideEventScope } from '@atlasng/analytics';
 import {
   CellContext,
@@ -94,9 +93,6 @@ export type TableColumn<TRow extends Row = Row> = Simplify<
 function optionalNumberAttribute(value: unknown): number | undefined {
   return value == null ? undefined : numberAttribute(value);
 }
-
-/** ARIA attributes forwarded from the table host to the inner `role="table"` element. */
-const FORWARDED_ARIA_ATTRIBUTES = ['aria-label', 'aria-labelledby', 'aria-describedby'] as const;
 
 /**
  * Summary row height used when the body row height is not a fixed number: one line of text with the default cell
@@ -244,30 +240,20 @@ export class Table<TRow extends Row = Row> {
   /** Host element of the wrapped ngx-datatable, searched for its `role="table"` element. */
   private readonly datatable = viewChild(DatatableComponent, { read: ElementRef<HTMLElement> });
 
-  /** Renderer used to write attributes, so they are also applied during server rendering. */
-  readonly #renderer = inject(Renderer2);
-
   /**
-   * Initializes automatic cache sweeping after each column-resolution cycle, and forwards
-   * the ARIA inputs to the `role="table"` element, which ngx-datatable offers no inputs for.
-   * The forwarding uses an effect rather than a render hook so it also runs on the server.
+   * Initializes automatic cache sweeping after each column-resolution cycle, and forwards the ARIA inputs to the
+   * `role="table"` element, which ngx-datatable offers no inputs for. The forwarding runs after rendering, once
+   * ngx-datatable has created that element.
    */
   constructor() {
-    effect(() => {
-      const values = [this.ariaLabel(), this.ariaLabelledby(), this.ariaDescribedby()];
-      const table = this.datatable()?.nativeElement.querySelector('[role="table"]');
-      if (!table) {
-        return;
-      }
-      FORWARDED_ARIA_ATTRIBUTES.forEach((name, index) => {
-        const value = values[index];
-        if (value) {
-          this.#renderer.setAttribute(table, name, value);
-        } else {
-          this.#renderer.removeAttribute(table, name);
-        }
-      });
-    });
+    injectAriaForwarding(
+      () => this.datatable()?.nativeElement.querySelector('[role="table"]'),
+      () => ({
+        'aria-label': this.ariaLabel(),
+        'aria-labelledby': this.ariaLabelledby(),
+        'aria-describedby': this.ariaDescribedby(),
+      }),
+    );
 
     effect(() => {
       this.resolvedColumns();

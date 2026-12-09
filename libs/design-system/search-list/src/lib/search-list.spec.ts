@@ -308,13 +308,13 @@ describe('SearchList', { timeout: 10_000 }, () => {
     expect(screen.getAllByRole('option')).toHaveLength(OPTIONS.length);
   });
 
-  it('removes the option list name when aria-label is null', async () => {
+  it('falls back to the listLabel message when aria-label is null', async () => {
     await render('<ang-search-list [aria-label]="null" [options]="options" />', {
       imports: [SearchList],
       componentProperties: { options: OPTIONS },
     });
 
-    expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-label');
+    expect(screen.getByRole('listbox', { name: 'Options' })).toBeInTheDocument();
   });
 
   it('announces the message once the search term stops changing', async () => {
