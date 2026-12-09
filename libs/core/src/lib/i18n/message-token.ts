@@ -74,7 +74,7 @@ class MessageTokenImpl<TRegistry, TKey extends keyof TRegistry> implements Messa
    */
   constructor(options: MessageTokenOptions<TRegistry, TKey>) {
     this.token = new InjectionToken(options.name);
-    this.keys = Object.freeze(Object.keys(options.defaults) as (keyof TRegistry[TKey])[]);
+    this.keys = Object.keys(options.defaults) as (keyof TRegistry[TKey])[];
     this.#options = options;
   }
 

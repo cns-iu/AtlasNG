@@ -106,7 +106,6 @@ describe('createMessageToken', () => {
     });
 
     expect(token.keys).toEqual(['hello', 'hint']);
-    expect(Object.isFrozen(token.keys)).toBe(true);
     expectTypeOf(token.keys).toEqualTypeOf<readonly ('hello' | 'hint')[]>();
   });
 
