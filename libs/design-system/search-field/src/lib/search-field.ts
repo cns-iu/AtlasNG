@@ -102,7 +102,7 @@ export class SearchField<T = string> {
 
   /** Resolved text, with the `label` input taking precedence over the `label` message. */
   protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, {
-    overrides: () => ({ ...this.messages(), label: this.label() ?? this.messages().label }),
+    overrides: [this.messages, this],
   });
 
   /** Whether suggestions can be shown: `items` or `suggestions` is set. */

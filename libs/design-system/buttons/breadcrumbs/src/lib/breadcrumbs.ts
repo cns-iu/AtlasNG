@@ -44,6 +44,6 @@ export class Breadcrumbs {
 
   /** Resolved text, with the `aria-label` input taking precedence over the `label` message. */
   protected readonly resolvedMessages = injectMessages(BREADCRUMBS_MESSAGES, {
-    overrides: () => ({ ...this.messages(), label: this.ariaLabel() ?? this.messages().label }),
+    overrides: [this.messages, () => ({ label: this.ariaLabel() ?? undefined })],
   });
 }

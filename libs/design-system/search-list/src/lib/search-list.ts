@@ -135,7 +135,7 @@ export class SearchList<T extends SearchListOption> {
 
   /** Resolved text. The `searchLabel` input takes precedence over all messages while set. */
   protected readonly resolvedMessages = injectMessages(SEARCH_LIST_MESSAGES, {
-    overrides: () => ({ ...this.messages(), searchLabel: this.searchLabel() ?? this.messages().searchLabel }),
+    overrides: [this.messages, { searchLabel: this.searchLabel }],
     params: { noResults: () => ({ term: this.#term() }) },
   });
 
