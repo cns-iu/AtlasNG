@@ -11,6 +11,29 @@ import { provideHeaderShellMessages } from './config';
 import { HeaderShell, HeaderShellAction } from './header-shell';
 
 describe('HeaderShell', () => {
+  // The menu button is display: none from the medium breakpoint up, and jsdom's viewport is fixed at 1024px, above
+  // it. Hidden elements have no accessible name, so tests of the button's state and ARIA wiring find it by its
+  // aria-label; its visibility can't be tested here.
+  function getLocalNavigationButton(label = 'Local navigation'): HTMLElement {
+    return screen.getByLabelText(label, { selector: 'button' });
+  }
+
+  // Renders the shell with a mocked breakpoint and shows the two-way bound expanded state as text, so the
+  // breakpoint behaviour is checked without the menu button.
+  async function renderWithBreakpoint(desktop: boolean) {
+    const state$ = new BehaviorSubject<BreakpointState>({ matches: desktop, breakpoints: {} });
+    await render(
+      `<ang-header-shell [localNavigation]="true" [(localNavigationExpanded)]="expanded" />
+      <p>Local navigation {{ expanded ? 'expanded' : 'collapsed' }}</p>`,
+      {
+        imports: [HeaderShell],
+        componentProperties: { expanded: true },
+        providers: [{ provide: BreakpointObserver, useValue: { observe: () => state$ } }],
+      },
+    );
+    return state$;
+  }
+
   it('observes the configured medium breakpoint', async () => {
     const observe = vi.fn(() => new BehaviorSubject<BreakpointState>({ matches: false, breakpoints: {} }));
     await render(HeaderShell, {
@@ -24,31 +47,21 @@ describe('HeaderShell', () => {
   });
 
   it('closes local navigation when the viewport enters the desktop breakpoint', async () => {
-    const state$ = new BehaviorSubject<BreakpointState>({ matches: false, breakpoints: {} });
-    await render(HeaderShell, {
-      inputs: { localNavigation: true, localNavigationExpanded: true },
-      providers: [{ provide: BreakpointObserver, useValue: { observe: () => state$ } }],
-    });
+    const state$ = await renderWithBreakpoint(false);
 
-    expect(screen.getByRole('button', { name: 'Local navigation', expanded: true })).toBeInTheDocument();
+    expect(screen.getByText('Local navigation expanded')).toBeInTheDocument();
 
     state$.next({ matches: true, breakpoints: {} });
 
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Local navigation', expanded: false })).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Local navigation collapsed')).toBeInTheDocument();
   });
 
   it('keeps local navigation expanded below the desktop breakpoint', async () => {
-    const state$ = new BehaviorSubject<BreakpointState>({ matches: false, breakpoints: {} });
-    await render(HeaderShell, {
-      inputs: { localNavigation: true, localNavigationExpanded: true },
-      providers: [{ provide: BreakpointObserver, useValue: { observe: () => state$ } }],
-    });
+    const state$ = await renderWithBreakpoint(false);
 
     state$.next({ matches: false, breakpoints: {} });
 
-    expect(screen.getByRole('button', { name: 'Local navigation', expanded: true })).toBeInTheDocument();
+    expect(screen.getByText('Local navigation expanded')).toBeInTheDocument();
   });
 
   it('does not render local navigation when disabled', async () => {
@@ -132,10 +145,12 @@ describe('HeaderShell', () => {
       },
     );
 
-    await user.click(screen.getByRole('button', { name: 'Local navigation', expanded: false }));
+    expect(getLocalNavigationButton()).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(getLocalNavigationButton());
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Local navigation', expanded: true })).toBeInTheDocument();
+      expect(getLocalNavigationButton()).toHaveAttribute('aria-expanded', 'true');
     });
   });
 
@@ -202,10 +217,8 @@ describe('HeaderShell', () => {
       },
     });
 
-    expect(screen.getByRole('button', { name: 'Local navigation', expanded: false })).toHaveAttribute(
-      'aria-controls',
-      'local-menu',
-    );
+    expect(getLocalNavigationButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(getLocalNavigationButton()).toHaveAttribute('aria-controls', 'local-menu');
     expect(screen.getByRole('button', { name: 'App switcher', expanded: true })).toHaveAttribute(
       'aria-controls',
       'apps-menu',
@@ -238,7 +251,8 @@ describe('HeaderShell', () => {
       providers: [{ provide: LOCATION, useValue: { href: 'https://example.com/about' } }],
     });
 
-    // The desktop navigation is hidden below the medium breakpoint, which jsdom stays under.
+    // The desktop navigation is hidden below the medium breakpoint; including hidden elements keeps this test
+    // independent of the viewport width.
     const navigation = screen.getByRole('navigation', { hidden: true });
     expect(within(navigation).getByRole('link', { name: 'About', hidden: true })).toHaveAttribute(
       'aria-current',
@@ -275,7 +289,7 @@ describe('HeaderShell', () => {
         ],
       });
 
-      expect(screen.getByRole('button', { name: 'Lokale Navigation' })).toBeInTheDocument();
+      expect(getLocalNavigationButton('Lokale Navigation')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'App-Umschalter' })).toBeInTheDocument();
     });
 

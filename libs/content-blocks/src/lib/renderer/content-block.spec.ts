@@ -154,7 +154,8 @@ describe('ContentBlock', () => {
 
     const docs = await screen.findByText('Docs');
     expect(docs).toHaveClass('primary', 'wide');
-    expect(docs).toHaveStyle({ maxWidth: '40rem', fontWeight: '700' });
+    expect(docs).toHaveStyle({ fontWeight: '700' });
+    expect(docs.style.getPropertyValue('max-width')).toBe('40rem');
     expect(docs.style.getPropertyValue('--gap')).toBe('1rem');
     expect(screen.getByText('More')).toHaveClass('a', 'b', 'c');
     expect(screen.getByText('More').getAttribute('style')).toBeNull();
