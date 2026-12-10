@@ -52,8 +52,8 @@ export function defaultBackendFactory(
   const plugins = typeof config.plugins === 'function' ? config.plugins() : (config.plugins ?? []);
   const storage = inject(AnalyticsPermissionedStorage);
   const instance = analyticsFactory({
-    app: appName,
-    version: appVersion,
+    ...(appName !== undefined && { app: appName }),
+    ...(appVersion !== undefined && { version: appVersion }),
     debug: !!(typeof ngDevMode === 'undefined' || ngDevMode),
     plugins: [eventFilterPlugin(config), telemetryPlugin(config), ...plugins],
     storage,
