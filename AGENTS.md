@@ -78,6 +78,11 @@
 - `slot` and `sys-slot` add a `700` fallback for the prominent weights Angular Material doesn't emit, because apps may leave out `ds.prominent-weights`. Don't pass your own fallback unless the design calls for a different weight.
 - When Angular Material adds or drops a prominent weight, update `$prominent-weight-names` in `libs/design-system/src/sass/internal/_sys-tokens.scss`.
 
+## Fonts and Icons
+
+- Declare fonts with `ds.fonts` from Fontsource `scss` metadata maps, not by loading a Fontsource package's CSS, which uses `font-display: swap` for icon fonts too. See "Fonts" in [libs/design-system/README.md](libs/design-system/README.md).
+- Every `font-family` value except an icon font needs a generic family, such as `sans-serif`. Regenerate theme typography with `generate-typography-scss` instead of hand-editing font stacks.
+
 ## Localized Messages
 
 - Name the property that holds the `injectMessages` result `resolvedMessages`, for example `protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.

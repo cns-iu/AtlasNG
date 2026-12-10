@@ -17,6 +17,7 @@ The package's peer dependencies are `@angular/material`, `@angular/cdk`, `@angul
 1. **Define a Material theme.** Components read `--mat-sys-*` variables, so include `mat.theme` in your global styles as described in the [Angular Material theming guide](https://material.angular.dev/guide/theming).
 2. **Configure link handling.** Components that render links use `AnyLink` from `@atlasng/common`. With the Angular Router, add `provideLinkHandler(withRouterHandler())`; without it, the native-navigation default needs no setup.
 3. **Configure analytics.** Several components log interactions through `@atlasng/analytics`. Add `provideAnalytics(...)` to send events, as described in the [analytics README](../analytics/README.md).
+4. **Load fonts.** Declare the theme's fonts and icon font with `ds.fonts` and preload them, as described in [Fonts](#fonts).
 
 ## Components
 
@@ -260,6 +261,67 @@ The `breakpoint` mixin and function generate media queries from named widths (`x
 
 Named breakpoints up to `$print-breakpoint` (default `large`) also apply to print. Configure `$breakpoints` and `$print-breakpoint` with `@use '@atlasng/design-system' as ds with (...)`.
 
+### Fonts
+
+`fonts($fonts, $path, $options)` declares `@font-face` rules for fonts installed from [Fontsource](https://fontsource.org). Pass the `$metadata` map from each package's `scss` module. Text fonts use `font-display: swap`, so text shows right away in a fallback font. Icon fonts use `font-display: block`, so icon names such as "menu" don't show as text while the font loads.
+
+```scss
+@use '@atlasng/design-system' as ds;
+@use '@fontsource-variable/material-symbols-rounded/scss' as material-symbols-rounded;
+@use '@fontsource-variable/montserrat/scss' as montserrat;
+@use '@fontsource-variable/open-sans/scss' as open-sans;
+
+@include ds.fonts(
+  (montserrat.$metadata, open-sans.$metadata, material-symbols-rounded.$metadata),
+  $options: (
+    material-symbols-rounded: (
+      axis: fill,
+    )
+  )
+);
+```
+
+Angular bundles the font files from the Fontsource packages. Set `"outputHashing": "bundles"` in the production build configuration so Angular writes them to `media/` under their own names, then preload the icon font and the latin files of the fonts the first page uses, so they download while the app's JavaScript loads:
+
+```html
+<link
+  rel="preload"
+  href="media/material-symbols-rounded-latin-fill-normal.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link rel="preload" href="media/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+```
+
+Angular writes the global stylesheet next to `index.html`, so the preloads, which resolve against `<base href>`, and the font URLs point at the same files. Pass `$path` to load every file from another URL path instead.
+
+`$options` sets these per font, keyed by Fontsource id:
+
+| Setting   | Default                    | Description                                                                                 |
+| --------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| `subsets` | all                        | Subsets to declare. Browsers download only the subsets a page's text uses                   |
+| `styles`  | `normal`                   | Styles to declare, such as `(normal, italic)`                                               |
+| `axis`    | the package's default axis | Variable fonts: the file to load, such as `wght`, or `fill` for Material Symbols' fill axis |
+| `weights` | the package's default      | Static fonts: the weights to declare                                                        |
+| `display` | `swap`, or `block` (icons) | The `font-display` value                                                                    |
+| `url`     | none                       | A `url()` of one file that replaces the font's files, such as an icon subset                |
+
+Browsers hide icon names for at most about 3 seconds, then show them as text. The full Material Symbols font (1.4 MB for the `fill` file) can take longer than that on a slow connection, so cut it down to the icons the app uses, for example with `pyftsubset` from `@web-alchemy/fonttools`, and point the font's `url` at the subset. Write the `url()` in your own stylesheet, so Angular resolves it relative to that file:
+
+```scss
+@include ds.fonts(
+  (montserrat.$metadata, material-symbols-rounded.$metadata),
+  $options: (
+    material-symbols-rounded: (
+      url: url('../../public/media/material-symbols-rounded.woff2'),
+    )
+  )
+);
+```
+
+Every font stack also needs a generic family, such as `sans-serif`, so text never falls back to the browser's default serif font while web fonts load. Typography maps from `generate-typography-scss` end each stack with one, and [`prominent-weights`](#prominent-weights) raises an error for overrides without one.
+
 ### Prominent weights
 
 Angular Material only defines prominent weights for label large and label medium (`--mat-sys-label-large-weight-prominent` and `--mat-sys-label-medium-weight-prominent`). `prominent-weights($overrides)` emits `--mat-sys-<style>-weight-prominent` for the other typescale styles from `<style>-weight-prominent` entries, such as the ones in a `$typography-overrides` map from `generate-typography-scss`. Include it next to `mat.theme` with the same overrides:
@@ -270,6 +332,8 @@ Angular Material only defines prominent weights for label large and label medium
   @include ds.prominent-weights($typography-overrides);
 }
 ```
+
+`prominent-weights` also raises an error when a `<style>-font` value or `<style>` font shorthand in the overrides has no generic font family, such as `sans-serif`.
 
 `sys-slot` and component slots that read one of these weights fall back to `700` when it isn't set, so text stays bold if an app leaves out `prominent-weights` or a theme has no entry for that style.
 

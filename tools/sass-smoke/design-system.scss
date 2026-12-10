@@ -1,5 +1,8 @@
 // Compiles the published entry point the way a consuming app would, with no AtlasNG load paths.
 @use 'design-system/sass' as ds;
+@use 'pkg:@fontsource-variable/montserrat/scss' as montserrat;
+
+@include ds.fonts(montserrat.$metadata);
 
 .smoke {
   @include ds.breadcrumbs-overrides(
@@ -9,6 +12,15 @@
   );
   @include ds.prominent-weights(
     (
+      title-medium: 500 1rem #{'/'} 1.5rem
+        (
+          'Montserrat Variable',
+          sans-serif,
+        ),
+      title-medium-font: (
+        'Montserrat Variable',
+        sans-serif,
+      ),
       title-medium-weight-prominent: 700,
     )
   );

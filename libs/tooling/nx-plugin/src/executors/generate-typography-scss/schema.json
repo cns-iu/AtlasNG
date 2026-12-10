@@ -26,6 +26,11 @@
       "type": "boolean",
       "description": "Append ` Variable` to the brand font family name.",
       "default": false
+    },
+    "fallback": {
+      "type": "string",
+      "description": "Font stack appended to every font family. Must include a generic family such as `sans-serif`.",
+      "default": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     }
   },
   "required": ["input", "typescale"]
