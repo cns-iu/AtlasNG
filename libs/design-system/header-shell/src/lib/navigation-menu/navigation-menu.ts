@@ -65,7 +65,7 @@ export class NavigationMenu {
 
   /** Resolved messages, with the deprecated `newTabHint` input taking precedence over the `newTabHint` message. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
-    overrides: () => ({ ...this.messages(), newTabHint: this.newTabHint() ?? this.messages().newTabHint }),
+    overrides: [this.messages, this],
   });
 
   /**
