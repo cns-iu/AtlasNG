@@ -2,7 +2,7 @@ import { MatCheckbox, MatCheckboxModule } from '@angular/material/checkbox';
 import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
 interface CustomizationControls {
-  label?: string;
+  label?: string | undefined;
 }
 
 const meta: Meta<MatCheckbox & CustomizationControls> = {

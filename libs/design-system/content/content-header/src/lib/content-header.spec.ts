@@ -4,7 +4,7 @@ import { ContentHeader } from './content-header';
 describe('ContentHeader', () => {
   // Render through a wrapper template: ContentHeader clears its host id, which would also clear the
   // fixture root id that Angular's test teardown uses to remove rendered elements.
-  function setup({ id, underlined = true }: { id?: string; underlined?: boolean } = {}) {
+  function setup({ id, underlined = true }: { id?: string | undefined; underlined?: boolean } = {}) {
     return render('<ang-content-header tagline="Content title" [level]="2" [id]="id" [underlined]="underlined" />', {
       imports: [ContentHeader],
       componentProperties: { id, underlined },

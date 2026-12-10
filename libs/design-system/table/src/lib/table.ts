@@ -270,33 +270,42 @@ export class Table<TRow extends Row = Row> {
    * @returns Native ngx-datatable column configuration.
    */
   #resolveColumn(column: TableColumn<TRow>): NgxTableColumn<TRow> {
+    const { cellTemplate, headerTemplate, summaryTemplate, ...options } = column;
+    const cell = this.#resolveColumnTemplate(column, cellTemplate, column.cellConfig, this.#cellTemplateCache);
+    const header = this.#resolveColumnTemplate(column, headerTemplate, column.headerConfig, this.#headerTemplateCache);
+    const summary = this.#resolveColumnTemplate(
+      column,
+      summaryTemplate,
+      column.summaryConfig,
+      this.#summaryTemplateCache,
+    );
+
     return {
-      ...column,
+      ...options,
       flexGrow: column.flexGrow ?? 1,
       resizeable: column.resizeable ?? false,
       draggable: column.draggable ?? false,
-      cellTemplate: this.#resolveColumnTemplate(column, 'cell', this.#cellTemplateCache),
-      headerTemplate: this.#resolveColumnTemplate(column, 'header', this.#headerTemplateCache),
-      summaryTemplate: this.#resolveColumnTemplate(column, 'summary', this.#summaryTemplateCache),
+      ...(cell && { cellTemplate: cell }),
+      ...(header && { headerTemplate: header }),
+      ...(summary && { summaryTemplate: summary }),
     };
   }
 
   /**
    * Passes native templates through or resolves definition components via a cache.
    *
-   * @param column Column containing the requested template and configuration.
-   * @param prop Template prefix identifying body-cell, header-cell, or summary-cell fields.
+   * @param column Column the template belongs to, used as the cache key.
+   * @param templateOrType Native template or definition component of the column.
+   * @param config Configuration injected when a definition component is created.
    * @param cache Cache responsible for the requested template kind.
    * @returns Resolved native template reference, or undefined when none is configured.
    */
   #resolveColumnTemplate<TContext, TConfig>(
     column: TableColumn<TRow>,
-    prop: 'cell' | 'header' | 'summary',
+    templateOrType: TableColumn<TRow>['cellTemplate' | 'headerTemplate' | 'summaryTemplate'],
+    config: unknown,
     cache: TemplateDefinitionCache<TContext, TConfig>,
   ): TemplateRef<TContext> | undefined {
-    const templateOrType = column[`${prop}Template` as const];
-    const config = column[`${prop}Config` as const];
-
     if (!templateOrType || 'createEmbeddedView' in templateOrType) {
       return templateOrType as TemplateRef<TContext> | undefined;
     }

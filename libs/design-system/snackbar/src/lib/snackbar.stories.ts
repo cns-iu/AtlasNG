@@ -18,13 +18,14 @@ class SnackbarDemoComponent {
   readonly duration = input<number>();
 
   open() {
+    const duration = this.duration();
     this.snackbar.openFromComponent(
       Snackbar,
       createSnackbarConfig(this.message(), {
         action: this.action(),
         actionRow: this.actionRow(),
         showClose: this.showClose(),
-        duration: this.duration(),
+        ...(duration !== undefined && { duration }),
       }),
     );
   }
