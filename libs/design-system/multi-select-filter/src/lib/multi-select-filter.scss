@@ -29,11 +29,6 @@
     @include token-utils.typography(counter-text, $config);
     color: token-utils.slot(counter-text-color, $config);
     border-radius: token-utils.slot(counter-shape, $config);
-
-    &:focus-visible {
-      outline: solid 0.1875rem token-utils.slot(counter-focus-outline-color, $config);
-      outline-offset: 0.125rem;
-    }
   }
 }
 
