@@ -217,6 +217,8 @@ $config: (
 }
 ```
 
+`ds.typography($prefix, $config)` sets `font-family`, `font-size`, `font-weight`, `line-height`, and `letter-spacing` from the `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens, for example `@include ds.typography(heading, $config)`.
+
 ### Defaults
 
 Include `ds.defaults()` once at your app root to apply every AtlasNG default style. New defaults are added to it, so apps pick them up without changes. Pass `$include` or `$exclude` with feature names to pick which ones apply:
