@@ -1,15 +1,14 @@
 @use '@angular/material' as mat;
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 @use 'tokens/cookie-modal' as *;
-@use 'tokens/scroll-area' as scroll;
 
 .ang-cookie-modal--panel {
   @include mat.dialog-overrides(
     (
       actions-padding: 16px 20px,
-      container-color: token-utils.slot(container-color, $config),
-      container-elevation-shadow: token-utils.slot(container-elevation-shadow, $config),
-      container-shape: token-utils.slot(container-shape, $config),
+      container-color: slot(container-color),
+      container-elevation-shadow: slot(container-elevation-shadow),
+      container-shape: slot(container-shape),
       container-max-width: 748px,
       container-min-width: 320px,
       headline-padding: 16px 20px,
@@ -31,7 +30,7 @@
   }
 
   .ang-cookie-modal--logo {
-    height: token-utils.slot(logo-height, $config);
+    height: slot(logo-height);
 
     img {
       display: block;
@@ -46,7 +45,7 @@
 
     @include mat.tabs-overrides(
       (
-        divider-color: token-utils.slot(divider-color, $config),
+        divider-color: slot(divider-color),
       )
     );
 
@@ -63,9 +62,9 @@
   .ang-cookie-modal--scroll-area {
     height: 100%;
 
-    @include scroll.overrides(
+    @include ds.scroll-area-overrides(
       (
-        container-color: token-utils.slot(container-color, $config),
+        container-color: slot(container-color),
       )
     );
   }
@@ -80,6 +79,7 @@
 
   .ang-cookie-modal--actions-action {
     flex: 1 1 200px;
-    margin-left: 0 !important;
+    // Material's more specific dialog-actions rule adds an 8px start margin between buttons; `gap` spaces them.
+    margin-inline-start: 0 !important;
   }
 }

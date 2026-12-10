@@ -1,4 +1,4 @@
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 @use 'tokens/cookie-modal' as *;
 
 :host {
@@ -8,28 +8,28 @@
 
   .ang-provider-list--card {
     padding: 12px 16px;
-    border: 1px solid token-utils.slot(border-color, $config);
-    border-radius: token-utils.slot(border-radius, $config);
+    border: 1px solid slot(border-color);
+    border-radius: slot(border-radius);
   }
 
   .ang-provider-list--label {
     margin: 0 0 4px;
-    color: token-utils.slot(title-color, $config);
-    font-family: token-utils.slot(title-font, $config);
-    font-size: token-utils.slot(title-size, $config);
-    font-weight: token-utils.slot(title-weight, $config);
-    line-height: token-utils.slot(title-line-height, $config);
-    letter-spacing: token-utils.slot(title-tracking, $config);
+    color: slot(title-color);
+    font-family: slot(title-font);
+    font-size: slot(title-size);
+    font-weight: slot(title-weight);
+    line-height: slot(title-line-height);
+    letter-spacing: slot(title-tracking);
   }
 
   .ang-provider-list--link,
   .ang-provider-list--empty-text {
     margin: 0;
-    color: token-utils.slot(description-color, $config);
-    font-family: token-utils.slot(description-font, $config);
-    font-size: token-utils.slot(description-size, $config);
-    font-weight: token-utils.slot(description-weight, $config);
-    line-height: token-utils.slot(description-line-height, $config);
-    letter-spacing: token-utils.slot(description-tracking, $config);
+    color: slot(description-color);
+    font-family: slot(description-font);
+    font-size: slot(description-size);
+    font-weight: slot(description-weight);
+    line-height: slot(description-line-height);
+    letter-spacing: slot(description-tracking);
   }
 }
