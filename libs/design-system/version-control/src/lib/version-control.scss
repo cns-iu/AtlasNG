@@ -34,11 +34,7 @@
 
   ang-heading {
     color: token-utils.slot(heading-color, $config);
-    font-family: token-utils.slot(heading-font, $config);
-    font-size: token-utils.slot(heading-size, $config);
-    font-weight: token-utils.slot(heading-weight, $config);
-    line-height: token-utils.slot(heading-line-height, $config);
-    letter-spacing: token-utils.slot(heading-tracking, $config);
+    @include token-utils.typography(heading, $config);
   }
 
   ang-scroll-area {

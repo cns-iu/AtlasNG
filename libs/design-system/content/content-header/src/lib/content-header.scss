@@ -14,7 +14,7 @@
   letter-spacing: token-utils.slot(level-#{$level}-tracking, $config);
 
   .ang-content-header--link .ang-content-header--icon {
-    margin-left: token-utils.slot(level-#{$level}-icon-offset, $config);
+    margin-inline-start: token-utils.slot(level-#{$level}-icon-offset, $config);
     transform: translateY(calc(($line-height - 24px) / 2));
   }
 
