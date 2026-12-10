@@ -63,6 +63,7 @@ describe('@atlasng/tsconfig', () => {
 
     expect(options.strict).toBe(true);
     expect(options.noImplicitOverride).toBe(true);
+    expect(options.exactOptionalPropertyTypes).toBe(true);
     expect(options.isolatedModules).toBe(true);
   });
 
