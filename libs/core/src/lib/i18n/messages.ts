@@ -1,11 +1,14 @@
-import { computed, type Injector, type Signal } from '@angular/core';
+import { computed, isSignal, type Injector, type Signal } from '@angular/core';
 import type { AllUnionFields, ConditionalKeys, IsNever, RequireOneOrNone, Simplify } from 'type-fest';
 import { resolveInjector, type InjectorOptions } from '../utils/injector';
 import { mapObject, mergeDefinedIf, shallowEqual } from '../utils/objects';
-import { asSignal, type SignalLike } from '../utils/signals';
+import type { SignalLike } from '../utils/signals';
 import { resolveText, type LocalizedMessage, type LocalizedText } from './localization';
 import { injectLocalizationContext, type LocalizationContext } from './localization-context';
 import type { MessageToken } from './message-token';
+
+/** Type of a value that may be `null` or `undefined`. */
+type Nullish<T> = T | null | undefined;
 
 /** Value of a key in a messages object: a text, or a message that needs parameters. */
 type MessageValue = LocalizedText | LocalizedMessage<unknown>;
@@ -49,6 +52,41 @@ export type ResolvedMessages<TMessages, TKeys extends keyof TMessages = keyof TM
   readonly [K in TKeys]: string;
 };
 
+/** Overrides of some messages, as a signal of a {@link MessageOverrides} entry returns them. */
+type PartialMessages<TMessages> = {
+  readonly [K in keyof TMessages]?: Nullish<TMessages[K]>;
+};
+
+/**
+ * Overrides of some messages with a message or an Angular signal per key. A signal may return a string for a message
+ * with parameters, which then ignores them.
+ */
+type PerKeyMessageOverrides<TMessages> = {
+  readonly [K in keyof TMessages]?: Nullish<TMessages[K] | Signal<Nullish<TMessages[K] | string>>>;
+};
+
+/**
+ * Messages of one instance that take precedence over provided messages, passed alone or in an array where later entries
+ * win. Keys that are not message keys are ignored, and `null` or `undefined` values are not set, so the message falls
+ * back to the earlier entries and the provided messages.
+ *
+ * - A signal or function returning {@link PartialMessages}, such as a component's `messages` input.
+ * - {@link PerKeyMessageOverrides}, such as `{ label: this.ariaLabel }` with an ARIA input typed `string | null`, or the
+ *   component itself when its inputs are named after message keys. Only Angular signals are read; other functions are
+ *   messages.
+ */
+export type MessageOverrides<TMessages> =
+  SignalLike<Nullish<PartialMessages<TMessages>>> | PerKeyMessageOverrides<TMessages>;
+
+/**
+ * One {@link MessageOverrides} or several, later ones winning. The tuple member makes TypeScript type an array literal
+ * as a tuple, so a component can pass `this` in a field initializer without a circular reference.
+ */
+type MessageOverridesOption<TMessages> =
+  | MessageOverrides<TMessages>
+  | readonly MessageOverrides<TMessages>[]
+  | readonly [MessageOverrides<TMessages>, ...MessageOverrides<TMessages>[]];
+
 /** Options of {@link injectUnresolvedMessages}. `include` and `exclude` are mutually exclusive. */
 export type InjectUnresolvedMessagesOptions<
   TMessages,
@@ -58,11 +96,8 @@ export type InjectUnresolvedMessagesOptions<
   InjectorOptions &
     RequireOneOrNone<
       {
-        /**
-         * Messages of this instance, such as a component's `messages` input. They take precedence over provided
-         * messages. `undefined` values are ignored.
-         */
-        overrides?: SignalLike<Partial<TMessages> | undefined>;
+        /** Messages of this instance, which take precedence over provided messages. See {@link MessageOverrides}. */
+        overrides?: MessageOverridesOption<NoInfer<TMessages>>;
         /** Keys to keep in the result, leaving out every other key. */
         include: readonly TInclude[];
         /** Keys to leave out of the result, for example to resolve them separately. */
@@ -115,7 +150,7 @@ type MessageOptions = AllUnionFields<InjectMessagesOptions<Record<string, Messag
  * @example
  * ```ts
  * readonly #messageFns = injectUnresolvedMessages(MULTI_SELECT_FILTER_MESSAGES, {
- *   overrides: this.messages,
+ *   overrides: [this.messages, { removeFilterLabel: this.removeLabel }],
  *   include: ['removeFilterLabel'],
  * });
  *
@@ -167,10 +202,12 @@ export function injectUnresolvedMessages(
  *
  * @example
  * ```ts
+ * readonly label = input<string>();
  * readonly messages = input<Partial<ResultsIndicatorMessages>>({});
  *
+ * // `this.label` overrides the `label` message, and `this.messages` the others.
  * protected readonly resolvedMessages = injectMessages(RESULTS_INDICATOR_MESSAGES, {
- *   overrides: this.messages,
+ *   overrides: [this.messages, this],
  *   params: { summary: () => ({ value: this.value(), total: this.total() }) },
  * });
  * ```
@@ -225,8 +262,8 @@ type BoundMessage = (params?: unknown) => string;
 class SelectedMessages {
   /** Messages provided for the token. */
   readonly #provided: Signal<AnyMessages>;
-  /** Messages of this instance, memoized so a function source runs once per change. */
-  readonly #overrides: Signal<Partial<AnyMessages> | undefined> | undefined;
+  /** Merged overrides of this instance, memoized so function entries run once per change. */
+  readonly #overrides: Signal<Partial<AnyMessages>> | undefined;
   /** Whether a key is selected. */
   readonly #isSelected: (key: string) => boolean;
 
@@ -239,7 +276,7 @@ class SelectedMessages {
    */
   constructor(injector: Injector, token: MessageToken<AnyMessages>, options: MessageOptions) {
     this.#provided = token.inject({ injector });
-    this.#overrides = options.overrides && asSignal(options.overrides);
+    this.#overrides = computedOverrides(token.keys, options.overrides);
     this.#isSelected = createKeyFilter(options);
   }
 
@@ -261,7 +298,7 @@ class SelectedMessages {
    * @returns The override when defined, otherwise the provided message.
    */
   get(key: string): MessageValue {
-    return this.#overrides?.()?.[key] ?? this.#provided()[key];
+    return this.#overrides?.()[key] ?? this.#provided()[key];
   }
 
   /**
@@ -273,6 +310,49 @@ class SelectedMessages {
   select<T>(values: Record<string, T>): Record<string, T> {
     return Object.fromEntries(Object.entries(values).filter(([key]) => this.#isSelected(key)));
   }
+}
+
+/**
+ * Creates a signal of the overrides merged in order, later entries winning and `null` or `undefined` values skipped.
+ * Signals are only read inside it, so inputs, including required ones, may be passed before they are set.
+ *
+ * @param keys Message keys of the token. Other keys are ignored.
+ * @param overrides The `overrides` option.
+ * @returns Signal of the set overrides, or `undefined` without overrides.
+ */
+function computedOverrides(
+  keys: readonly string[],
+  overrides: MessageOptions['overrides'],
+): Signal<Partial<AnyMessages>> | undefined {
+  const entries: readonly MessageOverrides<AnyMessages>[] =
+    overrides === undefined ? [] : Array.isArray(overrides) ? overrides : [overrides];
+  if (entries.length === 0) {
+    return undefined;
+  }
+
+  return computed(
+    () => {
+      const result: Partial<AnyMessages> = {};
+      for (const entry of entries) {
+        const perKey = typeof entry !== 'function';
+        const values = perKey ? entry : entry();
+        if (!values) {
+          continue;
+        }
+
+        for (const key of keys) {
+          const value = values[key];
+          const message = perKey && isSignal(value) ? value() : value;
+          if (message !== undefined && message !== null) {
+            result[key] = message as MessageValue;
+          }
+        }
+      }
+
+      return result;
+    },
+    { equal: shallowEqual },
+  );
 }
 
 /**

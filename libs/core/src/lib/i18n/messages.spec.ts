@@ -1,5 +1,6 @@
-import { computed, effect, Injector, LOCALE_ID, signal, type Provider } from '@angular/core';
+import { Component, computed, effect, Injector, input, LOCALE_ID, signal, type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { aliasedInput, render, screen } from '@testing-library/angular';
 import type { LocalizedMessage, LocalizedText } from './localization';
 import { createMessageBundle } from './message-bundle';
 import { createMessageToken } from './message-token';
@@ -21,7 +22,14 @@ interface SummaryMessages {
   total: LocalizedMessage<{ total: number }>;
 }
 
+interface FieldMessages {
+  label: LocalizedText;
+  hint: LocalizedText;
+  count: LocalizedMessage<{ count: number }>;
+}
+
 interface TestRegistry {
+  field: FieldMessages;
   greeting: GreetingMessages;
   farewell: FarewellMessages;
   summary: SummaryMessages;
@@ -47,6 +55,43 @@ const FAREWELL_MESSAGES = createMessageToken({
   key: 'farewell',
   defaults: { bye: 'Goodbye' },
 });
+
+const FIELD_MESSAGES = createMessageToken({
+  name: 'FIELD_MESSAGES',
+  bundle: TEST_MESSAGES,
+  key: 'field',
+  defaults: { label: 'Label', hint: 'Hint', count: ({ count }) => `${count} results` },
+});
+
+@Component({
+  selector: 'ang-test-field',
+  template: `<p>{{ resolvedMessages().label }}, {{ resolvedMessages().hint }}, {{ resolvedMessages().count }}</p>`,
+})
+class TestField {
+  readonly label = input.required<string | undefined>();
+  readonly hint = input<string>();
+  readonly total = input(0);
+  readonly messages = input<Partial<FieldMessages>>({});
+
+  protected readonly resolvedMessages = injectMessages(FIELD_MESSAGES, {
+    overrides: [this.messages, this],
+    params: { count: () => ({ count: this.total() }) },
+  });
+}
+
+@Component({
+  selector: 'ang-test-aliased-field',
+  template: `<p>{{ resolvedMessages().label }}</p>`,
+})
+class TestAliasedField {
+  readonly ariaLabel = input.required<string | undefined>({ alias: 'aria-label' });
+  readonly messages = input<Partial<FieldMessages>>({});
+
+  protected readonly resolvedMessages = injectMessages(FIELD_MESSAGES, {
+    overrides: [this.messages, { label: this.ariaLabel }],
+    include: ['label'],
+  });
+}
 
 function setup(providers: Provider[] = []): void {
   TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'en-US' }, ...providers] });
@@ -210,6 +255,154 @@ describe('injectMessages', () => {
     expect(result()).toEqual({ hello: 'Hello' });
   });
 
+  it('merges an array of overrides, later entries winning', () => {
+    setup([GREETING_MESSAGES.provide({ hint: 'Tipp' })]);
+    const first = signal<Partial<GreetingMessages>>({ hello: 'Hej', hint: 'Ledtråd' });
+    const second = signal<Partial<GreetingMessages> | undefined>({ hello: 'Hallå' });
+    const result = resolve({
+      overrides: [first, second, { hint: undefined }],
+      params: { count: () => ({ count: 1 }) },
+    });
+
+    expect(result()).toEqual({ hello: 'Hallå', hint: 'Ledtråd', count: '1 visitor' });
+    second.set(undefined);
+    expect(result().hello).toBe('Hej');
+  });
+
+  it('prefers a defined per-key signal and falls back while it is undefined', () => {
+    setup();
+    const hello = signal<string | undefined>('Hej');
+    const result = resolve({
+      overrides: [{ hello: 'Hallo' }, { hello }],
+      params: { count: () => ({ count: 1 }) },
+    });
+
+    expect(result().hello).toBe('Hej');
+    hello.set(undefined);
+    expect(result().hello).toBe('Hallo');
+  });
+
+  it('falls back while a per-key signal is null', () => {
+    setup();
+    const hello = signal<string | null>('Hej');
+    const result = resolve({
+      overrides: [{ hello: 'Hallo' }, { hello, hint: null }],
+      params: { count: () => ({ count: 1 }) },
+    });
+
+    expect(result()).toEqual({ hello: 'Hej', hint: 'Hint', count: '1 visitor' });
+    hello.set(null);
+    expect(result().hello).toBe('Hallo');
+  });
+
+  it('falls back for null values returned by function overrides', () => {
+    setup([GREETING_MESSAGES.provide({ hint: 'Tipp' })]);
+    const result = resolve({
+      overrides: [{ hello: 'Hallo' }, () => ({ hello: null, hint: null, count: null })],
+      params: { count: () => ({ count: 2 }) },
+    });
+
+    expect(result()).toEqual({ hello: 'Hallo', hint: 'Tipp', count: '2 visitors' });
+  });
+
+  it('falls back while a function override returns null', () => {
+    setup();
+    const result = resolve({ overrides: () => null, params: { count: () => ({ count: 1 }) } });
+
+    expect(result().hello).toBe('Hello');
+  });
+
+  it('accepts a nullable ARIA input as a per-key override', async () => {
+    @Component({
+      selector: 'ang-test-nullable-field',
+      template: `<p>{{ resolvedMessages().label }}</p>`,
+    })
+    class TestNullableField {
+      readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+
+      protected readonly resolvedMessages = injectMessages(FIELD_MESSAGES, {
+        overrides: { label: this.ariaLabel },
+        include: ['label'],
+      });
+    }
+
+    const { rerender } = await render(TestNullableField, {
+      providers: [{ provide: LOCALE_ID, useValue: 'en-US' }],
+    });
+
+    expect(screen.getByText('Label')).toBeInTheDocument();
+    await rerender({ inputs: aliasedInput('aria-label', 'Search') });
+    expect(screen.getByText('Search')).toBeInTheDocument();
+  });
+
+  it('treats plain functions in per-key overrides as messages', () => {
+    setup();
+    const result = resolve({
+      overrides: { hello: () => 'Hej', count: ({ count }) => `${count} guests` },
+      params: { count: () => ({ count: 2 }) },
+    });
+
+    expect(result()).toEqual({ hello: 'Hej', hint: 'Hint', count: '2 guests' });
+  });
+
+  it('accepts a string signal for a message with params', () => {
+    setup();
+    const count = signal<string | undefined>('Some visitors');
+    const result = resolve({ overrides: { count }, params: { count: () => ({ count: 2 }) } });
+
+    expect(result().count).toBe('Some visitors');
+    count.set(undefined);
+    expect(result().count).toBe('2 visitors');
+  });
+
+  it('ignores keys that are not message keys', () => {
+    setup();
+    const result = TestBed.runInInjectionContext(() =>
+      injectMessages(FAREWELL_MESSAGES, {
+        overrides: [
+          () => ({ bye: 'Hej då', extra: 'x' }) as Partial<FarewellMessages>,
+          { other: signal('y') } as object,
+        ],
+      }),
+    );
+
+    expect(result()).toEqual({ bye: 'Hej då' });
+  });
+
+  it('reads the inputs of a component passed as overrides', async () => {
+    const { rerender } = await render(TestField, {
+      inputs: { label: undefined, total: 2, messages: { label: 'Name', hint: 'Help' } },
+      providers: [{ provide: LOCALE_ID, useValue: 'en-US' }],
+    });
+
+    expect(screen.getByText('Name, Help, 2 results')).toBeInTheDocument();
+    await rerender({ inputs: { label: 'Title', hint: 'Tip' }, partialUpdate: true });
+    expect(screen.getByText('Title, Tip, 2 results')).toBeInTheDocument();
+  });
+
+  it('reads per-key inputs with other names, including required ones', async () => {
+    await render(TestAliasedField, {
+      inputs: aliasedInput('aria-label', 'Search'),
+      providers: [{ provide: LOCALE_ID, useValue: 'en-US' }],
+    });
+
+    expect(screen.getByText('Search')).toBeInTheDocument();
+  });
+
+  it('does not read required inputs while the component is created', () => {
+    setup();
+
+    expect(() => TestBed.createComponent(TestAliasedField)).not.toThrow();
+  });
+
+  it('requires per-key overrides to match the message types', () => {
+    setup();
+    TestBed.runInInjectionContext(() => {
+      // @ts-expect-error A number is not a message.
+      injectMessages(FAREWELL_MESSAGES, { overrides: { bye: signal(1) } });
+    });
+  });
+
   it('uses a given injector outside an injection context', () => {
     setup();
     const result = injectMessages(FAREWELL_MESSAGES, { injector: TestBed.inject(Injector) });
@@ -296,6 +489,28 @@ describe('injectUnresolvedMessages', () => {
     );
 
     expect(Object.keys(result())).toEqual(['count']);
+  });
+
+  it('accepts a string signal for a message with params and per-key overrides', () => {
+    setup();
+    const count = signal<string | undefined>('Some visitors');
+    const result = TestBed.runInInjectionContext(() =>
+      injectUnresolvedMessages(GREETING_MESSAGES, { overrides: [{ hello: 'Hallo' }, { count }] }),
+    );
+
+    expect(result().hello()).toBe('Hallo');
+    expect(result().count({ count: 2 })).toBe('Some visitors');
+    count.set(undefined);
+    expect(result().count({ count: 2 })).toBe('2 visitors');
+  });
+
+  it('leaves out per-key overrides of keys that are not selected', () => {
+    setup();
+    const result = TestBed.runInInjectionContext(() =>
+      injectUnresolvedMessages(GREETING_MESSAGES, { overrides: [{ hello: signal('Hej') }], exclude: ['hello'] }),
+    );
+
+    expect(Object.keys(result())).toEqual(['hint', 'count']);
   });
 
   it('keeps the identity of functions and the result while their messages are unchanged', () => {

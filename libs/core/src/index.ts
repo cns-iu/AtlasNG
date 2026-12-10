@@ -47,6 +47,7 @@ export {
   type InjectMessagesOptions,
   type InjectUnresolvedMessagesOptions,
   type MessageKeys,
+  type MessageOverrides,
   type MessageParams,
   type MessageParamsOptions,
   type ResolvedMessages,
