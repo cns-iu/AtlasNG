@@ -57,7 +57,7 @@ export class RenderNodeLocation {
   /** Content list holding the node. */
   readonly key: RenderNodeKey;
   /** Index of the node in its content list, or `undefined` for content given as a single node. */
-  readonly index?: number;
+  readonly index?: number | undefined;
   /** Cached {@link path}. */
   #path?: string;
 

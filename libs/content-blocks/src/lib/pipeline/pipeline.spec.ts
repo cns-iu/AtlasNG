@@ -156,12 +156,12 @@ describe('startPipeline', () => {
   });
 
   describe('resolving', () => {
-    const table: ContentDefinition = {
+    const tableWithoutConfig: ContentDefinition = {
       name: 'table',
       component: TestComponent,
-      config: { title: stringSchema },
       data: { rows: passthroughSchema() },
     };
+    const table: ContentDefinition = { ...tableWithoutConfig, config: { title: stringSchema } };
 
     it('resolves the component, config, and data', async () => {
       const [root] = start(
@@ -179,8 +179,7 @@ describe('startPipeline', () => {
       const load = vi.fn((config: unknown) => config);
       const parse = vi.fn((value: unknown) => value);
       const withDefault: ContentDefinition = {
-        ...table,
-        config: undefined,
+        ...tableWithoutConfig,
         data: { rows: { schema: passthroughSchema(), initialValue: () => ['fallback'] }, title: passthroughSchema() },
       };
       const [root] = start(
@@ -199,7 +198,7 @@ describe('startPipeline', () => {
 
     it('updates data signals on later emissions and fails the node on an invalid one', async () => {
       const values = new BehaviorSubject<unknown>('first');
-      const definition: ContentDefinition = { ...table, config: undefined, data: { rows: stringSchema } };
+      const definition: ContentDefinition = { ...tableWithoutConfig, data: { rows: stringSchema } };
       const [root] = start(
         { component: 'table', data: { rows: { type: 'stream' } } },
         setup({ table: () => definition }, [provideDataLoaders({ stream: () => ({ load: () => values }) })]),
@@ -267,9 +266,7 @@ describe('startPipeline', () => {
       const controller = new AbortController();
       const [root] = start(
         { component: 'table', data: { rows: { type: 'stream' } } },
-        setup({ table: () => ({ ...table, config: undefined }) }, [
-          provideDataLoaders({ stream: () => ({ load: () => values }) }),
-        ]),
+        setup({ table: () => tableWithoutConfig }, [provideDataLoaders({ stream: () => ({ load: () => values }) })]),
         controller.signal,
       );
       await root.definition;
