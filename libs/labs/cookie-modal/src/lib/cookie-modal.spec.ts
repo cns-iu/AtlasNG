@@ -1,6 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import type { Provider } from '@angular/core';
-import { MatDialogConfig } from '@angular/material/dialog';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig } from '@angular/material/dialog';
 import { MatDialogHarness, MatTestDialogOpener } from '@angular/material/dialog/testing';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
@@ -90,8 +90,8 @@ describe('CookieModal', () => {
     expect(screen.queryByRole('button', { name: 'Close cookie consent modal' })).not.toBeInTheDocument();
   });
 
-  it('renders the close icon action when disableClose is explicitly undefined', async () => {
-    await setup({ disableClose: undefined });
+  it('renders the close icon action when the dialog defaults leave disableClose unset', async () => {
+    await setup(undefined, [{ provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: {} }]);
 
     expect(screen.getByRole('button', { name: 'Close cookie consent modal' })).toBeInTheDocument();
   });
