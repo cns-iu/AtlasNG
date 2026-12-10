@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { NewTabHint } from '@atlasng/cdk/a11y';
 import { AnyLink, AnyLinkCommand } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { ErrorPage, ErrorPageAction, ErrorPageDescription, ErrorPageTitle } from '../error-page';
 import { SERVER_ERROR_PAGE_MESSAGES, type ServerErrorPageMessages } from './config';
 
@@ -34,7 +34,7 @@ export class ServerErrorPage {
   readonly reportIssueLink = input.required<AnyLinkCommand>();
 
   /** Text of this page. Takes precedence over provided messages. */
-  readonly messages = input<Partial<ServerErrorPageMessages>>({});
+  readonly messages = input<PartialMessages<ServerErrorPageMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(SERVER_ERROR_PAGE_MESSAGES, { overrides: this.messages });

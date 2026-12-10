@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { LAST_MODIFIED_MESSAGES, type LastModifiedMessages } from './config';
 import { LastModifiedDates, parseDate } from './last-modified-dates';
 
@@ -36,7 +36,7 @@ export class LastModified {
   });
 
   /** Text of this component. Takes precedence over provided messages. */
-  readonly messages = input<Partial<LastModifiedMessages>>({});
+  readonly messages = input<PartialMessages<LastModifiedMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(LAST_MODIFIED_MESSAGES, {

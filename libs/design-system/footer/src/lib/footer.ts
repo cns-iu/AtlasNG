@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkCommand } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { SocialMediaButton, SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 import { FOOTER_MESSAGES, type FooterMessages } from './config';
 
@@ -62,7 +62,7 @@ export class Footer {
   /** Accessible name of the default logo link. Takes precedence over the `logoLabel` message ("Visit [organization]"). */
   readonly logoLabel = input<string>();
   /** Text of this footer. Takes precedence over provided messages. */
-  readonly messages = input<Partial<FooterMessages>>({});
+  readonly messages = input<PartialMessages<FooterMessages>>({});
   /** An event emitted when the privacy policy link is clicked. */
   readonly privacyPolicyClick = output();
   /** An event emitted when the privacy preferences link is clicked. */
