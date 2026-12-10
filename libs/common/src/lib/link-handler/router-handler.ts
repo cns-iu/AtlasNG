@@ -209,6 +209,6 @@ export class RouterLinkHandler implements LinkHandler<RouterPreparedLink> {
       relativeTo = injector?.get(ActivatedRoute, null);
     }
 
-    return this.#router.createUrlTree(commandValue, { ...command, relativeTo });
+    return this.#router.createUrlTree(commandValue, { ...command, ...(relativeTo !== undefined && { relativeTo }) });
   }
 }

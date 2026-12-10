@@ -227,11 +227,13 @@ export class AnyLink implements AnyLinkRef {
       return true;
     }
 
+    const browserUrl = this.browserUrl();
+    const state = this.state();
     const result = this.#handler.navigateTo(link, event, {
       skipLocationChange: this.skipLocationChange(),
-      browserUrl: this.browserUrl(),
+      ...(browserUrl !== undefined && { browserUrl }),
       replaceUrl: this.replaceUrl(),
-      state: this.state(),
+      ...(state !== undefined && { state }),
       info: this.info(),
     });
 

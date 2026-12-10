@@ -252,7 +252,7 @@ describe('RouterlessCommandSerializer', () => {
         {
           command: '/target',
           queryParams: { existing: null, missing: undefined, next: '2' },
-          queryParamsHandling: handling,
+          ...(handling && { queryParamsHandling: handling }),
         },
         relativeTo,
       );
