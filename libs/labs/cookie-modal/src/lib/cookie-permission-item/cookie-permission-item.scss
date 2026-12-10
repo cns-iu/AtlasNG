@@ -1,6 +1,5 @@
 @use '@angular/material' as mat;
 @use '@atlasng/design-system' as ds;
-@use 'internal/sass-utils';
 @use 'tokens/cookie-modal' as *;
 
 :host {
@@ -21,7 +20,7 @@
         text-icon-spacing: 20px,
         text-label-text-color: slot(title-color),
         text-state-layer-color: slot(title-color),
-        text-ripple-color: sass-utils.color-with-opacity(slot(title-color), ds.sys-token(pressed-state-layer-opacity)),
+        text-ripple-color: ds.color-with-opacity(slot(title-color), ds.sys-token(pressed-state-layer-opacity)),
         text-label-text-font: slot(title-font),
         text-label-text-size: slot(title-size),
         text-label-text-weight: slot(title-weight),

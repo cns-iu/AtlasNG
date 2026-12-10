@@ -9,6 +9,7 @@
 @forward './breakpoints' show $breakpoints, $print-breakpoint, breakpoint;
 @forward './ext-colors' show ext-level-colors;
 @forward './typography' show prominent-weights;
+@forward './internal/sass-utils' show color-with-opacity;
 @forward './internal/token-utils' show sys-token, sys-slot, ext-token, ext-slot, ext-sys-slot, slot, apply-overrides;
 
 // Component token overrides and slots

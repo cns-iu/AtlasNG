@@ -1,11 +1,10 @@
 @use '@atlasng/design-system' as ds;
-@use '../internal/sass-utils';
 
 $config: (
   namespace: 'cookie-modal',
   tokens: (
     container-color: ds.sys-token(surface-bright),
-    container-elevation-shadow: 0px 12px 32px 24px sass-utils.color-with-opacity(ds.sys-token(shadow), 16%),
+    container-elevation-shadow: 0px 12px 32px 24px ds.color-with-opacity(ds.sys-token(shadow), 16%),
     container-shape: ds.sys-token(corner-small),
     logo-height: 40px,
     divider-color: ds.sys-token(outline-variant),
