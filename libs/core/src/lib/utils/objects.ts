@@ -1,4 +1,10 @@
 /**
+ * Makes every property optional and lets it hold `undefined`, which {@link mergeDefined} and {@link mergeDefinedIf}
+ * skip.
+ */
+export type PartialWithUndefined<T> = { [K in keyof T]?: T[K] | undefined };
+
+/**
  * Maps the values of an object's own enumerable string keys.
  *
  * @param obj Object to map.
@@ -25,7 +31,7 @@ export function mapObject<T extends object, U>(
  * @param overrides Object whose defined properties replace the base values.
  * @returns A new object with the merged properties.
  */
-export function mergeDefined<T extends object>(base: T, overrides: Partial<T> | null | undefined): T {
+export function mergeDefined<T extends object>(base: T, overrides: PartialWithUndefined<T> | null | undefined): T {
   const result = { ...base };
 
   if (overrides) {
@@ -49,7 +55,7 @@ export function mergeDefined<T extends object>(base: T, overrides: Partial<T> | 
  * @returns A new object with the merged properties.
  */
 export function mergeDefinedIf<T extends object>(
-  sources: readonly (Partial<T> | null | undefined)[],
+  sources: readonly (PartialWithUndefined<T> | null | undefined)[],
   predicate: (value: T[keyof T], key: keyof T) => boolean,
 ): Partial<T> {
   const result: Partial<T> = {};

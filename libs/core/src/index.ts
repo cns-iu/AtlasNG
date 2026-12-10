@@ -17,6 +17,7 @@ export {
   type ConfigurationTokenOptions,
   type ConfigurationOf,
   type ConfigurationWithDefaults,
+  type ProvidedConfiguration,
 } from './lib/configuration-token';
 export type { ProvidableToken } from './lib/utils/providable-token';
 export {
