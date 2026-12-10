@@ -52,8 +52,12 @@ export type ResolvedMessages<TMessages, TKeys extends keyof TMessages = keyof TM
   readonly [K in TKeys]: string;
 };
 
-/** Overrides of some messages, as a signal of a {@link MessageOverrides} entry returns them. */
-type PartialMessages<TMessages> = {
+/**
+ * Some messages of a component, as its `messages` input and a signal of a {@link MessageOverrides} entry take them.
+ * `null` and `undefined` values are skipped, so the message falls back to the provided one, which lets a template bind
+ * optional values, as in `[messages]="{ title: maybeTitle }"`.
+ */
+export type PartialMessages<TMessages> = {
   readonly [K in keyof TMessages]?: Nullish<TMessages[K]>;
 };
 
@@ -203,7 +207,7 @@ export function injectUnresolvedMessages(
  * @example
  * ```ts
  * readonly label = input<string>();
- * readonly messages = input<Partial<ResultsIndicatorMessages>>({});
+ * readonly messages = input<PartialMessages<ResultsIndicatorMessages>>({});
  *
  * // `this.label` overrides the `label` message, and `this.messages` the others.
  * protected readonly resolvedMessages = injectMessages(RESULTS_INDICATOR_MESSAGES, {
