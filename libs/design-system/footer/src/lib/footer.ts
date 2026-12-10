@@ -70,15 +70,7 @@ export class Footer {
 
   /** Resolved text. The label and tooltip inputs take precedence over all messages. */
   protected readonly resolvedMessages = injectMessages(FOOTER_MESSAGES, {
-    overrides: () => {
-      const messages = this.messages();
-      const logoLabel = this.logoLabel();
-      return {
-        ...messages,
-        logoLabel: logoLabel === undefined ? messages.logoLabel : () => logoLabel,
-        logoTooltip: this.logoTooltip() ?? messages.logoTooltip,
-      };
-    },
+    overrides: [this.messages, this],
     params: {
       logoLabel: () => ({ organization: this.organization() }),
       copyright: () => ({ year: this.copyrightYear(), organization: this.organization() }),

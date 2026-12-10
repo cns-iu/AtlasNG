@@ -45,16 +45,6 @@ const FULL_SCREEN_POSITIONS: ConnectedPosition[] = [
 ];
 
 /**
- * Turns a text set by an input into a message that ignores its parameters.
- *
- * @param text Text of the input, or `undefined` while it is not set.
- * @returns Message returning the text, or `undefined` while the text is not set.
- */
-function fixedMessage(text: string | undefined): (() => string) | undefined {
-  return text === undefined ? undefined : () => text;
-}
-
-/**
  * Multi-select filter: a label button that opens a {@link SearchList} flyout, a unique item
  * counter, a removable chip for every selected option, and an optional info button.
  *
@@ -196,14 +186,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * messages.
    */
   protected readonly resolvedMessages = injectMessages(MULTI_SELECT_FILTER_MESSAGES, {
-    overrides: () => {
-      const messages = this.messages();
-      return {
-        ...messages,
-        infoButtonLabel: fixedMessage(this.infoButtonLabel()) ?? messages.infoButtonLabel,
-        dialogTitle: fixedMessage(this.dialogTitle()) ?? messages.dialogTitle,
-      };
-    },
+    overrides: [this.messages, this],
     params: {
       infoButtonLabel: () => ({ label: this.label() }),
       selectedCount: () => ({ count: this.selected().length }),
