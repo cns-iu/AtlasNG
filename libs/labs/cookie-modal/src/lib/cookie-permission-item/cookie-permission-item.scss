@@ -38,11 +38,7 @@
   .ang-cookie-permission-item--description {
     margin: 8px 0 16px;
     color: slot(description-color);
-    font-family: slot(description-font);
-    font-size: slot(description-size);
-    font-weight: slot(description-weight);
-    line-height: slot(description-line-height);
-    letter-spacing: slot(description-tracking);
+    @include ds.typography(description, $config);
   }
 
   .ang-cookie-permission-item--body {

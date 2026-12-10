@@ -15,21 +15,13 @@
   .ang-provider-list--label {
     margin: 0 0 4px;
     color: slot(title-color);
-    font-family: slot(title-font);
-    font-size: slot(title-size);
-    font-weight: slot(title-weight);
-    line-height: slot(title-line-height);
-    letter-spacing: slot(title-tracking);
+    @include ds.typography(title, $config);
   }
 
   .ang-provider-list--link,
   .ang-provider-list--empty-text {
     margin: 0;
     color: slot(description-color);
-    font-family: slot(description-font);
-    font-size: slot(description-size);
-    font-weight: slot(description-weight);
-    line-height: slot(description-line-height);
-    letter-spacing: slot(description-tracking);
+    @include ds.typography(description, $config);
   }
 }
