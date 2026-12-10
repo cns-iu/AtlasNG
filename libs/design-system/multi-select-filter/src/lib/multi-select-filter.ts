@@ -148,6 +148,12 @@ export class MultiSelectFilter<T extends SearchListOption> {
   /** Unique id of the search list panel, referenced by the label button's `aria-controls`. */
   protected readonly panelId = inject(IdGenerator).getId('ang-multi-select-filter--panel');
 
+  /** Unique id of the unique item counter, part of the label button's accessible description. */
+  protected readonly counterId = inject(IdGenerator).getId('ang-multi-select-filter--counter');
+
+  /** Unique id of the hidden counter tooltip text, part of the label button's accessible description. */
+  protected readonly counterDescriptionId = inject(IdGenerator).getId('ang-multi-select-filter--counter-description');
+
   /**
    * Positions of the search list panel. It opens to the right of the filter row with its search
    * field level with the row, and moves up when there is no room below. Where there is no room to
