@@ -1,6 +1,6 @@
 @use 'sass:map';
 @use 'breakpoints';
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 @use 'tokens/text-link' as text-link;
 @use 'tokens/version-control' as version-control;
 @use './../../sass/tokens/metadata-view' as *;
@@ -12,7 +12,7 @@ $_version-control-pin-min-window-height: map.get(version-control.$config, tokens
 :host {
   @include text-link.overrides(
     (
-      color: token-utils.slot(link-color, $config),
+      color: ds.slot(link-color, $config),
     )
   );
 
@@ -26,7 +26,7 @@ $_version-control-pin-min-window-height: map.get(version-control.$config, tokens
       'first'
       'version'
       'rest';
-    row-gap: token-utils.slot(section-gap, $config);
+    row-gap: ds.slot(section-gap, $config);
     max-width: 100rem;
     margin-inline: auto;
     padding: 2.5rem 1.25rem;
@@ -36,17 +36,17 @@ $_version-control-pin-min-window-height: map.get(version-control.$config, tokens
       grid-template-columns:
         minmax(0, 1fr)
         clamp(
-          token-utils.slot(version-control-min-width, $config),
-          token-utils.slot(version-control-width, $config),
-          token-utils.slot(version-control-max-width, $config)
+          ds.slot(version-control-min-width, $config),
+          ds.slot(version-control-width, $config),
+          ds.slot(version-control-max-width, $config)
         );
       grid-template-rows: auto auto 1fr;
       grid-template-areas:
         'header version'
         'first version'
         'rest version';
-      column-gap: token-utils.slot(column-gap, $config);
-      padding: token-utils.slot(padding, $config);
+      column-gap: ds.slot(column-gap, $config);
+      padding: ds.slot(padding, $config);
     }
   }
 
@@ -78,13 +78,13 @@ $_version-control-pin-min-window-height: map.get(version-control.$config, tokens
     border-radius: 50%;
 
     &.product {
-      background-color: token-utils.slot(icon-product-background-color, $config);
-      color: token-utils.sys-slot(on-secondary);
+      background-color: ds.slot(icon-product-background-color, $config);
+      color: ds.sys-slot(on-secondary);
     }
 
     &.organ {
-      background-color: token-utils.slot(icon-organ-background-color, $config);
-      color: token-utils.sys-slot(on-tertiary);
+      background-color: ds.slot(icon-organ-background-color, $config);
+      color: ds.sys-slot(on-tertiary);
     }
   }
 
@@ -110,10 +110,8 @@ $_version-control-pin-min-window-height: map.get(version-control.$config, tokens
     @include breakpoints.breakpoint(medium) {
       @media (min-height: $_version-control-pin-min-window-height) {
         position: sticky;
-        max-height: calc(
-          100dvh - (token-utils.slot(padding, $config) * 2) - token-utils.slot(version-control-offset, $config)
-        );
-        top: token-utils.slot(padding, $config);
+        max-height: calc(100dvh - (ds.slot(padding, $config) * 2) - ds.slot(version-control-offset, $config));
+        top: ds.slot(padding, $config);
       }
     }
   }
@@ -122,7 +120,7 @@ $_version-control-pin-min-window-height: map.get(version-control.$config, tokens
     grid-area: rest;
     display: flex;
     flex-direction: column;
-    gap: token-utils.slot(section-gap, $config);
+    gap: ds.slot(section-gap, $config);
     min-width: 0;
   }
 

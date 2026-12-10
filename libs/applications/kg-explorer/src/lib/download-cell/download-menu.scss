@@ -1,12 +1,12 @@
 @use '@angular/material' as mat;
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 @use 'tokens/scroll-area' as scroll;
 @use './../../sass/tokens/download-cell' as *;
 
 .ang-kg-explorer-download-menu {
   @include mat.menu-overrides(
     (
-      container-color: token-utils.slot(menu-container-color, $config),
+      container-color: ds.slot(menu-container-color, $config),
     )
   );
 
@@ -16,7 +16,7 @@
   .ang-kg-explorer-download-menu--scroll-area {
     @include scroll.overrides(
       (
-        container-color: token-utils.slot(menu-container-color, $config),
+        container-color: ds.slot(menu-container-color, $config),
       )
     );
 
@@ -43,14 +43,14 @@
   }
 
   .ang-kg-explorer-download-menu--option-label {
-    font: token-utils.sys-slot(label-large);
-    letter-spacing: token-utils.sys-slot(label-large-tracking);
-    color: token-utils.slot(option-label-color, $config);
+    font: ds.sys-slot(label-large);
+    letter-spacing: ds.sys-slot(label-large-tracking);
+    color: ds.slot(option-label-color, $config);
   }
 
   .ang-kg-explorer-download-menu--option-description {
-    font: token-utils.sys-slot(body-small);
-    letter-spacing: token-utils.sys-slot(body-small-tracking);
-    color: token-utils.slot(option-description-color, $config);
+    font: ds.sys-slot(body-small);
+    letter-spacing: ds.sys-slot(body-small-tracking);
+    color: ds.slot(option-description-color, $config);
   }
 }

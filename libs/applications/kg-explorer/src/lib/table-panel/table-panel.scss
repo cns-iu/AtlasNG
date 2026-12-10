@@ -1,5 +1,5 @@
 @use 'breakpoints';
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 @use 'tokens/table' as table;
 @use './../../sass/tokens/table-view' as table-view;
 
@@ -71,14 +71,14 @@ $gap: 2rem;
 
     @include table.overrides(
       (
-        chip-cell-container-color: token-utils.sys-slot(tertiary-container),
+        chip-cell-container-color: ds.sys-slot(tertiary-container),
         chip-cell-container-height: 1.625rem,
-        chip-cell-text-color: token-utils.sys-slot(on-tertiary-container),
-        chip-cell-text-font: token-utils.sys-slot(label-medium-font),
-        chip-cell-text-line-height: token-utils.sys-slot(label-medium-line-height),
-        chip-cell-text-size: token-utils.sys-slot(label-medium-size),
-        chip-cell-text-tracking: token-utils.sys-slot(label-medium-tracking),
-        chip-cell-text-weight: token-utils.sys-slot(label-medium-weight),
+        chip-cell-text-color: ds.sys-slot(on-tertiary-container),
+        chip-cell-text-font: ds.sys-slot(label-medium-font),
+        chip-cell-text-line-height: ds.sys-slot(label-medium-line-height),
+        chip-cell-text-size: ds.sys-slot(label-medium-size),
+        chip-cell-text-tracking: ds.sys-slot(label-medium-tracking),
+        chip-cell-text-weight: ds.sys-slot(label-medium-weight),
         chip-cell-outline-width: 0,
         cell-top-padding: table-view.slot(cell-top-padding),
         cell-bottom-padding: table-view.slot(cell-bottom-padding),
@@ -101,15 +101,15 @@ $gap: 2rem;
     .datatable-header {
       @include table.overrides(
         (
-          header-background-color: token-utils.sys-slot(surface),
+          header-background-color: ds.sys-slot(surface),
         )
       );
 
-      border-bottom: 1px solid token-utils.sys-slot(outline-variant);
+      border-bottom: 1px solid ds.sys-slot(outline-variant);
     }
 
     .datatable-body-row {
-      border-bottom: 1px solid token-utils.sys-slot(outline-variant);
+      border-bottom: 1px solid ds.sys-slot(outline-variant);
 
       .datatable-body-cell-label {
         white-space: normal;
