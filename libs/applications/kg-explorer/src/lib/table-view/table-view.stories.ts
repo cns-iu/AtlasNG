@@ -186,11 +186,18 @@ function spacingStyle(density: Density | undefined, cellSpacing: CellSpacing | u
  * @returns Sample columns with the controlled minimum and maximum widths.
  */
 function sampleColumnsFor(args: ColumnWidthArgs): TableColumn<SampleItem>[] {
-  return SAMPLE_COLUMN_ENTRIES.map(([key, column]) => ({
-    ...column,
-    minWidth: args[`${key}MinWidth`],
-    maxWidth: args[`${key}MaxWidth`],
-  }));
+  return SAMPLE_COLUMN_ENTRIES.map(([key, column]) => {
+    const minWidth = args[`${key}MinWidth`];
+    const maxWidth = args[`${key}MaxWidth`];
+    const sized = { ...column };
+    delete sized.minWidth;
+    delete sized.maxWidth;
+    return {
+      ...sized,
+      ...(minWidth !== undefined && { minWidth }),
+      ...(maxWidth !== undefined && { maxWidth }),
+    };
+  });
 }
 
 /** Type and Organ filters for the sample rows, with options derived from the rows. */
@@ -209,10 +216,9 @@ function sampleFormatsFor(item: SampleItem): readonly VersionControlFileFormat[]
   return item.formats;
 }
 
-/** Full filter drawer configuration shared by every story: breadcrumbs, heading, view options, and view settings. */
-const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
+/** {@link SAMPLE_CONFIG} without downloads. */
+const SAMPLE_CONFIG_WITHOUT_DOWNLOAD: KgExplorerTableViewConfig<SampleItem> = {
   pageHeading: 'Knowledge Graph Explorer',
-  downloadFormats: sampleFormatsFor,
   filterOptions: {
     breadcrumbs: [{ name: 'Home', command: '/' }, { name: 'Page', command: '/page' }, { name: 'App' }],
     filtersHeading: 'Product Label',
@@ -249,6 +255,12 @@ const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
       },
     ],
   },
+};
+
+/** Full filter drawer configuration shared by every story: breadcrumbs, heading, view options, and view settings. */
+const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
+  ...SAMPLE_CONFIG_WITHOUT_DOWNLOAD,
+  downloadFormats: sampleFormatsFor,
 };
 
 /** Primary navigation of the sample application header. */
@@ -462,7 +474,7 @@ export const LongFilterSelection: Story = {
 
 export const WithoutDownload: Story = {
   args: {
-    config: { ...SAMPLE_CONFIG, downloadFormats: undefined },
+    config: SAMPLE_CONFIG_WITHOUT_DOWNLOAD,
   },
 };
 
