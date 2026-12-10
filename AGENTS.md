@@ -78,6 +78,16 @@
 - `slot` and `sys-slot` add a `700` fallback for the prominent weights Angular Material doesn't emit, because apps may leave out `ds.prominent-weights`. Don't pass your own fallback unless the design calls for a different weight.
 - When Angular Material adds or drops a prominent weight, update `$prominent-weight-names` in `libs/design-system/src/sass/internal/_sys-tokens.scss`.
 
+## SCSS Comments
+
+These rules apply to every library's SCSS.
+
+1. Comment _why_, never _what_. If deleting a comment loses no information, delete it.
+2. Keep comments to 1–2 lines next to the rule they explain. Link an issue or upstream bug instead of narrating it.
+3. Comment every `!important`, magic number, third-party internal selector (`.mdc-*`, `.datatable-*`, `ng-scroll-content`), and overlay-scoped rule.
+4. Use `///` SassDoc only for mixins and functions forwarded from a library's `src/sass/_index.scss`. Private helpers get at most one `//` line.
+5. Write a `TODO` only with an issue link. No commented-out code and no banner comments.
+
 ## Localized Messages
 
 - Name the property that holds the `injectMessages` result `resolvedMessages`, for example `protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.
