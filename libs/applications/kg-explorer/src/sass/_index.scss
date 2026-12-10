@@ -1,4 +1,6 @@
 // Component token overrides
-@forward './tokens/table-view' as table-view-* show table-view-overrides;
-@forward './tokens/filter-drawer' as filter-drawer-* show filter-drawer-overrides;
-@forward './tokens/metadata-view' as metadata-view-* show metadata-view-overrides;
+@forward './tokens/download-cell' as download-cell-* show download-cell-overrides, download-cell-slot;
+@forward './tokens/filter-drawer' as filter-drawer-* show filter-drawer-overrides, filter-drawer-slot;
+@forward './tokens/metadata-chips' as metadata-chips-* show metadata-chips-overrides, metadata-chips-slot;
+@forward './tokens/metadata-view' as metadata-view-* show metadata-view-overrides, metadata-view-slot;
+@forward './tokens/table-view' as table-view-* show table-view-overrides, table-view-slot;
