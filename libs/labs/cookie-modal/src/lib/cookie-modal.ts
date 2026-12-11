@@ -106,22 +106,22 @@ export class CookieModal {
   /**
    * Active tab index shown in the modal.
    */
-  protected readonly activeTab = signal(this.data.activeTab ?? 0);
+  private readonly activeTab = signal(this.data.activeTab ?? 0);
 
   /**
    * Mutable permission state edited in the modal.
    */
-  protected readonly permissions = signal(this.data.permissions);
+  private readonly permissions = signal(this.data.permissions);
 
   /**
    * Optional logo source rendered in the header.
    */
-  protected readonly logoSrc = this.data.logoSrc;
+  private readonly logoSrc = this.data.logoSrc;
 
   /**
    * Resolved messages. The `logoLabel` data takes precedence over the messages, which include the `messages` data.
    */
-  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
     overrides: () => ({ logoAlt: this.data.logoLabel }),
     exclude: ['allowCategoryLabel', 'disallowCategoryLabel'],
   });
@@ -129,27 +129,27 @@ export class CookieModal {
   /**
    * Providers grouped by category for the permissions view.
    */
-  protected readonly providers = this.data.providers ?? {};
+  private readonly providers = this.data.providers ?? {};
 
   /**
    * Category scrolled into view when the details tab opens.
    */
-  protected readonly scrollToCategory = this.data.scrollToCategory;
+  private readonly scrollToCategory = this.data.scrollToCategory;
 
   /**
    * Predefined permission state that enables every category.
    */
-  protected readonly allowAllPermissions = AnalyticsPermissions.FULL;
+  private readonly allowAllPermissions = AnalyticsPermissions.FULL;
 
   /**
    * Predefined permission state that enables only required categories.
    */
-  protected readonly allowNecessaryPermissions = AnalyticsPermissions.DEFAULT;
+  private readonly allowNecessaryPermissions = AnalyticsPermissions.DEFAULT;
 
   /**
    * Indicates whether the modal backdrop close action is disabled.
    */
-  protected get disableClose(): boolean {
+  private get disableClose(): boolean {
     return this.dialogRef.disableClose ?? false;
   }
 

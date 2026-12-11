@@ -53,7 +53,7 @@ export class CookiePermissions {
   /**
    * Rendered categories: {@link info}, or else the default categories.
    */
-  protected readonly items = computed((): CookiePermissionInfo[] => {
+  private readonly items = computed((): CookiePermissionInfo[] => {
     const text = this.resolvedMessages();
     return (
       this.info() ?? [
@@ -105,7 +105,7 @@ export class CookiePermissions {
    * @param category The cookie category to update.
    * @param value The new enabled state for the category.
    */
-  protected updatePermissions(category: AnalyticsEventCategory, value: boolean): void {
+  private updatePermissions(category: AnalyticsEventCategory, value: boolean): void {
     this.permissions.update((current) => current.setCategory(category, value));
   }
 }

@@ -74,12 +74,12 @@ export class CookiePermissionItem {
   /**
    * Unique id for the header toggle control.
    */
-  protected readonly toggleId = inject(IdGenerator).getId('ang-cookie-permission-item--header-toggle');
+  private readonly toggleId = inject(IdGenerator).getId('ang-cookie-permission-item--header-toggle');
 
   /**
    * Unique id for the expandable body region.
    */
-  protected readonly bodyId = inject(IdGenerator).getId('ang-cookie-permission-item--body');
+  private readonly bodyId = inject(IdGenerator).getId('ang-cookie-permission-item--body');
 
   /**
    * Resolved cookie modal messages used by the item.
@@ -94,14 +94,14 @@ export class CookiePermissionItem {
   /**
    * Accessible label for the current toggle action.
    */
-  protected readonly stateLabel = computed(() =>
+  private readonly stateLabel = computed(() =>
     this.enabled() ? this.resolvedMessages().disallowCategoryLabel : this.resolvedMessages().allowCategoryLabel,
   );
 
   /**
    * Indicates whether the accordion section is expanded.
    */
-  protected get expanded(): boolean {
+  private get expanded(): boolean {
     return this.accordionItem.expanded;
   }
 
