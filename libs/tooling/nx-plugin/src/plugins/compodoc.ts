@@ -15,11 +15,6 @@ export interface CompodocPluginOptions {
   buildCompodocTargetName?: string;
   /** Name of the inferred target that serves Compodoc in watch mode. Defaults to `compodoc`. */
   compodocTargetName?: string;
-  /**
-   * Name of the inferred target that builds the Compodoc JSON that Storybook reads. Only inferred for projects with a
-   * `.storybook` directory. Defaults to `build-storybook-compodoc`.
-   */
-  buildStorybookCompodocTargetName?: string;
 }
 
 /** Glob that identifies Angular libraries built with ng-packagr. */
@@ -27,9 +22,6 @@ const NG_PACKAGE_GLOB = '**/ng-package.json';
 
 /** TypeScript configuration that Compodoc reads, relative to the project root. */
 const TSCONFIG_FILE = 'tsconfig.lib.json';
-
-/** Storybook configuration directory, relative to the project root. */
-const STORYBOOK_DIR = '.storybook';
 
 /** Files that mark a directory as an Nx project rather than an ng-packagr secondary entry point. */
 const PROJECT_FILES = ['project.json', 'package.json'];
@@ -47,17 +39,8 @@ function compodocCommand(projectRoot: string): string {
 }
 
 /**
- * Compodoc command that writes the JSON documentation Storybook reads to `{projectRoot}/.storybook/compodoc`.
- * Private, protected and internal members are left out.
- */
-const STORYBOOK_COMPODOC_COMMAND =
-  'npx compodoc -p tsconfig.lib.json -d .storybook/compodoc -n {projectName} -e json ' +
-  '--disablePrivate --disableProtected --disableInternal';
-
-/**
  * Infers Compodoc targets for every Angular library that has an `ng-package.json`, a `tsconfig.lib.json` and a
- * `project.json` or `package.json` next to it. Libraries that also have a `.storybook` directory get a target that
- * builds the Compodoc JSON for Storybook.
+ * `project.json` or `package.json` next to it.
  */
 export const createNodesV2: CreateNodes<CompodocPluginOptions> = [
   NG_PACKAGE_GLOB,
@@ -88,14 +71,11 @@ function createNodesInternal(
     return {};
   }
 
-  const { buildCompodocTargetName, compodocTargetName, buildStorybookCompodocTargetName } = normalizeOptions(options);
+  const { buildCompodocTargetName, compodocTargetName } = normalizeOptions(options);
   const targets: Record<string, TargetConfiguration> = {
     [buildCompodocTargetName]: buildCompodocTarget(projectRoot),
     [compodocTargetName]: compodocTarget(projectRoot),
   };
-  if (existsSync(join(absoluteRoot, STORYBOOK_DIR))) {
-    targets[buildStorybookCompodocTargetName] = buildStorybookCompodocTarget();
-  }
 
   return { projects: { [projectRoot]: { targets } } };
 }
@@ -110,7 +90,6 @@ function normalizeOptions(options: CompodocPluginOptions | undefined): Required<
   return {
     buildCompodocTargetName: options?.buildCompodocTargetName ?? 'build-compodoc',
     compodocTargetName: options?.compodocTargetName ?? 'compodoc',
-    buildStorybookCompodocTargetName: options?.buildStorybookCompodocTargetName ?? 'build-storybook-compodoc',
   };
 }
 
@@ -152,24 +131,5 @@ function compodocTarget(projectRoot: string): TargetConfiguration {
       technologies: ['compodoc'],
       description: 'Serves the Compodoc API documentation and rebuilds it on change',
     },
-  };
-}
-
-/**
- * Creates the cached target that builds the Compodoc JSON used by Storybook's docs pages.
- *
- * @returns The target configuration.
- */
-function buildStorybookCompodocTarget(): TargetConfiguration {
-  return {
-    executor: 'nx:run-commands',
-    cache: true,
-    inputs: ['production', { externalDependencies: ['@compodoc/compodoc'] }],
-    outputs: ['{projectRoot}/.storybook/compodoc/documentation.json'],
-    options: {
-      commands: [STORYBOOK_COMPODOC_COMMAND],
-      cwd: '{projectRoot}',
-    },
-    metadata: { technologies: ['compodoc'], description: 'Builds the Compodoc JSON that Storybook reads' },
   };
 }

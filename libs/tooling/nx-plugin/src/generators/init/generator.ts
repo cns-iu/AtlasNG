@@ -332,7 +332,6 @@ function registerPlugin(tree: Tree): void {
       options: {
         buildCompodocTargetName: 'build-compodoc',
         compodocTargetName: 'compodoc',
-        buildStorybookCompodocTargetName: 'build-storybook-compodoc',
       },
     },
   ];

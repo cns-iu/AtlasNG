@@ -45,7 +45,6 @@ yarn-error.log
 testem.log
 /typings
 __screenshots__/
-**/.storybook/compodoc/
 
 .nx/polygraph
 .nx/self-healing

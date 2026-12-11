@@ -85,7 +85,6 @@ describe('init generator', () => {
         options: {
           buildCompodocTargetName: 'build-compodoc',
           compodocTargetName: 'compodoc',
-          buildStorybookCompodocTargetName: 'build-storybook-compodoc',
         },
       },
     ]);

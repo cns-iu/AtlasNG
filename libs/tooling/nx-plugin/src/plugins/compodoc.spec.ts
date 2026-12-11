@@ -83,31 +83,6 @@ describe('compodoc plugin', () => {
     expect(Object.keys(result?.projects?.['libs/a']?.targets ?? {})).toEqual(['docs', 'docs-serve']);
   });
 
-  it('infers the Storybook Compodoc target for projects with a .storybook directory', async () => {
-    write('libs/ds/ng-package.json');
-    write('libs/ds/project.json');
-    write('libs/ds/tsconfig.lib.json');
-    write('libs/ds/.storybook/main.ts', '');
-
-    const [[, result] = []] = await run(['libs/ds/ng-package.json']);
-    const targets = result?.projects?.['libs/ds']?.targets ?? {};
-
-    expect(Object.keys(targets)).toEqual(['build-compodoc', 'compodoc', 'build-storybook-compodoc']);
-    expect(targets['build-storybook-compodoc']).toEqual({
-      executor: 'nx:run-commands',
-      cache: true,
-      inputs: ['production', { externalDependencies: ['@compodoc/compodoc'] }],
-      outputs: ['{projectRoot}/.storybook/compodoc/documentation.json'],
-      options: {
-        commands: [
-          'npx compodoc -p tsconfig.lib.json -d .storybook/compodoc -n {projectName} -e json --disablePrivate --disableProtected --disableInternal',
-        ],
-        cwd: '{projectRoot}',
-      },
-      metadata: { technologies: ['compodoc'], description: 'Builds the Compodoc JSON that Storybook reads' },
-    });
-  });
-
   it('writes to the workspace dist directory from nested and root projects', async () => {
     write('libs/applications/kg/ng-package.json');
     write('libs/applications/kg/project.json');
@@ -126,17 +101,6 @@ describe('compodoc plugin', () => {
 
     expect(command('libs/applications/kg')).toContain(' -d ../../../dist/compodoc/{projectName} ');
     expect(command('.')).toContain(' -d ./dist/compodoc/{projectName} ');
-  });
-
-  it('uses the configured Storybook Compodoc target name', async () => {
-    write('libs/ds/ng-package.json');
-    write('libs/ds/project.json');
-    write('libs/ds/tsconfig.lib.json');
-    write('libs/ds/.storybook/main.ts', '');
-
-    const [[, result] = []] = await run(['libs/ds/ng-package.json'], { buildStorybookCompodocTargetName: 'sb-docs' });
-
-    expect(Object.keys(result?.projects?.['libs/ds']?.targets ?? {})).toContain('sb-docs');
   });
 
   it('skips secondary entry points and projects without tsconfig.lib.json', async () => {

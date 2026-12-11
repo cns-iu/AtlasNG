@@ -19,8 +19,7 @@
       "plugin": "@atlasng/nx-plugin",
       "options": {
         "buildCompodocTargetName": "build-compodoc",
-        "compodocTargetName": "compodoc",
-        "buildStorybookCompodocTargetName": "build-storybook-compodoc"
+        "compodocTargetName": "compodoc"
       }
     }
   ],
