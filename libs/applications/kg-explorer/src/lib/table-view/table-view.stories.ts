@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import type { Type } from '@angular/core';
 import { MatButton, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -194,8 +195,7 @@ function sampleColumnsFor(args: ColumnWidthArgs): TableColumn<SampleItem>[] {
     delete sized.maxWidth;
     return {
       ...sized,
-      ...(minWidth !== undefined && { minWidth }),
-      ...(maxWidth !== undefined && { maxWidth }),
+      ...omitUndefined({ minWidth, maxWidth }),
     };
   });
 }

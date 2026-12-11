@@ -1,6 +1,6 @@
 import { Component, computed, input, model, output, viewChild, ViewEncapsulation } from '@angular/core';
 import { injectSearch } from '@atlasng/cdk/search';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, omitUndefined } from '@atlasng/core';
 import { EndOfResultsIndicator } from '@atlasng/design-system/indicators/end-of-results-indicator';
 import {
   NoResultsIndicator,
@@ -73,10 +73,7 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
   /** Text of the no-results indicator from the `noResultsDescription` and `noResultsClearLabel` options. */
   protected readonly noResultsMessages = computed((): Partial<NoResultsIndicatorMessages> => {
     const { noResultsDescription, noResultsClearLabel } = this.config();
-    return {
-      ...(noResultsDescription !== undefined && { description: noResultsDescription }),
-      ...(noResultsClearLabel !== undefined && { clearLabel: noResultsClearLabel }),
-    };
+    return omitUndefined({ description: noResultsDescription, clearLabel: noResultsClearLabel });
   });
 
   /** Search over the rows, in their original order. */
