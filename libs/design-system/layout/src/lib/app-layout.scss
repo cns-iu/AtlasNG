@@ -1,0 +1,92 @@
+@use '@angular/material' as mat;
+@use 'internal/token-utils';
+@use 'layout';
+@use 'tokens/app-layout' as *;
+
+.ang-app-layout {
+  --ang-header-shell-height: #{token-utils.slot(header-height, $config)};
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  @include mat.sidenav-overrides(
+    (
+      container-width: token-utils.slot(drawer-width, $config),
+      container-shape: 0,
+      container-background-color: token-utils.slot(drawer-container-color, $config),
+      container-text-color: token-utils.slot(drawer-content-color, $config),
+      container-divider-color: token-utils.slot(drawer-border-color, $config),
+    )
+  );
+}
+
+.ang-app-layout--container {
+  flex: auto;
+  display: flex;
+  flex-direction: column;
+  // Clip instead of hiding overflow, so sticky elements in the content and drawer follow the page scroll.
+  overflow: clip;
+  background-color: inherit;
+  color: inherit;
+
+  > .ang-app-layout--content {
+    display: flex;
+    flex: auto;
+    flex-direction: column;
+    height: auto;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  > .ang-app-layout--drawer {
+    max-width: 100%;
+
+    // Docked: the drawer runs down the whole content column and its panels stick below the header.
+    &.mat-drawer-side {
+      overflow: visible;
+
+      > .mat-drawer-inner-container {
+        position: sticky;
+        top: layout.header-height();
+        height: auto;
+        max-height: calc(100dvh - #{layout.header-height()});
+      }
+    }
+
+    // Over the content: the drawer fills the window below the header.
+    &.mat-drawer-over {
+      position: fixed;
+      top: layout.header-height();
+      height: calc(100dvh - #{layout.header-height()});
+    }
+  }
+
+  // Close without animation; 1ms still fires the transitionend Material waits for.
+  > .ang-app-layout--drawer:not(.mat-drawer-opened) {
+    transition-duration: 1ms;
+  }
+
+  // Show and hide the backdrop at once so it doesn't flash when another drawer takes over.
+  &.mat-drawer-transition > .mat-drawer-backdrop {
+    transition: none;
+  }
+
+  > .mat-drawer-backdrop {
+    position: fixed;
+    top: layout.header-height();
+  }
+}
+
+.ang-app-layout:not(.ang-app-layout--has-drawer) .ang-app-layout--drawer {
+  display: none;
+}
+
+.ang-app-layout--panel[hidden] {
+  display: none;
+}
+
+.ang-app-layout--main {
+  flex: auto;
+  min-width: 0;
+}

@@ -1,0 +1,26 @@
+@use '../internal/token-utils';
+
+$config: (
+  namespace: 'page-layout',
+  tokens: (
+    max-width: 100rem,
+    padding-block: 2.5rem,
+    padding-inline: 2.5rem,
+    compact-padding-block: 2rem,
+    compact-padding-inline: 1.25rem,
+    row-gap: 2.5rem,
+    column-gap: 3rem,
+    side-panel-width: 20.75rem,
+    wide-side-panel-width: 25rem,
+  ),
+);
+
+@mixin overrides($overrides) {
+  @include token-utils.apply-overrides($overrides, $config);
+}
+
+// Returns a CSS variable for one of this component's tokens that falls back to its default value,
+// e.g. slot(primary) => var(--ang-<component>-primary, var(--mat-sys-primary))
+@function slot($token, $fallback: null) {
+  @return token-utils.slot($token, $config, $fallback);
+}

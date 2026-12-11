@@ -7,6 +7,7 @@
 
 // Utilities
 @forward './breakpoints' show $breakpoints, $print-breakpoint, breakpoint;
+@forward './layout' show header-height;
 @forward './ext-colors' show ext-level-colors;
 @forward './typography' show prominent-weights;
 @forward './internal/sass-utils' show color-with-opacity;
@@ -14,6 +15,7 @@
   apply-overrides;
 
 // Component token overrides and slots
+@forward './tokens/app-layout' as app-layout-* show app-layout-overrides, app-layout-slot;
 @forward './tokens/breadcrumbs' as breadcrumbs-* show breadcrumbs-overrides, breadcrumbs-slot;
 @forward './tokens/navigation-button' as navigation-button-* show navigation-button-overrides, navigation-button-slot;
 @forward './tokens/navigation-toggle' as navigation-toggle-* show navigation-toggle-overrides, navigation-toggle-slot;
@@ -26,6 +28,7 @@
 @forward './tokens/content-header' as content-header-* show content-header-overrides, content-header-slot;
 @forward './tokens/content-paragraph' as content-paragraph-* show content-paragraph-overrides, content-paragraph-slot;
 @forward './tokens/content-section' as content-section-* show content-section-overrides, content-section-slot;
+@forward './tokens/page-layout' as page-layout-* show page-layout-overrides, page-layout-slot;
 @forward './tokens/overline' as overline-* show overline-overrides, overline-slot;
 @forward './tokens/cookie-banner' as cookie-banner-* show cookie-banner-overrides, cookie-banner-slot;
 @forward './tokens/description-list' as description-list-* show description-list-overrides, description-list-slot;
