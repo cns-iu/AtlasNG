@@ -182,7 +182,7 @@ export class AnyLink implements AnyLinkRef {
   readonly downloadAttribute = computed(() => this.#getAttributeValue('download'));
 
   /** Resolved `tabindex` host attribute value for keyboard accessibility on non-anchor hosts. */
-  protected readonly tabIndexAttribute = computed(() => {
+  private readonly tabIndexAttribute = computed(() => {
     if (this.#initialTabIndex !== null || this.#isAnchorLikeElement) {
       return this.#initialTabIndex;
     }
@@ -191,7 +191,7 @@ export class AnyLink implements AnyLinkRef {
   });
 
   /** Resolved `role` host attribute value, announcing non-anchor hosts without their own role as links. */
-  protected readonly roleAttribute = computed(() => {
+  private readonly roleAttribute = computed(() => {
     if (this.#initialRole !== null || this.#isAnchorLikeElement || this.#isButtonElement) {
       return this.#initialRole;
     }
@@ -228,7 +228,7 @@ export class AnyLink implements AnyLinkRef {
    * @param event Event emitted by the host click or keyboard interaction.
    * @returns `true` to keep default browser behavior, or `false` to suppress it.
    */
-  protected onClick(event: Event): boolean {
+  private onClick(event: Event): boolean {
     const link = this.preparedLink();
     if (!link) {
       return true;
@@ -253,7 +253,7 @@ export class AnyLink implements AnyLinkRef {
    * @param event Keyboard event emitted by the host.
    * @returns `true` to keep default browser behavior, or `false` to suppress it.
    */
-  protected onEnterKey(event: Event): boolean {
+  private onEnterKey(event: Event): boolean {
     if (this.#isAnchorLikeElement || this.#isButtonElement || event.target !== this.#element) {
       return true;
     }
