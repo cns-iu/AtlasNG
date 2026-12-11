@@ -55,6 +55,10 @@
   "targetDefaults": {
     "@nx/angular:application": {
       "cache": true,
+      "ultracache": {
+        "ignoreReads": [".angular/**", "node_modules/.cache/**"],
+        "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
+      },
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"],
       "outputs": ["{options.outputPath}"],
@@ -97,6 +101,10 @@
     },
     "@nx/angular:package": {
       "cache": true,
+      "ultracache": {
+        "ignoreReads": [".angular/**", "node_modules/.cache/**"],
+        "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
+      },
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"],
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
@@ -133,6 +141,10 @@
         "ci": {
           "quiet": true
         }
+      },
+      "ultracache": {
+        "ignoreReads": [".angular/**", "node_modules/.cache/**"],
+        "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
       }
     },
     "lint": {
@@ -207,6 +219,9 @@
     "test": {
       "executor": "@nx/angular:unit-test",
       "cache": true,
+      "ultracache": {
+        "ignoreWrites": ["coverage/**"]
+      },
       "inputs": ["default", "^production"],
       "options": {
         "include": ["**/*.spec.ts", "../!(src|.storybook)/**/*.spec.ts"],
