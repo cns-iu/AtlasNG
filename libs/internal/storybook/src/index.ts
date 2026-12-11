@@ -102,6 +102,8 @@ export function createStorybookPreview({ docJson }: StorybookPreviewOptions): Pr
     decorators: [withThemeClass(THEMES, DEFAULT_THEME)],
     parameters: {
       backgrounds: { options: SURFACE_BACKGROUNDS },
+      // Storybook 11 shows the Code panel by default; keep it hidden.
+      docs: { codePanel: false },
     },
     initialGlobals: {
       backgrounds: { value: 'surface' },
