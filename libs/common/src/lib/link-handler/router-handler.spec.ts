@@ -343,6 +343,19 @@ describe('RouterLinkHandler', () => {
       expect(shouldContinueNativeNavigation).toBe(false);
     });
 
+    it('passes the scroll option to the router', () => {
+      const { handler, router, urlSerializer } = setup();
+      const urlTree = urlSerializer.parse('/route/123');
+
+      handler.navigateTo(
+        preparedLink({ isAnchorLikeElement: true, urlTree }),
+        new MouseEvent('click'),
+        defaultOptions({ scroll: 'manual' }),
+      );
+
+      expect(router.navigateByUrl).toHaveBeenCalledWith(urlTree, expect.objectContaining({ scroll: 'manual' }));
+    });
+
     it('navigates with the router and returns true for non-anchor hosts', () => {
       const { handler, router, urlSerializer } = setup();
       const urlTree = urlSerializer.parse('/route/123');

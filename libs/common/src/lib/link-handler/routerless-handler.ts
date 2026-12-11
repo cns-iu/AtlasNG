@@ -101,7 +101,8 @@ export class RouterlessLinkHandler implements LinkHandler<RouterlessPreparedLink
    *
    * Non-anchor hosts open the link with `window.open` (with `noopener`) when it has a `target` other than `_self` or is
    * activated with a non-primary button or a Ctrl, Meta, or Shift modifier, matching native anchors. URLs with a
-   * scheme outside the safe allowlist (for example `javascript:`) are ignored.
+   * scheme outside the safe allowlist (for example `javascript:`) are ignored. The `scroll` option is ignored
+   * without a warning, since the browser handles scrolling when it loads the new document.
    *
    * @param link Prepared link to navigate to.
    * @param event Triggering event.
