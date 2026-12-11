@@ -193,7 +193,7 @@ export class Counter {
   readonly summary = input<string>();
   readonly messages = input<PartialMessages<CounterMessages>>({});
 
-  protected readonly resolvedMessages = injectMessages(COUNTER_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(COUNTER_MESSAGES, {
     overrides: [this.messages, this],
     params: { summary: () => ({ count: this.count() }) },
   });

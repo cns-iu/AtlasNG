@@ -88,9 +88,15 @@ These rules apply to every library's SCSS.
 4. Use `///` SassDoc only for mixins and functions forwarded from a library's `src/sass/_index.scss`. Private helpers get at most one `//` line.
 5. Write a `TODO` only with an issue link. No commented-out code and no banner comments.
 
+## Template Member Visibility
+
+- Declare members that only the template or host bindings use as `private` (the keyword, not `#`, which templates can't read); Angular 22.2 and later allows this. Use `protected` only for members a subclass needs. Storybook's docs tables hide `private` members but list `protected` ones.
+- Keep these `private` members where the nearby code puts its other non-public members, after inputs and outputs.
+- Enabling `noUnusedLocals` would flag template-only `private` members as unused, so leave it off.
+
 ## Localized Messages
 
-- Name the property that holds the `injectMessages` result `resolvedMessages`, for example `protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.
+- Name the property that holds the `injectMessages` result `resolvedMessages`, for example `private readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.
 
 ## ARIA Inputs
 
