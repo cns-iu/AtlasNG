@@ -8,7 +8,7 @@ import { AnyLink, IdGenerator } from '@atlasng/common';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { createSnackbarConfig, Snackbar } from '@atlasng/design-system/snackbar';
 import { NewTabHint } from '@atlasng/cdk/a11y';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { LINK_SNIPPET_MESSAGES, type LinkSnippetMessages } from './config';
 
 /** Regular expression to match URL prefixes. */
@@ -38,7 +38,7 @@ export class LinkSnippet {
   readonly url = input.required<string>();
 
   /** Text of this link snippet. Takes precedence over provided messages. */
-  readonly messages = input<Partial<LinkSnippetMessages>>({});
+  readonly messages = input<PartialMessages<LinkSnippetMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(LINK_SNIPPET_MESSAGES, {

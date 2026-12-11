@@ -20,7 +20,7 @@ import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { watchBreakpoint } from '@atlasng/cdk';
 import { Announce } from '@atlasng/cdk/a11y';
 import { IdGenerator } from '@atlasng/common';
-import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
+import { injectMessages, injectUnresolvedMessages, type PartialMessages } from '@atlasng/core';
 import { RichTooltip, RichTooltipTrigger } from '@atlasng/design-system/rich-tooltip';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { SearchList, SearchListOption, SearchListSort } from '@atlasng/design-system/search-list';
@@ -134,7 +134,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
   readonly dialogTitle = input<string>();
 
   /** Text of this filter. Takes precedence over provided messages. */
-  readonly messages = input<Partial<MultiSelectFilterMessages>>({});
+  readonly messages = input<PartialMessages<MultiSelectFilterMessages>>({});
 
   /**
    * Horizontal distance, in pixels, from the end of the filter row to the search list panel.

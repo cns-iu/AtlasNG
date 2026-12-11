@@ -30,7 +30,7 @@
       <ang-no-results-indicator
         class="ang-kg-explorer-table-panel--empty"
         empty-content
-        [messages]="noResultsMessages()"
+        [messages]="{ description: options.noResultsDescription, clearLabel: options.noResultsClearLabel }"
         (clearClick)="clear()"
       />
     </ang-table>

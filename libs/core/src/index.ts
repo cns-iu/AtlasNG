@@ -51,6 +51,7 @@ export {
   type MessageOverrides,
   type MessageParams,
   type MessageParamsOptions,
+  type PartialMessages,
   type ResolvedMessages,
   type SelectedMessageKeys,
   type UnresolvedMessage,

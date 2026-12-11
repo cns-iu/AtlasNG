@@ -4,7 +4,7 @@ import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-
 import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatOption, MatSelect } from '@angular/material/select';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { type BreadcrumbItem, Breadcrumbs } from '@atlasng/design-system/buttons/breadcrumbs';
 import { MultiSelectFilter } from '@atlasng/design-system/multi-select-filter';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
@@ -97,7 +97,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   readonly filterSelections = input<KgExplorerFilterSelections>({});
 
   /** Text of the table view this drawer belongs to. Takes precedence over provided messages. */
-  readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
+  readonly messages = input<PartialMessages<KgExplorerTableViewMessages>>({});
 
   /** Emits when the user changes the selected options of a filter. */
   readonly selectionChange = output<KgExplorerFilterSelectionChange<TRow>>();

@@ -5,7 +5,7 @@ import { ContentBlock } from '@atlasng/content-blocks';
 import { provideDefinitions } from '@atlasng/content-blocks/definitions';
 import { provideDesignSystemDefinitions } from '@atlasng/content-blocks/definitions/design-system';
 import { CONTENT_DOCUMENT_VERSION, ContentDocument } from '@atlasng/content-blocks/types';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { BreadcrumbItem, Breadcrumbs } from '@atlasng/design-system/buttons/breadcrumbs';
 import { ContentHeader } from '@atlasng/design-system/content/content-header';
 import { ContentSection } from '@atlasng/design-system/content/content-section';
@@ -126,7 +126,7 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
   readonly config = input<KgExplorerMetadataViewConfig>({});
 
   /** Text of this metadata view. Takes precedence over provided messages. */
-  readonly messages = input<Partial<KgExplorerMetadataViewMessages>>({});
+  readonly messages = input<PartialMessages<KgExplorerMetadataViewMessages>>({});
 
   /** Selected version. No download options are shown until a version is selected. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();

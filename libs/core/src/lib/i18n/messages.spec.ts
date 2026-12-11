@@ -4,8 +4,7 @@ import { aliasedInput, render, screen } from '@testing-library/angular';
 import type { LocalizedMessage, LocalizedText } from './localization';
 import { createMessageBundle } from './message-bundle';
 import { createMessageToken } from './message-token';
-import { injectMessages, injectUnresolvedMessages } from './messages';
-import type { PartialWithUndefined } from '../utils/objects';
+import { injectMessages, injectUnresolvedMessages, type PartialMessages } from './messages';
 
 interface GreetingMessages {
   hello: LocalizedText;
@@ -72,7 +71,7 @@ class TestField {
   readonly label = input.required<string | undefined>();
   readonly hint = input<string>();
   readonly total = input(0);
-  readonly messages = input<Partial<FieldMessages>>({});
+  readonly messages = input<PartialMessages<FieldMessages>>({});
 
   protected readonly resolvedMessages = injectMessages(FIELD_MESSAGES, {
     overrides: [this.messages, this],
@@ -86,7 +85,7 @@ class TestField {
 })
 class TestAliasedField {
   readonly ariaLabel = input.required<string | undefined>({ alias: 'aria-label' });
-  readonly messages = input<Partial<FieldMessages>>({});
+  readonly messages = input<PartialMessages<FieldMessages>>({});
 
   protected readonly resolvedMessages = injectMessages(FIELD_MESSAGES, {
     overrides: [this.messages, { label: this.ariaLabel }],
@@ -112,7 +111,7 @@ describe('injectMessages', () => {
 
   it('prefers overrides over providers and ignores undefined overrides', () => {
     setup([GREETING_MESSAGES.provide({ hello: 'Hallo', hint: 'Tipp' })]);
-    const overrides = signal<PartialWithUndefined<GreetingMessages> | undefined>({ hello: 'Hej', hint: undefined });
+    const overrides = signal<PartialMessages<GreetingMessages> | undefined>({ hello: 'Hej', hint: undefined });
     const result = resolve({ overrides, params: { count: () => ({ count: 1 }) } });
 
     expect(result()).toEqual({ hello: 'Hej', hint: 'Tipp', count: '1 visitor' });
@@ -198,7 +197,7 @@ describe('injectMessages', () => {
 
   it('prefers overrides of messages with params and falls back when they are undefined', () => {
     setup();
-    const overrides = signal<PartialWithUndefined<GreetingMessages>>({ count: ({ count }) => `${count} guests` });
+    const overrides = signal<PartialMessages<GreetingMessages>>({ count: ({ count }) => `${count} guests` });
     const result = resolve({ overrides, params: { count: () => ({ count: 2 }) } });
 
     expect(result().count).toBe('2 guests');
@@ -381,6 +380,24 @@ describe('injectMessages', () => {
     expect(screen.getByText('Title, Tip, 2 results')).toBeInTheDocument();
   });
 
+  it('falls back to the default message for undefined values of a messages input', async () => {
+    @Component({
+      selector: 'ang-test-field-host',
+      imports: [TestField],
+      template: `<ang-test-field [label]="undefined" [messages]="{ label: title(), hint: undefined }" />`,
+    })
+    class TestFieldHost {
+      readonly title = signal<string | undefined>(undefined);
+    }
+
+    const { fixture } = await render(TestFieldHost, { providers: [{ provide: LOCALE_ID, useValue: 'en-US' }] });
+
+    expect(screen.getByText('Label, Hint, 0 results')).toBeInTheDocument();
+    fixture.componentInstance.title.set('Name');
+    fixture.detectChanges();
+    expect(screen.getByText('Name, Hint, 0 results')).toBeInTheDocument();
+  });
+
   it('reads per-key inputs with other names, including required ones', async () => {
     await render(TestAliasedField, {
       inputs: aliasedInput('aria-label', 'Search'),
@@ -456,7 +473,7 @@ describe('injectUnresolvedMessages', () => {
 
   it('prefers overrides over providers and ignores undefined overrides', () => {
     setup([GREETING_MESSAGES.provide({ hello: 'Hallo' })]);
-    const overrides = signal<PartialWithUndefined<GreetingMessages> | undefined>({ hello: 'Hej', count: undefined });
+    const overrides = signal<PartialMessages<GreetingMessages> | undefined>({ hello: 'Hej', count: undefined });
     const result = TestBed.runInInjectionContext(() => injectUnresolvedMessages(GREETING_MESSAGES, { overrides }));
 
     expect(result().hello()).toBe('Hej');

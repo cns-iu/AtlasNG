@@ -1,11 +1,8 @@
 import { Component, computed, input, model, output, viewChild, ViewEncapsulation } from '@angular/core';
 import { injectSearch } from '@atlasng/cdk/search';
-import { injectMessages, omitUndefined } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { EndOfResultsIndicator } from '@atlasng/design-system/indicators/end-of-results-indicator';
-import {
-  NoResultsIndicator,
-  type NoResultsIndicatorMessages,
-} from '@atlasng/design-system/indicators/no-results-indicator';
+import { NoResultsIndicator } from '@atlasng/design-system/indicators/no-results-indicator';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { Table, type Row, type SortPropDir, type TableColumn } from '@atlasng/design-system/table';
 import {
@@ -59,7 +56,7 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
   readonly rowFilter = input<(row: TRow) => boolean>();
 
   /** Text of the table view this panel belongs to. Takes precedence over provided messages. */
-  readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
+  readonly messages = input<PartialMessages<KgExplorerTableViewMessages>>({});
 
   /** Emits when the user clears the results from the no-results indicator. */
   readonly clearClick = output<void>();
@@ -68,12 +65,6 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: [this.messages, () => ({ tableLabel: this.config().tableLabel })],
     include: ['tableLabel'],
-  });
-
-  /** Text of the no-results indicator from the `noResultsDescription` and `noResultsClearLabel` options. */
-  protected readonly noResultsMessages = computed((): Partial<NoResultsIndicatorMessages> => {
-    const { noResultsDescription, noResultsClearLabel } = this.config();
-    return omitUndefined({ description: noResultsDescription, clearLabel: noResultsClearLabel });
   });
 
   /** Search over the rows, in their original order. */

@@ -163,10 +163,10 @@ Libraries localize the text they own without `@angular/localize`, at runtime, th
 - `injectMessages(token, { overrides, params, include | exclude })` returns one signal of resolved strings. `params` is required exactly when a selected message needs parameters. Each message with parameters resolves on its own, so changing one parameter does not resolve the other messages again.
 - `injectUnresolvedMessages(token, { overrides, include | exclude })` returns a signal of functions with the localization context bound, `(params) => string` for a message and `() => string` for a text, for messages a component builds itself, for example per row or option.
 
-Text resolves from lowest to highest precedence: the token's defaults, the bundle's entry, the nearest token provider, and the `overrides`. `overrides` takes one source or an array, later entries winning: a signal or function of messages, such as the component's `messages` input, or an object with a message or Angular signal per key, such as `{ label: this.ariaLabel }`. Pass the component itself (`[this.messages, this]`) when inputs are named after message keys. Only message keys are read, and `null` or `undefined` values are not set, so an ARIA input typed `string | null` can be passed directly. A string signal can override a message with parameters:
+Text resolves from lowest to highest precedence: the token's defaults, the bundle's entry, the nearest token provider, and the `overrides`. `overrides` takes one source or an array, later entries winning: a signal or function of messages, such as the component's `messages` input, or an object with a message or Angular signal per key, such as `{ label: this.ariaLabel }`. Type a `messages` input as `PartialMessages<T>` so templates can bind optional values. Pass the component itself (`[this.messages, this]`) when inputs are named after message keys. Only message keys are read, and `null` or `undefined` values are not set, so an ARIA input typed `string | null` can be passed directly. A string signal can override a message with parameters:
 
 ```ts
-import { createMessageToken, injectMessages, type LocalizedMessage } from '@atlasng/core';
+import { createMessageToken, injectMessages, type LocalizedMessage, type PartialMessages } from '@atlasng/core';
 import { MY_LIB_MESSAGES } from '@my-org/my-lib/i18n';
 
 export interface CounterMessages {
@@ -191,7 +191,7 @@ const COUNTER_MESSAGES = createMessageToken({
 export class Counter {
   readonly count = input(0);
   readonly summary = input<string>();
-  readonly messages = input<Partial<CounterMessages>>({});
+  readonly messages = input<PartialMessages<CounterMessages>>({});
 
   protected readonly resolvedMessages = injectMessages(COUNTER_MESSAGES, {
     overrides: [this.messages, this],
