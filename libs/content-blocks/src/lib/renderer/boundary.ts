@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { ContentDefinition, ContentBlockNode, ContentNode, TypeRef } from '@atlasng/content-blocks/types';
 import { ContentBlocksErrorCode } from '@atlasng/content-blocks/errors';
-import { AngError } from '@atlasng/core';
+import { AngError, omitUndefined } from '@atlasng/core';
 import { StandardSchemaV1 } from '@standard-schema/spec';
 import { Arrayable } from 'type-fest';
 import {
@@ -88,9 +88,11 @@ class BoundaryScope {
     const ref = createComponent(type, {
       environmentInjector: context.environmentInjector,
       elementInjector: context.elementInjector,
-      ...(host !== undefined && { hostElement: context.renderer.createElement(host) as Element }),
       bindings,
-      ...(projectableNodes && { projectableNodes }),
+      ...omitUndefined({
+        hostElement: host === undefined ? undefined : (context.renderer.createElement(host) as Element),
+        projectableNodes,
+      }),
     });
 
     const element: Element = ref.location.nativeElement;
