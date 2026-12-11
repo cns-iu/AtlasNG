@@ -316,6 +316,7 @@
     },
     "version": {
       "preVersionCommand": "npx nx run-many -t build --projects=tag:library,tag:tooling,tag:resources",
+      "releaseBoundaryCheck": "warn",
       "manifestRootsToUpdate": [
         "{projectRoot}",
         {
