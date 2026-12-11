@@ -57,7 +57,7 @@ export class KgExplorerTableToolbar {
   });
 
   /** Messages of the results indicator, which shows the resolved counter text. */
-  protected readonly counterMessages = computed((): Partial<ResultsIndicatorMessages> => {
+  private readonly counterMessages = computed((): Partial<ResultsIndicatorMessages> => {
     const counter = this.resolvedMessages().resultsCounter;
     return { summary: () => counter };
   });

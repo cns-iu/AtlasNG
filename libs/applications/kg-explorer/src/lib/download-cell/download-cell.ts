@@ -78,13 +78,13 @@ export class KgExplorerDownloadCellDefinition<
   TFormat extends VersionControlFileFormat = VersionControlFileFormat,
 > extends CellDefinition<TRow, KgExplorerDownloadCellConfig<TRow, TFormat>> {
   /** Resolves the file formats offered for a row: one list, or a list of groups. */
-  protected readonly getFormats = this.#createFormatsAccessor();
+  private readonly getFormats = this.#createFormatsAccessor();
 
   /** Resolves the name of a row, used in the accessible names of its download button. */
   protected readonly getName = this.#createNameAccessor();
 
   /** Resolved text, except the per-row and per-format labels. */
-  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
     overrides: () => this.config.messages,
     exclude: ['downloadTooltip', 'downloadLabel', 'chooseFormatLabel'],
   });
@@ -101,7 +101,7 @@ export class KgExplorerDownloadCellDefinition<
    * @param format The only format of the row.
    * @returns The tooltip.
    */
-  protected downloadTooltip(format: TFormat): string {
+  private downloadTooltip(format: TFormat): string {
     return this.#messageFns().downloadTooltip({ format: format.label });
   }
 
@@ -112,7 +112,7 @@ export class KgExplorerDownloadCellDefinition<
    * @param row Row of the button.
    * @returns The label.
    */
-  protected downloadLabel(format: TFormat, row: TRow): string {
+  private downloadLabel(format: TFormat, row: TRow): string {
     return this.#messageFns().downloadLabel({ format: format.label, name: this.getName(row) });
   }
 
@@ -122,7 +122,7 @@ export class KgExplorerDownloadCellDefinition<
    * @param row Row of the button.
    * @returns The label.
    */
-  protected chooseFormatLabel(row: TRow): string {
+  private chooseFormatLabel(row: TRow): string {
     return this.#messageFns().chooseFormatLabel({ name: this.getName(row) });
   }
 
@@ -132,7 +132,7 @@ export class KgExplorerDownloadCellDefinition<
    * @param formats One list of formats, or a list of groups.
    * @returns The number of formats.
    */
-  protected formatCount(formats: VersionControlFormats<TFormat>): number {
+  private formatCount(formats: VersionControlFormats<TFormat>): number {
     return formats.reduce((count, item) => count + (Array.isArray(item) ? item.length : 1), 0);
   }
 
@@ -142,7 +142,7 @@ export class KgExplorerDownloadCellDefinition<
    * @param formats One list of formats, or a list of groups with at least one format.
    * @returns The first format.
    */
-  protected firstFormat(formats: VersionControlFormats<TFormat>): TFormat {
+  private firstFormat(formats: VersionControlFormats<TFormat>): TFormat {
     const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly TFormat[])[];
     return groups.find((group) => group.length > 0)?.[0] as TFormat;
   }

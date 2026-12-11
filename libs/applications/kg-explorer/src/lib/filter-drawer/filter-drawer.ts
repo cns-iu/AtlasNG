@@ -109,13 +109,13 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   readonly resetClick = output<void>();
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: this.messages,
     exclude: ['resultsCounter'],
   });
 
   /** Distance from the end of a filter row to its search list panel, which opens past the drawer. */
-  protected readonly filterPanelOffsetX = FILTER_PANEL_OFFSET_X;
+  private readonly filterPanelOffsetX = FILTER_PANEL_OFFSET_X;
 
   /** View toggle options, in display order. */
   private readonly viewToggles = viewChildren(MatButtonToggle);
@@ -127,7 +127,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   private readonly filterControls = viewChildren(MultiSelectFilter);
 
   /** Whether the "Customize view" section is shown. */
-  protected readonly hasCustomizations = computed(
+  private readonly hasCustomizations = computed(
     () => this.viewToggleOptions().length > 0 || this.viewSettings().length > 0,
   );
 
@@ -145,10 +145,10 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   });
 
   /** Whether the reset button is shown: after a user change, and only while the view differs from the defaults. */
-  protected readonly showReset = computed(() => this.viewChanged() && !this.matchesDefaults());
+  private readonly showReset = computed(() => this.viewChanged() && !this.matchesDefaults());
 
   /** Whether any filter has a selected option; the clear filters button is only shown then. */
-  protected readonly hasSelection = computed(() =>
+  private readonly hasSelection = computed(() =>
     Object.values(this.filterSelections()).some((selected) => selected.length > 0),
   );
 
@@ -158,7 +158,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
    * @param filter Filter to look up.
    * @returns The selected options, or an empty selection when the filter has none.
    */
-  protected selectionFor(filter: KgExplorerResolvedFilter<TRow>): SearchListOption[] {
+  private selectionFor(filter: KgExplorerResolvedFilter<TRow>): SearchListOption[] {
     return this.filterSelections()[filter.id] ?? NO_SELECTION;
   }
 
@@ -168,7 +168,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
    * @param setting Setting whose value changed.
    * @param value Picked value.
    */
-  protected setViewSetting(setting: KgExplorerViewSetting, value: string | undefined): void {
+  private setViewSetting(setting: KgExplorerViewSetting, value: string | undefined): void {
     this.viewSettingValues.update((values) => ({ ...values, [setting.id]: value }));
     this.viewChanged.set(true);
   }
@@ -178,7 +178,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
    *
    * @param value Value of the picked view option.
    */
-  protected setViewToggle(value: string | undefined): void {
+  private setViewToggle(value: string | undefined): void {
     this.activeToggle.set(value);
     this.viewChanged.set(true);
   }
@@ -187,7 +187,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
    * Hides the reset button, asks the consumer to reset the view customizations, and moves focus to the first view
    * control, so keyboard focus is not lost with the button.
    */
-  protected resetView(): void {
+  private resetView(): void {
     this.activeToggle.set(this.viewToggleOptions()[0]?.value ?? '');
     this.viewSettingValues.set({});
     this.viewChanged.set(false);
@@ -205,7 +205,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
    * Asks the consumer to clear the filters and moves focus to the first filter, so keyboard focus is not lost with
    * the clear filters button.
    */
-  protected clearFilters(): void {
+  private clearFilters(): void {
     this.clearClick.emit();
     this.filterControls()[0]?.focus();
   }

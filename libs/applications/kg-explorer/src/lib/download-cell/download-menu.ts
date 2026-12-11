@@ -47,7 +47,7 @@ export class KgExplorerDownloadMenu<TFormat extends VersionControlFileFormat = V
   });
 
   /** Non-empty format groups, each sorted by the current sort. */
-  protected readonly formatGroups = injectSortedGroups<TFormat>({
+  private readonly formatGroups = injectSortedGroups<TFormat>({
     groups: this.#groupedFormats,
     compare: toComparator(this.sort, 'label' as ConditionalKeys<TFormat, string>),
     disabled: () => this.sort() === null,

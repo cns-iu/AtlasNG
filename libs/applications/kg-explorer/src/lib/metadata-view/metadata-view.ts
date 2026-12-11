@@ -137,15 +137,15 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
   private readonly defaults = KG_EXPLORER_METADATA_VIEW_CONFIG.inject();
 
   /** The {@link config} input merged over the provided defaults. */
-  protected readonly resolvedConfig = computed(() => ({ ...this.defaults, ...pickDefined(this.config()) }));
+  private readonly resolvedConfig = computed(() => ({ ...this.defaults, ...pickDefined(this.config()) }));
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_METADATA_VIEW_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(KG_EXPLORER_METADATA_VIEW_MESSAGES, {
     overrides: this.messages,
   });
 
   /** Versions of the entry. */
-  protected readonly versions = computed(() => this.metadata().versions ?? NO_VERSIONS);
+  private readonly versions = computed(() => this.metadata().versions ?? NO_VERSIONS);
 
   /** Sections with their content wrapped in content documents, created once per metadata change. */
   protected readonly sectionViews = computed(() =>
@@ -155,7 +155,7 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
     })),
   );
   /** First section, displayed before the version control panel on narrow screens. */
-  protected readonly firstSection = computed(() => this.sectionViews()[0]);
+  private readonly firstSection = computed(() => this.sectionViews()[0]);
   /** Sections displayed after the version control panel on narrow screens. */
-  protected readonly remainingSections = computed(() => this.sectionViews().slice(1));
+  private readonly remainingSections = computed(() => this.sectionViews().slice(1));
 }
