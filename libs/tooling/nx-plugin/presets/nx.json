@@ -81,7 +81,7 @@
       "cache": true,
       "inputs": [
         "default",
-        "^default",
+        "^production",
         "{workspaceRoot}/eslint.config.mjs",
         {
           "externalDependencies": ["eslint", "angular-eslint", "typescript-eslint"]
