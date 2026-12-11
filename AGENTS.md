@@ -92,11 +92,12 @@ These rules apply to every library's SCSS.
 
 - Declare members that only the template or host bindings use as `private` (the keyword, not `#`, which templates can't read); Angular 22.2 and later allows this. Use `protected` only for members a subclass needs. Storybook's docs tables hide `private` members but list `protected` ones.
 - Keep these `private` members where the nearby code puts its other non-public members, after inputs and outputs.
+- Declare members that only the class itself uses as ECMAScript `#private`. Signal queries (`viewChild`, `contentChild`, and so on) and decorated members can't be `#`, so use `private` for those. Delete unused members instead.
 - Enabling `noUnusedLocals` would flag template-only `private` members as unused, so leave it off.
 
 ## Localized Messages
 
-- Name the property that holds the `injectMessages` result `resolvedMessages`, for example `private readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key.
+- Name the property that holds the `injectMessages` result `resolvedMessages`, for example `private readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, { overrides: this.messages })`, so it is not confused with the `messages` input or with a message key. Use `#resolvedMessages` when no template reads it.
 
 ## ARIA Inputs
 
