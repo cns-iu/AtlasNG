@@ -28,6 +28,7 @@
 @forward './tokens/content-section' as content-section-* show content-section-overrides, content-section-slot;
 @forward './tokens/overline' as overline-* show overline-overrides, overline-slot;
 @forward './tokens/cookie-banner' as cookie-banner-* show cookie-banner-overrides, cookie-banner-slot;
+@forward './tokens/description-list' as description-list-* show description-list-overrides, description-list-slot;
 @forward './tokens/error-page' as error-page-* show error-page-overrides, error-page-slot;
 @forward './tokens/footer' as footer-* show footer-overrides, footer-slot;
 @forward './tokens/header-shell' as header-shell-* show header-shell-overrides, header-shell-slot;
