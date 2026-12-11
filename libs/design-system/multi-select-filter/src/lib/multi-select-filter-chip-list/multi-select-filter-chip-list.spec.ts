@@ -40,6 +40,16 @@ describe('MultiSelectFilterChipList', () => {
     expect(removed).toHaveBeenCalledWith(kidney);
   });
 
+  it('makes every remove button a tab stop', async () => {
+    const user = userEvent.setup();
+    await setup({ options: [liver, kidney] });
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Remove Liver' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Remove Kidney' })).toHaveFocus();
+  });
+
   it('shows the full label in a tooltip on hover', async () => {
     const longLabel = 'cardiac muscle tissue of interatrial septum';
     const { fixture } = await setup({ options: [{ label: longLabel, count: 1 }] });

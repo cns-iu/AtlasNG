@@ -1,31 +1,36 @@
-@use '../internal/sass-utils';
-@use '../internal/token-utils';
+@use '@atlasng/design-system' as ds;
 
 $config: (
   namespace: 'cookie-modal',
   tokens: (
-    container-color: token-utils.sys-token(surface-bright),
-    container-elevation-shadow: 0px 12px 32px 24px sass-utils.color-with-opacity(token-utils.sys-token(shadow), 16%),
-    container-shape: token-utils.sys-token(corner-small),
+    container-color: ds.sys-token(surface-bright),
+    container-elevation-shadow: 0px 12px 32px 24px ds.color-with-opacity(ds.sys-token(shadow), 16%),
+    container-shape: ds.sys-token(corner-small),
     logo-height: 40px,
-    divider-color: token-utils.sys-token(outline-variant),
-    border-color: token-utils.sys-token(outline-variant),
-    border-radius: token-utils.sys-token(corner-medium),
-    title-color: token-utils.sys-token(on-surface),
-    title-font: token-utils.sys-token(title-small-font),
-    title-line-height: token-utils.sys-token(title-small-line-height),
-    title-size: token-utils.sys-token(title-small-size),
-    title-tracking: token-utils.sys-token(title-small-tracking),
-    title-weight: token-utils.sys-token(title-small-weight),
-    description-color: token-utils.sys-token(on-surface-variant),
-    description-font: token-utils.sys-token(body-medium-font),
-    description-line-height: token-utils.sys-token(body-medium-line-height),
-    description-size: token-utils.sys-token(body-medium-size),
-    description-tracking: token-utils.sys-token(body-medium-tracking),
-    description-weight: token-utils.sys-token(body-medium-weight),
+    divider-color: ds.sys-token(outline-variant),
+    border-color: ds.sys-token(outline-variant),
+    border-radius: ds.sys-token(corner-medium),
+    title-color: ds.sys-token(on-surface),
+    title-font: ds.sys-token(title-small-font),
+    title-line-height: ds.sys-token(title-small-line-height),
+    title-size: ds.sys-token(title-small-size),
+    title-tracking: ds.sys-token(title-small-tracking),
+    title-weight: ds.sys-token(title-small-weight),
+    description-color: ds.sys-token(on-surface-variant),
+    description-font: ds.sys-token(body-medium-font),
+    description-line-height: ds.sys-token(body-medium-line-height),
+    description-size: ds.sys-token(body-medium-size),
+    description-tracking: ds.sys-token(body-medium-tracking),
+    description-weight: ds.sys-token(body-medium-weight),
   ),
 );
 
+/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
-  @include token-utils.apply-overrides($overrides, $config);
+  @include ds.apply-overrides($overrides, $config);
+}
+
+/// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
+@function slot($token, $fallback: null) {
+  @return ds.slot($token, $config, $fallback);
 }

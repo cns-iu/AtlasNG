@@ -85,16 +85,16 @@ export interface SearchQuery<T> {
   /** Search term. An empty term matches every item. */
   readonly term: string;
   /** Restricts the search to these indexed field names. Defaults to every indexed field. */
-  readonly fields?: readonly SearchFieldName<T>[];
+  readonly fields?: readonly SearchFieldName<T>[] | undefined;
   /**
    * Only items for which this returns true can match. Applied before ordering and {@link limit}, so filtering does
    * not require a new index. Engines must honour it.
    */
-  readonly filter?: SearchFilter<T>;
+  readonly filter?: SearchFilter<T> | undefined;
   /** Maximum number of results. Defaults to no limit. Applied after filtering and ordering. */
-  readonly limit?: number;
+  readonly limit?: number | undefined;
   /** Order of the results. Defaults to `'rank'`. */
-  readonly order?: SearchOrder;
+  readonly order?: SearchOrder | undefined;
 }
 
 /** Search results, returned synchronously or asynchronously. */

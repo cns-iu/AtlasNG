@@ -1,6 +1,6 @@
 import { Component, computed, input, model, output, viewChild, ViewEncapsulation } from '@angular/core';
 import { injectSearch } from '@atlasng/cdk/search';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { EndOfResultsIndicator } from '@atlasng/design-system/indicators/end-of-results-indicator';
 import { NoResultsIndicator } from '@atlasng/design-system/indicators/no-results-indicator';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
@@ -56,14 +56,14 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
   readonly rowFilter = input<(row: TRow) => boolean>();
 
   /** Text of the table view this panel belongs to. Takes precedence over provided messages. */
-  readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
+  readonly messages = input<PartialMessages<KgExplorerTableViewMessages>>({});
 
   /** Emits when the user clears the results from the no-results indicator. */
   readonly clearClick = output<void>();
 
   /** Resolved text, with the `tableLabel` option taking precedence over the `tableLabel` message. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
-    overrides: () => ({ ...this.messages(), tableLabel: this.config().tableLabel ?? this.messages().tableLabel }),
+    overrides: [this.messages, () => ({ tableLabel: this.config().tableLabel })],
     include: ['tableLabel'],
   });
 

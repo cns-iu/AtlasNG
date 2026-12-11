@@ -2,7 +2,7 @@ import { booleanAttribute, Component, computed, DOCUMENT, inject, input } from '
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { SKIP_LINK_MESSAGES, type SkipLinkMessages } from './config';
 import { SkipLinkTargetRegistry } from './skip-link-target';
 
@@ -46,7 +46,7 @@ export class SkipLink {
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Text of this skip link. Takes precedence over provided messages. */
-  readonly messages = input<Partial<SkipLinkMessages>>({});
+  readonly messages = input<PartialMessages<SkipLinkMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(SKIP_LINK_MESSAGES, {

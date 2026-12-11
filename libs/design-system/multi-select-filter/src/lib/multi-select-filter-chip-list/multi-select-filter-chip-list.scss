@@ -1,7 +1,15 @@
+@use '@angular/material' as mat;
 @use 'internal/chip-set';
 
 .ang-multi-select-filter-chip-list {
   display: block;
+  // The chip's 48px touch target catches clicks above and below the list, and only the remove
+  // button is interactive.
+  @include mat.chips-overrides(
+    (
+      touch-target-display: none,
+    )
+  );
 
   .ang-multi-select-filter-chip-list--chips.mat-mdc-chip-set {
     @include chip-set.reset(0.5rem);

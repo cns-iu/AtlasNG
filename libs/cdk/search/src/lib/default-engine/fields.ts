@@ -98,10 +98,10 @@ function readKey(item: unknown, key: string): unknown {
  * @returns The indexed field.
  */
 export function indexField<T>(field: ResolvedField<T>, item: T): IndexedField {
-  const values = toStrings(field.get(item)).map(({ original, index }): IndexedValue => {
-    const normalized = normalizeWithOffsets(original);
+  const values = toStrings(field.get(item)).map((entry): IndexedValue => {
+    const normalized = normalizeWithOffsets(entry.original);
     const lead = normalized.text.length - normalized.text.trimStart().length;
-    return { ...normalized, original, index, lead, trimmedLength: normalized.text.trim().length };
+    return { ...normalized, ...entry, lead, trimmedLength: normalized.text.trim().length };
   });
   return { name: field.name, weight: field.weight, values };
 }

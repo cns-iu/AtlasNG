@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -24,7 +25,7 @@ class SnackbarDemoComponent {
         action: this.action(),
         actionRow: this.actionRow(),
         showClose: this.showClose(),
-        duration: this.duration(),
+        ...omitUndefined({ duration: this.duration() }),
       }),
     );
   }

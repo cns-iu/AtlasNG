@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { IdGenerator } from '@atlasng/common';
 import { MatIconModule } from '@angular/material/icon';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { NOTICE_MESSAGES, type NoticeMessages } from './config';
 
 /** Visual and semantic tone of a notice. */
@@ -56,7 +56,7 @@ export class Notice {
   readonly tagline = input<string>();
 
   /** Text of this notice. Takes precedence over provided messages. */
-  readonly messages = input<Partial<NoticeMessages>>({});
+  readonly messages = input<PartialMessages<NoticeMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(NOTICE_MESSAGES, { overrides: this.messages });

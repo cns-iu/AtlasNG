@@ -2,7 +2,7 @@ import { booleanAttribute, Component, Directive, inject, input, model } from '@a
 import { MatListModule } from '@angular/material/list';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, IdGenerator } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { TABLE_OF_CONTENTS_MESSAGES, type TableOfContentsMessages } from './config';
 
 /** Information used to render one page item in the table of contents. */
@@ -57,7 +57,7 @@ export class TableOfContents {
   readonly activeItem = model<TableOfContentsItem | undefined>(undefined);
 
   /** Text of this table of contents. Takes precedence over provided messages. */
-  readonly messages = input<Partial<TableOfContentsMessages>>({});
+  readonly messages = input<PartialMessages<TableOfContentsMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(TABLE_OF_CONTENTS_MESSAGES, {

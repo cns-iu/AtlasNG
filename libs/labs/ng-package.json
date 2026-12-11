@@ -10,6 +10,6 @@
   ],
   "lib": {
     "entryFile": "src/index.ts",
-    "styleIncludePaths": ["./src/sass", "../design-system/src/sass"]
+    "styleIncludePaths": ["./src/sass", "../design-system/src/sass", "../../tools/sass-packages"]
   }
 }

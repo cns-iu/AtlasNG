@@ -30,6 +30,7 @@
     aria-haspopup="dialog"
     [attr.aria-expanded]="expanded()"
     [attr.aria-controls]="expanded() ? panelId : null"
+    [attr.aria-describedby]="`${counterId} ${counterDescriptionId}`"
     (click)="toggle()"
     #labelButton
   >
@@ -38,12 +39,14 @@
 
   <span
     class="ang-multi-select-filter--counter"
-    tabindex="0"
+    aria-hidden="true"
     matTooltipPosition="after"
+    [id]="counterId"
     [matTooltip]="text.countTooltip"
   >
     {{ displayedCount() | number }}
   </span>
+  <span hidden [id]="counterDescriptionId">{{ text.countTooltip }}</span>
 </div>
 
 @if (selected().length > 0) {

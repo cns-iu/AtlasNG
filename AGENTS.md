@@ -37,8 +37,21 @@
 ## AI Customizations
 
 - This root `AGENTS.md` is the shared, always-on instruction source for Codex and GitHub Copilot.
-- Reusable task workflows live in `.agents/skills/`; do not create duplicate skills under `.github/skills/`.
+- Reusable task workflows live in `.agents/skills/`. `.github/skills` is a symlink to it for GitHub Copilot, so `nx configure-ai-agents --check` passes; never add files or copies there.
 - GitHub Copilot-specific, file-pattern guidance lives in `.github/instructions/`.
+- Don't edit the Nx skills in `.agents/skills/` (`nx-*`, `monitor-ci`, `link-workspace-packages`); `nx configure-ai-agents` overwrites them. Put repo-specific overrides in the next section.
+
+## Overrides for Nx Skills
+
+These take precedence over the Nx-generated skills.
+
+- `nx-import`: this repository uses ESLint 10 (`eslint@^10`), which Nx 24 supports. Ignore the skill's advice to pin ESLint 9, and align imported packages and any `overrides` with ESLint 10.
+- `monitor-ci`:
+  - Delegate every Nx Cloud MCP request to a dedicated `ci-monitor-subagent`. Each invocation makes exactly one MCP call, returns its structured result, and exits.
+  - The orchestrator may run the deterministic scripts and read-only local Git or Nx checks directly, but must not poll CI or call Nx Cloud MCP tools itself.
+  - Don't ask for confirmation before read-only status retrieval, the decision scripts, or local verification the workflow already requires.
+  - Ask for confirmation before applying or rejecting a self-healing fix, rerunning environment state, creating commits, or pushing, unless the user explicitly authorized that action in the current request.
+  - Don't use CI-provider watch or polling commands; let the subagent-driven Nx Cloud flow control polling.
 
 ## High-Value Commands
 
@@ -77,6 +90,16 @@
 - Read a prominent weight through `sys-token(<style>-weight-prominent)` in a component token default, or through `sys-slot(<style>-weight-prominent)`, never as a literal weight or a hand-written `var(--mat-sys-...)`.
 - `slot` and `sys-slot` add a `700` fallback for the prominent weights Angular Material doesn't emit, because apps may leave out `ds.prominent-weights`. Don't pass your own fallback unless the design calls for a different weight.
 - When Angular Material adds or drops a prominent weight, update `$prominent-weight-names` in `libs/design-system/src/sass/internal/_sys-tokens.scss`.
+
+## SCSS Comments
+
+These rules apply to every library's SCSS.
+
+1. Comment _why_, never _what_. If deleting a comment loses no information, delete it.
+2. Keep comments to 1–2 lines next to the rule they explain. Link an issue or upstream bug instead of narrating it.
+3. Comment every `!important`, magic number, third-party internal selector (`.mdc-*`, `.datatable-*`, `ng-scroll-content`), and overlay-scoped rule.
+4. Use `///` SassDoc only for mixins and functions forwarded from a library's `src/sass/_index.scss`. Private helpers get at most one `//` line.
+5. Write a `TODO` only with an issue link. No commented-out code and no banner comments.
 
 ## Localized Messages
 

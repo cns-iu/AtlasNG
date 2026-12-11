@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -35,7 +36,7 @@ describe('VersionControl', () => {
         tagline: 'Digital object version',
         versions: customVersions,
         selectedVersion,
-        ...(sort !== undefined && { sort }),
+        ...omitUndefined({ sort }),
       },
       on: { download, selectedVersion: selectedVersionChange },
     });

@@ -1,6 +1,6 @@
 import { createSchema } from '@atlasng/content-blocks/utils';
 import { StandardSchemaV1 } from '@standard-schema/spec';
-import { JsonValue, Simplify } from 'type-fest';
+import { JsonValue, UndefinedToOptional } from 'type-fest';
 
 /** Schema for a config value, as used by the definitions in this entry point. */
 export type ConfigValueSchema<T> = StandardSchemaV1<JsonValue | undefined, T>;
@@ -8,12 +8,13 @@ export type ConfigValueSchema<T> = StandardSchemaV1<JsonValue | undefined, T>;
 /** Output type of a {@link ConfigValueSchema}. */
 type SchemaOutput<S> = S extends ConfigValueSchema<infer T> ? T : never;
 
-/** Output of an {@link object} schema: keys whose schema accepts `undefined` become optional. */
-type ObjectOutput<S extends Record<string, ConfigValueSchema<unknown>>> = Simplify<
-  { [K in keyof S as undefined extends SchemaOutput<S[K]> ? never : K]: SchemaOutput<S[K]> } & {
-    [K in keyof S as undefined extends SchemaOutput<S[K]> ? K : never]?: SchemaOutput<S[K]>;
-  }
->;
+/**
+ * Output of an {@link object} schema: keys whose schema accepts `undefined` become optional, and are left out rather
+ * than set to `undefined`.
+ */
+type ObjectOutput<S extends Record<string, ConfigValueSchema<unknown>>> = UndefinedToOptional<{
+  [K in keyof S]: SchemaOutput<S[K]>;
+}>;
 
 /**
  * Creates a schema accepting values that pass a check.

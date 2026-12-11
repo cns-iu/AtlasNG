@@ -21,7 +21,7 @@ import {
 import { MatButton } from '@angular/material/button';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
-import { injectMessages, RESIZE_OBSERVER } from '@atlasng/core';
+import { injectMessages, RESIZE_OBSERVER, type PartialMessages } from '@atlasng/core';
 import { COOKIE_BANNER_MESSAGES, type CookieBannerMessages } from './config';
 
 /** Prefix used when generating a custom title id if one is not provided by the consumer. */
@@ -190,7 +190,7 @@ export class CookieBanner {
   readonly closeOnClick = input(true, { transform: booleanAttribute });
 
   /** Text of this banner's default content. Takes precedence over provided messages. */
-  readonly messages = input<Partial<CookieBannerMessages>>({});
+  readonly messages = input<PartialMessages<CookieBannerMessages>>({});
 
   /** Emits when the user accepts all cookies. */
   readonly allowAll = output<void>();

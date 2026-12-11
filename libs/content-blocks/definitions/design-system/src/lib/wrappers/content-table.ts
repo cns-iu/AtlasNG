@@ -27,17 +27,18 @@ const CELL_DEFINITIONS: Record<ContentTableColumnType, Type<CellDefinition<Row, 
  * @returns The table column, rendered with the cell and header definitions from `@atlasng/design-system/table/columns`.
  */
 function toTableColumn(column: ContentTableColumn): TableColumn {
-  const { prop, name, type = 'text', align = type === 'number' ? 'end' : 'start' } = column;
-  const { sortable, minWidth, flexGrow, label, labelProp = prop } = column;
+  const {
+    type = 'text',
+    align = type === 'number' ? 'end' : 'start',
+    label,
+    labelProp = column.prop,
+    ...options
+  } = column;
   const linkConfig: LinkCellConfig = label !== undefined ? { label } : { labelProp };
   const cellConfigs: Partial<Record<ContentTableColumnType, unknown>> = { text: { align }, link: linkConfig };
 
   return {
-    prop,
-    name,
-    sortable,
-    minWidth,
-    flexGrow,
+    ...options,
     cellTemplate: CELL_DEFINITIONS[type],
     cellConfig: cellConfigs[type],
     headerTemplate: TextHeaderCellDefinition,

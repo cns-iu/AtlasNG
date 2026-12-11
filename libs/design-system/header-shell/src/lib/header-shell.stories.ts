@@ -57,7 +57,7 @@ const CUSTOM_BAR_COLORS = [
  * @param style Inline style for the header shell, such as token values.
  * @returns The story render function.
  */
-function renderHeaderShell(actions = '', style = ''): Meta<HeaderShell & WithMenuItems>['render'] {
+function renderHeaderShell(actions = '', style = ''): NonNullable<Meta<HeaderShell & WithMenuItems>['render']> {
   return (args) => ({
     props: {
       ...args,

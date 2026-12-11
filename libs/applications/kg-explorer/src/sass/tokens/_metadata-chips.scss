@@ -1,20 +1,18 @@
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 
 $config: (
   namespace: 'kg-explorer-metadata-chips',
   tokens: (
-    container-shape: token-utils.sys-token(corner-small),
-    container-color: token-utils.sys-token(tertiary-container),
-    label-text-color: token-utils.sys-token(on-tertiary-container),
+    container-shape: ds.sys-token(corner-small),
+    container-color: ds.sys-token(tertiary-container),
+    label-text-color: ds.sys-token(on-tertiary-container),
   ),
 );
 
 @mixin overrides($overrides) {
-  @include token-utils.apply-overrides($overrides, $config);
+  @include ds.apply-overrides($overrides, $config);
 }
 
-// Returns a CSS variable for one of this component's tokens that falls back to its default value,
-// e.g. slot(primary) => var(--ang-<component>-primary, var(--mat-sys-primary))
 @function slot($token, $fallback: null) {
-  @return token-utils.slot($token, $config, $fallback);
+  @return ds.slot($token, $config, $fallback);
 }

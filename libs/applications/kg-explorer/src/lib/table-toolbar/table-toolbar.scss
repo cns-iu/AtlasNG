@@ -1,4 +1,4 @@
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 
 .ang-kg-explorer-table-toolbar {
   display: flex;
@@ -6,7 +6,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  background-color: token-utils.sys-slot(surface);
+  background-color: ds.sys-slot(surface);
 
   .ang-kg-explorer-table-toolbar--search {
     flex: 1;

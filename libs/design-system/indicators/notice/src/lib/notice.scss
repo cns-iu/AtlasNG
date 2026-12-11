@@ -26,19 +26,11 @@ $variants: (info, success, warning, critical, unavailable);
   }
 
   .ang-notice--tagline {
-    font-family: token-utils.slot(tagline-font, $config);
-    font-size: token-utils.slot(tagline-size, $config);
-    font-weight: token-utils.slot(tagline-weight, $config);
-    line-height: token-utils.slot(tagline-line-height, $config);
-    letter-spacing: token-utils.slot(tagline-tracking, $config);
+    @include token-utils.typography(tagline, $config);
   }
 
   .ang-notice--body {
-    font-family: token-utils.slot(body-font, $config);
-    font-size: token-utils.slot(body-size, $config);
-    font-weight: token-utils.slot(body-weight, $config);
-    line-height: token-utils.slot(body-line-height, $config);
-    letter-spacing: token-utils.slot(body-tracking, $config);
+    @include token-utils.typography(body, $config);
   }
 
   @each $variant in $variants {
