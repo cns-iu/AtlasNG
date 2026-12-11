@@ -81,7 +81,7 @@ export class KgExplorerDownloadCellDefinition<
   protected readonly getFormats = this.#createFormatsAccessor();
 
   /** Resolves the name of a row, used in the accessible names of its download button. */
-  protected readonly getName = this.#createNameAccessor();
+  readonly #getName = this.#createNameAccessor();
 
   /** Resolved text, except the per-row and per-format labels. */
   protected readonly resolvedMessages = injectMessages(KG_EXPLORER_DOWNLOAD_CELL_MESSAGES, {
@@ -113,7 +113,7 @@ export class KgExplorerDownloadCellDefinition<
    * @returns The label.
    */
   protected downloadLabel(format: TFormat, row: TRow): string {
-    return this.#messageFns().downloadLabel({ format: format.label, name: this.getName(row) });
+    return this.#messageFns().downloadLabel({ format: format.label, name: this.#getName(row) });
   }
 
   /**
@@ -123,7 +123,7 @@ export class KgExplorerDownloadCellDefinition<
    * @returns The label.
    */
   protected chooseFormatLabel(row: TRow): string {
-    return this.#messageFns().chooseFormatLabel({ name: this.getName(row) });
+    return this.#messageFns().chooseFormatLabel({ name: this.#getName(row) });
   }
 
   /**
