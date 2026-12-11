@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, model, output, untracked, V
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { DrawerCoordinator, watchBreakpoint } from '@atlasng/cdk';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import type { SearchListOption } from '@atlasng/design-system/search-list';
 import type { Row, SortPropDir, TableColumn } from '@atlasng/design-system/table';
 import type { VersionControlFileFormat } from '@atlasng/design-system/version-control';
@@ -116,7 +116,7 @@ export class KgExplorerTableView<
   readonly config = input<KgExplorerTableViewConfig<TRow, TFormat>>({});
 
   /** Text of this table view and its filter drawer. Takes precedence over provided messages. */
-  readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
+  readonly messages = input<PartialMessages<KgExplorerTableViewMessages>>({});
 
   /** Emits when a user picks a download format for a row. */
   readonly download = output<KgExplorerDownloadRequest<TRow, TFormat>>();

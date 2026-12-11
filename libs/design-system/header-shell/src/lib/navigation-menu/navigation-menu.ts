@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { NewTabHint } from '@atlasng/cdk/a11y';
 import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import {
   DEFAULT_SOCIAL_MEDIA_IDS,
   SocialMediaButton,
@@ -51,7 +51,7 @@ export class NavigationMenu {
   readonly socials = input<(string | SocialMediaButtonDefinition)[]>([...DEFAULT_SOCIAL_MEDIA_IDS]);
 
   /** Text of this navigation menu. Takes precedence over provided messages. */
-  readonly messages = input<Partial<NavigationMenuMessages>>({});
+  readonly messages = input<PartialMessages<NavigationMenuMessages>>({});
 
   /**
    * Hidden description of external links, which open in a new tab. Takes precedence over the `newTabHint` message.
@@ -65,7 +65,7 @@ export class NavigationMenu {
 
   /** Resolved messages, with the deprecated `newTabHint` input taking precedence over the `newTabHint` message. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
-    overrides: () => ({ ...this.messages(), newTabHint: this.newTabHint() ?? this.messages().newTabHint }),
+    overrides: [this.messages, this],
   });
 
   /**

@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import type { Type } from '@angular/core';
 import { MatButton, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -186,11 +187,17 @@ function spacingStyle(density: Density | undefined, cellSpacing: CellSpacing | u
  * @returns Sample columns with the controlled minimum and maximum widths.
  */
 function sampleColumnsFor(args: ColumnWidthArgs): TableColumn<SampleItem>[] {
-  return SAMPLE_COLUMN_ENTRIES.map(([key, column]) => ({
-    ...column,
-    minWidth: args[`${key}MinWidth`],
-    maxWidth: args[`${key}MaxWidth`],
-  }));
+  return SAMPLE_COLUMN_ENTRIES.map(([key, column]) => {
+    const minWidth = args[`${key}MinWidth`];
+    const maxWidth = args[`${key}MaxWidth`];
+    const sized = { ...column };
+    delete sized.minWidth;
+    delete sized.maxWidth;
+    return {
+      ...sized,
+      ...omitUndefined({ minWidth, maxWidth }),
+    };
+  });
 }
 
 /** Type and Organ filters for the sample rows, with options derived from the rows. */
@@ -209,10 +216,9 @@ function sampleFormatsFor(item: SampleItem): readonly VersionControlFileFormat[]
   return item.formats;
 }
 
-/** Full filter drawer configuration shared by every story: breadcrumbs, heading, view options, and view settings. */
-const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
+/** {@link SAMPLE_CONFIG} without downloads. */
+const SAMPLE_CONFIG_WITHOUT_DOWNLOAD: KgExplorerTableViewConfig<SampleItem> = {
   pageHeading: 'Knowledge Graph Explorer',
-  downloadFormats: sampleFormatsFor,
   filterOptions: {
     breadcrumbs: [{ name: 'Home', command: '/' }, { name: 'Page', command: '/page' }, { name: 'App' }],
     filtersHeading: 'Product Label',
@@ -249,6 +255,12 @@ const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
       },
     ],
   },
+};
+
+/** Full filter drawer configuration shared by every story: breadcrumbs, heading, view options, and view settings. */
+const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
+  ...SAMPLE_CONFIG_WITHOUT_DOWNLOAD,
+  downloadFormats: sampleFormatsFor,
 };
 
 /** Primary navigation of the sample application header. */
@@ -402,21 +414,17 @@ export const Demo: Story = {
     await expect(canvas.getByText('Viewing 15 of 15', { ignore: '.cdk-visually-hidden' })).toBeVisible();
 
     await userEvent.type(canvas.getByRole('combobox', { name: 'Search' }), 'consectetur');
-    // Give viewers time to see the filtered results and suggestions.
-    waitFor(
-      () =>
-        expect(canvas.getByText(/^Viewing \d+ of 15$/, { ignore: '.cdk-visually-hidden' })).not.toHaveTextContent(
-          'Viewing 15 of 15',
-        ),
-      {
-        timeout: 2000,
-      },
+    await waitFor(() =>
+      expect(canvas.getByText(/^Viewing \d+ of 15$/, { ignore: '.cdk-visually-hidden' })).not.toHaveTextContent(
+        'Viewing 15 of 15',
+      ),
     );
 
     const [downloadButton] = canvas.getAllByRole('button', { name: /^Choose download format for / });
     await userEvent.click(downloadButton);
-    const menu = within(document.body).getByRole('menu');
-    await expect(within(menu).getByRole('menuitem', { name: /CSV/ })).toBeVisible();
+    const menu = await within(document.body).findByRole('menu');
+    // The menu panel fades in from opacity 0, so wait for its enter animation.
+    await waitFor(() => expect(within(menu).getByRole('menuitem', { name: /CSV/ })).toBeVisible());
     await userEvent.keyboard('{Escape}');
   },
 };
@@ -462,7 +470,7 @@ export const LongFilterSelection: Story = {
 
 export const WithoutDownload: Story = {
   args: {
-    config: { ...SAMPLE_CONFIG, downloadFormats: undefined },
+    config: SAMPLE_CONFIG_WITHOUT_DOWNLOAD,
   },
 };
 

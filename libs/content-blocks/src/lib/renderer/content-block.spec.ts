@@ -154,7 +154,8 @@ describe('ContentBlock', () => {
 
     const docs = await screen.findByText('Docs');
     expect(docs).toHaveClass('primary', 'wide');
-    expect(docs).toHaveStyle({ maxWidth: '40rem', fontWeight: '700' });
+    expect(docs).toHaveStyle({ fontWeight: '700' });
+    expect(docs.style.getPropertyValue('max-width')).toBe('40rem');
     expect(docs.style.getPropertyValue('--gap')).toBe('1rem');
     expect(screen.getByText('More')).toHaveClass('a', 'b', 'c');
     expect(screen.getByText('More').getAttribute('style')).toBeNull();
@@ -164,8 +165,12 @@ describe('ContentBlock', () => {
     await setup(
       doc({
         component: 'link',
-        // Not max-width: jsdom drops its priority.
-        styles: { backgroundColor: 'red !important', 'font-weight': '700 !important', '--gap': '1rem!important' },
+        styles: {
+          backgroundColor: 'red !important',
+          maxWidth: '40rem !important',
+          'font-weight': '700 !important',
+          '--gap': '1rem!important',
+        },
         content: 'Docs',
       }),
     );
@@ -173,6 +178,10 @@ describe('ContentBlock', () => {
     const { style } = await screen.findByText('Docs');
     expect([style.getPropertyValue('background-color'), style.getPropertyPriority('background-color')]).toEqual([
       'red',
+      'important',
+    ]);
+    expect([style.getPropertyValue('max-width'), style.getPropertyPriority('max-width')]).toEqual([
+      '40rem',
       'important',
     ]);
     expect([style.getPropertyValue('font-weight'), style.getPropertyPriority('font-weight')]).toEqual([

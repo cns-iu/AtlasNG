@@ -354,7 +354,7 @@ describe('AnyLink', () => {
   it('delegates click navigation with options and prevents default for anchor fallback behavior', async () => {
     const { handler } = await setup(
       `<a data-testid="any-link" [angAnyLink]="command" [skipLocationChange]="skipLocationChange"
-          [browserUrl]="browserUrl" [replaceUrl]="replaceUrl" [state]="state" [info]="info"></a>`,
+          [browserUrl]="browserUrl" [replaceUrl]="replaceUrl" [state]="state" [info]="info" [scroll]="scroll"></a>`,
       {
         command: '/next',
         skipLocationChange: true,
@@ -362,6 +362,7 @@ describe('AnyLink', () => {
         replaceUrl: true,
         state: { from: 'test' },
         info: { source: 'spec' },
+        scroll: 'manual',
       },
     );
     handler.navigateTo.mockReturnValue(undefined);
@@ -381,9 +382,24 @@ describe('AnyLink', () => {
         replaceUrl: true,
         state: { from: 'test' },
         info: { source: 'spec' },
+        scroll: 'manual',
       },
     );
     expect(preventDefaultSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits the scroll option when the input is unset', async () => {
+    const { user, handler } = await setup('<a data-testid="any-link" [angAnyLink]="command"></a>', {
+      command: '/next',
+    });
+
+    await user.click(screen.getByTestId('any-link'));
+
+    expect(handler.navigateTo).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.any(MouseEvent),
+      expect.not.objectContaining({ scroll: expect.anything() }),
+    );
   });
 
   describe('with the routerless handler', () => {

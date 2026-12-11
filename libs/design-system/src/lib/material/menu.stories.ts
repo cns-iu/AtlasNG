@@ -48,7 +48,7 @@ const DIVIDER = '<mat-divider />';
  * @param items Markup for the menu items.
  * @returns A story render function.
  */
-function renderMenu(items: string[]): Story['render'] {
+function renderMenu(items: string[]): NonNullable<Story['render']> {
   return () => ({
     template: `
       <button matIconButton [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">

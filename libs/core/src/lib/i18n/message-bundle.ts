@@ -1,11 +1,13 @@
 import { InjectionToken, signal, type Provider, type Signal } from '@angular/core';
 import { resolveInjector, type InjectorOptions } from '../utils/injector';
-import { mergeDefined } from '../utils/objects';
+import { mergeDefined, type PartialWithUndefined } from '../utils/objects';
 import type { ProvidableToken } from '../utils/providable-token';
 import { provideMerged, type MessageSource } from './message-source';
 
 /** Messages of a library bundle: for each component key, the messages that replace its defaults. */
-export type BundleMessages<TRegistry> = { readonly [K in keyof TRegistry]?: Partial<TRegistry[K]> };
+export type BundleMessages<TRegistry> = {
+  readonly [K in keyof TRegistry]?: PartialWithUndefined<TRegistry[K]> | undefined;
+};
 
 /** Options of {@link createMessageBundle}. */
 export interface MessageBundleOptions {

@@ -3,6 +3,7 @@
   "display": "AtlasNG base",
   "compilerOptions": {
     "declaration": true,
+    "exactOptionalPropertyTypes": true,
     "importHelpers": true,
     "isolatedModules": true,
     "noFallthroughCasesInSwitch": true,

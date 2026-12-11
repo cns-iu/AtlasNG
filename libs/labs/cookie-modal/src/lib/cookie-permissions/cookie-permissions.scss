@@ -1,5 +1,5 @@
 @use '@angular/material' as mat;
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 @use 'tokens/cookie-modal' as *;
 
 :host {
@@ -14,7 +14,7 @@
   .ang-cookie-permissions--divider {
     @include mat.divider-overrides(
       (
-        color: token-utils.slot(divider-color, $config),
+        color: slot(divider-color),
       )
     );
   }

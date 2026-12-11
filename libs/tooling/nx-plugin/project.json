@@ -42,6 +42,18 @@
     "test": {
       "executor": "nx:run-commands",
       "cache": true,
+      "ultracache": {
+        "ignoreReads": [
+          "node_modules/.vite-temp/**",
+          "node_modules/.vitest-cache/**",
+          "libs/tooling/nx-plugin/node_modules/.vite/**"
+        ],
+        "ignoreWrites": [
+          "node_modules/.vite-temp/**",
+          "node_modules/.vitest-cache/**",
+          "libs/tooling/nx-plugin/node_modules/.vite/**"
+        ]
+      },
       "inputs": ["default", "^production", { "externalDependencies": ["vitest", "@vitest/coverage-v8"] }],
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {

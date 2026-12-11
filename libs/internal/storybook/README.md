@@ -21,11 +21,7 @@ Nx starts every referenced Storybook before the composition. The local ports are
 
 ## Toolbar globals workaround
 
-Storybook doesn't send toolbar globals, such as the theme and background, to composed Storybooks ([storybookjs/storybook#15805](https://github.com/storybookjs/storybook/issues/15805), [#20001](https://github.com/storybookjs/storybook/issues/20001), [#30058](https://github.com/storybookjs/storybook/issues/30058)). As a workaround, [`.storybook/manager.ts`](.storybook/manager.ts) registers an addon that forwards them to each composed Storybook. Remove it once Storybook does this itself.
-
-## Theme decorator workaround
-
-Storybook waits for a story's animations to finish before it marks the story rendered, but a scroll-driven animation, such as the scrollbar in `ang-scroll-area`, never finishes ([storybookjs/storybook#36873](https://github.com/storybookjs/storybook/issues/36873)). `withThemeByClassName` from `@storybook/addon-themes` applies the theme only after that, so these stories stayed unstyled until Storybook's 5-second timeout. As a workaround, [`src/index.ts`](src/index.ts) uses its own decorator that applies the theme class while the story renders. The fix ([storybookjs/storybook#31900](https://github.com/storybookjs/storybook/pull/31900)) ships in Storybook 11, so switch back to `withThemeByClassName` after upgrading.
+Storybook doesn't send toolbar globals, such as the theme and background, to composed Storybooks ([storybookjs/storybook#15805](https://github.com/storybookjs/storybook/issues/15805), [#20001](https://github.com/storybookjs/storybook/issues/20001), [#30058](https://github.com/storybookjs/storybook/issues/30058)). As a workaround, [`.storybook/manager.ts`](.storybook/manager.ts) registers an addon that forwards them to each composed Storybook. Storybook 11 still doesn't, so remove it once Storybook does this itself.
 
 ## Theme SCSS
 

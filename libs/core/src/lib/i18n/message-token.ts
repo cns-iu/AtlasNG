@@ -1,6 +1,6 @@
 import { computed, InjectionToken, type Provider, type Signal } from '@angular/core';
 import { resolveInjector, type InjectorOptions } from '../utils/injector';
-import { mergeDefined } from '../utils/objects';
+import { mergeDefined, type PartialWithUndefined } from '../utils/objects';
 import type { ProvidableToken } from '../utils/providable-token';
 import type { MessageBundle } from './message-bundle';
 import { provideMerged, type MessageSource } from './message-source';
@@ -25,11 +25,14 @@ export interface MessageTokenOptions<TRegistry, TKey extends keyof TRegistry> {
  * messages that take precedence over the bundle, as a {@link MessageSource}; nested providers merge over their
  * parent's.
  */
-export type MessageToken<TMessages> = ProvidableToken<
-  Signal<Partial<TMessages>>,
+export interface MessageToken<TMessages> extends ProvidableToken<
+  Signal<PartialWithUndefined<TMessages>>,
   Signal<TMessages>,
-  Partial<TMessages> | Signal<Partial<TMessages>>
->;
+  PartialWithUndefined<TMessages> | Signal<PartialWithUndefined<TMessages>>
+> {
+  /** Every message key, taken from the defaults. Overrides of other keys are ignored. */
+  readonly keys: readonly (keyof TMessages)[];
+}
 
 /**
  * Creates a {@link MessageToken} for the messages of one component.
@@ -58,7 +61,9 @@ export function createMessageToken<TRegistry, const TKey extends keyof TRegistry
  */
 class MessageTokenImpl<TRegistry, TKey extends keyof TRegistry> implements MessageToken<TRegistry[TKey]> {
   /** Underlying Angular injection token. */
-  readonly token: InjectionToken<Signal<Partial<TRegistry[TKey]>>>;
+  readonly token: InjectionToken<Signal<PartialWithUndefined<TRegistry[TKey]>>>;
+  /** Every message key, taken from the defaults. */
+  readonly keys: readonly (keyof TRegistry[TKey])[];
   /** Name, bundle, bundle key, and defaults of the messages. */
   readonly #options: MessageTokenOptions<TRegistry, TKey>;
 
@@ -69,6 +74,7 @@ class MessageTokenImpl<TRegistry, TKey extends keyof TRegistry> implements Messa
    */
   constructor(options: MessageTokenOptions<TRegistry, TKey>) {
     this.token = new InjectionToken(options.name);
+    this.keys = Object.keys(options.defaults) as (keyof TRegistry[TKey])[];
     this.#options = options;
   }
 
@@ -96,6 +102,6 @@ class MessageTokenImpl<TRegistry, TKey extends keyof TRegistry> implements Messa
    * @param messages Messages, a signal of them, or a factory run in an injection context that returns either.
    * @returns Provider for the messages.
    */
-  readonly provide = (messages: MessageSource<Partial<TRegistry[TKey]>>): Provider =>
+  readonly provide = (messages: MessageSource<PartialWithUndefined<TRegistry[TKey]>>): Provider =>
     provideMerged(this.token, messages, mergeDefined);
 }

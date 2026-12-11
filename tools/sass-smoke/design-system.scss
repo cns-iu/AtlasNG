@@ -13,6 +13,7 @@
     )
   );
   font-weight: ds.sys-slot(title-medium-weight-prominent);
+  color: ds.color-with-opacity(--mat-sys-primary, 50%);
   @include ds.header-shell-overrides(
     (
       icon-color: red,

@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { type ActivatedRoute, DefaultUrlSerializer, UrlSegment, UrlSerializer, UrlTree } from '@angular/router';
@@ -252,7 +253,7 @@ describe('RouterlessCommandSerializer', () => {
         {
           command: '/target',
           queryParams: { existing: null, missing: undefined, next: '2' },
-          queryParamsHandling: handling,
+          ...omitUndefined({ queryParamsHandling: handling }),
         },
         relativeTo,
       );

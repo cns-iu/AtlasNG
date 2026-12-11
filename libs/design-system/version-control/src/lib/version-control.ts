@@ -5,7 +5,7 @@ import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange } from '@atlasng/analytics';
 import { type Comparator, injectSortedGroups, toComparator } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { Heading } from '@atlasng/design-system/content/heading';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import type { ConditionalKeys } from 'type-fest';
@@ -113,7 +113,7 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   readonly disableDescriptions = input(false, { transform: booleanAttribute });
 
   /** Text of this version control. Takes precedence over provided messages. */
-  readonly messages = input<Partial<VersionControlMessages>>({});
+  readonly messages = input<PartialMessages<VersionControlMessages>>({});
 
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();

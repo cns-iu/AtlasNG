@@ -16,7 +16,7 @@ import { YouTubePlayer as NgYouTubePlayer, YOUTUBE_PLAYER_CONFIG, YouTubePlayerC
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
-import { injectMessages, RESIZE_OBSERVER } from '@atlasng/core';
+import { injectMessages, RESIZE_OBSERVER, type PartialMessages } from '@atlasng/core';
 import { EMPTY, Observable, switchMap } from 'rxjs';
 import { ConditionalKeys } from 'type-fest';
 import { YOUTUBE_PLAYER_MESSAGES, type YouTubePlayerMessages } from './config';
@@ -125,7 +125,7 @@ export class YouTubePlayer {
    * Text of this player. Takes precedence over the `placeholderButtonLabel` of {@link YOUTUBE_PLAYER_CONFIG} and
    * provided messages.
    */
-  readonly messages = input<Partial<YouTubePlayerMessages>>({});
+  readonly messages = input<PartialMessages<YouTubePlayerMessages>>({});
 
   /**
    * Resolved text. The placeholder button label resolves from the `messages` input, the `placeholderButtonLabel` of

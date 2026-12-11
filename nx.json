@@ -40,11 +40,25 @@
       "!{projectRoot}/.storybook/**/*",
       "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)"
     ],
+    "storybook": [
+      "default",
+      "!{projectRoot}/AGENTS.md",
+      "!{projectRoot}/README.md",
+      "!{projectRoot}/CHANGELOG.md",
+      "!{projectRoot}/eslint.config.mjs",
+      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/**/test-setup.[jt]s",
+      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)"
+    ],
     "sharedGlobals": ["{workspaceRoot}/.github/workflows/ci.yml", "{workspaceRoot}/.github/workflows/nx-ci.yml"]
   },
   "targetDefaults": {
     "@nx/angular:application": {
       "cache": true,
+      "ultracache": {
+        "ignoreReads": [".angular/**", "node_modules/.cache/**"],
+        "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
+      },
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"],
       "outputs": ["{options.outputPath}"],
@@ -87,6 +101,10 @@
     },
     "@nx/angular:package": {
       "cache": true,
+      "ultracache": {
+        "ignoreReads": [".angular/**", "node_modules/.cache/**"],
+        "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
+      },
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"],
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
@@ -105,12 +123,8 @@
     "build-storybook": {
       "dependsOn": ["build-storybook-compodoc"],
       "inputs": [
-        "production",
+        "storybook",
         "^production",
-        "{projectRoot}/.storybook/**/*",
-        "{projectRoot}/tsconfig.storybook.json",
-        "{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
-        "{projectRoot}/**/*.mdx",
         {
           "externalDependencies": ["storybook", "@storybook/angular"]
         }
@@ -127,6 +141,10 @@
         "ci": {
           "quiet": true
         }
+      },
+      "ultracache": {
+        "ignoreReads": [".angular/**", "node_modules/.cache/**"],
+        "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
       }
     },
     "lint": {
@@ -157,6 +175,9 @@
     "serve": {
       "executor": "@nx/angular:dev-server",
       "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
       "defaultConfiguration": "development",
       "configurations": {
         "production": {
@@ -170,6 +191,10 @@
     "serve-static": {
       "executor": "@nx/web:file-server",
       "continuous": true,
+      "dependsOn": ["build"],
+      "readyWhen": {
+        "signal": true
+      },
       "options": {
         "buildTarget": "{projectName}:build",
         "staticFilePath": "{workspaceRoot}/dist/{projectRoot}/browser",
@@ -194,6 +219,9 @@
     "test": {
       "executor": "@nx/angular:unit-test",
       "cache": true,
+      "ultracache": {
+        "ignoreWrites": ["coverage/**"]
+      },
       "inputs": ["default", "^production"],
       "options": {
         "include": ["**/*.spec.ts", "../!(src|.storybook)/**/*.spec.ts"],
@@ -224,7 +252,13 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "cache": true,
-      "inputs": ["default", "^production", { "externalDependencies": ["typescript"] }],
+      "inputs": [
+        "default",
+        "^production",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
       "options": {
         "command": "tsc -p tsconfig.json",
         "cwd": "{projectRoot}"
@@ -297,6 +331,7 @@
     },
     "version": {
       "preVersionCommand": "npx nx run-many -t build --projects=tag:library,tag:tooling,tag:resources",
+      "releaseBoundaryCheck": "warn",
       "manifestRootsToUpdate": [
         "{projectRoot}",
         {

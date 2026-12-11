@@ -14,7 +14,7 @@ npm install @atlasng/common
 
 ### Links
 
-`AnyLink` (`[angAnyLink]`) renders and navigates links. It accepts the same commands as `routerLink` (a path string, a command array, or a `UrlTree`) as well as absolute URLs, and it supports the familiar router inputs such as `queryParams`, `fragment`, `replaceUrl`, and `state`.
+`AnyLink` (`[angAnyLink]`) renders and navigates links. It accepts the same commands as `routerLink` (a path string, a command array, or a `UrlTree`) as well as absolute URLs, and it supports the familiar router inputs such as `queryParams`, `fragment`, `replaceUrl`, `state`, and `scroll`.
 
 ```ts
 import { Component } from '@angular/core';
@@ -66,7 +66,7 @@ Use `currentUrl()` to react to URL changes, including browser back and forward. 
 const pageUrl = inject(LinkHandler).currentUrl({ matrixParams: false, queryParams: false, fragment: false });
 ```
 
-Only one handler feature may be passed; development builds throw if more are provided. Router-only inputs such as `state` or `skipLocationChange` produce a development warning when used with the routerless handler.
+Only one handler feature may be passed; development builds throw if more are provided. Router-only inputs such as `state` or `skipLocationChange` produce a development warning when used with the routerless handler, which ignores `scroll` silently.
 
 ### ID generator
 

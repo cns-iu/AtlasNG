@@ -77,7 +77,7 @@ export class NewTabHint {
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(NEW_TAB_HINT_MESSAGES, {
-    overrides: () => ({ hint: this.message() }),
+    overrides: { hint: this.message },
   });
 
   /** `target` attribute value, matching the link directive's when there is one so the two bindings agree. */

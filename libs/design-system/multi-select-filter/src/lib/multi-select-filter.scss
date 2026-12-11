@@ -26,18 +26,9 @@
     min-width: 3rem;
     min-height: 3rem;
 
-    font-family: token-utils.slot(counter-text-font, $config);
-    font-size: token-utils.slot(counter-text-size, $config);
-    font-weight: token-utils.slot(counter-text-weight, $config);
-    line-height: token-utils.slot(counter-text-line-height, $config);
-    letter-spacing: token-utils.slot(counter-text-tracking, $config);
+    @include token-utils.typography(counter-text, $config);
     color: token-utils.slot(counter-text-color, $config);
     border-radius: token-utils.slot(counter-shape, $config);
-
-    &:focus-visible {
-      outline: solid 0.1875rem token-utils.slot(counter-focus-outline-color, $config);
-      outline-offset: 0.125rem;
-    }
   }
 }
 
@@ -69,11 +60,7 @@
     margin: 0;
     padding: 1rem;
     color: token-utils.slot(dialog-title-text-color, $config);
-    font-family: token-utils.slot(dialog-title-text-font, $config);
-    font-size: token-utils.slot(dialog-title-text-size, $config);
-    font-weight: token-utils.slot(dialog-title-text-weight, $config);
-    line-height: token-utils.slot(dialog-title-text-line-height, $config);
-    letter-spacing: token-utils.slot(dialog-title-text-tracking, $config);
+    @include token-utils.typography(dialog-title-text, $config);
   }
 
   // The full-screen surface replaces the search list's own card.

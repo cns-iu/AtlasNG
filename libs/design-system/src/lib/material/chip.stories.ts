@@ -74,13 +74,14 @@ export const Stateless: Story = {
   render: () => ({
     template: `
       <mat-chip-set [disabled]="disabled">
-        <mat-chip>Label</mat-chip>
+        <mat-chip><span>Label</span></mat-chip>
         <mat-chip>
-          <mat-icon matChipAvatar fontIcon="check_circle" />
-          Label
+          <mat-icon matChipLeadingIcon fontIcon="check_circle" />
+          <span>Label</span>
         </mat-chip>
       </mat-chip-set>
     `,
+    // Labels get their own spans because the chip's internal spans are outside the story's style scope.
     styles: [`mat-chip { --mat-chip-hover-state-layer-opacity: 0; span { user-select: all; } }`],
   }),
 };
