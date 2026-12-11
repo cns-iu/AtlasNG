@@ -14,4 +14,6 @@ export enum DesignSystemErrorCode {
   UnknownSocialMediaButtonId = 4003,
   /** A date passed to `LastModifiedDates.set` is invalid. */
   InvalidLastModifiedDate = 4004,
+  /** `LayoutRegionHost.region` was called with a region name the host does not own. */
+  UnknownLayoutRegion = 4005,
 }
