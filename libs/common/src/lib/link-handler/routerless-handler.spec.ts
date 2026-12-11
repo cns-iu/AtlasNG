@@ -306,6 +306,21 @@ describe('RouterlessLinkHandler', () => {
       expect(warnSpy).toHaveBeenCalledWith('The "browserUrl" option is not supported in routerless navigation.');
     });
 
+    it('ignores the scroll option without warning', () => {
+      const { handler, browserLocation } = setup();
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      const shouldContinueNativeNavigation = handler.navigateTo(
+        preparedLink(),
+        new Event('click'),
+        defaultOptions({ scroll: 'manual' }),
+      );
+
+      expect(shouldContinueNativeNavigation).toBe(false);
+      expect(browserLocation.assign).toHaveBeenCalledWith('/base/next');
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
     it('does not warn in production mode for unsupported router-only options', () => {
       const { handler } = setup();
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
