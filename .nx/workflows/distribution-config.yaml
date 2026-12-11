@@ -1,6 +1,8 @@
 distribute-on:
   default: 3 linux-medium-js
 
+# Parallelism here applies only without dynamic task packing; packing sizes concurrency by CPU and
+# memory instead. Remove these rules once packing is on (test timeouts came from CPU contention).
 assignment-rules:
   - targets:
       - test
@@ -13,3 +15,11 @@ assignment-rules:
     run-on:
       - agent: linux-medium-js
         parallelism: 1
+
+# Concurrent Storybook builds crashed an agent (#394). Unlike rule parallelism, this holds with packing.
+scheduling-constraints:
+  - targets:
+      - build-storybook
+    cannot-run-with:
+      - targets:
+          - build-storybook
