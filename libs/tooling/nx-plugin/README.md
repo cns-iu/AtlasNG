@@ -100,7 +100,7 @@ Projects that also have a `.storybook` directory get a third target:
 | -------------------------- | ------------------------------------------------------------------------------- |
 | `build-storybook-compodoc` | Builds the Compodoc JSON that Storybook reads to `.storybook/compodoc` (cached) |
 
-ng-packagr secondary entry points are skipped. The targets run `npx compodoc`, so the workspace needs `@compodoc/compodoc` installed. The target names are options:
+ng-packagr secondary entry points are skipped. The workspace needs `@compodoc/compodoc` installed. The targets run it through a script that sorts its source file list, so the output is the same on every run. The target names are options:
 
 ```json
 {

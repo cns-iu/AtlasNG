@@ -33,6 +33,11 @@
           },
           {
             "input": "{projectRoot}/src",
+            "glob": "plugins/compodoc-cli.js",
+            "output": "src"
+          },
+          {
+            "input": "{projectRoot}/src",
             "glob": "**/files/**/*",
             "output": "src"
           }
