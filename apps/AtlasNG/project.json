@@ -9,17 +9,8 @@
     "build": {
       "executor": "@nx/angular:application"
     },
-    "serve": {
-      "readyWhen": {
-        "signal": true
-      }
-    },
-    "serve-static": {
-      "readyWhen": {
-        "signal": true
-      },
-      "dependsOn": ["build"]
-    },
+    "serve": {},
+    "serve-static": {},
     "test": {}
   }
 }

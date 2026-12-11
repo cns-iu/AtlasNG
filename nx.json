@@ -40,6 +40,16 @@
       "!{projectRoot}/.storybook/**/*",
       "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)"
     ],
+    "storybook": [
+      "default",
+      "!{projectRoot}/AGENTS.md",
+      "!{projectRoot}/README.md",
+      "!{projectRoot}/CHANGELOG.md",
+      "!{projectRoot}/eslint.config.mjs",
+      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/**/test-setup.[jt]s",
+      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)"
+    ],
     "sharedGlobals": ["{workspaceRoot}/.github/workflows/ci.yml", "{workspaceRoot}/.github/workflows/nx-ci.yml"]
   },
   "targetDefaults": {
@@ -105,12 +115,8 @@
     "build-storybook": {
       "dependsOn": ["build-storybook-compodoc"],
       "inputs": [
-        "production",
+        "storybook",
         "^production",
-        "{projectRoot}/.storybook/**/*",
-        "{projectRoot}/tsconfig.storybook.json",
-        "{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
-        "{projectRoot}/**/*.mdx",
         {
           "externalDependencies": ["storybook", "@storybook/angular"]
         }
@@ -157,6 +163,9 @@
     "serve": {
       "executor": "@nx/angular:dev-server",
       "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
       "defaultConfiguration": "development",
       "configurations": {
         "production": {
@@ -170,6 +179,10 @@
     "serve-static": {
       "executor": "@nx/web:file-server",
       "continuous": true,
+      "dependsOn": ["build"],
+      "readyWhen": {
+        "signal": true
+      },
       "options": {
         "buildTarget": "{projectName}:build",
         "staticFilePath": "{workspaceRoot}/dist/{projectRoot}/browser",
@@ -331,8 +344,5 @@
       }
     }
   },
-  "nxCloudId": "69cd387c25091c3aa561c48c",
-  "affected": {
-    "legacy": true
-  }
+  "nxCloudId": "69cd387c25091c3aa561c48c"
 }
