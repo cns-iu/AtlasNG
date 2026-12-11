@@ -88,7 +88,7 @@ export class AnyLinkActive {
   readonly isActive = computed(() => this.#activeSignals().some((signal) => signal()));
 
   /** Descendant links monitored when this directive is placed on an ancestor. */
-  protected readonly links = contentChildren(AnyLink, { descendants: true });
+  private readonly links = contentChildren(AnyLink, { descendants: true });
 
   /** Link on the same host element, when present. */
   readonly #link = inject(AnyLink, { optional: true });
