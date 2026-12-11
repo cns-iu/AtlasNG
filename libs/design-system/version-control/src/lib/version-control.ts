@@ -119,16 +119,16 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   readonly download = output<VersionDownload<T>>();
 
   /** Id of the tagline, labelling the version selector group. */
-  protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');
+  private readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');
 
   /** Id of the download options heading, labelling the download list. */
-  protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
+  private readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
 
   /**
    * Version shown and used for downloads: {@link selectedVersion} while it is one of {@link versions}, otherwise the
    * first version, so a stale selection never outlives a change to `versions`.
    */
-  protected readonly activeVersion = computed(() => {
+  private readonly activeVersion = computed(() => {
     const versions = this.versions();
     const selected = this.selectedVersion();
     return selected && versions.includes(selected) ? selected : versions[0];
@@ -142,14 +142,14 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   });
 
   /** Non-empty format groups of the selected version, each in display order. */
-  protected readonly formatGroups = injectSortedGroups<T>({
+  private readonly formatGroups = injectSortedGroups<T>({
     groups: this.#groupedFormats,
     compare: toComparator<T>(this.sort, 'label' as ConditionalKeys<T, string>),
     disabled: () => this.sort() === null,
   });
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
     overrides: this.messages,
   });
 }

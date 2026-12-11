@@ -60,19 +60,19 @@ export class TableOfContents {
   readonly messages = input<PartialMessages<TableOfContentsMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(TABLE_OF_CONTENTS_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(TABLE_OF_CONTENTS_MESSAGES, {
     overrides: this.messages,
   });
 
   /** Id of the tagline element that labels the navigation landmark. */
-  protected readonly taglineId = inject(IdGenerator).getId('ang-table-of-contents--tagline');
+  private readonly taglineId = inject(IdGenerator).getId('ang-table-of-contents--tagline');
 
   /**
    * Checks whether an item is the active item
    * @param item Item to check
    * @returns True when the item has the same anchor as the active item
    */
-  protected isActive(item: TableOfContentsItem): boolean {
+  private isActive(item: TableOfContentsItem): boolean {
     return this.activeItem()?.anchor === item.anchor;
   }
 }

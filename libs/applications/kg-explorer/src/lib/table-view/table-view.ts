@@ -128,7 +128,7 @@ export class KgExplorerTableView<
   private readonly defaults = KG_EXPLORER_TABLE_VIEW_CONFIG.inject() as KgExplorerTableViewConfig<TRow, TFormat>;
 
   /** The {@link config} input merged over the provided defaults. */
-  protected readonly resolvedConfig = computed((): KgExplorerTableViewConfig<TRow, TFormat> => {
+  private readonly resolvedConfig = computed((): KgExplorerTableViewConfig<TRow, TFormat> => {
     const config = this.config();
     return {
       ...this.defaults,
@@ -141,12 +141,12 @@ export class KgExplorerTableView<
   });
 
   /** Filter drawer options of the {@link resolvedConfig}. */
-  protected readonly filterOptions = computed(
+  private readonly filterOptions = computed(
     (): KgExplorerFilterDrawerConfig => this.resolvedConfig().filterOptions ?? {},
   );
 
   /** Filters with the options of their search lists, derived from the items where a filter has none. */
-  protected readonly resolvedFilters = computed((): KgExplorerResolvedFilter<TRow>[] => {
+  private readonly resolvedFilters = computed((): KgExplorerResolvedFilter<TRow>[] => {
     const items = this.items();
     return this.filters().map((filter) => ({
       ...filter,
@@ -158,7 +158,7 @@ export class KgExplorerTableView<
    * Selected options of each filter, with selections replaced by the listed option of the same label so that
    * selections created elsewhere, or before the options were derived again, stay checked in the list.
    */
-  protected readonly resolvedSelections = computed((): KgExplorerFilterSelections => {
+  private readonly resolvedSelections = computed((): KgExplorerFilterSelections => {
     const selections = this.filterSelections();
     const resolved: Record<string, SearchListOption[]> = {};
     for (const { id, options } of this.resolvedFilters()) {
@@ -172,7 +172,7 @@ export class KgExplorerTableView<
   });
 
   /** Predicate for the rows matching the filter selections; `undefined` when no filter restricts the rows. */
-  protected readonly rowFilter = computed(() => createRowFilter(this.filters(), this.filterSelections()));
+  private readonly rowFilter = computed(() => createRowFilter(this.filters(), this.filterSelections()));
 
   /** File formats of the download column, or `undefined` when there is no download column. */
   private readonly downloadFormats = computed(() => this.resolvedConfig().downloadFormats);
@@ -181,13 +181,13 @@ export class KgExplorerTableView<
   private readonly downloadFormatsSort = computed(() => this.resolvedConfig().downloadFormatsSort);
 
   /** Resolved text of the download column header. */
-  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
+  readonly #resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: this.messages,
     include: ['downloadColumnLabel'],
   });
 
   /** Accessible name of the download column's header. */
-  private readonly downloadColumnLabel = computed(() => this.resolvedMessages().downloadColumnLabel);
+  private readonly downloadColumnLabel = computed(() => this.#resolvedMessages().downloadColumnLabel);
 
   /** Whether the download menu hides the supporting text of the formats. */
   private readonly disableDownloadDescriptions = computed(
@@ -198,7 +198,7 @@ export class KgExplorerTableView<
   private readonly downloadLabel = computed(() => this.resolvedConfig().downloadLabel);
 
   /** Whether the filter menu is docked beside the table. */
-  protected readonly docked = watchBreakpoint(() => this.resolvedConfig().filtersDockBreakpoint ?? 'large');
+  private readonly docked = watchBreakpoint(() => this.resolvedConfig().filtersDockBreakpoint ?? 'large');
 
   /**
    * Opens the filter menu when it is or becomes docked, and closes the drawer when it undocks.
@@ -256,7 +256,7 @@ export class KgExplorerTableView<
   });
 
   /** Columns displayed by the table, including the optional download column. */
-  protected readonly resolvedColumns = computed(() => {
+  private readonly resolvedColumns = computed(() => {
     const downloadColumn = this.downloadColumn();
     return downloadColumn ? [downloadColumn, ...this.columns()] : this.columns();
   });
@@ -267,12 +267,12 @@ export class KgExplorerTableView<
    * @param filter Filter whose selection changed.
    * @param selected New selected options.
    */
-  protected select(filter: KgExplorerFilter<TRow>, selected: SearchListOption[]): void {
+  private select(filter: KgExplorerFilter<TRow>, selected: SearchListOption[]): void {
     this.filterSelections.update((selections) => ({ ...selections, [filter.id]: selected }));
   }
 
   /** Resets the filter selections. */
-  protected clearAllFilters(): void {
+  private clearAllFilters(): void {
     this.filterSelections.set({});
   }
 }

@@ -83,7 +83,7 @@ export class SkipLinkTarget {
   readonly id = this.#resolveId();
 
   /** The host's `tabindex` attribute, or `-1` when the host can't receive focus without one. */
-  protected readonly tabIndex = this.#resolveTabIndex(this.element);
+  private readonly tabIndex = this.#resolveTabIndex(this.element);
 
   /** Registers the target for as long as it exists. */
   constructor() {

@@ -41,7 +41,7 @@ export class Skeleton {
   readonly lines = input(1, { transform: numberAttribute });
 
   /** One entry per placeholder to render. */
-  protected readonly placeholders = computed(() => {
+  private readonly placeholders = computed(() => {
     const lines = Math.floor(this.lines());
     const count = this.shape() === 'text' && lines > 1 ? lines : 1;
     return Array.from({ length: count }, (_, index) => index);

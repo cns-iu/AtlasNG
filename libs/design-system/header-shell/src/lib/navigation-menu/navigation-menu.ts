@@ -64,7 +64,7 @@ export class NavigationMenu {
   readonly linkClick = output<HeaderShellNavigationItem>();
 
   /** Resolved messages, with the deprecated `newTabHint` input taking precedence over the `newTabHint` message. */
-  protected readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(NAVIGATION_MENU_MESSAGES, {
     overrides: [this.messages, this],
   });
 
@@ -75,7 +75,7 @@ export class NavigationMenu {
    * @returns Page matching, or `null` for a link to a fragment, which marks a spot on a page rather than a page, so
    * links that differ only by fragment, such as `/about` and `/about#contact-us`, aren't current together.
    */
-  protected activeOptions(item: HeaderShellNavigationItem): AnyLinkActiveOptions {
+  private activeOptions(item: HeaderShellNavigationItem): AnyLinkActiveOptions {
     return navigationItemActiveOptions(item);
   }
 }

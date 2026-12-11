@@ -34,7 +34,7 @@ export class SocialMediaButton {
   readonly social = input.required<string | SocialMediaButtonDefinition>();
 
   /** Resolved definition from either the explicit definition or the id lookup. */
-  protected readonly resolvedDefinition = computed(() => {
+  private readonly resolvedDefinition = computed(() => {
     const social = this.social();
     if (typeof social !== 'string') {
       return social;
@@ -44,12 +44,10 @@ export class SocialMediaButton {
   });
 
   /** Whether the id in `social` resolved to no definition, so the disabled fallback renders. */
-  protected readonly unavailable = computed(
-    () => this.resolvedDefinition() === FALLBACK_SOCIAL_MEDIA_BUTTON_DEFINITION,
-  );
+  private readonly unavailable = computed(() => this.resolvedDefinition() === FALLBACK_SOCIAL_MEDIA_BUTTON_DEFINITION);
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(SOCIAL_MEDIA_BUTTON_MESSAGES);
+  private readonly resolvedMessages = injectMessages(SOCIAL_MEDIA_BUTTON_MESSAGES);
 
   /** Optional groups of custom definitions provided via dependency injection. */
   readonly #definitionGroups = inject(SOCIAL_MEDIA_BUTTON_DEFINITIONS, { optional: true }) ?? [];

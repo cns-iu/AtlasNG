@@ -37,5 +37,5 @@ export class ServerErrorPage {
   readonly messages = input<PartialMessages<ServerErrorPageMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(SERVER_ERROR_PAGE_MESSAGES, { overrides: this.messages });
+  private readonly resolvedMessages = injectMessages(SERVER_ERROR_PAGE_MESSAGES, { overrides: this.messages });
 }

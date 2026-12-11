@@ -62,7 +62,7 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
   readonly clearClick = output<void>();
 
   /** Resolved text, with the `tableLabel` option taking precedence over the `tableLabel` message. */
-  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: [this.messages, () => ({ tableLabel: this.config().tableLabel })],
     include: ['tableLabel'],
   });
@@ -81,10 +81,10 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
   });
 
   /** Rows matching the current search term and row filter; empty if an asynchronous engine fails. */
-  protected readonly results = computed(() => [...this.#search.items()]);
+  private readonly results = computed(() => [...this.#search.items()]);
 
   /** Autocomplete suggestions for the current search term; empty if an asynchronous engine fails. */
-  protected readonly suggestions = computed(() => {
+  private readonly suggestions = computed(() => {
     const { suggestions } = this.#search;
     return suggestions.hasValue() ? suggestions.value() : [];
   });
@@ -96,7 +96,7 @@ export class KgExplorerTablePanel<TRow extends Row = Row> {
    * Clears the search term, notifies listeners, and moves focus to the search field, since the clear button is
    * removed with the no-results indicator.
    */
-  protected clear(): void {
+  private clear(): void {
     this.search.set('');
     this.clearClick.emit();
     this.toolbar()?.focusSearch();

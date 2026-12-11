@@ -221,7 +221,7 @@ When neither DOM events nor outputs on the element fit, for example a directive 
 ```ts
 readonly #track = injectTrackEvent();
 
-protected sort(event: Event): void {
+private sort(event: Event): void {
   this.#track(CoreEvents.Click, { trigger: event.type, triggerData: event });
 }
 ```

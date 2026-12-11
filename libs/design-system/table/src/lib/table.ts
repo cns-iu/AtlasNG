@@ -218,16 +218,16 @@ export class Table<TRow extends Row = Row> {
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
   /** Summary row height with the numeric body row height applied as a fallback. */
-  protected readonly resolvedSummaryHeight = computed(() => {
+  private readonly resolvedSummaryHeight = computed(() => {
     const rowHeight = this.rowHeight();
     return this.summaryHeight() ?? (typeof rowHeight === 'number' ? rowHeight : DEFAULT_SUMMARY_HEIGHT);
   });
 
   /** Columns converted to the native ngx-datatable representation. */
-  protected readonly resolvedColumns = computed(() => this.columns().map((column) => this.#resolveColumn(column)));
+  private readonly resolvedColumns = computed(() => this.columns().map((column) => this.#resolveColumn(column)));
 
   /** Grid tracks for the resolved columns, which the table's styles apply in place of ngx-datatable's. */
-  protected readonly columnTracks = computed(() => columnTracks(this.resolvedColumns()));
+  private readonly columnTracks = computed(() => columnTracks(this.resolvedColumns()));
 
   /** Reusable body-cell definition instances keyed by column identity. */
   readonly #cellTemplateCache = new TemplateDefinitionCache<CellContext<TRow>, unknown>();

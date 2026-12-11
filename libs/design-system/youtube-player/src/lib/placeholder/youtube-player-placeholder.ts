@@ -53,7 +53,7 @@ export class YouTubePlayerPlaceholder {
    * Invalid video IDs produce no URL so untrusted input cannot be interpolated into the image
    * source. A diagnostic is logged in development mode when this occurs.
    */
-  protected readonly backgroundImage = computed(() => {
+  private readonly backgroundImage = computed(() => {
     const videoId = this.videoId();
     const quality = this.quality();
 

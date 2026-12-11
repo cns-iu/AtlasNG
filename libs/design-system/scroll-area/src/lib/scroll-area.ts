@@ -75,16 +75,16 @@ export class ScrollArea {
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
 
   /** Whether the content is scrolled down from the top. */
-  protected readonly canScrollUp = signal(false);
+  private readonly canScrollUp = signal(false);
 
   /** Whether the content extends below the bottom of the viewport. */
-  protected readonly canScrollDown = signal(false);
+  private readonly canScrollDown = signal(false);
 
   /** Whether the content is scrolled away from its inline start edge. */
-  protected readonly canScrollStart = signal(false);
+  private readonly canScrollStart = signal(false);
 
   /** Whether the content extends past the inline end edge of the viewport. */
-  protected readonly canScrollEnd = signal(false);
+  private readonly canScrollEnd = signal(false);
 
   /** The ngx-scrollbar instance that owns the scrolling viewport. */
   private readonly scrollbar = viewChild.required(NgScrollbar);
@@ -121,7 +121,7 @@ export class ScrollArea {
   }
 
   /** Recomputes which edges have hidden content in both directions. Called on scroll and whenever the viewport or content resizes. */
-  protected updateFades(): void {
+  private updateFades(): void {
     const { adapter } = this.scrollbar();
     const viewport = adapter.viewportElement;
     if (!viewport) {

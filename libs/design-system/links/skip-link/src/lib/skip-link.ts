@@ -49,18 +49,18 @@ export class SkipLink {
   readonly messages = input<PartialMessages<SkipLinkMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(SKIP_LINK_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(SKIP_LINK_MESSAGES, {
     overrides: this.messages,
   });
 
   /** Id of the element the link goes to, or `undefined` when there is none. */
-  protected readonly targetId = computed(() => this.anchorId() || this.#targets.first()?.id);
+  readonly #targetId = computed(() => this.anchorId() || this.#targets.first()?.id);
 
   /** Whether the link is disabled, either by {@link SkipLink.disabled} or because it has no target. */
-  protected readonly resolvedDisabled = computed(() => this.disabled() || !this.targetId());
+  private readonly resolvedDisabled = computed(() => this.disabled() || !this.#targetId());
 
   /** Fragment link to the target, shown on hover and used when the link is copied, or `null` while disabled. */
-  protected readonly href = computed(() => (this.resolvedDisabled() ? null : `#${this.targetId()}`));
+  private readonly href = computed(() => (this.resolvedDisabled() ? null : `#${this.#targetId()}`));
 
   /** Targets marked with {@link SkipLinkTarget}. */
   readonly #targets = inject(SkipLinkTargetRegistry);
@@ -77,9 +77,9 @@ export class SkipLink {
    *
    * @param event Click event from the link.
    */
-  protected skip(event: Event): void {
+  private skip(event: Event): void {
     event.preventDefault();
-    const id = this.targetId();
+    const id = this.#targetId();
     const target = id ? this.#document.getElementById(id) : null;
     if (this.disabled() || !target) {
       return;

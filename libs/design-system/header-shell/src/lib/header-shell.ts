@@ -123,7 +123,7 @@ export class HeaderShell {
   readonly appsMenuClick = output();
 
   /** Resolved messages. */
-  protected readonly resolvedMessages = injectMessages(HEADER_SHELL_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(HEADER_SHELL_MESSAGES, {
     overrides: this.messages,
   });
 
@@ -145,7 +145,7 @@ export class HeaderShell {
    * @param item Navigation item.
    * @returns Page matching, or `null` for a link to a fragment.
    */
-  protected activeOptions(item: HeaderShellNavigationItem): AnyLinkActiveOptions {
+  private activeOptions(item: HeaderShellNavigationItem): AnyLinkActiveOptions {
     return navigationItemActiveOptions(item);
   }
 }

@@ -69,5 +69,5 @@ export class SeparatorWrap {
   });
 
   /** Segments of the text, rendered with a `<wbr>` between each pair. */
-  protected readonly segments = computed(() => separatorWrapSegments(this.text(), this.characters()));
+  private readonly segments = computed(() => separatorWrapSegments(this.text(), this.characters()));
 }

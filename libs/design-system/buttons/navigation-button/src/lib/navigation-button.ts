@@ -38,7 +38,7 @@ export class NavigationButton {
   readonly messages = input<PartialMessages<NavigationButtonMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(NAVIGATION_BUTTON_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(NAVIGATION_BUTTON_MESSAGES, {
     overrides: this.messages,
   });
 }

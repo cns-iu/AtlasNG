@@ -120,30 +120,30 @@ export class SearchList<T extends SearchListOption> {
   });
 
   /** Options matching the search term with their matches; empty if an asynchronous engine fails */
-  protected readonly results = computed(() => (this.#search.hasValue() ? this.#search.value() : []));
+  private readonly results = computed(() => (this.#search.hasValue() ? this.#search.value() : []));
 
   /** Selected options, for constant-time lookups while rendering each option */
-  protected readonly selectedSet = computed(() => new Set<T>(this.selected()));
+  private readonly selectedSet = computed(() => new Set<T>(this.selected()));
 
   /** Search term without surrounding whitespace */
   readonly #term = computed(() => this.search().trim());
 
   /** Whether the search finished and the term matches no options. False while an asynchronous engine fails. */
-  protected readonly noResults = computed(
+  private readonly noResults = computed(
     () => this.#term() !== '' && this.#search.hasValue() && !this.#search.isLoading() && this.results().length === 0,
   );
 
   /** Resolved text. The `searchLabel` input takes precedence over all messages while set. */
-  protected readonly resolvedMessages = injectMessages(SEARCH_LIST_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(SEARCH_LIST_MESSAGES, {
     overrides: [this.messages, { searchLabel: this.searchLabel }],
     params: { noResults: () => ({ term: this.#term() }) },
   });
 
   /** Accessible name of the option list: the `aria-label` input, or the `listLabel` message while it is not set */
-  protected readonly resolvedAriaLabel = computed(() => this.ariaLabel() ?? this.resolvedMessages().listLabel);
+  private readonly resolvedAriaLabel = computed(() => this.ariaLabel() ?? this.resolvedMessages().listLabel);
 
   /** Text for screen readers to announce: the no results message, or empty while options match */
-  protected readonly announcement = computed(() => (this.noResults() ? this.resolvedMessages().noResults : ''));
+  private readonly announcement = computed(() => (this.noResults() ? this.resolvedMessages().noResults : ''));
 
   /** Search field, absent while search is disabled */
   private readonly searchField = viewChild(SearchField);
@@ -152,7 +152,7 @@ export class SearchList<T extends SearchListOption> {
    * Empties the search field to bring back every option, and moves focus to the
    * field because the Clear search button disappears with the message.
    */
-  protected clearSearch(): void {
+  private clearSearch(): void {
     this.search.set('');
     this.searchField()?.focus();
   }
@@ -162,7 +162,7 @@ export class SearchList<T extends SearchListOption> {
    * Selected options that are hidden by the search filter are kept.
    * @param event Selection change emitted by the selection list
    */
-  protected updateSelection(event: MatSelectionListChange): void {
+  private updateSelection(event: MatSelectionListChange): void {
     this.selected.update((current) => {
       const selected = new Set(current);
       for (const option of event.options) {
@@ -182,7 +182,7 @@ export class SearchList<T extends SearchListOption> {
    * @param description Single description or list of descriptions
    * @returns Description lines, empty when there is no description
    */
-  protected normalizeDescription(description: SearchListOption['description']): string[] {
+  private normalizeDescription(description: SearchListOption['description']): string[] {
     if (Array.isArray(description)) {
       return description;
     }
@@ -196,7 +196,7 @@ export class SearchList<T extends SearchListOption> {
    * @param index Position of the value among the description lines; `0` for single values
    * @returns Matched ranges, or undefined when the value did not match
    */
-  protected getRanges(
+  private getRanges(
     result: SearchResult<T>,
     field: 'label' | 'description',
     index = 0,

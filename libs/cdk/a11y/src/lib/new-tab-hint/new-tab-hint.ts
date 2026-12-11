@@ -76,15 +76,15 @@ export class NewTabHint {
   readonly #link = inject(ANY_LINK, { self: true, optional: true });
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(NEW_TAB_HINT_MESSAGES, {
+  readonly #resolvedMessages = injectMessages(NEW_TAB_HINT_MESSAGES, {
     overrides: { hint: this.message },
   });
 
   /** `target` attribute value, matching the link directive's when there is one so the two bindings agree. */
-  protected readonly targetAttribute = computed(() => (this.#link ? this.#link.targetAttribute() : this.target()));
+  private readonly targetAttribute = computed(() => (this.#link ? this.#link.targetAttribute() : this.target()));
 
   /** Whether the link opens a new browsing context. */
-  protected readonly opensNewTab = computed(() => {
+  readonly #opensNewTab = computed(() => {
     const target = this.targetAttribute();
     return typeof target === 'string' && !EXISTING_CONTEXT_TARGETS.has(target.toLowerCase());
   });
@@ -93,14 +93,14 @@ export class NewTabHint {
   readonly #hintId = inject(IdGenerator).getId('ang-new-tab-hint');
 
   /** Ids describing the link: the consumer's descriptions followed by the hint while it applies. */
-  protected readonly describedby = computed(
-    () => [this.ariaDescribedby(), this.opensNewTab() ? this.#hintId : null].filter(Boolean).join(' ') || null,
+  private readonly describedby = computed(
+    () => [this.ariaDescribedby(), this.#opensNewTab() ? this.#hintId : null].filter(Boolean).join(' ') || null,
   );
 
   /** Renders the hidden hint element after the link. */
   constructor() {
     inject(ViewContainerRef).createComponent(NewTabHintText, {
-      bindings: [inputBinding('id', () => this.#hintId), inputBinding('text', () => this.resolvedMessages().hint)],
+      bindings: [inputBinding('id', () => this.#hintId), inputBinding('text', () => this.#resolvedMessages().hint)],
     });
   }
 }

@@ -45,7 +45,7 @@ export class HelpButton {
   readonly messages = input<PartialMessages<HelpButtonMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(HELP_BUTTON_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(HELP_BUTTON_MESSAGES, {
     overrides: this.messages,
   });
 }

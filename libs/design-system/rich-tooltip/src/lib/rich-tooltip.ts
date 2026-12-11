@@ -98,35 +98,33 @@ export class RichTooltip {
   readonly id = inject(IdGenerator).getId('ang-rich-tooltip');
 
   /** Id of the tagline row, referenced by the panel's `aria-labelledby`. */
-  protected readonly taglineId = inject(IdGenerator).getId('ang-rich-tooltip--tagline');
+  private readonly taglineId = inject(IdGenerator).getId('ang-rich-tooltip--tagline');
 
   /** Id of the content row, referenced by the panel's `aria-describedby`. */
-  protected readonly contentId = inject(IdGenerator).getId('ang-rich-tooltip--content');
+  private readonly contentId = inject(IdGenerator).getId('ang-rich-tooltip--content');
 
   /** Projected custom tagline, if any. */
-  protected readonly customTagline = contentChild(RichTooltipTagline);
+  private readonly customTagline = contentChild(RichTooltipTagline);
 
   /** Projected custom content, if any. */
-  protected readonly customContent = contentChild(RichTooltipContent);
+  private readonly customContent = contentChild(RichTooltipContent);
 
   /** Projected custom actions. */
-  protected readonly customActions = contentChildren(RichTooltipAction);
+  private readonly customActions = contentChildren(RichTooltipAction);
 
   /** Whether the panel renders a tagline row. */
-  protected readonly hasTagline = computed(() => !!(this.customTagline() || this.tagline()));
+  private readonly hasTagline = computed(() => !!(this.customTagline() || this.tagline()));
 
   /** Whether the panel renders a content row. */
-  protected readonly hasContent = computed(() => !!(this.customContent() || this.description()));
+  private readonly hasContent = computed(() => !!(this.customContent() || this.description()));
 
   /** Ids labelling the panel: the consumer's ids, else the tagline row unless an `aria-label` is set. */
-  protected readonly labelledby = computed(
+  private readonly labelledby = computed(
     () => this.ariaLabelledby() ?? (this.hasTagline() && !this.ariaLabel() ? this.taglineId : null),
   );
 
   /** Ids describing the panel: the consumer's ids, else the content row. */
-  protected readonly describedby = computed(
-    () => this.ariaDescribedby() ?? (this.hasContent() ? this.contentId : null),
-  );
+  private readonly describedby = computed(() => this.ariaDescribedby() ?? (this.hasContent() ? this.contentId : null));
 
   /** Requests every trigger that currently shows this panel to close it. */
   close(): void {

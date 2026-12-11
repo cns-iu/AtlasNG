@@ -131,7 +131,7 @@ export class YouTubePlayer {
    * Resolved text. The placeholder button label resolves from the `messages` input, the `placeholderButtonLabel` of
    * {@link YOUTUBE_PLAYER_CONFIG}, and then provided messages.
    */
-  protected readonly resolvedMessages = injectMessages(YOUTUBE_PLAYER_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(YOUTUBE_PLAYER_MESSAGES, {
     overrides: () => ({
       ...this.messages(),
       placeholderButtonLabel: this.messages().placeholderButtonLabel ?? this.#config?.placeholderButtonLabel,
@@ -172,7 +172,7 @@ export class YouTubePlayer {
   );
 
   /** YouTube player parameters with component defaults applied before consumer overrides. */
-  protected readonly playerVarsWithDefaults = computed(() => ({
+  private readonly playerVarsWithDefaults = computed(() => ({
     ...DEFAULT_PLAYER_VARS,
     ...this.playerVars(),
   }));
@@ -190,7 +190,7 @@ export class YouTubePlayer {
    * rendering. Otherwise uses the measured frame width, capped at `width`, with the height derived
    * from the `width` / `height` aspect ratio.
    */
-  protected readonly size = computed(() => {
+  private readonly size = computed(() => {
     const maxWidth = this.width();
     const maxHeight = this.height();
     const width = Math.min(this.#measuredWidth() ?? maxWidth, maxWidth);
@@ -205,7 +205,7 @@ export class YouTubePlayer {
   readonly #permissionsManager = inject(AnalyticsPermissionsManager);
 
   /** Whether marketing permission currently allows the embedded YouTube player. */
-  protected readonly enabled = computed(() => {
+  private readonly enabled = computed(() => {
     const permissions = this.#permissionsManager.permissions();
     return permissions.isCategoryEnabled(AnalyticsEventCategory.Marketing);
   });
@@ -228,7 +228,7 @@ export class YouTubePlayer {
   }
 
   /** Requests marketing permission from the default enable-request button. The player loads once it's granted. */
-  protected requestMarketing(): void {
+  private requestMarketing(): void {
     this.#permissionsManager.requestCategories(AnalyticsEventCategory.Marketing);
   }
 

@@ -43,7 +43,7 @@ export class Breadcrumbs {
   readonly messages = input<PartialMessages<BreadcrumbsMessages>>({});
 
   /** Resolved text, with the `aria-label` input taking precedence over the `label` message. */
-  protected readonly resolvedMessages = injectMessages(BREADCRUMBS_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(BREADCRUMBS_MESSAGES, {
     overrides: [this.messages, { label: this.ariaLabel }],
   });
 }

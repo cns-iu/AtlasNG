@@ -90,5 +90,5 @@ export class ContentTable {
   readonly ariaDescribedby = input<string | null>(null);
 
   /** Columns converted to design-system table columns, recreated only when the JSON columns change. */
-  protected readonly tableColumns = computed(() => this.columns().map(toTableColumn));
+  private readonly tableColumns = computed(() => this.columns().map(toTableColumn));
 }

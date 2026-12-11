@@ -13,5 +13,5 @@ import { RichTooltip } from './rich-tooltip';
 })
 export class RichTooltipClose {
   /** The rich tooltip panel that contains this element. */
-  protected readonly tooltip = inject(RichTooltip);
+  private readonly tooltip = inject(RichTooltip);
 }

@@ -50,7 +50,7 @@ export class ProviderList {
   /**
    * Resolved cookie modal messages used by the list.
    */
-  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
     exclude: ['allowCategoryLabel', 'disallowCategoryLabel'],
   });
 
@@ -63,7 +63,7 @@ export class ProviderList {
    * Providers paired with the ids of their label and link text. The link is labelled by both,
    * so its accessible name names the provider.
    */
-  protected readonly items = computed(() =>
+  private readonly items = computed(() =>
     this.providers().map((provider) => ({
       provider,
       labelId: this.#idGenerator.getId('ang-provider-list--label'),

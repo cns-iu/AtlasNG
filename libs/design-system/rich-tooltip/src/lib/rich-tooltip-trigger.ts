@@ -179,7 +179,7 @@ export class RichTooltipTrigger {
    *
    * @param event Keydown event dispatched on the trigger
    */
-  protected handleTriggerKeydown(event: KeyboardEvent): void {
+  private handleTriggerKeydown(event: KeyboardEvent): void {
     if (!isTabEvent(event) || event.shiftKey) {
       return;
     }

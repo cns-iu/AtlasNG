@@ -126,19 +126,19 @@ class IconGallery {
   readonly icons = input<IconEntry[]>([]);
 
   /** Font set alias used by the font previews. */
-  protected readonly fontSet = ANG_ICONS_FONT_SET;
+  private readonly fontSet = ANG_ICONS_FONT_SET;
 
   /** Namespace used by the SVG previews. */
-  protected readonly namespace = ANG_ICONS_NAMESPACE;
+  private readonly namespace = ANG_ICONS_NAMESPACE;
 
   /** Current search text. */
-  protected readonly query = signal('');
+  private readonly query = signal('');
 
   /** Name of the most recently copied icon. */
-  protected readonly copied = signal<string | undefined>(undefined);
+  private readonly copied = signal<string | undefined>(undefined);
 
   /** Icons matching the search, grouped by category. */
-  protected readonly groups = computed<IconGroup[]>(() => {
+  private readonly groups = computed<IconGroup[]>(() => {
     const query = this.query().trim().toLowerCase();
     const groups = new Map<string, IconEntry[]>();
     for (const icon of this.icons()) {
@@ -155,7 +155,7 @@ class IconGallery {
    *
    * @param name Icon name to copy.
    */
-  protected async copy(name: string): Promise<void> {
+  private async copy(name: string): Promise<void> {
     await navigator.clipboard?.writeText(name);
     this.copied.set(name);
   }

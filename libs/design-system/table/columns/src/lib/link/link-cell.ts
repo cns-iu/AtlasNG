@@ -38,7 +38,7 @@ export type LinkCellConfig<TRow extends Row = Row> = Simplify<
 })
 export class LinkCellDefinition<TRow extends Row = Row> extends CellDefinition<TRow, LinkCellConfig<TRow>> {
   /** Label accessor selected from the mutually exclusive configuration strategy. */
-  protected readonly getLabel = this.#createLabelAccessor();
+  private readonly getLabel = this.#createLabelAccessor();
 
   /**
    * Creates the configured label accessor once for this definition instance.

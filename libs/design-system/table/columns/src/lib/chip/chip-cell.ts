@@ -45,5 +45,5 @@ export function toChipLabels(value: unknown): string[] {
 })
 export class ChipCellDefinition<TRow extends Row = Row> extends CellDefinition<TRow> {
   /** Converts the cell value into chip labels. */
-  protected readonly toChipLabels = toChipLabels;
+  private readonly toChipLabels = toChipLabels;
 }

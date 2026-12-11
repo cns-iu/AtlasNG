@@ -116,7 +116,7 @@ export class CookieBannerAction {
    * Closes the parent banner only when both action-level and banner-level
    * closeOnClick settings are enabled.
    */
-  protected handleClick(): void {
+  private handleClick(): void {
     if (this.closeOnClick() && this.#banner.closeOnClick()) {
       this.#banner.close();
     }
@@ -202,27 +202,25 @@ export class CookieBanner {
   readonly customize = output<void>();
 
   /** Resolved text of the default content. */
-  protected readonly resolvedMessages = injectMessages(COOKIE_BANNER_MESSAGES, { overrides: this.messages });
+  private readonly resolvedMessages = injectMessages(COOKIE_BANNER_MESSAGES, { overrides: this.messages });
 
   /**
    * Id used by aria-labelledby. Falls back to a generated id if no title directive is projected.
    */
-  protected readonly titleId = computed(
-    () => this.titleDir()?.id() ?? this.#idGenerator.getId(DEFAULT_TITLE_ID_PREFIX),
-  );
+  private readonly titleId = computed(() => this.titleDir()?.id() ?? this.#idGenerator.getId(DEFAULT_TITLE_ID_PREFIX));
 
   /**
    * Id used by aria-describedby. Falls back to a generated id if no description directive is projected.
    */
-  protected readonly descriptionId = computed(
+  private readonly descriptionId = computed(
     () => this.descriptionDir()?.id() ?? this.#idGenerator.getId(DEFAULT_DESCRIPTION_ID_PREFIX),
   );
 
   /** Reference to the projected description directive. */
-  protected readonly descriptionDir = contentChild(CookieBannerDescription, { descendants: true });
+  private readonly descriptionDir = contentChild(CookieBannerDescription, { descendants: true });
 
   /** Reference to the projected title directive. */
-  protected readonly titleDir = contentChild(CookieBannerTitle, { descendants: true });
+  private readonly titleDir = contentChild(CookieBannerTitle, { descendants: true });
 
   /** Reference to the id generator. */
   readonly #idGenerator = inject(IdGenerator);
@@ -292,7 +290,7 @@ export class CookieBanner {
    *
    * @param ref Emitter associated with the selected banner action.
    */
-  protected handleClick(ref: OutputEmitterRef<void>): void {
+  private handleClick(ref: OutputEmitterRef<void>): void {
     ref.emit();
     if (this.closeOnClick()) {
       this.close();
