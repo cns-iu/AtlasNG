@@ -34,6 +34,18 @@
     "test": {
       "executor": "nx:run-commands",
       "cache": true,
+      "ultracache": {
+        "ignoreReads": [
+          "node_modules/.vite-temp/**",
+          "node_modules/.vitest-cache/**",
+          "libs/resources/icons/node_modules/.vite/**"
+        ],
+        "ignoreWrites": [
+          "node_modules/.vite-temp/**",
+          "node_modules/.vitest-cache/**",
+          "libs/resources/icons/node_modules/.vite/**"
+        ]
+      },
       "inputs": [
         "default",
         "^production",
