@@ -81,7 +81,7 @@ export class NewTabHint {
   });
 
   /** `target` attribute value, matching the link directive's when there is one so the two bindings agree. */
-  protected readonly targetAttribute = computed(() => (this.#link ? this.#link.targetAttribute() : this.target()));
+  private readonly targetAttribute = computed(() => (this.#link ? this.#link.targetAttribute() : this.target()));
 
   /** Whether the link opens a new browsing context. */
   protected readonly opensNewTab = computed(() => {
@@ -93,7 +93,7 @@ export class NewTabHint {
   readonly #hintId = inject(IdGenerator).getId('ang-new-tab-hint');
 
   /** Ids describing the link: the consumer's descriptions followed by the hint while it applies. */
-  protected readonly describedby = computed(
+  private readonly describedby = computed(
     () => [this.ariaDescribedby(), this.opensNewTab() ? this.#hintId : null].filter(Boolean).join(' ') || null,
   );
 
