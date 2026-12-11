@@ -1,0 +1,10 @@
+// Compiles the published entry point the way a consuming app would, resolving only its @atlasng/design-system dependency.
+@use 'applications/dashboard/sass' as dashboard;
+
+.smoke {
+  @include dashboard.dashboard-view-overrides(
+    (
+      heading-color: red,
+    )
+  );
+}

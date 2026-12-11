@@ -90,6 +90,7 @@
       "@atlasng/design-system/version-control": ["./libs/design-system/version-control/src/index.ts"],
       "@atlasng/design-system/youtube-player": ["./libs/design-system/youtube-player/src/index.ts"],
       "@atlasng/internal/storybook": ["./libs/internal/storybook/src/index.ts"],
+      "@atlasng/dashboard": ["./libs/applications/dashboard/src/index.ts"],
       "@atlasng/kg-explorer": ["./libs/applications/kg-explorer/src/index.ts"],
       "@atlasng/labs": ["./libs/labs/src/index.ts"],
       "@atlasng/labs/cookie-modal": ["./libs/labs/cookie-modal/src/index.ts"],

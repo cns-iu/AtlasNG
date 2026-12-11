@@ -28,7 +28,7 @@
 - Use `npx nx` for local commands in this repo (matches existing README examples and avoids global CLI drift).
 - Primary projects:
   - `AtlasNG` (application)
-  - `analytics`, `cdk`, `common`, `content-blocks`, `core`, `design-system`, `labs`, `kg-explorer` (publishable libraries)
+  - `analytics`, `cdk`, `common`, `content-blocks`, `core`, `design-system`, `labs`, `kg-explorer`, `dashboard` (publishable libraries)
   - `internal-storybook` (internal Storybook configuration and composition)
   - `nx-plugin`, `eslint-plugin`, `commitlint-config`, `prettier-config`, `tsconfig` (publishable tooling packages in `libs/tooling/`)
   - `icons` (publishable resource packages in `libs/resources/`)
@@ -127,6 +127,7 @@ These rules apply to every library's SCSS.
   - [libs/design-system/README.md](libs/design-system/README.md)
   - [libs/labs/README.md](libs/labs/README.md)
   - [libs/applications/kg-explorer/README.md](libs/applications/kg-explorer/README.md)
+  - [libs/applications/dashboard/README.md](libs/applications/dashboard/README.md)
   - [libs/internal/storybook/README.md](libs/internal/storybook/README.md)
 - Tooling docs:
   - [libs/tooling/nx-plugin/README.md](libs/tooling/nx-plugin/README.md)

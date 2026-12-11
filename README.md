@@ -16,6 +16,7 @@ Browse the components in the [AtlasNG Storybook](https://cns-iu.github.io/AtlasN
 | [`@atlasng/content-blocks`](libs/content-blocks/README.md)               | Render AtlasNG components from JSON content documents                         |
 | [`@atlasng/labs`](libs/labs/README.md)                                   | Experimental components without a stable API                                  |
 | [`@atlasng/kg-explorer`](libs/applications/kg-explorer/README.md)        | Knowledge graph explorer application library                                  |
+| [`@atlasng/dashboard`](libs/applications/dashboard/README.md)            | Dashboard application library                                                 |
 | [`@atlasng/nx-plugin`](libs/tooling/nx-plugin/README.md)                 | Nx plugin with shared generators, executors, inferred targets, and presets    |
 | [`@atlasng/eslint-plugin`](libs/tooling/eslint-plugin/README.md)         | Shared ESLint flat configurations                                             |
 | [`@atlasng/commitlint-config`](libs/tooling/commitlint-config/README.md) | Shared commitlint configuration with Nx project scopes                        |
@@ -60,7 +61,7 @@ Unit tests run with Vitest and enforce 85% coverage thresholds.
 ### Storybook
 
 ```sh
-# All Storybooks combined (design-system, labs, kg-explorer)
+# All Storybooks combined (design-system, labs, content-blocks, kg-explorer, dashboard)
 npx nx storybook internal-storybook
 
 # A single library
