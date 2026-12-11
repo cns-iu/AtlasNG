@@ -33,7 +33,7 @@ const ACTIVE_TRIGGERS = new WeakMap<RichTooltip, RichTooltipTrigger>();
  * - `panel`: the panel requested closing, e.g. through a close button
  * - `trigger`: the trigger was clicked, its panel input changed, or {@link RichTooltipTrigger.close} was called
  * - `outside`: a pointer event happened outside the tooltip
- * - `detach`: the overlay was detached externally or the user navigated through history
+ * - `detach`: the overlay was detached externally or the URL changed
  */
 type CloseReason = 'keyboard' | 'panel' | 'trigger' | 'outside' | 'detach';
 
@@ -64,7 +64,7 @@ function isTabEvent(event: KeyboardEvent): boolean {
  * Opens a {@link RichTooltip} panel in an overlay when the host element is clicked.
  *
  * The tooltip is persistent: it stays open until the trigger is clicked again, the user
- * clicks outside of it, presses Escape, navigates through history, or the panel closes itself.
+ * clicks outside of it, presses Escape, the URL changes, or the panel closes itself.
  *
  * Focus follows the M3 rich tooltip guidance without trapping focus: it stays on the trigger when
  * the tooltip opens, Tab moves from the trigger to the first tabbable element in the panel and then
@@ -287,7 +287,8 @@ export class RichTooltipTrigger {
 
     if (!this.#overlayRef) {
       this.#overlayRef = createOverlayRef(this.#injector, {
-        disposeOnNavigation: true,
+        // Close on in-app navigations too, not only back/forward, so the panel doesn't outlive its page
+        disposeOnNavigation: 'url-change',
         hasBackdrop: false,
         positionStrategy: this.#positionStrategy,
         scrollStrategy: createRepositionScrollStrategy(this.#injector),
