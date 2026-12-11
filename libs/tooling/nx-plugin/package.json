@@ -39,14 +39,14 @@
     "migrations": "./migrations.json"
   },
   "dependencies": {
-    "@nx/devkit": "^23.2.0"
+    "@nx/devkit": "^23.2.0 || ^24.0.0"
   },
   "peerDependencies": {
     "@atlasng/commitlint-config": "^0.0.1",
     "@atlasng/eslint-plugin": "^0.0.2",
     "@atlasng/prettier-config": "^0.0.1",
     "@atlasng/tsconfig": "^0.0.1",
-    "nx": "^23.0.0"
+    "nx": "^23.0.0 || ^24.0.0"
   },
   "peerDependenciesMeta": {
     "@atlasng/commitlint-config": {
