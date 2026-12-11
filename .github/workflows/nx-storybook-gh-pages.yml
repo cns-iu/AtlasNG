@@ -67,6 +67,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit
 
+      # Lets Ultracache apply, so the build can replay tasks that CI already ran.
+      - name: Start Nx Cloud CI run
+        if: env.NX_CLOUD_ACCESS_TOKEN != ''
+        run: npx nx start-ci-run --no-distribution
+
       - name: Build Storybook
         env:
           PROJECT: ${{ inputs.project }}

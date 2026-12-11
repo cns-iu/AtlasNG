@@ -130,6 +130,7 @@
       }
     },
     "build-storybook": {
+      "defaultConfiguration": "ci",
       "dependsOn": ["build-storybook-compodoc"],
       "inputs": [
         "storybook",
