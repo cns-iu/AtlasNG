@@ -148,14 +148,14 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
   private readonly versions = computed(() => this.metadata().versions ?? NO_VERSIONS);
 
   /** Sections with their content wrapped in content documents, created once per metadata change. */
-  protected readonly sectionViews = computed(() =>
+  readonly #sectionViews = computed(() =>
     this.metadata().sections.map((section): KgExplorerMetadataSectionView => ({
       title: section.title,
       document: { version: CONTENT_DOCUMENT_VERSION, content: section.content },
     })),
   );
   /** First section, displayed before the version control panel on narrow screens. */
-  private readonly firstSection = computed(() => this.sectionViews()[0]);
+  private readonly firstSection = computed(() => this.#sectionViews()[0]);
   /** Sections displayed after the version control panel on narrow screens. */
-  private readonly remainingSections = computed(() => this.sectionViews().slice(1));
+  private readonly remainingSections = computed(() => this.#sectionViews().slice(1));
 }
