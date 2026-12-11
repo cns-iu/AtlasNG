@@ -80,6 +80,7 @@ describe('@atlasng/tsconfig', () => {
       strictInputAccessModifiers: true,
       strictStandalone: true,
       strictTemplates: true,
+      strictUnclaimedEventNames: true,
     });
   });
 
