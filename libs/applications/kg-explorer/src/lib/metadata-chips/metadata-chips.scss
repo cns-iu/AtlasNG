@@ -13,6 +13,9 @@
         elevated-container-color: ds.slot(container-color, $config),
         label-text-color: ds.slot(label-text-color, $config),
         hover-state-layer-opacity: 0,
+        // Display-only chips need no 48px touch target. It spills 8px above and below each chip
+        // and catches clicks meant for the surrounding content.
+        touch-target-display: none,
       )
     );
   }
