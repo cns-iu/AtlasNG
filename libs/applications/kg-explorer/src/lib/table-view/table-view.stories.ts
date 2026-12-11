@@ -414,21 +414,17 @@ export const Demo: Story = {
     await expect(canvas.getByText('Viewing 15 of 15', { ignore: '.cdk-visually-hidden' })).toBeVisible();
 
     await userEvent.type(canvas.getByRole('combobox', { name: 'Search' }), 'consectetur');
-    // Give viewers time to see the filtered results and suggestions.
-    waitFor(
-      () =>
-        expect(canvas.getByText(/^Viewing \d+ of 15$/, { ignore: '.cdk-visually-hidden' })).not.toHaveTextContent(
-          'Viewing 15 of 15',
-        ),
-      {
-        timeout: 2000,
-      },
+    await waitFor(() =>
+      expect(canvas.getByText(/^Viewing \d+ of 15$/, { ignore: '.cdk-visually-hidden' })).not.toHaveTextContent(
+        'Viewing 15 of 15',
+      ),
     );
 
     const [downloadButton] = canvas.getAllByRole('button', { name: /^Choose download format for / });
     await userEvent.click(downloadButton);
-    const menu = within(document.body).getByRole('menu');
-    await expect(within(menu).getByRole('menuitem', { name: /CSV/ })).toBeVisible();
+    const menu = await within(document.body).findByRole('menu');
+    // The menu panel fades in from opacity 0, so wait for its enter animation.
+    await waitFor(() => expect(within(menu).getByRole('menuitem', { name: /CSV/ })).toBeVisible());
     await userEvent.keyboard('{Escape}');
   },
 };
