@@ -97,7 +97,7 @@ interface CustomizationControls {
  * @param styles Styles applied to the story.
  * @returns A story render function.
  */
-function renderTree(styles: string[] = []): Story['render'] {
+function renderTree(styles: string[] = []): NonNullable<Story['render']> {
   return (args) => ({
     props: { ...args, nodes: ANATOMY, childrenAccessor, hasChildren },
     template: `

@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import { inject } from '@angular/core';
 import { AnalyticsPermissionedStorage } from '@atlasng/analytics/permissions';
 import { Analytics, AnalyticsInstance, AnalyticsPlugin } from 'analytics';
@@ -52,8 +53,7 @@ export function defaultBackendFactory(
   const plugins = typeof config.plugins === 'function' ? config.plugins() : (config.plugins ?? []);
   const storage = inject(AnalyticsPermissionedStorage);
   const instance = analyticsFactory({
-    app: appName,
-    version: appVersion,
+    ...omitUndefined({ app: appName, version: appVersion }),
     debug: !!(typeof ngDevMode === 'undefined' || ngDevMode),
     plugins: [eventFilterPlugin(config), telemetryPlugin(config), ...plugins],
     storage,

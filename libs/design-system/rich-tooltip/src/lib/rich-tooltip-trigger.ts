@@ -121,13 +121,13 @@ export class RichTooltipTrigger {
   readonly #inputModalityDetector = inject(InputModalityDetector);
 
   /** Position strategy of the overlay. */
-  #positionStrategy?: FlexibleConnectedPositionStrategy;
+  #positionStrategy?: FlexibleConnectedPositionStrategy | undefined;
 
   /** Lazily created overlay. */
-  #overlayRef?: OverlayRef;
+  #overlayRef?: OverlayRef | undefined;
 
   /** Panel attached to the overlay while open. */
-  #attachedPanel?: RichTooltip;
+  #attachedPanel?: RichTooltip | undefined;
 
   /** Sets up reacting to input changes and disposal of the overlay. */
   constructor() {

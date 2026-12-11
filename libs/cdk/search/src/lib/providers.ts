@@ -1,6 +1,12 @@
 import { Provider } from '@angular/core';
 import { CdkErrorCode } from '@atlasng/cdk/errors';
-import { assertSingleFeature, createConfigurationToken, Feature, type } from '@atlasng/core';
+import {
+  assertSingleFeature,
+  createConfigurationToken,
+  Feature,
+  type,
+  type ProvidedConfiguration,
+} from '@atlasng/core';
 import { DefaultSearchEngine } from './default-engine/default-engine';
 import { SearchEngine } from './engine/search-engine';
 
@@ -76,7 +82,7 @@ export function withDefaultEngine(): SearchFeature {
  * @example
  * providers: [provideSearch({ debounce: 300 }, withCustomEngine(() => new RemoteSearchEngine()))]
  */
-export function provideSearch(config?: SearchConfig, ...features: SearchFeature[]): Provider[] {
+export function provideSearch(config?: ProvidedConfiguration<SearchConfig>, ...features: SearchFeature[]): Provider[] {
   checkEngineConfiguration(features);
 
   return [...(config ? [SEARCH_CONFIG.provide(config)] : []), ...features.flatMap((feature) => feature.providers)];

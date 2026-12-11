@@ -65,11 +65,9 @@ describe('RouterlessLinkHandler', () => {
 
   function defaultOptions(overrides?: Partial<NavigationBehaviorOptions>): NavigationBehaviorOptions {
     return {
-      browserUrl: undefined,
       info: undefined,
       replaceUrl: false,
       skipLocationChange: false,
-      state: undefined,
       ...overrides,
     };
   }

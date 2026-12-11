@@ -5,6 +5,7 @@ import type { LocalizedMessage, LocalizedText } from './localization';
 import { createMessageBundle } from './message-bundle';
 import { createMessageToken } from './message-token';
 import { injectMessages, injectUnresolvedMessages } from './messages';
+import type { PartialWithUndefined } from '../utils/objects';
 
 interface GreetingMessages {
   hello: LocalizedText;
@@ -111,7 +112,7 @@ describe('injectMessages', () => {
 
   it('prefers overrides over providers and ignores undefined overrides', () => {
     setup([GREETING_MESSAGES.provide({ hello: 'Hallo', hint: 'Tipp' })]);
-    const overrides = signal<Partial<GreetingMessages> | undefined>({ hello: 'Hej', hint: undefined });
+    const overrides = signal<PartialWithUndefined<GreetingMessages> | undefined>({ hello: 'Hej', hint: undefined });
     const result = resolve({ overrides, params: { count: () => ({ count: 1 }) } });
 
     expect(result()).toEqual({ hello: 'Hej', hint: 'Tipp', count: '1 visitor' });
@@ -197,7 +198,7 @@ describe('injectMessages', () => {
 
   it('prefers overrides of messages with params and falls back when they are undefined', () => {
     setup();
-    const overrides = signal<Partial<GreetingMessages>>({ count: ({ count }) => `${count} guests` });
+    const overrides = signal<PartialWithUndefined<GreetingMessages>>({ count: ({ count }) => `${count} guests` });
     const result = resolve({ overrides, params: { count: () => ({ count: 2 }) } });
 
     expect(result().count).toBe('2 guests');
@@ -455,7 +456,7 @@ describe('injectUnresolvedMessages', () => {
 
   it('prefers overrides over providers and ignores undefined overrides', () => {
     setup([GREETING_MESSAGES.provide({ hello: 'Hallo' })]);
-    const overrides = signal<Partial<GreetingMessages> | undefined>({ hello: 'Hej', count: undefined });
+    const overrides = signal<PartialWithUndefined<GreetingMessages> | undefined>({ hello: 'Hej', count: undefined });
     const result = TestBed.runInInjectionContext(() => injectUnresolvedMessages(GREETING_MESSAGES, { overrides }));
 
     expect(result().hello()).toBe('Hej');

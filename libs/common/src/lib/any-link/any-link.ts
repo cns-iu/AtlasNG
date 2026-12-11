@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import type { ActivatedRoute, Params, QueryParamsHandling, UrlTree } from '@angular/router';
 import { CommonErrorCode } from '@atlasng/common/errors';
-import { AngError, CUSTOM_ELEMENT_REGISTRY } from '@atlasng/core';
+import { AngError, CUSTOM_ELEMENT_REGISTRY, omitUndefined } from '@atlasng/core';
 import { LinkAttributes, LinkCommand, LinkHandler, PreparedLink } from '../link-handler/handler';
 import { isAnchorLikeElement } from '../link-handler/utils/anchor-element';
 import { isUrlTree } from '../link-handler/utils/url';
@@ -229,10 +229,9 @@ export class AnyLink implements AnyLinkRef {
 
     const result = this.#handler.navigateTo(link, event, {
       skipLocationChange: this.skipLocationChange(),
-      browserUrl: this.browserUrl(),
       replaceUrl: this.replaceUrl(),
-      state: this.state(),
       info: this.info(),
+      ...omitUndefined({ browserUrl: this.browserUrl(), state: this.state() }),
     });
 
     return result ?? !this.#isAnchorLikeElement;

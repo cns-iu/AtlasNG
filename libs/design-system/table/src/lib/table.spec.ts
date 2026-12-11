@@ -69,10 +69,10 @@ describe('Table', () => {
     columns: TableColumn<TestRow>[],
     options: {
       appearance?: WritableSignal<TableAppearance>;
-      selectionType?: SelectionType;
+      selectionType?: SelectionType | undefined;
       sorts?: SortPropDir[];
       summaryRow?: boolean;
-      summaryHeight?: number;
+      summaryHeight?: number | undefined;
       summaryPosition?: TableSummaryPosition;
     } = {},
   ) {
@@ -380,7 +380,7 @@ describe('Table', () => {
       class Host {
         readonly rows = ROWS;
 
-        columns(total: TableColumn<TestRow>['summaryTemplate']): TableColumn<TestRow>[] {
+        columns(total: NonNullable<TableColumn<TestRow>['summaryTemplate']>): TableColumn<TestRow>[] {
           return [
             { name: 'Score', prop: 'score', summaryTemplate: total },
             {

@@ -8,10 +8,13 @@ export type ConfigValueSchema<T> = StandardSchemaV1<JsonValue | undefined, T>;
 /** Output type of a {@link ConfigValueSchema}. */
 type SchemaOutput<S> = S extends ConfigValueSchema<infer T> ? T : never;
 
-/** Output of an {@link object} schema: keys whose schema accepts `undefined` become optional. */
+/**
+ * Output of an {@link object} schema: keys whose schema accepts `undefined` become optional, and are left out rather
+ * than set to `undefined`.
+ */
 type ObjectOutput<S extends Record<string, ConfigValueSchema<unknown>>> = Simplify<
   { [K in keyof S as undefined extends SchemaOutput<S[K]> ? never : K]: SchemaOutput<S[K]> } & {
-    [K in keyof S as undefined extends SchemaOutput<S[K]> ? K : never]?: SchemaOutput<S[K]>;
+    [K in keyof S as undefined extends SchemaOutput<S[K]> ? K : never]?: Exclude<SchemaOutput<S[K]>, undefined>;
   }
 >;
 

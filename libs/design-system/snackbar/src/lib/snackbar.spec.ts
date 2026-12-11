@@ -20,7 +20,7 @@ describe('createSnackbarConfig', () => {
         actionRow: false,
         showClose: false,
       },
-      duration: undefined,
+      duration: 0,
       panelClass: ['ang-snackbar--panel'],
     });
   });
@@ -68,7 +68,7 @@ describe('createSnackbarConfig', () => {
     { action: 'Action', showClose: false },
     { action: undefined, showClose: true },
   ])('should disable the duration when an action or close button is present', ({ action, showClose }) => {
-    expect(createSnackbarConfig(MESSAGE, { action, showClose, duration: 5000 }).duration).toBeUndefined();
+    expect(createSnackbarConfig(MESSAGE, { action, showClose, duration: 5000 }).duration).toBe(0);
   });
 });
 
