@@ -161,7 +161,7 @@
       "cache": true,
       "inputs": [
         "default",
-        "^default",
+        "^production",
         "{workspaceRoot}/eslint.config.mjs",
         "{workspaceRoot}/libs/tooling/eslint-plugin/**/*.js",
         "!{workspaceRoot}/libs/tooling/eslint-plugin/**/*.spec.js",
