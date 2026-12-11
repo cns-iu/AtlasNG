@@ -31,4 +31,6 @@ Extend one of the presets from a `tsconfig.json` file.
 }
 ```
 
+`angular.json` enables `strictUnclaimedEventNames` (Angular 22.2+), which fails the build when a camelCase event binding on an element with a directive matches no output and no native DOM event. If you listen to camelCase custom events that bubble up from descendants, rename them to dash-case or set the option to `false` in your own `angularCompilerOptions`.
+
 TypeScript resolves `paths`, `rootDir`, `include` and `exclude` relative to the file that declares them, so keep those settings in your own `tsconfig.base.json`.
