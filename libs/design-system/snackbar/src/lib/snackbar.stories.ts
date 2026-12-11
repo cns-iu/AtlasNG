@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -18,14 +19,13 @@ class SnackbarDemoComponent {
   readonly duration = input<number>();
 
   open() {
-    const duration = this.duration();
     this.snackbar.openFromComponent(
       Snackbar,
       createSnackbarConfig(this.message(), {
         action: this.action(),
         actionRow: this.actionRow(),
         showClose: this.showClose(),
-        ...(duration !== undefined && { duration }),
+        ...omitUndefined({ duration: this.duration() }),
       }),
     );
   }

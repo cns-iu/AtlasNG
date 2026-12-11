@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import {
   booleanAttribute,
   Component,
@@ -285,9 +286,7 @@ export class Table<TRow extends Row = Row> {
       flexGrow: column.flexGrow ?? 1,
       resizeable: column.resizeable ?? false,
       draggable: column.draggable ?? false,
-      ...(cell && { cellTemplate: cell }),
-      ...(header && { headerTemplate: header }),
-      ...(summary && { summaryTemplate: summary }),
+      ...omitUndefined({ cellTemplate: cell, headerTemplate: header, summaryTemplate: summary }),
     };
   }
 
