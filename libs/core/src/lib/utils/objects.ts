@@ -1,14 +1,4 @@
-import type { Simplify } from 'type-fest';
-
-/**
- * The type of `T` after {@link omitUndefined}: keys whose value may be `undefined` become optional and no longer accept
- * `undefined`, which suits targets checked with `exactOptionalPropertyTypes`. Other keys and their modifiers are kept.
- */
-export type OmitUndefined<T extends object> = Simplify<
-  { [K in keyof T as undefined extends T[K] ? never : K]: T[K] } & {
-    [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined>;
-  }
->;
+import type { UndefinedToOptional } from 'type-fest';
 
 /**
  * Removes the own enumerable string-keyed properties whose value is `undefined`. Use it instead of conditional spreads
@@ -16,6 +6,10 @@ export type OmitUndefined<T extends object> = Simplify<
  *
  * The object is only copied once an `undefined` value is found; otherwise it is returned as is. Do not mutate the
  * result. A copy is a plain object without symbol keys or the original prototype.
+ *
+ * The result is typed with {@link UndefinedToOptional}, so keys that may be `undefined` become optional and no longer
+ * accept `undefined`. Union members are mapped separately. Index signatures and keys typed `any`, `unknown`, or
+ * `never` keep their types even though `undefined` values are still removed at runtime.
  *
  * @example
  * ```ts
@@ -25,7 +19,7 @@ export type OmitUndefined<T extends object> = Simplify<
  * @param obj Object to remove `undefined` values from. It is not mutated.
  * @returns `obj` itself when no value is `undefined`, otherwise a copy without the `undefined` values.
  */
-export function omitUndefined<T extends object>(obj: T): OmitUndefined<T> {
+export function omitUndefined<T extends object>(obj: T): UndefinedToOptional<T> {
   const source = obj as Record<string, unknown>;
   const keys = Object.keys(source);
 
@@ -44,10 +38,10 @@ export function omitUndefined<T extends object>(obj: T): OmitUndefined<T> {
       }
     }
 
-    return result as OmitUndefined<T>;
+    return result as UndefinedToOptional<T>;
   }
 
-  return obj as OmitUndefined<T>;
+  return obj as UndefinedToOptional<T>;
 }
 
 /**

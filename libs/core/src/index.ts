@@ -59,7 +59,7 @@ export {
 } from './lib/i18n/messages';
 export { assertSingleFeature, type Feature } from './lib/features';
 export { resolveInjector, type InjectorOptions } from './lib/utils/injector';
-export { omitUndefined, type OmitUndefined } from './lib/utils/objects';
+export { omitUndefined } from './lib/utils/objects';
 export { asSignal, asSignalWithDefault, type MaybeSignalLike, type SignalLike } from './lib/utils/signals';
 export { SafeStorage } from './lib/utils/storage';
 export { AngError, formatAngErrorCode } from './lib/errors';
