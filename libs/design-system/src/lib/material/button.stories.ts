@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { MatButtonAppearance, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 
 interface CustomizationArgs {
   appearance: MatButtonAppearance;

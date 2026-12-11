@@ -23,7 +23,6 @@
     "serve-static-storybook": {},
     "storybook": {
       "dependsOn": [
-        "build-storybook-compodoc",
         {
           "projects": ["icons"],
           "target": "build"

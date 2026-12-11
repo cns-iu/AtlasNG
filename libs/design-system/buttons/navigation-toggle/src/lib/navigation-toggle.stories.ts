@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { NavigationToggle } from './navigation-toggle';
 
 const meta: Meta<NavigationToggle> = {

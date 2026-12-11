@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import { NoResultsIndicator } from './no-results-indicator';
 

@@ -1,4 +1,4 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import { type Meta, type StoryObj } from '@storybook/angular-vite';
 import { SearchList, SearchListOption } from './search-list';
 
 const FILTER_OPTIONS = [

@@ -1,3 +1,6 @@
 {
-  "extends": ["../tsconfig.json", "../../../internal/storybook/tsconfig.storybook.json"]
+  "extends": ["../tsconfig.json", "../../../internal/storybook/tsconfig.storybook.json"],
+  // Vite's tsconfig paths resolver doesn't match the inherited `${configDir}/../` include patterns, so the stories
+  // would lose the path aliases. The other libraries' stories match their `tsconfig.spec.json` instead.
+  "include": ["../**/*.stories.ts", "../**/*.mdx", "*.ts"]
 }

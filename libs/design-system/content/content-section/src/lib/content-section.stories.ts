@@ -10,7 +10,7 @@ import {
   TextHeaderCellDefinition,
 } from '@atlasng/design-system/table/columns';
 import { YouTubePlayer } from '@atlasng/design-system/youtube-player';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 import { ContentSection } from './content-section';
 
 interface Person extends Row {

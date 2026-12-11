@@ -1,5 +1,5 @@
 import { MatSlider, MatSliderModule } from '@angular/material/slider';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 
 interface CustomizationControls {
   value?: number;

@@ -1,6 +1,6 @@
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { CookiePermissionProvidersByCategory } from '../provider-list/provider-list';
 import { CookiePermissions } from './cookie-permissions';
 

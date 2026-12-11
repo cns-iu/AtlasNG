@@ -1,6 +1,6 @@
 import { normalizeSearchText, provideSearch, SearchEngine, SearchIndex, withCustomEngine } from '@atlasng/cdk/search';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
-import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular';
+import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { SearchField } from './search-field';
 
 const ORGANS = [

@@ -1,4 +1,4 @@
-import { argsToTemplate, type Meta, type StoryObj } from '@storybook/angular';
+import { argsToTemplate, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { ScrollArea, type ScrollbarOrientation, type ScrollbarPosition, type ScrollbarVisibility } from './scroll-area';
 
 /** Paragraphs of filler text long enough to overflow the demo containers. */

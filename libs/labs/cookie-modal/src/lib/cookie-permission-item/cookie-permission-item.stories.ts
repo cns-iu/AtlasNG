@@ -1,5 +1,5 @@
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { CookiePermissionProvider } from '../provider-list/provider-list';
 import { CookiePermissionInfo, CookiePermissionItem } from './cookie-permission-item';
 

@@ -16,30 +16,11 @@
         "command": "sass --no-source-map --load-path=dist/libs --load-path=node_modules --load-path=tools/sass-packages tools/sass-smoke/labs.scss > /dev/null"
       }
     },
-    "build-storybook": {
-      "options": {
-        "stylePreprocessorOptions": {
-          "includePaths": [
-            "libs/labs/src/sass",
-            "libs/design-system/src/sass",
-            "libs/internal/storybook/src/themes",
-            "tools/sass-packages"
-          ]
-        }
-      }
-    },
+    "build-storybook": {},
     "serve-static-storybook": {},
     "storybook": {
       "options": {
-        "port": 4402,
-        "stylePreprocessorOptions": {
-          "includePaths": [
-            "libs/labs/src/sass",
-            "libs/design-system/src/sass",
-            "libs/internal/storybook/src/themes",
-            "tools/sass-packages"
-          ]
-        }
+        "port": 4402
       }
     },
     "test": {

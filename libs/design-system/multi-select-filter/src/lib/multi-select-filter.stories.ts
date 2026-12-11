@@ -1,7 +1,7 @@
 import { MatButtonModule } from '@angular/material/button';
 import { RichTooltip, RichTooltipAction, RichTooltipClose } from '@atlasng/design-system/rich-tooltip';
 import { SearchListOption } from '@atlasng/design-system/search-list';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 import { MultiSelectFilter } from './multi-select-filter';
 
 const ORGANS: SearchListOption[] = [

@@ -1,6 +1,5 @@
-import { setCompodocJson } from '@storybook/addon-docs/angular';
 import { DecoratorHelpers } from '@storybook/addon-themes';
-import type { Decorator, Preview, StorybookConfig } from '@storybook/angular';
+import type { Decorator, Preview } from '@storybook/angular-vite';
 
 /** Theme names shown in the toolbar theme picker, mapped to the class each one sets on `<html>`. */
 const THEMES: Record<string, string> = {
@@ -32,12 +31,6 @@ const SURFACE_BACKGROUNDS = {
   'surface-container-highest': { name: 'Surface Container Highest', value: 'var(--mat-sys-surface-container-highest)' },
 };
 
-/** Options used to configure the shared Storybook preview. */
-export interface StorybookPreviewOptions {
-  /** Compodoc JSON generated for the consuming project. */
-  docJson?: unknown;
-}
-
 /**
  * Creates a decorator that sets the selected theme's class on `<html>` while the story renders.
  * Replaces `withThemeByClassName`, which sets the class in an effect that Storybook runs only after it marks
@@ -63,40 +56,11 @@ function withThemeClass(themes: Record<string, string>, defaultTheme: string): D
 }
 
 /**
- * Creates the standard Storybook main configuration with optional project-specific overrides.
+ * Creates the standard Storybook preview.
  *
- * @param overrides - Configuration values that replace or extend the shared defaults.
- * @returns The complete Storybook main configuration.
- */
-export function createStorybookMainConfig(overrides: Partial<StorybookConfig> = {}): StorybookConfig {
-  return {
-    stories: ['../**/*.mdx', '../**/*.@(mdx|stories.@(js|jsx|ts|tsx))'],
-    addons: ['@storybook/addon-a11y', '@storybook/addon-designs', '@storybook/addon-docs', '@storybook/addon-themes'],
-    framework: {
-      name: '@storybook/angular',
-      options: {},
-    },
-    core: {
-      disableTelemetry: true,
-    },
-    docs: {
-      defaultName: 'Documentation',
-    },
-    ...overrides,
-  };
-}
-
-/**
- * Creates the standard Storybook preview and registers project-specific Compodoc data.
- *
- * @param options - Generated Compodoc JSON for the project.
  * @returns The complete Storybook preview configuration.
  */
-export function createStorybookPreview({ docJson }: StorybookPreviewOptions): Preview {
-  if (docJson) {
-    setCompodocJson(docJson);
-  }
-
+export function createStorybookPreview(): Preview {
   return {
     // NOTE: Do not define `tags` here! They must be defined inline in `preview.ts`
     decorators: [withThemeClass(THEMES, DEFAULT_THEME)],

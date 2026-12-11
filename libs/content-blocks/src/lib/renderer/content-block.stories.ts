@@ -4,7 +4,7 @@ import { DataLoader } from '@atlasng/content-blocks/loaders';
 import { ContentDefinition, ContentBlockNode } from '@atlasng/content-blocks/types';
 import { passthroughSchema } from '@atlasng/content-blocks/utils';
 import { StandardSchemaV1 } from '@standard-schema/spec';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { interval, map, startWith, switchMap, throwError, timer } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { JsonValue } from 'type-fest';

@@ -1,4 +1,4 @@
-import { createStorybookMainConfig } from '../src/index.ts';
+import { createStorybookMainConfig } from '../src/main-config.ts';
 
 /** Maximum time to wait for a referenced Storybook to start. */
 const storybookStartTimeout = 90_000;

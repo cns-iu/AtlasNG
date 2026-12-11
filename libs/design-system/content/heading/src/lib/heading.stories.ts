@@ -1,4 +1,4 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import { type Meta, type StoryObj } from '@storybook/angular-vite';
 import { Heading } from './heading';
 
 const meta: Meta<Heading> = {

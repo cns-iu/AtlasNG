@@ -29,12 +29,7 @@
         {
           "dependentTasksOutputFiles": "**/*"
         }
-      ],
-      "options": {
-        "stylePreprocessorOptions": {
-          "includePaths": ["libs/design-system/src/sass", "libs/internal/storybook/src/themes", "tools/sass-packages"]
-        }
-      }
+      ]
     },
     "serve-static-storybook": {},
     "storybook": {
@@ -46,10 +41,7 @@
         }
       ],
       "options": {
-        "port": 4404,
-        "stylePreprocessorOptions": {
-          "includePaths": ["libs/design-system/src/sass", "libs/internal/storybook/src/themes", "tools/sass-packages"]
-        }
+        "port": 4404
       }
     },
     "test": {

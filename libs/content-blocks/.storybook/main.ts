@@ -1,4 +1,4 @@
-import { createStorybookMainConfig } from '../../internal/storybook/src/index.ts';
+import { createStorybookMainConfig } from '../../internal/storybook/src/main-config.ts';
 
 const config = createStorybookMainConfig();
 

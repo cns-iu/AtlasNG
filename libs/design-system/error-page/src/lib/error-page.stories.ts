@@ -1,5 +1,5 @@
 import { MatButtonModule } from '@angular/material/button';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { ErrorPage, ErrorPageAction, ErrorPageDescription, ErrorPageTitle } from './error-page';
 import { NotFoundPage } from './not-found-page/not-found-page';
 import { ServerErrorPage } from './server-error-page/server-error-page';

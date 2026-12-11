@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { EndOfResultsIndicator } from './end-of-results-indicator';
 
 const meta: Meta<EndOfResultsIndicator> = {

@@ -11,7 +11,7 @@ import {
   TextHeaderCellDefinition,
   type NumberSummaryCellConfig,
 } from '@atlasng/design-system/table/columns';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 import { Row, Table, TableColumn, TableSummaryPosition } from '../index';
 
 /** Row displayed in table stories. */

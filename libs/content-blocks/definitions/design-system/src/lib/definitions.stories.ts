@@ -1,5 +1,5 @@
 import { ContentBlock, provideContentBlocks, withDefinitions } from '@atlasng/content-blocks';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import { expect } from 'storybook/test';
 import { DESIGN_SYSTEM_DEFINITIONS } from './definitions';
 

@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatList, MatListModule } from '@angular/material/list';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 
 const SAMPLE_OPTIONS = [
   { label: 'Pomeranian', description: 'Second line', description2: 'Third line', count: 232 },

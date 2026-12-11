@@ -1,5 +1,5 @@
 import { MatIconModule } from '@angular/material/icon';
-import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
+import { Meta, StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { TextLink } from './text-link';
 
 interface WithIcon {

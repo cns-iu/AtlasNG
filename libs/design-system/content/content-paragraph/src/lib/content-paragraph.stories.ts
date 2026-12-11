@@ -1,4 +1,4 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import { type Meta, type StoryObj } from '@storybook/angular-vite';
 import { ContentParagraph } from './content-paragraph';
 
 type ContentParagraphArgs = ContentParagraph & { content: string };

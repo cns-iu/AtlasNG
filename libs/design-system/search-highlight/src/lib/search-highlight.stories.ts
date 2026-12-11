@@ -1,5 +1,5 @@
 import type { SearchRange } from '@atlasng/cdk/search';
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular-vite';
 import { SearchHighlight } from './search-highlight';
 
 /** Story args. */

@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { SocialMediaButton } from './social-media-button';
 import {
   DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS,

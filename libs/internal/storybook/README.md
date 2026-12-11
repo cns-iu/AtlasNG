@@ -18,6 +18,10 @@ Nx starts every referenced Storybook before the composition. The local ports are
 | content-blocks | 4403 |
 | kg-explorer    | 4404 |
 
+## Shared configuration
+
+Each Storybook uses `@storybook/angular-vite`. Its `.storybook/main.ts` calls `createStorybookMainConfig` from [`src/main-config.ts`](src/main-config.ts), which loads the theme styles and sets the shared Sass load paths. Pass extra load paths, relative to the workspace root, with the `sassLoadPaths` option. `.storybook/preview.ts` uses `createStorybookPreview` from `@atlasng/internal/storybook`. `main-config.ts` runs in Node, so keep it out of `src/index.ts`, which the preview bundles for the browser.
+
 ## Toolbar globals workaround
 
 Storybook doesn't send toolbar globals, such as the theme and background, to composed Storybooks ([storybookjs/storybook#15805](https://github.com/storybookjs/storybook/issues/15805), [#20001](https://github.com/storybookjs/storybook/issues/20001), [#30058](https://github.com/storybookjs/storybook/issues/30058)). As a workaround, [`.storybook/manager.ts`](.storybook/manager.ts) registers an addon that forwards them to each composed Storybook. Remove it once Storybook does this itself.

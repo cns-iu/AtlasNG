@@ -1,4 +1,4 @@
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 import { expect } from 'storybook/test';
 import { SkipLink } from './skip-link';
 import { SkipLinkTarget } from './skip-link-target';

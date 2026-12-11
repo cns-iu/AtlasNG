@@ -1,5 +1,5 @@
 import { MatButtonToggleGroup, MatButtonToggleModule } from '@angular/material/button-toggle';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 
 /** Organs offered as toggle options. */
 const ORGANS = ['Heart', 'Lungs', 'Kidney', 'Liver', 'Spleen'];

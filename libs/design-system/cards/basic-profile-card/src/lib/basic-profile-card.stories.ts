@@ -1,4 +1,4 @@
-import { argsToTemplate, type Meta, type StoryObj } from '@storybook/angular';
+import { argsToTemplate, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { BasicProfileCard } from './basic-profile-card';
 
 const meta: Meta<BasicProfileCard> = {

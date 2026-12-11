@@ -1,5 +1,5 @@
 import { MatButton } from '@angular/material/button';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 import { BrandProfileCard, BrandProfileCardAction } from './brand-profile-card';
 
 const meta: Meta<BrandProfileCard> = {

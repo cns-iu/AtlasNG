@@ -1,6 +1,6 @@
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { Meta, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular-vite';
 import { HelpButton } from './help-button';
 
 const meta: Meta<HelpButton> = {

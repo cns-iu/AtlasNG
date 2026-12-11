@@ -4,7 +4,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
 import { provideLabsMessages } from '@atlasng/labs/i18n';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, StoryObj } from '@storybook/angular-vite';
 import 'storybook/test';
 import { CookieModal, CookieModalData } from './cookie-modal';
 import { CookiePermissionProvidersByCategory } from './provider-list/provider-list';

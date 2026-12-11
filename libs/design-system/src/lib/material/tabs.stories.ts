@@ -1,5 +1,5 @@
 import { MatTabGroup, MatTabsModule } from '@angular/material/tabs';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 
 interface CustomizationControls {
   firstTabLabel: string;

@@ -1,5 +1,5 @@
 import { MatButton } from '@angular/material/button';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 import { Footer, FooterAction, FooterLogo } from './footer';
 import { SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 

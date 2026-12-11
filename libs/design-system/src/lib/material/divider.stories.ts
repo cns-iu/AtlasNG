@@ -1,5 +1,5 @@
 import { MatDivider, MatDividerModule } from '@angular/material/divider';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 
 const meta: Meta<MatDivider> = {
   title: 'Material/Divider',

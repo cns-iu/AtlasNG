@@ -1,5 +1,5 @@
 import { MatProgressBar, MatProgressBarModule } from '@angular/material/progress-bar';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 
 const meta: Meta<MatProgressBar> = {
   title: 'Material/Progress Bar',

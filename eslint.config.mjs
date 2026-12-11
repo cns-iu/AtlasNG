@@ -107,7 +107,7 @@ const baseConfig = [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: ['^@atlasng/internal/storybook$', '^(?:\\.\\./)+internal/storybook/src/index\\.ts$'],
+          allow: ['^@atlasng/internal/storybook$', '^(?:\\.\\./)+internal/storybook/src/main-config\\.ts$'],
           depConstraints: [
             {
               sourceTag: '*',

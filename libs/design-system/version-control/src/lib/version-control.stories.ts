@@ -1,4 +1,4 @@
-import { argsToTemplate, Meta, StoryObj } from '@storybook/angular';
+import { argsToTemplate, Meta, StoryObj } from '@storybook/angular-vite';
 import { fn } from 'storybook/test';
 import {
   CSV_FILE_FORMAT,

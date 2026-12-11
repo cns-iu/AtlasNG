@@ -13,7 +13,7 @@ import {
 import { provideAngIcons } from '@atlasng/design-system/icons';
 import { SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
 import { HeaderShell, HeaderShellNavigationItem, NavigationContainer } from '@atlasng/design-system/header-shell';
-import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 import { expect } from 'storybook/test';
 import { KgExplorerMetadataView, KgExplorerMetadataSection } from './metadata-view';
 

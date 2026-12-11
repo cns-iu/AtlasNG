@@ -22,7 +22,7 @@ import {
   type HeaderShellNavigationItem,
   NavigationContainer,
 } from '@atlasng/design-system/header-shell';
-import { type Args, argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { type Args, argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { KgExplorerFilter } from '../models';
 import {

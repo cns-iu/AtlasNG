@@ -1,6 +1,6 @@
 import { ContentParagraph } from '@atlasng/design-system/content/content-paragraph';
 import { ContentSection } from '@atlasng/design-system/content/content-section';
-import { argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular-vite';
 import { Notice, type NoticeVariant } from './notice';
 
 /** Story args: the notice inputs plus the text projected into its body. */

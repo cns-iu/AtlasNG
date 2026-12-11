@@ -113,21 +113,16 @@
       }
     },
     "build-storybook": {
-      "dependsOn": ["build-storybook-compodoc"],
       "inputs": [
         "storybook",
         "^production",
         {
-          "externalDependencies": ["storybook", "@storybook/angular"]
+          "externalDependencies": ["storybook", "@storybook/angular-vite"]
         }
       ],
-      "outputs": ["{options.outputDir}"],
+      "outputs": ["{workspaceRoot}/dist/storybook/{projectName}"],
       "options": {
-        "outputDir": "{workspaceRoot}/dist/storybook/{projectName}",
-        "styles": ["libs/internal/storybook/src/themes/all-themes.scss"],
-        "stylePreprocessorOptions": {
-          "includePaths": ["libs/design-system/src/sass", "libs/internal/storybook/src/themes"]
-        }
+        "command": "storybook build --output-dir=\"$NX_WORKSPACE_ROOT/dist/storybook/{projectName}\""
       },
       "configurations": {
         "ci": {
@@ -195,13 +190,8 @@
       }
     },
     "storybook": {
-      "dependsOn": ["build-storybook-compodoc"],
       "options": {
-        "port": 4400,
-        "styles": ["libs/internal/storybook/src/themes/all-themes.scss"],
-        "stylePreprocessorOptions": {
-          "includePaths": ["libs/design-system/src/sass", "libs/internal/storybook/src/themes"]
-        }
+        "port": 4400
       }
     },
     "test": {

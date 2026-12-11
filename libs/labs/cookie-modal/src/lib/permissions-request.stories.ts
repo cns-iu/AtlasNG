@@ -4,7 +4,7 @@ import {
   provideInitialAnalyticsPermissions,
 } from '@atlasng/analytics/permissions';
 import { YouTubePlayer } from '@atlasng/design-system/youtube-player';
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, moduleMetadata, StoryObj } from '@storybook/angular-vite';
 import 'storybook/test';
 import { provideCookieModalPermissionsRequest } from './permissions-request';
 
