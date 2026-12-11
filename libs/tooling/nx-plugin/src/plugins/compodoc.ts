@@ -7,7 +7,8 @@ import {
   type TargetConfiguration,
 } from '@nx/devkit';
 import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Options accepted by the compodoc inference plugin in `nx.json`. */
 export interface CompodocPluginOptions {
@@ -34,25 +35,51 @@ const STORYBOOK_DIR = '.storybook';
 /** Files that mark a directory as an Nx project rather than an ng-packagr secondary entry point. */
 const PROJECT_FILES = ['project.json', 'package.json'];
 
+/** Script that runs the Compodoc CLI with a sorted source file list, so its output is the same on every run. */
+const COMPODOC_CLI = fileURLToPath(new URL('./compodoc-cli.js', import.meta.url));
+
+/**
+ * Creates the command prefix that runs Compodoc through {@link COMPODOC_CLI}. The script path is relative to the
+ * project root, where the commands run, so the target configuration is the same on every machine.
+ *
+ * @param projectRoot The project root, relative to the workspace root.
+ * @param workspaceRoot Absolute path of the workspace root.
+ * @returns The command prefix.
+ */
+function compodocBin(projectRoot: string, workspaceRoot: string): string {
+  return `node ${offsetFromRoot(projectRoot)}${relative(workspaceRoot, COMPODOC_CLI).split(sep).join('/')}`;
+}
+
 /**
  * Creates the Compodoc command shared by the build and serve targets, which writes to `dist/compodoc/{projectName}` in
  * the workspace root. The command runs in the project root, so the output directory is relative to it: Nx only
  * interpolates `{workspaceRoot}` at the start of an option, and a relative path works in every shell.
  *
  * @param projectRoot The project root, relative to the workspace root.
+ * @param workspaceRoot Absolute path of the workspace root.
  * @returns The command.
  */
-function compodocCommand(projectRoot: string): string {
-  return `npx compodoc -p tsconfig.lib.json -d ${offsetFromRoot(projectRoot)}dist/compodoc/{projectName} -n {projectName}`;
+function compodocCommand(projectRoot: string, workspaceRoot: string): string {
+  return (
+    `${compodocBin(projectRoot, workspaceRoot)} -p tsconfig.lib.json ` +
+    `-d ${offsetFromRoot(projectRoot)}dist/compodoc/{projectName} -n {projectName}`
+  );
 }
 
 /**
- * Compodoc command that writes the JSON documentation Storybook reads to `{projectRoot}/.storybook/compodoc`.
- * Private, protected and internal members are left out.
+ * Creates the Compodoc command that writes the JSON documentation Storybook reads to
+ * `{projectRoot}/.storybook/compodoc`. Private, protected and internal members are left out.
+ *
+ * @param projectRoot The project root, relative to the workspace root.
+ * @param workspaceRoot Absolute path of the workspace root.
+ * @returns The command.
  */
-const STORYBOOK_COMPODOC_COMMAND =
-  'npx compodoc -p tsconfig.lib.json -d .storybook/compodoc -n {projectName} -e json ' +
-  '--disablePrivate --disableProtected --disableInternal';
+function storybookCompodocCommand(projectRoot: string, workspaceRoot: string): string {
+  return (
+    `${compodocBin(projectRoot, workspaceRoot)} -p tsconfig.lib.json -d .storybook/compodoc -n {projectName} -e json ` +
+    '--disablePrivate --disableProtected --disableInternal'
+  );
+}
 
 /**
  * Infers Compodoc targets for every Angular library that has an `ng-package.json`, a `tsconfig.lib.json` and a
@@ -90,11 +117,11 @@ function createNodesInternal(
 
   const { buildCompodocTargetName, compodocTargetName, buildStorybookCompodocTargetName } = normalizeOptions(options);
   const targets: Record<string, TargetConfiguration> = {
-    [buildCompodocTargetName]: buildCompodocTarget(projectRoot),
-    [compodocTargetName]: compodocTarget(projectRoot),
+    [buildCompodocTargetName]: buildCompodocTarget(projectRoot, context.workspaceRoot),
+    [compodocTargetName]: compodocTarget(projectRoot, context.workspaceRoot),
   };
   if (existsSync(join(absoluteRoot, STORYBOOK_DIR))) {
-    targets[buildStorybookCompodocTargetName] = buildStorybookCompodocTarget();
+    targets[buildStorybookCompodocTargetName] = buildStorybookCompodocTarget(projectRoot, context.workspaceRoot);
   }
 
   return { projects: { [projectRoot]: { targets } } };
@@ -118,16 +145,17 @@ function normalizeOptions(options: CompodocPluginOptions | undefined): Required<
  * Creates the cached target that builds the static documentation site.
  *
  * @param projectRoot The project root, relative to the workspace root.
+ * @param workspaceRoot Absolute path of the workspace root.
  * @returns The target configuration.
  */
-function buildCompodocTarget(projectRoot: string): TargetConfiguration {
+function buildCompodocTarget(projectRoot: string, workspaceRoot: string): TargetConfiguration {
   return {
     executor: 'nx:run-commands',
     cache: true,
     inputs: ['default', { externalDependencies: ['@compodoc/compodoc'] }],
     outputs: ['{workspaceRoot}/dist/compodoc/{projectName}'],
     options: {
-      commands: [compodocCommand(projectRoot)],
+      commands: [compodocCommand(projectRoot, workspaceRoot)],
       cwd: '{projectRoot}',
     },
     metadata: { technologies: ['compodoc'], description: 'Builds the Compodoc API documentation' },
@@ -138,14 +166,15 @@ function buildCompodocTarget(projectRoot: string): TargetConfiguration {
  * Creates the continuous target that serves the documentation and rebuilds it on change.
  *
  * @param projectRoot The project root, relative to the workspace root.
+ * @param workspaceRoot Absolute path of the workspace root.
  * @returns The target configuration.
  */
-function compodocTarget(projectRoot: string): TargetConfiguration {
+function compodocTarget(projectRoot: string, workspaceRoot: string): TargetConfiguration {
   return {
     executor: 'nx:run-commands',
     continuous: true,
     options: {
-      commands: [`${compodocCommand(projectRoot)} --serve --watch`],
+      commands: [`${compodocCommand(projectRoot, workspaceRoot)} --serve --watch`],
       cwd: '{projectRoot}',
     },
     metadata: {
@@ -158,16 +187,18 @@ function compodocTarget(projectRoot: string): TargetConfiguration {
 /**
  * Creates the cached target that builds the Compodoc JSON used by Storybook's docs pages.
  *
+ * @param projectRoot The project root, relative to the workspace root.
+ * @param workspaceRoot Absolute path of the workspace root.
  * @returns The target configuration.
  */
-function buildStorybookCompodocTarget(): TargetConfiguration {
+function buildStorybookCompodocTarget(projectRoot: string, workspaceRoot: string): TargetConfiguration {
   return {
     executor: 'nx:run-commands',
     cache: true,
     inputs: ['production', { externalDependencies: ['@compodoc/compodoc'] }],
     outputs: ['{projectRoot}/.storybook/compodoc/documentation.json'],
     options: {
-      commands: [STORYBOOK_COMPODOC_COMMAND],
+      commands: [storybookCompodocCommand(projectRoot, workspaceRoot)],
       cwd: '{projectRoot}',
     },
     metadata: { technologies: ['compodoc'], description: 'Builds the Compodoc JSON that Storybook reads' },
