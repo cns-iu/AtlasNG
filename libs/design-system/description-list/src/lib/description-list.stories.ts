@@ -132,12 +132,6 @@ export const Compact: Story = {
         style="
           max-width: 480px;
           --ang-description-list-cell-padding: 4px 16px;
-          --ang-description-list-label-column-width: fit-content(50%);
-          --ang-description-list-text-font: var(--mat-sys-body-medium-font);
-          --ang-description-list-text-line-height: var(--mat-sys-body-medium-line-height);
-          --ang-description-list-text-size: var(--mat-sys-body-medium-size);
-          --ang-description-list-text-tracking: var(--mat-sys-body-medium-tracking);
-          --ang-description-list-text-weight: var(--mat-sys-body-medium-weight);
         "
       >
         ${TEMPLATE}
