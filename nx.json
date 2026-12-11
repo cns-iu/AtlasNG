@@ -54,7 +54,11 @@
       "{workspaceRoot}/.github/workflows/ci.yml",
       "{workspaceRoot}/.github/workflows/nx-ci.yml",
       "{workspaceRoot}/libs/tooling/tsconfig/*.json",
-      "{workspaceRoot}/tools/sass-packages/**/*"
+      "{workspaceRoot}/tools/sass-packages/**/*",
+      {
+        "json": "{workspaceRoot}/tsconfig.base.json",
+        "excludeFields": ["compilerOptions.paths"]
+      }
     ]
   },
   "targetDefaults": {
