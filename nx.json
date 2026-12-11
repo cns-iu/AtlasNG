@@ -50,7 +50,16 @@
       "!{projectRoot}/**/test-setup.[jt]s",
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)"
     ],
-    "sharedGlobals": ["{workspaceRoot}/.github/workflows/ci.yml", "{workspaceRoot}/.github/workflows/nx-ci.yml"]
+    "sharedGlobals": [
+      "{workspaceRoot}/.github/workflows/ci.yml",
+      "{workspaceRoot}/.github/workflows/nx-ci.yml",
+      "{workspaceRoot}/libs/tooling/tsconfig/*.json",
+      "{workspaceRoot}/tools/sass-packages/**/*",
+      {
+        "json": "{workspaceRoot}/tsconfig.base.json",
+        "excludeFields": ["compilerOptions.paths"]
+      }
+    ]
   },
   "targetDefaults": {
     "@nx/angular:application": {
@@ -143,6 +152,7 @@
         }
       },
       "ultracache": {
+        "mode": "off",
         "ignoreReads": [".angular/**", "node_modules/.cache/**"],
         "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
       }
@@ -153,8 +163,9 @@
         "default",
         "^default",
         "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/libs/tooling/eslint-plugin/index.js",
-        "{workspaceRoot}/libs/tooling/eslint-plugin/configs/*.js",
+        "{workspaceRoot}/libs/tooling/eslint-plugin/**/*.js",
+        "!{workspaceRoot}/libs/tooling/eslint-plugin/**/*.spec.js",
+        "{workspaceRoot}/libs/tooling/eslint-plugin/package.json",
         {
           "externalDependencies": ["eslint", "angular-eslint", "typescript-eslint"]
         }
@@ -163,6 +174,9 @@
         "fix": {
           "fix": true
         }
+      },
+      "ultracache": {
+        "ignoreReads": ["package.json"]
       }
     },
     "nx-release-publish": {
@@ -220,9 +234,10 @@
       "executor": "@nx/angular:unit-test",
       "cache": true,
       "ultracache": {
-        "ignoreWrites": ["coverage/**"]
+        "ignoreWrites": ["coverage/**"],
+        "ignoreReads": ["package.json", "libs/tooling/*/package.json"]
       },
-      "inputs": ["default", "^production"],
+      "inputs": ["default", "^production", "{workspaceRoot}/libs/internal/storybook/tsconfig.storybook.json"],
       "options": {
         "include": ["**/*.spec.ts", "../!(src|.storybook)/**/*.spec.ts"],
         "coverage": true,
@@ -262,6 +277,11 @@
       "options": {
         "command": "tsc -p tsconfig.json",
         "cwd": "{projectRoot}"
+      }
+    },
+    "build-compodoc": {
+      "ultracache": {
+        "ignoreReads": ["package.json", "libs/tooling/*/package.json"]
       }
     }
   },
