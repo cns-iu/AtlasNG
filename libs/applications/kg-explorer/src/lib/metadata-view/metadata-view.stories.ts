@@ -203,6 +203,5 @@ export const WithHeader: Story = {
         </main>
       </ang-navigation-container>
     `,
-    styles: [`ang-header-shell {img{height: 100%;}}`],
   }),
 };
