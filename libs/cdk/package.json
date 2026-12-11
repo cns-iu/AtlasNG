@@ -15,7 +15,7 @@
     "access": "public"
   },
   "dependencies": {
-    "type-fest": "^5.9.0"
+    "type-fest": "^6.0.3"
   },
   "peerDependencies": {
     "@angular/cdk": "^22.1.5",

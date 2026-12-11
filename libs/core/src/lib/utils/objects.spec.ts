@@ -108,4 +108,9 @@ describe('omitUndefined', () => {
     const value = undefined as string | undefined;
     expectTypeOf(omitUndefined({ a: 1, b: value })).toEqualTypeOf<{ a: number; b?: string }>();
   });
+
+  it('maps each union member separately', () => {
+    const value = { kind: 'a', a: undefined } as { kind: 'a'; a: number | undefined } | { kind: 'b'; b: string };
+    expectTypeOf(omitUndefined(value)).toEqualTypeOf<{ kind: 'a'; a?: number } | { kind: 'b'; b: string }>();
+  });
 });

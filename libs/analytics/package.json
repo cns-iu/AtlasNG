@@ -31,7 +31,7 @@
     }
   },
   "dependencies": {
-    "type-fest": "^5.9.0"
+    "type-fest": "^6.0.3"
   },
   "sideEffects": false
 }
