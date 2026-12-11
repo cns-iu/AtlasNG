@@ -6,8 +6,6 @@ import { NxWelcome } from './nx-welcome';
   selector: 'ang-root',
   imports: [NxWelcome, RouterModule],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
-export class App {
-  protected title = 'AtlasNG';
-}
+export class App {}
