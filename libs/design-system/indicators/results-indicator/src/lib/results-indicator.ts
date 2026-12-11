@@ -38,7 +38,7 @@ export class ResultsIndicator {
   readonly disableAnnouncements = input(false, { transform: booleanAttribute });
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(RESULTS_INDICATOR_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(RESULTS_INDICATOR_MESSAGES, {
     overrides: this.messages,
     params: { summary: () => ({ value: this.value(), total: this.total() }) },
   });

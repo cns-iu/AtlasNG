@@ -69,7 +69,7 @@ export class Footer {
   readonly privacyPreferencesClick = output();
 
   /** Resolved text. The label and tooltip inputs take precedence over all messages. */
-  protected readonly resolvedMessages = injectMessages(FOOTER_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(FOOTER_MESSAGES, {
     overrides: [this.messages, this],
     params: {
       logoLabel: () => ({ organization: this.organization() }),

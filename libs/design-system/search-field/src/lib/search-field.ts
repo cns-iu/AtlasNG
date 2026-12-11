@@ -101,14 +101,12 @@ export class SearchField<T = string> {
   readonly cleared = output<void>();
 
   /** Resolved text, with the `label` input taking precedence over the `label` message. */
-  protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, {
     overrides: [this.messages, this],
   });
 
   /** Whether suggestions can be shown: `items` or `suggestions` is set. */
-  protected readonly hasSuggestionSource = computed(
-    () => this.items() !== undefined || this.suggestions() !== undefined,
-  );
+  private readonly hasSuggestionSource = computed(() => this.items() !== undefined || this.suggestions() !== undefined);
 
   /** Search input element. */
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
@@ -131,7 +129,7 @@ export class SearchField<T = string> {
   });
 
   /** Displayed suggestions with the ranges to highlight. */
-  protected readonly options = computed(
+  private readonly options = computed(
     (): readonly SearchSuggestion[] =>
       this.suggestions()?.map((suggestion) =>
         typeof suggestion === 'string' ? { value: suggestion, ranges: [] } : suggestion,
@@ -143,7 +141,7 @@ export class SearchField<T = string> {
    *
    * @param event Input event of the search input.
    */
-  protected updateValue(event: Event): void {
+  private updateValue(event: Event): void {
     this.value.set((event.target as HTMLInputElement).value);
   }
 
@@ -152,7 +150,7 @@ export class SearchField<T = string> {
    *
    * @param suggestion Selected suggestion.
    */
-  protected select(suggestion: string): void {
+  private select(suggestion: string): void {
     this.value.set(suggestion);
     this.suggestionSelected.emit(suggestion);
   }
@@ -163,7 +161,7 @@ export class SearchField<T = string> {
   }
 
   /** Clears the term from the clear button and moves focus back to the input. */
-  protected clear(): void {
+  private clear(): void {
     this.#clear();
     this.focus();
   }
@@ -174,7 +172,7 @@ export class SearchField<T = string> {
    *
    * @param event Escape keydown event of the search input.
    */
-  protected handleEscape(event: Event): void {
+  private handleEscape(event: Event): void {
     if (this.value()) {
       event.stopPropagation();
       this.#clear();

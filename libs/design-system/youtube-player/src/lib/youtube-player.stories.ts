@@ -44,11 +44,11 @@ class YouTubePlayerPermissionStoryComponent {
 
   readonly #permissionsManager = inject(AnalyticsPermissionsManager);
 
-  protected readonly enabled = computed(() =>
+  private readonly enabled = computed(() =>
     this.#permissionsManager.permissions().isCategoryEnabled(AnalyticsEventCategory.Marketing),
   );
 
-  protected togglePermission(): void {
+  private togglePermission(): void {
     this.#permissionsManager.updatePermissions((permissions) =>
       permissions.toggleCategory(AnalyticsEventCategory.Marketing),
     );

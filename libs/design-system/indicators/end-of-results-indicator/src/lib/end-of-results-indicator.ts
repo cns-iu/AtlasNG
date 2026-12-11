@@ -23,7 +23,7 @@ export class EndOfResultsIndicator {
   readonly messages = input<PartialMessages<EndOfResultsIndicatorMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(END_OF_RESULTS_INDICATOR_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(END_OF_RESULTS_INDICATOR_MESSAGES, {
     overrides: this.messages,
     params: { resultsCount: () => ({ count: this.count() }) },
   });

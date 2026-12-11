@@ -23,5 +23,5 @@ export class NotFoundPage {
   readonly messages = input<PartialMessages<NotFoundPageMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(NOT_FOUND_PAGE_MESSAGES, { overrides: this.messages });
+  private readonly resolvedMessages = injectMessages(NOT_FOUND_PAGE_MESSAGES, { overrides: this.messages });
 }

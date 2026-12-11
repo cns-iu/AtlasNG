@@ -27,7 +27,7 @@ export class NoResultsIndicator {
   readonly clearClick = output<void>();
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(NO_RESULTS_INDICATOR_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(NO_RESULTS_INDICATOR_MESSAGES, {
     overrides: this.messages,
   });
 }

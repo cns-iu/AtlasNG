@@ -54,7 +54,7 @@ export class NavigationContainer {
   readonly rightMenuOpen = model(false);
 
   /** Resolved messages. */
-  protected readonly resolvedMessages = injectMessages(NAVIGATION_CONTAINER_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(NAVIGATION_CONTAINER_MESSAGES, {
     overrides: this.messages,
   });
 

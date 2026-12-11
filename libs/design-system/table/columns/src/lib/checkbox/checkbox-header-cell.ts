@@ -40,13 +40,13 @@ export interface CheckboxHeaderCellConfig {
 })
 export class CheckboxHeaderCellDefinition extends HeaderCellDefinition<CheckboxHeaderCellConfig | undefined> {
   /** Resolved name of the select-all checkbox, with the configured `label` taking precedence over the message. */
-  protected readonly resolvedMessages = injectMessages(CHECKBOX_COLUMN_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(CHECKBOX_COLUMN_MESSAGES, {
     overrides: () => ({ selectAllLabel: this.config?.label }),
     include: ['selectAllLabel'],
   });
 
   /** Whether the table currently has both rows and a non-empty selection. */
-  protected readonly someRowsSelected = computed(() => {
+  private readonly someRowsSelected = computed(() => {
     if (this.table.selected().length === 0) {
       return false;
     }

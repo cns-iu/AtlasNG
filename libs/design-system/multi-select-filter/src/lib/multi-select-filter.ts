@@ -143,16 +143,16 @@ export class MultiSelectFilter<T extends SearchListOption> {
   readonly panelOffsetX = input(8, { transform: numberAttribute });
 
   /** Origin of the full-screen search list. */
-  protected readonly fullScreenOrigin = FULL_SCREEN_ORIGIN;
+  private readonly fullScreenOrigin = FULL_SCREEN_ORIGIN;
 
   /** Unique id of the search list panel, referenced by the label button's `aria-controls`. */
-  protected readonly panelId = inject(IdGenerator).getId('ang-multi-select-filter--panel');
+  private readonly panelId = inject(IdGenerator).getId('ang-multi-select-filter--panel');
 
   /** Unique id of the unique item counter, part of the label button's accessible description. */
-  protected readonly counterId = inject(IdGenerator).getId('ang-multi-select-filter--counter');
+  private readonly counterId = inject(IdGenerator).getId('ang-multi-select-filter--counter');
 
   /** Unique id of the hidden counter tooltip text, part of the label button's accessible description. */
-  protected readonly counterDescriptionId = inject(IdGenerator).getId('ang-multi-select-filter--counter-description');
+  private readonly counterDescriptionId = inject(IdGenerator).getId('ang-multi-select-filter--counter-description');
 
   /**
    * Positions of the search list panel. It opens to the right of the filter row with its search
@@ -160,7 +160,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * the right, it falls back to below the row, or above it. Below the `medium` breakpoint, it
    * fills the screen.
    */
-  protected readonly panelPositions = computed((): ConnectedPosition[] => {
+  private readonly panelPositions = computed((): ConnectedPosition[] => {
     if (!this.wide()) {
       return FULL_SCREEN_POSITIONS;
     }
@@ -179,7 +179,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * Whether the viewport is at least as wide as the `medium` breakpoint (960px). The search list
    * opens in a panel beside the filter when it is, and fills the screen when it isn't.
    */
-  protected readonly wide = watchBreakpoint('medium');
+  private readonly wide = watchBreakpoint('medium');
 
   /** Message functions for the per-option remove button labels. */
   readonly #messageFns = injectUnresolvedMessages(MULTI_SELECT_FILTER_MESSAGES, {
@@ -191,7 +191,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * Resolved text, except the per-option remove button labels. The label and title inputs take precedence over all
    * messages.
    */
-  protected readonly resolvedMessages = injectMessages(MULTI_SELECT_FILTER_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(MULTI_SELECT_FILTER_MESSAGES, {
     overrides: [this.messages, this],
     params: {
       infoButtonLabel: () => ({ label: this.label() }),
@@ -202,7 +202,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
   });
 
   /** Builds the accessible label of a chip's remove button for an option. */
-  protected readonly removeFilterLabelFn = computed((): ((option: T) => string) => {
+  private readonly removeFilterLabelFn = computed((): ((option: T) => string) => {
     const { removeFilterLabel } = this.#messageFns();
     return (option) => removeFilterLabel({ option: option.label });
   });
@@ -217,16 +217,16 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * Selected count for screen readers to announce, updated only when the user changes the selection so selections set
    * by the app are not announced.
    */
-  protected readonly announcement = signal('');
+  private readonly announcement = signal('');
 
   /** Number shown by the unique item counter. */
-  protected readonly displayedCount = computed(() => this.count() ?? this.options().length);
+  private readonly displayedCount = computed(() => this.count() ?? this.options().length);
 
   /**
    * Selected options with the newest first, for the full-screen tray's single row of chips. The chip just
    * selected shows at the start of the row without scrolling it into view.
    */
-  protected readonly selectedNewestFirst = computed(() => [...this.selected()].reverse());
+  private readonly selectedNewestFirst = computed(() => [...this.selected()].reverse());
 
   /**
    * Moves focus to the button that opens the search list, for example after an action outside the filter removes the
@@ -237,12 +237,12 @@ export class MultiSelectFilter<T extends SearchListOption> {
   }
 
   /** Toggles the search list panel. */
-  protected toggle(): void {
+  private toggle(): void {
     this.expanded.update((expanded) => !expanded);
   }
 
   /** Closes the search list panel. */
-  protected close(): void {
+  private close(): void {
     this.expanded.set(false);
   }
 
@@ -250,7 +250,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * Closes the search list panel when Escape is pressed within it.
    * @param event Keydown event dispatched within the panel
    */
-  protected handlePanelKeydown(event: KeyboardEvent): void {
+  private handlePanelKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
       this.close();
@@ -261,7 +261,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * Updates the selection from the search list.
    * @param selected Options selected in the search list
    */
-  protected updateSelected(selected: T[]): void {
+  private updateSelected(selected: T[]): void {
     this.selected.set(selected);
     this.#announceSelectedCount();
   }
@@ -270,7 +270,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * Deselects an option.
    * @param option Option whose chip was removed
    */
-  protected removeFilter(option: T): void {
+  private removeFilter(option: T): void {
     this.selected.update((current) => current.filter((item) => item !== option));
     this.#announceSelectedCount();
 

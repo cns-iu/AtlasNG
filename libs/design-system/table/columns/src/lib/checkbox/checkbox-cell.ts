@@ -69,7 +69,7 @@ export class CheckboxCellDefinition<TRow extends Row = Row> extends CellDefiniti
   });
 
   /** Label accessor selected from the mutually exclusive configuration strategy and the current messages. */
-  protected readonly getLabel = computed(() => this.#createLabelAccessor());
+  private readonly getLabel = computed(() => this.#createLabelAccessor());
 
   /**
    * Creates the label accessor for the configuration and the current messages.

@@ -41,15 +41,15 @@ export class LinkSnippet {
   readonly messages = input<PartialMessages<LinkSnippetMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(LINK_SNIPPET_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(LINK_SNIPPET_MESSAGES, {
     overrides: this.messages,
   });
 
   /** Label for the url with the URL prefix removed */
-  protected readonly urlLabel = computed(() => this.url().replace(URL_PREFIX_REGEX, ''));
+  private readonly urlLabel = computed(() => this.url().replace(URL_PREFIX_REGEX, ''));
 
   /** ID for the url label */
-  protected readonly labelId = inject(IdGenerator).getId('ang-link-snippet--label');
+  private readonly labelId = inject(IdGenerator).getId('ang-link-snippet--label');
 
   /** Clipboard service */
   readonly #clipboard = inject(Clipboard);

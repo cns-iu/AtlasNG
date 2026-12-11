@@ -101,13 +101,13 @@ export function createSnackbarConfig(message: string, config: SnackbarConfig = {
 })
 export class Snackbar {
   /** Reference to the MatSnackbarRef */
-  protected readonly snackbarRef = inject(MatSnackBarRef);
+  private readonly snackbarRef = inject(MatSnackBarRef);
 
   /** Injection token for the snackbar data*/
-  protected readonly data = inject<SnackbarData>(MAT_SNACK_BAR_DATA);
+  private readonly data = inject<SnackbarData>(MAT_SNACK_BAR_DATA);
 
   /** Resolved text, with the `closeLabel` option taking precedence over the `closeLabel` message. */
-  protected readonly resolvedMessages = injectMessages(SNACKBAR_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(SNACKBAR_MESSAGES, {
     overrides: () => ({ closeLabel: this.data.closeLabel }),
   });
 }

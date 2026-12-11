@@ -39,7 +39,7 @@ export class LastModified {
   readonly messages = input<PartialMessages<LastModifiedMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(LAST_MODIFIED_MESSAGES, {
+  private readonly resolvedMessages = injectMessages(LAST_MODIFIED_MESSAGES, {
     overrides: this.messages,
   });
 
@@ -47,5 +47,5 @@ export class LastModified {
   readonly #dates = inject(LastModifiedDates);
 
   /** The date to display, or `undefined` when there is none. */
-  protected readonly resolvedDate = computed(() => this.date() ?? this.#dates.current());
+  private readonly resolvedDate = computed(() => this.date() ?? this.#dates.current());
 }

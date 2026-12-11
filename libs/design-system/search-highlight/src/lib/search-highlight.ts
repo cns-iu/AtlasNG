@@ -28,5 +28,5 @@ export class SearchHighlight {
   readonly ranges = input<readonly SearchRange[] | undefined>(undefined, { alias: 'angSearchHighlightRanges' });
 
   /** Matched and unmatched runs of the text. */
-  protected readonly segments = computed(() => highlightSegments(this.text(), this.ranges()));
+  private readonly segments = computed(() => highlightSegments(this.text(), this.ranges()));
 }
