@@ -217,10 +217,10 @@ export class CookieBanner {
   );
 
   /** Reference to the projected description directive. */
-  protected readonly descriptionDir = contentChild(CookieBannerDescription, { descendants: true });
+  private readonly descriptionDir = contentChild(CookieBannerDescription, { descendants: true });
 
   /** Reference to the projected title directive. */
-  protected readonly titleDir = contentChild(CookieBannerTitle, { descendants: true });
+  private readonly titleDir = contentChild(CookieBannerTitle, { descendants: true });
 
   /** Reference to the id generator. */
   readonly #idGenerator = inject(IdGenerator);

@@ -104,10 +104,10 @@ export class RichTooltip {
   private readonly contentId = inject(IdGenerator).getId('ang-rich-tooltip--content');
 
   /** Projected custom tagline, if any. */
-  protected readonly customTagline = contentChild(RichTooltipTagline);
+  private readonly customTagline = contentChild(RichTooltipTagline);
 
   /** Projected custom content, if any. */
-  protected readonly customContent = contentChild(RichTooltipContent);
+  private readonly customContent = contentChild(RichTooltipContent);
 
   /** Projected custom actions. */
   private readonly customActions = contentChildren(RichTooltipAction);
