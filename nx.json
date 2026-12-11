@@ -283,6 +283,21 @@
       "ultracache": {
         "ignoreReads": ["package.json", "libs/tooling/*/package.json"]
       }
+    },
+    "check-sass": {
+      "cache": true,
+      "inputs": [
+        "{workspaceRoot}/tools/sass-smoke/*.scss",
+        "sharedGlobals",
+        {
+          "dependentTasksOutputFiles": "**/*.scss",
+          "transitive": true
+        },
+        {
+          "externalDependencies": ["sass", "@angular/material"]
+        }
+      ],
+      "outputs": []
     }
   },
   "generators": {
