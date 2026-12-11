@@ -37,7 +37,7 @@
 ## AI Customizations
 
 - This root `AGENTS.md` is the shared, always-on instruction source for Codex and GitHub Copilot.
-- Reusable task workflows live in `.agents/skills/`; do not create duplicate skills under `.github/skills/`.
+- Reusable task workflows live in `.agents/skills/`. `.github/skills` is a symlink to it for GitHub Copilot, so `nx configure-ai-agents --check` passes; never add files or copies there.
 - GitHub Copilot-specific, file-pattern guidance lives in `.github/instructions/`.
 
 ## High-Value Commands
