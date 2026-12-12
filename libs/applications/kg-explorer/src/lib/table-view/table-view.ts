@@ -181,13 +181,13 @@ export class KgExplorerTableView<
   private readonly downloadFormatsSort = computed(() => this.resolvedConfig().downloadFormatsSort);
 
   /** Resolved text of the download column header. */
-  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
+  readonly #resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: this.messages,
     include: ['downloadColumnLabel'],
   });
 
   /** Accessible name of the download column's header. */
-  private readonly downloadColumnLabel = computed(() => this.resolvedMessages().downloadColumnLabel);
+  private readonly downloadColumnLabel = computed(() => this.#resolvedMessages().downloadColumnLabel);
 
   /** Whether the download menu hides the supporting text of the formats. */
   private readonly disableDownloadDescriptions = computed(

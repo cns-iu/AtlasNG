@@ -135,17 +135,17 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
    * Whether the user changed the view option or a view setting since the drawer was created or last reset; the
    * reset button is only shown then.
    */
-  protected readonly viewChanged = signal(false);
+  readonly #viewChanged = signal(false);
 
   /** Whether the view toggle and view settings match what the reset button restores. */
-  protected readonly matchesDefaults = computed(() => {
+  readonly #matchesDefaults = computed(() => {
     const toggle = this.activeToggle();
     const toggleIsDefault = !toggle || toggle === this.viewToggleOptions()[0]?.value;
     return toggleIsDefault && Object.values(this.viewSettingValues()).every((value) => value === undefined);
   });
 
   /** Whether the reset button is shown: after a user change, and only while the view differs from the defaults. */
-  protected readonly showReset = computed(() => this.viewChanged() && !this.matchesDefaults());
+  protected readonly showReset = computed(() => this.#viewChanged() && !this.#matchesDefaults());
 
   /** Whether any filter has a selected option; the clear filters button is only shown then. */
   protected readonly hasSelection = computed(() =>
@@ -170,7 +170,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
    */
   protected setViewSetting(setting: KgExplorerViewSetting, value: string | undefined): void {
     this.viewSettingValues.update((values) => ({ ...values, [setting.id]: value }));
-    this.viewChanged.set(true);
+    this.#viewChanged.set(true);
   }
 
   /**
@@ -180,7 +180,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
    */
   protected setViewToggle(value: string | undefined): void {
     this.activeToggle.set(value);
-    this.viewChanged.set(true);
+    this.#viewChanged.set(true);
   }
 
   /**
@@ -190,7 +190,7 @@ export class KgExplorerFilterDrawer<TRow extends Row = Row> {
   protected resetView(): void {
     this.activeToggle.set(this.viewToggleOptions()[0]?.value ?? '');
     this.viewSettingValues.set({});
-    this.viewChanged.set(false);
+    this.#viewChanged.set(false);
     this.resetClick.emit();
 
     const firstToggle = this.viewToggles()[0];

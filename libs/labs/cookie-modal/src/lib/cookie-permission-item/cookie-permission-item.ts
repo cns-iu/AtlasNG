@@ -84,7 +84,7 @@ export class CookiePermissionItem {
   /**
    * Resolved cookie modal messages used by the item.
    */
-  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+  readonly #resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
     params: {
       allowCategoryLabel: () => ({ title: this.info().title }),
       disallowCategoryLabel: () => ({ title: this.info().title }),
@@ -95,7 +95,7 @@ export class CookiePermissionItem {
    * Accessible label for the current toggle action.
    */
   protected readonly stateLabel = computed(() =>
-    this.enabled() ? this.resolvedMessages().disallowCategoryLabel : this.resolvedMessages().allowCategoryLabel,
+    this.enabled() ? this.#resolvedMessages().disallowCategoryLabel : this.#resolvedMessages().allowCategoryLabel,
   );
 
   /**

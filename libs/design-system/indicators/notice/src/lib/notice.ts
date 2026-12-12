@@ -59,7 +59,7 @@ export class Notice {
   readonly messages = input<PartialMessages<NoticeMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(NOTICE_MESSAGES, { overrides: this.messages });
+  readonly #resolvedMessages = injectMessages(NOTICE_MESSAGES, { overrides: this.messages });
 
   /** Id of the tagline, referenced by the host's `aria-labelledby`. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-notice--tagline');
@@ -67,7 +67,7 @@ export class Notice {
   /** Icon and screen-reader label for the current variant. */
   protected readonly config = computed(() => {
     const { icon, label } = VARIANT_CONFIGS[this.variant()];
-    const messages = this.resolvedMessages();
+    const messages = this.#resolvedMessages();
     return { icon, label: messages[label] + messages.labelSeparator };
   });
 }
