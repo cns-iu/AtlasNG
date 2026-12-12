@@ -54,7 +54,11 @@
       "{workspaceRoot}/.github/workflows/ci.yml",
       "{workspaceRoot}/.github/workflows/nx-ci.yml",
       "{workspaceRoot}/libs/tooling/tsconfig/*.json",
-      "{workspaceRoot}/tools/sass-packages/**/*"
+      "{workspaceRoot}/tools/sass-packages/**/*",
+      {
+        "json": "{workspaceRoot}/tsconfig.base.json",
+        "excludeFields": ["compilerOptions.paths"]
+      }
     ]
   },
   "targetDefaults": {
@@ -279,6 +283,21 @@
       "ultracache": {
         "ignoreReads": ["package.json", "libs/tooling/*/package.json"]
       }
+    },
+    "check-sass": {
+      "cache": true,
+      "inputs": [
+        "{workspaceRoot}/tools/sass-smoke/*.scss",
+        "sharedGlobals",
+        {
+          "dependentTasksOutputFiles": "**/*.scss",
+          "transitive": true
+        },
+        {
+          "externalDependencies": ["sass", "@angular/material"]
+        }
+      ],
+      "outputs": []
     }
   },
   "generators": {
