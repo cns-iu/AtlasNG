@@ -39,6 +39,7 @@
 @forward './tokens/notice' as notice-* show notice-overrides, notice-slot;
 @forward './tokens/last-modified' as last-modified-* show last-modified-overrides, last-modified-slot;
 @forward './tokens/results-indicator' as results-indicator-* show results-indicator-overrides, results-indicator-slot;
+@forward './tokens/animated-arrow' as animated-arrow-* show animated-arrow-overrides, animated-arrow-slot;
 @forward './tokens/link-snippet' as link-snippet-* show link-snippet-overrides, link-snippet-slot;
 @forward './tokens/text-link' as text-link-* show text-link-overrides, text-link-slot;
 @forward './tokens/multi-select-filter' as multi-select-filter-* show multi-select-filter-overrides,
