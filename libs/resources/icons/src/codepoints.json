@@ -95,7 +95,10 @@
     "peripheral-nervous-system": "e062",
     "renal-pelvis-left": "e063",
     "renal-pelvis-right": "e064",
-    "prostate-male": "e066"
+    "prostate-female": "e065",
+    "prostate-male": "e066",
+    "urethra-female": "e067",
+    "urethra-male": "e068"
   },
   "retired": {
     "atlas": "e000",
