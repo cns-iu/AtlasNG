@@ -12,6 +12,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 /** Matches an entity ID: `<type>-<name>-<hash>`, with a `-<n>` suffix on duplicates. */
 const ID_PATTERN = /^(.+-[0-9a-f]{128})(?:-\d+)?$/;
 
+/** Keys of the destructured parameter group ID: Compodoc's misspelling, and the spelling a fix would use. */
+const GROUP_ID_KEYS = ['destrucuredGroupId', 'destructuredGroupId'];
+
 /** Matches the UUID Compodoc gives each group of destructured parameters. */
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -101,12 +104,14 @@ function renumber(node, duplicates, groups) {
       record.isDuplicate = true;
     }
   }
-  if (typeof record.destrucuredGroupId === 'string' && UUID_PATTERN.test(record.destrucuredGroupId)) {
-    const id = record.destrucuredGroupId;
-    if (!groups.has(id)) {
-      groups.set(id, `00000000-0000-4000-8000-${groups.size.toString(16).padStart(12, '0')}`);
+  for (const key of GROUP_ID_KEYS) {
+    const id = record[key];
+    if (typeof id === 'string' && UUID_PATTERN.test(id)) {
+      if (!groups.has(id)) {
+        groups.set(id, `00000000-0000-4000-8000-${groups.size.toString(16).padStart(12, '0')}`);
+      }
+      record[key] = groups.get(id);
     }
-    record.destrucuredGroupId = groups.get(id);
   }
   Object.values(record).forEach((child) => renumber(child, duplicates, groups));
 }

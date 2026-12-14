@@ -78,8 +78,8 @@ describe('compodoc-normalize', () => {
     expect(result.coverage.files).toEqual([{ filePath: 'a.ts' }, { filePath: 'b.ts' }]);
   });
 
-  it('numbers destructured parameter groups in document order', () => {
-    const group = (id: string) => [{ destrucuredGroupId: id }, { destrucuredGroupId: id }];
+  it.each(['destrucuredGroupId', 'destructuredGroupId'])('numbers %s groups in document order', (key) => {
+    const group = (id: string) => [{ [key]: id }, { [key]: id }];
     const result = JSON.parse(
       normalize({
         functions: [
@@ -90,10 +90,10 @@ describe('compodoc-normalize', () => {
     );
 
     expect(result.functions.flatMap(({ args }: { args: object[] }) => args)).toEqual([
-      { destrucuredGroupId: '00000000-0000-4000-8000-000000000000' },
-      { destrucuredGroupId: '00000000-0000-4000-8000-000000000000' },
-      { destrucuredGroupId: '00000000-0000-4000-8000-000000000001' },
-      { destrucuredGroupId: '00000000-0000-4000-8000-000000000001' },
+      { [key]: '00000000-0000-4000-8000-000000000000' },
+      { [key]: '00000000-0000-4000-8000-000000000000' },
+      { [key]: '00000000-0000-4000-8000-000000000001' },
+      { [key]: '00000000-0000-4000-8000-000000000001' },
     ]);
   });
 });
