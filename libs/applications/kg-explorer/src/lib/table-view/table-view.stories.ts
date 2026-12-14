@@ -22,8 +22,9 @@ import {
   type HeaderShellNavigationItem,
   NavigationContainer,
 } from '@atlasng/design-system/header-shell';
-import { type Args, argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { type Args, argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../.storybook/preview';
 import type { KgExplorerFilter } from '../models';
 import {
   kgExplorerChipColumn,
@@ -323,8 +324,8 @@ const EXPLORER_STYLES = [
   `.ang-footer {z-index: 3;}`,
 ];
 
-/** Story args: the table view's inputs plus the column width, density, and cell spacing controls. */
-type StoryArgs = KgExplorerTableView<SampleItem> & ColumnWidthArgs & SpacingArgs;
+/** Story-only args: the column width, density, and cell spacing controls. The component supplies the rest. */
+type StoryArgs = ColumnWidthArgs & SpacingArgs;
 
 /**
  * Renders the table view with the sample columns sized by the width controls.
@@ -341,7 +342,7 @@ function renderExplorer(args: Args, content = '') {
   };
 }
 
-const meta: Meta<StoryArgs> = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
   component: KgExplorerTableView as Type<KgExplorerTableView<SampleItem>>,
   title: 'Applications/KG Explorer/Table View',
   decorators: [
@@ -401,15 +402,11 @@ const meta: Meta<StoryArgs> = {
     ),
   },
   render: (args) => renderExplorer(args),
-};
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<StoryArgs>;
-
-export const Default: Story = {};
-
-export const Demo: Story = {
+export const Demo = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Viewing 15 of 15', { ignore: '.cdk-visually-hidden' })).toBeVisible();
 
@@ -427,54 +424,54 @@ export const Demo: Story = {
     await waitFor(() => expect(within(menu).getByRole('menuitem', { name: /CSV/ })).toBeVisible());
     await userEvent.keyboard('{Escape}');
   },
-};
+});
 
-export const Dark: Story = {
+export const Dark = meta.story({
   globals: {
     theme: 'WPP Dark',
   },
-};
+});
 
-export const ExtraLargeFilterBreakpoint: Story = {
+export const ExtraLargeFilterBreakpoint = meta.story({
   args: {
     config: {
       ...SAMPLE_CONFIG,
       filtersDockBreakpoint: 'x-large',
     },
   },
-};
+});
 
-export const NoResults: Story = {
+export const NoResults = meta.story({
   args: {
     search: 'no matching digital object',
     filterSelections: { organ: [{ label: 'Kidney' }] },
   },
-};
+});
 
-export const FewResults: Story = {
+export const FewResults = meta.story({
   args: {
     items: SAMPLE_ITEMS.slice(0, 3),
   },
-};
+});
 
 /** Organ tag longer than the filter menu's width. */
 const LONG_TAG = 'Cardiac muscle tissue of interatrial septum';
 
-export const LongFilterSelection: Story = {
+export const LongFilterSelection = meta.story({
   args: {
     items: SAMPLE_ITEMS.map((item, index) => (index % 3 === 0 ? { ...item, tags: [...item.tags, LONG_TAG] } : item)),
     filtersOpen: true,
     filterSelections: { organ: [{ label: LONG_TAG }] },
   },
-};
+});
 
-export const WithoutDownload: Story = {
+export const WithoutDownload = meta.story({
   args: {
     config: SAMPLE_CONFIG_WITHOUT_DOWNLOAD,
   },
-};
+});
 
-export const ReverseDownloadFormatsSort: Story = {
+export const ReverseDownloadFormatsSort = meta.story({
   args: {
     config: {
       ...SAMPLE_CONFIG,
@@ -482,15 +479,15 @@ export const ReverseDownloadFormatsSort: Story = {
       downloadFormatsSort: (a, b) => b.label.localeCompare(a.label),
     },
   },
-};
+});
 
-export const WithoutDownloadDescriptions: Story = {
+export const WithoutDownloadDescriptions = meta.story({
   args: {
     config: { ...SAMPLE_CONFIG, downloadFormats: sampleFormatsFor, disableDownloadDescriptions: true },
   },
-};
+});
 
-export const GroupedDownloadFormats: Story = {
+export const GroupedDownloadFormats = meta.story({
   args: {
     config: {
       ...SAMPLE_CONFIG,
@@ -500,9 +497,9 @@ export const GroupedDownloadFormats: Story = {
       ],
     },
   },
-};
+});
 
-export const WithFooter: Story = {
+export const WithFooter = meta.story({
   args: {
     items: SAMPLE_ITEMS,
   },
@@ -522,4 +519,4 @@ export const WithFooter: Story = {
     footer.scrollIntoView({ behavior: 'smooth', block: 'end' });
     await expect(footer).toBeVisible();
   },
-};
+});

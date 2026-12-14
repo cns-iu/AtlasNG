@@ -13,8 +13,9 @@ import {
 import { provideAngIcons } from '@atlasng/design-system/icons';
 import { SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
 import { HeaderShell, HeaderShellNavigationItem, NavigationContainer } from '@atlasng/design-system/header-shell';
-import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { applicationConfig, argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect } from 'storybook/test';
+import preview from '../../../.storybook/preview';
 import { KgExplorerMetadataView, KgExplorerMetadataSection } from './metadata-view';
 
 const DESCRIPTION =
@@ -109,7 +110,7 @@ function loadIconStylesheet(): Record<string, never> {
   return {};
 }
 
-const meta: Meta<KgExplorerMetadataView> = {
+const meta = preview.meta({
   title: 'Applications/KG Explorer/Metadata View',
   component: KgExplorerMetadataView,
   decorators: [
@@ -151,13 +152,10 @@ const meta: Meta<KgExplorerMetadataView> = {
     props: args,
     template: `<ang-kg-explorer-metadata-view ${argsToTemplate(args, { exclude: ['download'] })} />`,
   }),
-};
-
-export default meta;
-type Story = StoryObj<KgExplorerMetadataView>;
+});
 
 /** Metadata page with sample WPP data. */
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('heading', {
@@ -168,7 +166,7 @@ export const Default: Story = {
     await expect(canvas.getByText('Digital object version')).toBeVisible();
     await expect(await canvas.findByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
   },
-};
+});
 
 const NAVIGATION_ITEMS: HeaderShellNavigationItem[] = [
   { id: 'kg-explorer', label: 'Knowledge Graph Explorer' },
@@ -176,7 +174,7 @@ const NAVIGATION_ITEMS: HeaderShellNavigationItem[] = [
 ];
 
 /** Metadata page displayed below the application header. */
-export const WithHeader: Story = {
+export const WithHeader = meta.story({
   decorators: [moduleMetadata({ imports: [HeaderShell, NavigationContainer, SkipLinkTarget] })],
   render: (args) => ({
     props: { ...args, navigationItems: NAVIGATION_ITEMS },
@@ -204,4 +202,4 @@ export const WithHeader: Story = {
       </ang-navigation-container>
     `,
   }),
-};
+});
