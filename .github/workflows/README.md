@@ -70,7 +70,7 @@ The caller's repository must provide:
 
 ## Running without Nx Cloud
 
-During an Nx Cloud outage, set the `DISABLE_NX_CLOUD` repository or organization variable to `true` (**Settings → Secrets and variables → Actions → Variables**) in the caller's repository. Every reusable workflow then sets `NX_NO_CLOUD=true` and leaves `NX_CLOUD_ACCESS_TOKEN` empty, and `nx-ci.yml` skips `nx start-ci-run`, so all tasks run on the GitHub runner without the remote cache. Expect much slower runs; raise `affected-timeout-minutes` if they time out. Delete the variable to use Nx Cloud again.
+During an Nx Cloud outage, set the `DISABLE_NX_CLOUD` repository or organization variable to `true` (**Settings → Secrets and variables → Actions → Variables**) in the caller's repository. Every reusable workflow then sets `NX_NO_CLOUD=true` and leaves `NX_CLOUD_ACCESS_TOKEN` empty, and `nx-ci.yml` skips `nx start-ci-run`, so all tasks run on the GitHub runner without the remote cache. Expect much slower runs; the `nx affected` step's timeout rises to at least 60 minutes. Delete the variable to use Nx Cloud again.
 
 ## Preview deploys
 

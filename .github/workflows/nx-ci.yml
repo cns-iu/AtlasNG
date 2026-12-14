@@ -40,7 +40,7 @@ on:
         required: false
         default: '2'
       affected-timeout-minutes:
-        description: Timeout for the `nx affected` step
+        description: Timeout for the `nx affected` step; at least 60 when DISABLE_NX_CLOUD is true
         type: number
         required: false
         default: 30
@@ -167,7 +167,10 @@ jobs:
         run: npx nx record -- nx sync:check
 
       - name: Run affected targets
-        timeout-minutes: ${{ inputs.affected-timeout-minutes }}
+        # Without Nx Cloud every task runs on this runner, so allow at least 60 minutes.
+        timeout-minutes: >-
+          ${{ vars.DISABLE_NX_CLOUD == 'true' && inputs.affected-timeout-minutes < 60 && 60
+          || inputs.affected-timeout-minutes }}
         env:
           TARGETS: ${{ inputs.targets }}
         # TARGETS is intentionally unquoted so each space-separated target becomes its own argument.
