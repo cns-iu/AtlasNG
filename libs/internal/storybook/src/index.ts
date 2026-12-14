@@ -1,6 +1,7 @@
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
 import { setCompodocJson } from '@storybook/addon-docs/angular';
-import { withThemeByClassName } from '@storybook/addon-themes';
-import type { Preview, StorybookConfig } from '@storybook/angular';
+import addonThemes, { withThemeByClassName } from '@storybook/addon-themes';
 
 /** Theme names shown in the toolbar theme picker, mapped to the class each one sets on `<html>`. */
 const THEMES: Record<string, string> = {
@@ -39,41 +40,25 @@ export interface StorybookPreviewOptions {
 }
 
 /**
- * Creates the standard Storybook main configuration with optional project-specific overrides.
- *
- * @param overrides - Configuration values that replace or extend the shared defaults.
- * @returns The complete Storybook main configuration.
+ * Addons whose preview annotations each Storybook loads. A CSF Next preview only applies the annotations of addons
+ * listed here, not those of the addons in `main.ts`.
  */
-export function createStorybookMainConfig(overrides: Partial<StorybookConfig> = {}): StorybookConfig {
-  return {
-    stories: ['../**/*.mdx', '../**/*.@(mdx|stories.@(js|jsx|ts|tsx))'],
-    addons: ['@storybook/addon-a11y', '@storybook/addon-designs', '@storybook/addon-docs', '@storybook/addon-themes'],
-    framework: {
-      name: '@storybook/angular',
-      options: {},
-    },
-    core: {
-      disableTelemetry: true,
-    },
-    docs: {
-      defaultName: 'Documentation',
-    },
-    ...overrides,
-  };
-}
+const PREVIEW_ADDONS = [addonA11y(), addonDocs(), addonThemes()];
 
 /**
- * Creates the standard Storybook preview and registers project-specific Compodoc data.
+ * Creates the standard preview annotations, to spread into `definePreview` in each `preview.ts`, and registers
+ * project-specific Compodoc data.
  *
  * @param options - Generated Compodoc JSON for the project.
- * @returns The complete Storybook preview configuration.
+ * @returns The shared preview annotations, including the addons to load.
  */
-export function createStorybookPreview({ docJson }: StorybookPreviewOptions): Preview {
+export function createStorybookPreview({ docJson }: StorybookPreviewOptions) {
   if (docJson) {
     setCompodocJson(docJson);
   }
 
   return {
+    addons: PREVIEW_ADDONS,
     // NOTE: Do not define `tags` here! They must be defined inline in `preview.ts`
     decorators: [withThemeByClassName({ themes: THEMES, defaultTheme: DEFAULT_THEME })],
     parameters: {
