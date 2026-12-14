@@ -23,8 +23,11 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
  * @returns A negative number, zero, or a positive number.
  */
 function compareEntries(a, b) {
-  const key = (/** @type {any} */ entry) =>
-    [entry.file ?? entry.filePath ?? '', entry.name ?? '', String(entry.id ?? '').replace(ID_PATTERN, '$1')];
+  const key = (/** @type {any} */ entry) => [
+    entry.file ?? entry.filePath ?? '',
+    entry.name ?? '',
+    String(entry.id ?? '').replace(ID_PATTERN, '$1'),
+  ];
   const [keyA, keyB] = [key(a), key(b)];
   for (let i = 0; i < keyA.length; i++) {
     if (keyA[i] !== keyB[i]) {
