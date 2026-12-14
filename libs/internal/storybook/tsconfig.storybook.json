@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    "declaration": false,
     "rewriteRelativeImportExtensions": true
   },
   "exclude": ["${configDir}/../**/*.spec.ts"],
