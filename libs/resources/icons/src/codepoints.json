@@ -64,7 +64,6 @@
     "pancreas": "e042",
     "pelvis": "e043",
     "placenta": "e044",
-    "prostate": "e045",
     "publications": "e046",
     "registration-user-interface": "e047",
     "renal-pelvis": "e048",
@@ -95,13 +94,15 @@
     "ovary-right": "e061",
     "peripheral-nervous-system": "e062",
     "renal-pelvis-left": "e063",
-    "renal-pelvis-right": "e064"
+    "renal-pelvis-right": "e064",
+    "prostate-male": "e066"
   },
   "retired": {
     "atlas": "e000",
     "download": "e001",
     "ftu": "e002",
     "info": "e004",
-    "kidney": "e005"
+    "kidney": "e005",
+    "prostate": "e045"
   }
 }
