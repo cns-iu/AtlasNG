@@ -10,7 +10,8 @@ import {
   TextHeaderCellDefinition,
 } from '@atlasng/design-system/table/columns';
 import { YouTubePlayer } from '@atlasng/design-system/youtube-player';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { ContentSection } from './content-section';
 
 interface Person extends Row {
@@ -79,7 +80,7 @@ const SAMPLE_TEXT =
  * - Do not use a CTA button if the section header has a CTA button.
  * - If content becomes lengthy in one section, consider nesting lower level sections within it.
  */
-const meta: Meta<ContentSection> = {
+const meta = preview.type<{ args: { underlined: boolean } }>().meta({
   title: 'Design System/Content/Content Section',
   parameters: {
     design: {
@@ -95,12 +96,9 @@ const meta: Meta<ContentSection> = {
   args: {
     underlined: true,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<ContentSection>;
-
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -117,9 +115,9 @@ export const Default: Story = {
     `,
     styles: ['ang-content-section { margin-bottom: 2rem; }'],
   }),
-};
+});
 
-export const WithContent: Story = {
+export const WithContent = meta.story({
   render: (args) => ({
     props: { ...args, rows: ROWS, columns: COLUMNS },
     template: `
@@ -146,4 +144,4 @@ export const WithContent: Story = {
       'img { width: 750px; max-width: 100%; aspect-ratio: 16/9; object-fit: cover; }',
     ],
   }),
-};
+});

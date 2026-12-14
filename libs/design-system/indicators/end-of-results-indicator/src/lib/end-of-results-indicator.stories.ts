@@ -1,7 +1,7 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { EndOfResultsIndicator } from './end-of-results-indicator';
 
-const meta: Meta<EndOfResultsIndicator> = {
+const meta = preview.meta({
   component: EndOfResultsIndicator,
   title: 'Design System/Indicators/End of Results Indicator',
   parameters: {
@@ -13,18 +13,15 @@ const meta: Meta<EndOfResultsIndicator> = {
   args: {
     count: 2,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<EndOfResultsIndicator>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     count: 2,
   },
-};
+});
 
-export const WithCustomLabels: Story = {
+export const WithCustomLabels = meta.story({
   args: {
     count: 25,
     messages: {
@@ -32,10 +29,10 @@ export const WithCustomLabels: Story = {
       description: 'No more items to display',
     },
   },
-};
+});
 
-export const WithLargeCount: Story = {
+export const WithLargeCount = meta.story({
   args: {
     count: 10044102,
   },
-};
+});

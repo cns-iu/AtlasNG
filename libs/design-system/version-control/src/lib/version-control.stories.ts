@@ -1,5 +1,6 @@
-import { argsToTemplate, Meta, StoryObj } from '@storybook/angular';
+import { argsToTemplate } from '@storybook/angular';
 import { fn } from 'storybook/test';
+import preview from '../../../.storybook/preview';
 import {
   CSV_FILE_FORMAT,
   FILE_FORMATS,
@@ -70,7 +71,7 @@ const GROUPED_VERSION: VersionControlItem<VersionControlFileFormat> = {
   ],
 };
 
-const meta: Meta<VersionControl> = {
+const meta = preview.meta({
   component: VersionControl,
   title: 'Design System/Version Control',
   parameters: {
@@ -91,48 +92,45 @@ const meta: Meta<VersionControl> = {
     template: `<ang-version-control ${argsToTemplate(args, { exclude: ['sort'] })} ${'sort' in args ? '[sort]="sort"' : ''} />`,
     styles: [`ang-version-control { max-height: 40rem; }`],
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<VersionControl>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const NoDownloads: Story = {
+export const NoDownloads = meta.story({
   args: {
     versions: [NO_DOWNLOADS_VERSION],
     selectedVersion: NO_DOWNLOADS_VERSION,
   },
-};
+});
 
-export const ScrollableDownloads: Story = {
+export const ScrollableDownloads = meta.story({
   args: {
     versions: [SCROLLABLE_VERSION],
     selectedVersion: SCROLLABLE_VERSION,
   },
-};
+});
 
-export const ReverseSort: Story = {
+export const ReverseSort = meta.story({
   args: {
     sort: (a, b) => b.label.localeCompare(a.label),
   },
-};
+});
 
-export const UnsortedFormats: Story = {
+export const UnsortedFormats = meta.story({
   args: {
     sort: null,
   },
-};
+});
 
-export const WithoutDescriptions: Story = {
+export const WithoutDescriptions = meta.story({
   args: {
     disableDescriptions: true,
   },
-};
+});
 
-export const GroupedFormats: Story = {
+export const GroupedFormats = meta.story({
   args: {
     versions: [GROUPED_VERSION],
     selectedVersion: GROUPED_VERSION,
   },
-};
+});

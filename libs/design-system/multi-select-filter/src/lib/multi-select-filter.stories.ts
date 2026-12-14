@@ -1,7 +1,8 @@
 import { MatButtonModule } from '@angular/material/button';
 import { RichTooltip, RichTooltipAction, RichTooltipClose } from '@atlasng/design-system/rich-tooltip';
 import { SearchListOption } from '@atlasng/design-system/search-list';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 import { MultiSelectFilter } from './multi-select-filter';
 
 const ORGANS: SearchListOption[] = [
@@ -57,7 +58,7 @@ const ANATOMICAL_STRUCTURES: SearchListOption[] = [
   { label: 'common carotid artery plus branches', count: 120 },
 ];
 
-const meta: Meta<MultiSelectFilter<SearchListOption>> = {
+const meta = preview.meta({
   title: 'Design System/Multi Select Filter',
   component: MultiSelectFilter,
   parameters: {
@@ -100,32 +101,30 @@ const meta: Meta<MultiSelectFilter<SearchListOption>> = {
       </ang-rich-tooltip>
     `,
   }),
-};
-export default meta;
-type Story = StoryObj<MultiSelectFilter<SearchListOption>>;
+});
 
-export const Default: Story = {};
+export const Default = meta.story();
 
-export const NoSelection: Story = {
+export const NoSelection = meta.story({
   args: {
     selected: [],
   },
-};
+});
 
-export const WithoutSearch: Story = {
+export const WithoutSearch = meta.story({
   args: {
     disableSearch: true,
   },
-};
+});
 
-export const ManyOptions: Story = {
+export const ManyOptions = meta.story({
   args: {
     options: ORGANS_WITH_SYSTEMS,
     selected: [ORGANS_WITH_SYSTEMS[0], ORGANS_WITH_SYSTEMS[3]],
   },
-};
+});
 
-export const SmallScreen: Story = {
+export const SmallScreen = meta.story({
   args: {
     options: ORGANS_WITH_SYSTEMS,
     selected: ORGANS_WITH_SYSTEMS.slice(0, 5),
@@ -136,9 +135,9 @@ export const SmallScreen: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Organ' }));
   },
-};
+});
 
-export const WithoutInfo: Story = {
+export const WithoutInfo = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -148,9 +147,9 @@ export const WithoutInfo: Story = {
       />
     `,
   }),
-};
+});
 
-export const LongLabels: Story = {
+export const LongLabels = meta.story({
   args: {
     label: 'Anatomical structures',
     options: ANATOMICAL_STRUCTURES,
@@ -165,4 +164,4 @@ export const LongLabels: Story = {
       />
     `,
   }),
-};
+});

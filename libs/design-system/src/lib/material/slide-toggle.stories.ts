@@ -1,11 +1,12 @@
 import { MatSlideToggle, MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 
 interface CustomizationControls {
   label?: string;
 }
 
-const meta: Meta<MatSlideToggle & CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Slide Toggle',
   component: MatSlideToggle,
   args: {
@@ -49,33 +50,30 @@ const meta: Meta<MatSlideToggle & CustomizationControls> = {
       {{ label }}
     </mat-slide-toggle>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatSlideToggle & CustomizationControls>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Checked: Story = {
+export const Checked = meta.story({
   args: {
     checked: true,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
   },
-};
+});
 
-export const WithoutIcon: Story = {
+export const WithoutIcon = meta.story({
   args: {
     hideIcon: true,
   },
-};
+});
 
-export const LabelBefore: Story = {
+export const LabelBefore = meta.story({
   args: {
     labelPosition: 'before',
   },
-};
+});

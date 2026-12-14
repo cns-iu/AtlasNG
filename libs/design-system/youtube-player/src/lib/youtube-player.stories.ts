@@ -7,7 +7,8 @@ import {
   provideAnalyticsPermissionsManagerConfig,
   provideInitialAnalyticsPermissions,
 } from '@atlasng/analytics/permissions';
-import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { applicationConfig, type Args, argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 import { YouTubePlayer } from './youtube-player';
 
 @Component({
@@ -55,7 +56,7 @@ class YouTubePlayerPermissionStoryComponent {
   }
 }
 
-const meta: Meta<YouTubePlayer> = {
+const meta = preview.meta({
   component: YouTubePlayer,
   title: 'Design System/YouTube Player',
   args: {
@@ -151,11 +152,12 @@ const meta: Meta<YouTubePlayer> = {
       table: { disable: true },
     },
   },
+  // Explicit type arguments work around a CSF Next inference failure with args and several meta decorators.
   decorators: [
-    moduleMetadata({
+    moduleMetadata<Args>({
       imports: [YouTubePlayerPermissionStoryComponent],
     }),
-    applicationConfig({
+    applicationConfig<Args>({
       providers: [
         provideInitialAnalyticsPermissions(AnalyticsPermissions.FULL),
         provideAnalyticsPermissionsManagerConfig({
@@ -166,22 +168,19 @@ const meta: Meta<YouTubePlayer> = {
       ],
     }),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<YouTubePlayer>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const PermissionRequired: Story = {
+export const PermissionRequired = meta.story({
   decorators: [
     applicationConfig({
       providers: [provideInitialAnalyticsPermissions(AnalyticsPermissions.DEFAULT)],
     }),
   ],
-};
+});
 
-export const PermissionToggle: Story = {
+export const PermissionToggle = meta.story({
   decorators: [
     applicationConfig({
       providers: [provideInitialAnalyticsPermissions(AnalyticsPermissions.DEFAULT)],
@@ -191,9 +190,9 @@ export const PermissionToggle: Story = {
     props: args,
     template: `<ang-youtube-player-permission-story ${argsToTemplate(args)} />`,
   }),
-};
+});
 
-export const NarrowViewport: Story = {
+export const NarrowViewport = meta.story({
   globals: {
     viewport: { value: 'mobile1', isRotated: false },
   },
@@ -202,4 +201,4 @@ export const NarrowViewport: Story = {
       providers: [provideInitialAnalyticsPermissions(AnalyticsPermissions.DEFAULT)],
     }),
   ],
-};
+});

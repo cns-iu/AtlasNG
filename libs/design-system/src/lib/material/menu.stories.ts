@@ -2,7 +2,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { type Args, type IStory, moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 
 /** Styles that stack an item's label above its supporting text. */
 const ITEM_STYLES = [
@@ -48,7 +49,7 @@ const DIVIDER = '<mat-divider />';
  * @param items Markup for the menu items.
  * @returns A story render function.
  */
-function renderMenu(items: string[]): NonNullable<Story['render']> {
+function renderMenu(items: string[]): (args: Args) => IStory {
   return () => ({
     template: `
       <button matIconButton [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu">
@@ -61,7 +62,7 @@ function renderMenu(items: string[]): NonNullable<Story['render']> {
   });
 }
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Material/Menu',
   parameters: {
     design: {
@@ -74,19 +75,17 @@ const meta: Meta = {
       imports: [MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule],
     }),
   ],
-};
-export default meta;
-type Story = StoryObj;
+});
 
-export const BasicMenu: Story = {
+export const BasicMenu = meta.story({
   render: renderMenu(Array(5).fill(LINK_ITEM)),
-};
+});
 
-export const AllProperties: Story = {
+export const AllProperties = meta.story({
   render: renderMenu([SUBMENU_ITEM, DIVIDER, SUBMENU_ITEM, DIVIDER, SUBMENU_ITEM]),
-};
+});
 
-export const MixedProperties: Story = {
+export const MixedProperties = meta.story({
   render: renderMenu([
     SUBMENU_ITEM,
     DIVIDER,
@@ -96,4 +95,4 @@ export const MixedProperties: Story = {
     DIVIDER,
     DETAILED_LINK_ITEM,
   ]),
-};
+});

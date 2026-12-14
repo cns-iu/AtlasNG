@@ -1,8 +1,9 @@
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import preview from '../../../.storybook/preview';
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Material/Plain Tooltip',
   parameters: {
     design: {
@@ -18,11 +19,9 @@ const meta: Meta = {
       imports: [MatButtonModule, MatTooltipModule],
     }),
   ],
-};
-export default meta;
-type Story = StoryObj;
+});
 
-export const Default: Story = {
+export const Default = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -31,4 +30,4 @@ export const Default: Story = {
       </button>
     `,
   }),
-};
+});

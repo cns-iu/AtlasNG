@@ -1,5 +1,6 @@
 import type { SearchRange } from '@atlasng/cdk/search';
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 import { SearchHighlight } from './search-highlight';
 
 /** Story args. */
@@ -10,7 +11,7 @@ interface SearchHighlightArgs {
   ranges: SearchRange[];
 }
 
-const meta: Meta<SearchHighlightArgs> = {
+const meta = preview.type<{ args: SearchHighlightArgs }>().meta({
   title: 'Design System/Search Highlight',
   args: {
     text: 'Cortex of kidney',
@@ -38,15 +39,12 @@ const meta: Meta<SearchHighlightArgs> = {
     props: args,
     template: `<span style="font: var(--mat-sys-body-large);" [angSearchHighlight]="text" [angSearchHighlightRanges]="ranges"></span>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<SearchHighlightArgs>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** Matches restyled through the `search-highlight` tokens. */
-export const CustomTokens: Story = {
+export const CustomTokens = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -62,4 +60,4 @@ export const CustomTokens: Story = {
       ></span>
     `,
   }),
-};
+});

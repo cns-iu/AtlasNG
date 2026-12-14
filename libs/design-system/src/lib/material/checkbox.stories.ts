@@ -1,11 +1,12 @@
 import { MatCheckbox, MatCheckboxModule } from '@angular/material/checkbox';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 
 interface CustomizationControls {
   label?: string | undefined;
 }
 
-const meta: Meta<MatCheckbox & CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Checkbox',
   component: MatCheckbox,
   args: {
@@ -49,15 +50,12 @@ const meta: Meta<MatCheckbox & CustomizationControls> = {
       ${args.label ?? ''}
     </mat-checkbox>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatCheckbox & CustomizationControls>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   args: {
     label: 'Sample Checkbox',
   },
-};
+});

@@ -1,7 +1,7 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { Breadcrumbs } from './breadcrumbs';
 
-const meta: Meta<Breadcrumbs> = {
+const meta = preview.meta({
   component: Breadcrumbs,
   title: 'Design System/Buttons/Breadcrumbs',
   parameters: {
@@ -14,9 +14,6 @@ const meta: Meta<Breadcrumbs> = {
     items: [{ name: 'Home', command: '/' }, { name: 'Products', command: '/products' }, { name: 'Current Page' }],
     separator: '/',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<Breadcrumbs>;
-
-export const Default: Story = {};
+export const Default = meta.story();
