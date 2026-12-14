@@ -4,7 +4,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 
 /** Organs offered in the sample details step. */
 const ORGANS = ['Heart', 'Lungs', 'Kidney', 'Liver', 'Spleen', 'Pancreas'];
@@ -27,7 +28,7 @@ const STEPPER_STYLES = [
   `mat-form-field { width: 13.125rem; }`,
 ];
 
-const meta: Meta<MatStepper> = {
+const meta = preview.meta({
   title: 'Material/Stepper',
   component: MatStepper,
   args: {
@@ -155,27 +156,24 @@ const meta: Meta<MatStepper> = {
     `,
     styles: STEPPER_STYLES,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatStepper>;
+export const Horizontal = meta.story();
 
-export const Horizontal: Story = {};
-
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     orientation: 'vertical',
   },
-};
+});
 
-export const Linear: Story = {
+export const Linear = meta.story({
   args: {
     linear: true,
   },
-};
+});
 
-export const NonLinear: Story = {
+export const NonLinear = meta.story({
   args: {
     linear: false,
   },
-};
+});

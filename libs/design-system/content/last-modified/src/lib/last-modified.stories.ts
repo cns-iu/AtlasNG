@@ -1,7 +1,7 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { LastModified } from './last-modified';
 
-const meta: Meta<LastModified> = {
+const meta = preview.meta({
   component: LastModified,
   title: 'Design System/Content/Last Modified',
   parameters: {
@@ -21,9 +21,6 @@ const meta: Meta<LastModified> = {
         'The component is hidden when this is empty or invalid.',
     },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<LastModified>;
-
-export const Default: Story = {};
+export const Default = meta.story();

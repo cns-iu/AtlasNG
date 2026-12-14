@@ -1,4 +1,5 @@
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 import { TableOfContents, TableOfContentsItem } from './table-of-contents';
 
 const items: TableOfContentsItem[] = [
@@ -13,7 +14,7 @@ const items: TableOfContentsItem[] = [
   { tagline: 'References', level: 2, anchor: 'references' },
 ];
 
-const meta: Meta<TableOfContents> = {
+const meta = preview.meta({
   component: TableOfContents,
   title: 'Design System/Table of Contents',
   parameters: {
@@ -28,16 +29,13 @@ const meta: Meta<TableOfContents> = {
     }),
   ],
   args: { items },
-};
+});
 
-export default meta;
-type Story = StoryObj<TableOfContents>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const ActiveItem: Story = {
+export const ActiveItem = meta.story({
   args: { activeItem: items[2] },
-};
+});
 
 const longItems: TableOfContentsItem[] = [
   { tagline: 'Overview', level: 2, anchor: 'overview' },
@@ -46,6 +44,6 @@ const longItems: TableOfContentsItem[] = [
   { tagline: 'References', level: 2, anchor: 'references' },
 ];
 
-export const LongEntries: Story = {
+export const LongEntries = meta.story({
   args: { items: longItems, activeItem: longItems[1] },
-};
+});

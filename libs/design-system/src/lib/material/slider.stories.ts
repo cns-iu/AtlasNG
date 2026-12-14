@@ -1,5 +1,6 @@
 import { MatSlider, MatSliderModule } from '@angular/material/slider';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 
 interface CustomizationControls {
   value?: number;
@@ -8,7 +9,7 @@ interface CustomizationControls {
 /** Gives the slider room to show its track. */
 const SLIDER_STYLES = [`mat-slider { width: 18.75rem; }`];
 
-const meta: Meta<MatSlider & CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Slider',
   component: MatSlider,
   parameters: {
@@ -68,28 +69,25 @@ const meta: Meta<MatSlider & CustomizationControls> = {
     </mat-slider>`,
     styles: SLIDER_STYLES,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatSlider & CustomizationControls>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Discrete: Story = {
+export const Discrete = meta.story({
   args: {
     discrete: true,
   },
-};
+});
 
-export const TickMarks: Story = {
+export const TickMarks = meta.story({
   args: {
     discrete: true,
     showTickMarks: true,
     step: 10,
   },
-};
+});
 
-export const Range: Story = {
+export const Range = meta.story({
   render: (args) => ({
     props: args,
     template: `<mat-slider ${argsToTemplate(args, { exclude: ['value'] })}>
@@ -101,10 +99,10 @@ export const Range: Story = {
   argTypes: {
     value: { table: { disable: true } },
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
   },
-};
+});

@@ -1,9 +1,10 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { ContentParagraph } from './content-paragraph';
 
-type ContentParagraphArgs = ContentParagraph & { content: string };
+/** Story-only args, such as the projected text. */
+type ContentParagraphArgs = { content: string };
 
-const meta: Meta<ContentParagraphArgs> = {
+const meta = preview.type<{ args: ContentParagraphArgs }>().meta({
   component: ContentParagraph,
   title: 'Design System/Content/Content Paragraph',
   args: {
@@ -21,9 +22,6 @@ const meta: Meta<ContentParagraphArgs> = {
     props: args,
     template: `<ang-content-paragraph>{{ content }}</ang-content-paragraph>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<ContentParagraphArgs>;
-
-export const Default: Story = {};
+export const Default = meta.story();

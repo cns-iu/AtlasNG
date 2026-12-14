@@ -1,7 +1,7 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { ResultsIndicator } from './results-indicator';
 
-const meta: Meta<ResultsIndicator> = {
+const meta = preview.meta({
   component: ResultsIndicator,
   title: 'Design System/Indicators/Results Indicator',
   parameters: {
@@ -14,14 +14,11 @@ const meta: Meta<ResultsIndicator> = {
     value: 100000,
     total: 100000,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<ResultsIndicator>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithMessages: Story = {
+export const WithMessages = meta.story({
   args: {
     value: 50000,
     total: 100000,
@@ -30,4 +27,4 @@ export const WithMessages: Story = {
         `Viewing ${number(value)} of ${number(total)} ${plural(total, { one: 'item', other: 'items' })}`,
     },
   },
-};
+});

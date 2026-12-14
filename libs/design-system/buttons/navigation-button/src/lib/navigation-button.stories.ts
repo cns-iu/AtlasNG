@@ -1,7 +1,7 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { NavigationButton } from './navigation-button';
 
-const meta: Meta<NavigationButton> = {
+const meta = preview.meta({
   component: NavigationButton,
   title: 'Design System/Buttons/Navigation Button',
   parameters: {
@@ -17,9 +17,6 @@ const meta: Meta<NavigationButton> = {
     props: args,
     template: `<ang-navigation-button [link]="link">Label</ang-navigation-button>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<NavigationButton>;
-
-export const Default: Story = {};
+export const Default = meta.story();

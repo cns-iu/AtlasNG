@@ -1,8 +1,9 @@
 import { MatButton } from '@angular/material/button';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { BrandProfileCard, BrandProfileCardAction } from './brand-profile-card';
 
-const meta: Meta<BrandProfileCard> = {
+const meta = preview.meta({
   title: 'Design System/Cards/Brand Profile Card',
   component: BrandProfileCard,
   subcomponents: { BrandProfileCardAction },
@@ -46,24 +47,21 @@ const meta: Meta<BrandProfileCard> = {
       </ang-brand-profile-card>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<BrandProfileCard>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Centered: Story = {
+export const Centered = meta.story({
   args: {
     centered: true,
   },
-};
+});
 
-export const WithoutActions: Story = {
+export const WithoutActions = meta.story({
   render: (args) => ({
     props: args,
     template: `
       <ang-brand-profile-card ${argsToTemplate(args)} />
     `,
   }),
-};
+});

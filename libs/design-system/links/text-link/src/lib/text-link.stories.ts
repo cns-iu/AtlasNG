@@ -1,12 +1,13 @@
 import { MatIconModule } from '@angular/material/icon';
-import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { TextLink } from './text-link';
 
 interface WithIcon {
   icon?: string;
 }
 
-const meta: Meta<TextLink & WithIcon> = {
+const meta = preview.type<{ args: WithIcon }>().meta({
   title: 'Design System/Links/Text Link',
   component: TextLink,
   decorators: [
@@ -27,14 +28,11 @@ const meta: Meta<TextLink & WithIcon> = {
       Donec suscipit auctor dui, a efficitur ligula.
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<TextLink & WithIcon>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   args: {
     icon: 'arrow_right_alt',
   },
@@ -43,4 +41,4 @@ export const WithIcon: Story = {
       control: 'text',
     },
   },
-};
+});

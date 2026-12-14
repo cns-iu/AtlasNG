@@ -1,4 +1,5 @@
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 import { DEFAULT_SEPARATOR_WRAP_CHARACTERS, SeparatorWrap } from './separator-wrap';
 
 /** Inline styles of the narrow container that forces the text to wrap. */
@@ -12,7 +13,7 @@ const EXAMPLES = [
   { label: 'File name', text: 'hra_v2.3_asct-b_kidney-cortex_2026-11-12.final.xlsx' },
 ];
 
-const meta: Meta<SeparatorWrap> = {
+const meta = preview.meta({
   component: SeparatorWrap,
   title: 'Design System/Separator Wrap',
   args: {
@@ -42,15 +43,12 @@ const meta: Meta<SeparatorWrap> = {
       </p>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<SeparatorWrap>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** A long URL, an IRI, and a file name in a narrow container, each wrapping after its separators. */
-export const Examples: Story = {
+export const Examples = meta.story({
   render: () => ({
     props: { examples: EXAMPLES },
     template: `
@@ -64,18 +62,18 @@ export const Examples: Story = {
       </dl>
     `,
   }),
-};
+});
 
 /** Break only after slashes, so a path wraps between its segments. */
-export const CustomCharacters: Story = {
+export const CustomCharacters = meta.story({
   args: {
     text: '/usr/local/share/applications/human-reference-atlas/kidney.desktop',
     characters: '/',
   },
-};
+});
 
 /** The same text with and without the component, so the difference in wrapping is visible side by side. */
-export const Comparison: Story = {
+export const Comparison = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -91,4 +89,4 @@ export const Comparison: Story = {
       </div>
     `,
   }),
-};
+});

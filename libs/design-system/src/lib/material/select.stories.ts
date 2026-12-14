@@ -1,7 +1,8 @@
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldAppearance, MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 
 interface CustomizationControls {
   disabled: boolean;
@@ -9,7 +10,7 @@ interface CustomizationControls {
   options: { value: string; label: string }[];
 }
 
-const meta: Meta<CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Form Field/Select',
   decorators: [
     moduleMetadata({
@@ -30,11 +31,9 @@ const meta: Meta<CustomizationControls> = {
       options: ['fill', 'outline'],
     },
   },
-};
-export default meta;
-type Story = StoryObj<CustomizationControls>;
+});
 
-export const Select: Story = {
+export const Select = meta.story({
   render: (args) => ({
     props: {
       ...args,
@@ -51,9 +50,9 @@ export const Select: Story = {
     `,
     styles: [`mat-form-field { width: 13.125rem; }`],
   }),
-};
+});
 
-export const RequiredSelect: Story = {
+export const RequiredSelect = meta.story({
   render: (args) => ({
     props: {
       ...args,
@@ -74,4 +73,4 @@ export const RequiredSelect: Story = {
     `,
     styles: [`mat-form-field { width: 13.125rem; }`],
   }),
-};
+});

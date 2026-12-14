@@ -1,6 +1,7 @@
 import { MatButtonModule } from '@angular/material/button';
 import { MatAccordion, MatExpansionModule } from '@angular/material/expansion';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 
 interface CustomizationControls {
   secondPanelDisabled: boolean;
@@ -8,7 +9,7 @@ interface CustomizationControls {
 
 const customControls: (keyof CustomizationControls)[] = ['secondPanelDisabled'];
 
-const meta: Meta<MatAccordion & CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Expansion Panel',
   component: MatAccordion,
   args: {
@@ -76,44 +77,41 @@ const meta: Meta<MatAccordion & CustomizationControls> = {
       </mat-accordion>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatAccordion & CustomizationControls>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Multi: Story = {
+export const Multi = meta.story({
   args: {
     multi: true,
   },
-};
+});
 
-export const Flat: Story = {
+export const Flat = meta.story({
   args: {
     displayMode: 'flat',
   },
-};
+});
 
-export const ToggleBefore: Story = {
+export const ToggleBefore = meta.story({
   args: {
     togglePosition: 'before',
   },
-};
+});
 
-export const HiddenToggle: Story = {
+export const HiddenToggle = meta.story({
   args: {
     hideToggle: true,
   },
-};
+});
 
-export const DisabledPanel: Story = {
+export const DisabledPanel = meta.story({
   args: {
     secondPanelDisabled: true,
   },
-};
+});
 
-export const ActionRow: Story = {
+export const ActionRow = meta.story({
   decorators: [
     moduleMetadata({
       imports: [MatButtonModule],
@@ -158,4 +156,4 @@ export const ActionRow: Story = {
       </mat-accordion>
     `,
   }),
-};
+});

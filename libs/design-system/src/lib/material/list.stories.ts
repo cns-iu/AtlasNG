@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatList, MatListModule } from '@angular/material/list';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '../../../.storybook/preview';
 
 const SAMPLE_OPTIONS = [
   { label: 'Pomeranian', description: 'Second line', description2: 'Third line', count: 232 },
@@ -25,7 +26,7 @@ interface CustomizationControls {
   showLeadingIcon?: boolean;
 }
 
-const meta: Meta<MatList & CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/List',
   component: MatList,
   args: {
@@ -37,12 +38,9 @@ const meta: Meta<MatList & CustomizationControls> = {
       imports: [MatListModule, MatIconModule],
     }),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<MatList & CustomizationControls>;
-
-export const SelectionList: Story = {
+export const SelectionList = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -68,9 +66,9 @@ export const SelectionList: Story = {
       `,
     ],
   }),
-};
+});
 
-export const NavigationList: Story = {
+export const NavigationList = meta.story({
   args: {
     showLeadingIcon: true,
   },
@@ -97,9 +95,9 @@ export const NavigationList: Story = {
     </mat-nav-list>
     `,
   }),
-};
+});
 
-export const ActionList: Story = {
+export const ActionList = meta.story({
   render: (args) => ({
     props: {
       ...args,
@@ -116,9 +114,9 @@ export const ActionList: Story = {
     </mat-action-list>
     `,
   }),
-};
+});
 
-export const TwoLineList: Story = {
+export const TwoLineList = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -143,9 +141,9 @@ export const TwoLineList: Story = {
       `,
     ],
   }),
-};
+});
 
-export const ThreeLineList: Story = {
+export const ThreeLineList = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -171,9 +169,9 @@ export const ThreeLineList: Story = {
       `,
     ],
   }),
-};
+});
 
-export const ThreeLineListWithWrapping: Story = {
+export const ThreeLineListWithWrapping = meta.story({
   args: {
     options: SAMPLE_OPTIONS.map((option) => ({
       ...option,
@@ -205,4 +203,4 @@ export const ThreeLineListWithWrapping: Story = {
       `,
     ],
   }),
-};
+});
