@@ -1,13 +1,19 @@
 import type { CreateNodesContext } from '@nx/devkit';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createNodes, createNodesV2 } from './compodoc.ts';
 
 describe('compodoc plugin', () => {
   let root: string;
   let context: CreateNodesContext;
+
+  const normalize = (offset: string) =>
+    `node ${offset}${relative(root, fileURLToPath(new URL('./compodoc-normalize.js', import.meta.url)))
+      .split(sep)
+      .join('/')} .storybook/compodoc/documentation.json`;
 
   const write = (path: string, content = '{}') => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -101,8 +107,10 @@ describe('compodoc plugin', () => {
       options: {
         commands: [
           'npx compodoc -p tsconfig.lib.json -d .storybook/compodoc -n {projectName} -e json --disablePrivate --disableProtected --disableInternal',
+          normalize('../../'),
         ],
         cwd: '{projectRoot}',
+        parallel: false,
       },
       metadata: { technologies: ['compodoc'], description: 'Builds the Compodoc JSON that Storybook reads' },
     });
