@@ -1,9 +1,10 @@
 import { ContentBlock, provideContentBlocks, withDefinitions } from '@atlasng/content-blocks';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig } from '@storybook/angular';
 import { expect } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { DESIGN_SYSTEM_DEFINITIONS } from './definitions';
 
-const meta: Meta<ContentBlock> = {
+const meta = preview.meta({
   component: ContentBlock,
   title: 'Content Blocks/Design System Definitions',
   decorators: [
@@ -13,14 +14,10 @@ const meta: Meta<ContentBlock> = {
     props: args,
     template: '<ang-content-block [document]="document" />',
   }),
-};
-
-export default meta;
-
-type Story = StoryObj<ContentBlock>;
+});
 
 /** A page built from the text design-system definitions: header, section, heading, paragraph, link, notice, snippet. */
-export const Page: Story = {
+export const Page = meta.story({
   args: {
     document: {
       version: 1,
@@ -58,10 +55,10 @@ export const Page: Story = {
       'https://github.com/cns-iu/AtlasNG',
     );
   },
-};
+});
 
 /** Profile cards whose links and actions are JSON: a route command with a fragment, and a projected `TextLink`. */
-export const Cards: Story = {
+export const Cards = meta.story({
   args: {
     document: {
       version: 1,
@@ -102,10 +99,10 @@ export const Cards: Story = {
     );
     await expect(canvas.getByRole('link', { name: 'GitHub' })).toBeVisible();
   },
-};
+});
 
 /** A table whose columns are described in config and whose rows are inline data. */
-export const Table: Story = {
+export const Table = meta.story({
   args: {
     document: {
       version: 1,
@@ -135,10 +132,10 @@ export const Table: Story = {
     await expect(await canvas.findByText('Grace Hopper')).toBeVisible();
     await expect(canvas.getByText('1,234.5')).toBeVisible();
   },
-};
+});
 
 /** A YouTube video, shown as a placeholder linking to YouTube until marketing cookies are enabled. */
-export const YouTubePlayer: Story = {
+export const YouTubePlayer = meta.story({
   args: {
     document: {
       version: 1,
@@ -157,4 +154,4 @@ export const YouTubePlayer: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('link', { name: 'Play video' })).toBeVisible();
   },
-};
+});

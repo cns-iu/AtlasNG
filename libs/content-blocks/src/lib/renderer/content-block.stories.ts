@@ -4,10 +4,11 @@ import { DataLoader } from '@atlasng/content-blocks/loaders';
 import { ContentDefinition, ContentBlockNode } from '@atlasng/content-blocks/types';
 import { passthroughSchema } from '@atlasng/content-blocks/utils';
 import { StandardSchemaV1 } from '@standard-schema/spec';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig } from '@storybook/angular';
 import { interval, map, startWith, switchMap, throwError, timer } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { JsonValue } from 'type-fest';
+import preview from '../../../.storybook/preview';
 import { provideContentBlocks, withDataLoaders, withDefinitions } from '../providers';
 import { ContentBlock } from './content-block';
 
@@ -162,7 +163,7 @@ const failingLoader: DataLoader<{ message: string; delay?: number }> = {
   load: ({ message, delay = 3000 }) => timer(delay).pipe(switchMap(() => throwError(() => new Error(message)))),
 };
 
-const meta: Meta<ContentBlock> = {
+const meta = preview.meta({
   component: ContentBlock,
   title: 'Content Blocks/Content Block',
   decorators: [
@@ -181,14 +182,10 @@ const meta: Meta<ContentBlock> = {
     props: args,
     template: '<ang-content-block [document]="document" />',
   }),
-};
-
-export default meta;
-
-type Story = StoryObj<ContentBlock>;
+});
 
 /** Text and components with config, rendered from a JSON document. */
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     document: {
       version: 1,
@@ -202,13 +199,13 @@ export const Default: Story = {
     await expect(await canvas.findByRole('heading', { name: 'Content blocks' })).toBeVisible();
     await expect(canvas.getByText('Rendered from a JSON content document.')).toBeVisible();
   },
-};
+});
 
 /**
  * Content projected by name: the card's definition maps `title` and `body` to its `ng-content` slots. Content can nest
  * further components.
  */
-export const ProjectedContent: Story = {
+export const ProjectedContent = meta.story({
   args: {
     document: {
       version: 1,
@@ -229,13 +226,13 @@ export const ProjectedContent: Story = {
     await expect(canvas.getByText('Sales grew in every region.')).toBeVisible();
     await expect(canvas.getByRole('heading', { level: 2, name: 'Report' })).toBeVisible();
   },
-};
+});
 
 /**
  * A node whose definition declares a `placeholderComponent` is a boundary: it shows the placeholder while its data
  * loads, without holding up the rest of the document.
  */
-export const Placeholder: Story = {
+export const Placeholder = meta.story({
   args: {
     document: {
       version: 1,
@@ -251,13 +248,13 @@ export const Placeholder: Story = {
     await expect(await canvas.findAllByRole('listitem', {}, { timeout: 5000 })).toHaveLength(4);
     await expect(canvas.queryByRole('status')).not.toBeInTheDocument();
   },
-};
+});
 
 /**
  * A failing node shows its definition's `errorComponent` in place of its boundary. The rest of the document is not
  * affected, and the error is reported to Angular's `ErrorHandler`.
  */
-export const ErrorBoundary: Story = {
+export const ErrorBoundary = meta.story({
   args: {
     document: {
       version: 1,
@@ -273,13 +270,13 @@ export const ErrorBoundary: Story = {
     );
     await expect(canvas.getByRole('heading', { name: 'Regions' })).toBeVisible();
   },
-};
+});
 
 /**
  * Data values are signals: each value a loader emits is parsed, validated, and bound to the component, so the rendered
  * list updates in place.
  */
-export const LiveData: Story = {
+export const LiveData = meta.story({
   args: {
     document: {
       version: 1,
@@ -296,13 +293,13 @@ export const LiveData: Story = {
       timeout: 3000,
     });
   },
-};
+});
 
 /**
  * Definitions and components can load lazily. The definition loads first; the placeholder shows while the component
  * loads.
  */
-export const LazyLoading: Story = {
+export const LazyLoading = meta.story({
   args: {
     document: {
       version: 1,
@@ -313,10 +310,10 @@ export const LazyLoading: Story = {
     await expect(await canvas.findByRole('status')).toHaveTextContent('Loading lazy-list…');
     await expect(await canvas.findAllByRole('listitem', {}, { timeout: 4000 })).toHaveLength(3);
   },
-};
+});
 
 /** Text nodes render with the configured `textComponent`, which receives the text through a `text` input. */
-export const TextComponent: Story = {
+export const TextComponent = meta.story({
   decorators: [applicationConfig({ providers: [provideContentBlocks({ textComponent: StoryText })] })],
   args: {
     document: {
@@ -331,4 +328,4 @@ export const TextComponent: Story = {
     await expect((await canvas.findByText('Plain text nodes')).tagName).toBe('MARK');
     await expect(canvas.getByText('the text component.').tagName).toBe('MARK');
   },
-};
+});
