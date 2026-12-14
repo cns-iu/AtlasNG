@@ -40,7 +40,7 @@ on:
         required: false
         default: '2'
       affected-timeout-minutes:
-        description: Timeout for the `nx affected` step
+        description: Timeout for the `nx affected` step; at least 60 when DISABLE_NX_CLOUD is true
         type: number
         required: false
         default: 30
@@ -87,7 +87,10 @@ on:
         required: false
 
 env:
-  NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
+  # Setting the caller repository's DISABLE_NX_CLOUD variable to 'true' (for example during an
+  # Nx Cloud outage) runs every task on this runner without the remote cache or the token.
+  NX_NO_CLOUD: ${{ vars.DISABLE_NX_CLOUD == 'true' }}
+  NX_CLOUD_ACCESS_TOKEN: ${{ vars.DISABLE_NX_CLOUD != 'true' && secrets.NX_CLOUD_ACCESS_TOKEN || '' }}
   VITEST_MAX_WORKERS: ${{ inputs.vitest-max-workers }}
   HUSKY: 0
 
@@ -113,7 +116,7 @@ jobs:
         run: echo "NX_CLOUD_ULTRACACHE_MODE=$ULTRACACHE_MODE" >> "$GITHUB_ENV"
 
       - name: Enable task distribution via Nx Cloud
-        if: inputs.distribute-on != ''
+        if: inputs.distribute-on != '' && env.NX_NO_CLOUD != 'true'
         env:
           DISTRIBUTE_ON: ${{ inputs.distribute-on }}
           STOP_AGENTS_AFTER: ${{ inputs.stop-agents-after }}
@@ -164,7 +167,10 @@ jobs:
         run: npx nx record -- nx sync:check
 
       - name: Run affected targets
-        timeout-minutes: ${{ inputs.affected-timeout-minutes }}
+        # Without Nx Cloud every task runs on this runner, so allow at least 60 minutes.
+        timeout-minutes: >-
+          ${{ vars.DISABLE_NX_CLOUD == 'true' && inputs.affected-timeout-minutes < 60 && 60
+          || inputs.affected-timeout-minutes }}
         env:
           TARGETS: ${{ inputs.targets }}
         # TARGETS is intentionally unquoted so each space-separated target becomes its own argument.
