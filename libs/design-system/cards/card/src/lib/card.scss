@@ -1,0 +1,142 @@
+@use 'internal/token-utils';
+@use 'tokens/card' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  width: 100%;
+  min-width: 17rem;
+  max-width: 25.5rem;
+  overflow: hidden;
+
+  .ang-card--link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    border-radius: inherit;
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+
+    // State layer over the whole card, so hover and press tint every variant alike.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-color: token-utils.slot(state-layer-color, $config);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:hover::before {
+      opacity: token-utils.slot(hover-state-layer-opacity, $config);
+    }
+
+    &:active::before {
+      opacity: token-utils.slot(pressed-state-layer-opacity, $config);
+    }
+
+    // Inset, because the host's `overflow: hidden` clips an outer outline.
+    &:focus-visible {
+      outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
+      outline-offset: -0.125rem;
+    }
+  }
+
+  .ang-card--image-container {
+    position: relative;
+    aspect-ratio: token-utils.slot(image-aspect-ratio, $config);
+
+    .ang-card--image {
+      object-fit: cover;
+    }
+  }
+
+  .ang-card--content {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .ang-card--eyebrow,
+  .ang-card--subtagline {
+    margin-bottom: 0.25rem;
+  }
+
+  .ang-card--tagline {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    color: token-utils.slot(tagline-color, $config);
+    @include token-utils.typography(tagline, $config);
+    text-wrap: balance;
+  }
+
+  .ang-card--icon {
+    flex-shrink: 0;
+    width: token-utils.slot(icon-size, $config);
+    height: token-utils.slot(icon-size, $config);
+  }
+
+  .ang-card--description {
+    flex-grow: 1;
+    margin-bottom: 2rem;
+    color: token-utils.slot(description-color, $config);
+    @include token-utils.typography(description, $config);
+  }
+
+  // The margin separates the description from the action row, which linked cards don't have.
+  &.ang-card--linked .ang-card--description {
+    margin-bottom: 0;
+  }
+
+  .ang-card--actions {
+    display: flex;
+    @include token-utils.typography(actions, $config);
+  }
+
+  .ang-card--spacer {
+    flex-grow: 1;
+  }
+
+  &.ang-card--elevated {
+    border-radius: token-utils.slot(container-shape, $config);
+    background-color: token-utils.slot(elevated-container-color, $config);
+    box-shadow: token-utils.slot(elevated-container-elevation-shadow, $config);
+
+    .ang-card--content {
+      margin: 1rem;
+    }
+  }
+
+  &.ang-card--flat .ang-card--content {
+    margin-top: 1.5rem;
+  }
+
+  &.ang-card--outlined,
+  &.ang-card--outlined-with-icons {
+    border: 0.0625rem solid token-utils.slot(outlined-outline-color, $config);
+    border-radius: token-utils.slot(container-shape, $config);
+    background-color: token-utils.slot(outlined-container-color, $config);
+
+    .ang-card--content {
+      margin: 1rem;
+    }
+
+    .ang-card--description {
+      @include token-utils.typography(outlined-description, $config);
+    }
+  }
+
+  &.ang-card--outlined .ang-card--divider + .ang-card--content {
+    margin-top: 0.75rem;
+  }
+
+  &.ang-card--outlined-with-icons .ang-card--tagline {
+    margin-bottom: 0.75rem;
+  }
+}

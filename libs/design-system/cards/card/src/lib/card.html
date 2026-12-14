@@ -1,0 +1,59 @@
+@let variant = this.variant();
+@let image = this.image();
+@let link = this.link();
+
+@if (link !== undefined) {
+  <a
+    class="ang-card--link"
+    angTrackClick
+    angNewTabHint
+    [angAnyLink]="link"
+    [target]="external() ? '_blank' : undefined"
+    [attr.aria-labelledby]="taglineId"
+    [aria-describedby]="descriptionId"
+  >
+    <ng-container [ngTemplateOutlet]="body" />
+  </a>
+} @else {
+  <ng-container [ngTemplateOutlet]="body" />
+}
+
+<ng-template #body>
+  @if (variant !== 'outlined-with-icons' && image) {
+    <div class="ang-card--image-container">
+      <img class="ang-card--image" fill alt="" [ngSrc]="image" />
+    </div>
+
+    @if (variant === 'outlined') {
+      <mat-divider class="ang-card--divider" />
+    }
+  }
+
+  <div class="ang-card--content">
+    @if (variant === 'outlined' && eyebrow()) {
+      <div angOverline class="ang-card--eyebrow">{{ eyebrow() }}</div>
+    }
+    @if (variant === 'elevated' && subtagline()) {
+      <div angOverline class="ang-card--subtagline">{{ subtagline() }}</div>
+    }
+
+    <div class="ang-card--tagline">
+      @if (variant === 'outlined-with-icons') {
+        @for (icon of icons(); track $index) {
+          <mat-icon class="ang-card--icon" [svgIcon]="icon" />
+        }
+      }
+      <span [id]="taglineId">{{ tagline() }}</span>
+    </div>
+
+    <div class="ang-card--description" [id]="descriptionId"><ng-content /></div>
+
+    @if (link === undefined) {
+      <div class="ang-card--actions">
+        <ng-content select="ang-card-action:not([alignment='end']), [angCardAction]:not([alignment='end'])" />
+        <div class="ang-card--spacer"></div>
+        <ng-content select="ang-card-action[alignment='end'], [angCardAction][alignment='end']" />
+      </div>
+    }
+  </div>
+</ng-template>

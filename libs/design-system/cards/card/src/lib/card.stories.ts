@@ -1,0 +1,153 @@
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { provideAngIcons } from '@atlasng/design-system/icons';
+import { TextLink } from '@atlasng/design-system/links/text-link';
+import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { Card, CardAction, type CardVariant } from './card';
+
+/** Story args: the card inputs and its projected description. */
+type CardArgs = Card & { content: string };
+
+const meta: Meta<CardArgs> = {
+  title: 'Design System/Cards/Card',
+  component: Card,
+  subcomponents: { CardAction },
+  args: {
+    image: 'assets/placeholder-256x256.png',
+    tagline: 'Label',
+    subtagline: 'Small label',
+    content: 'This is a placeholder one sentence short description and ideally it contains less than 125 characters.',
+  },
+  argTypes: {
+    variant: { control: false },
+    content: { control: 'text', description: 'Projected description.' },
+  },
+  decorators: [
+    applicationConfig({ providers: [provideAngIcons({ spriteUrl: 'ang-icons/sprite.svg' })] }),
+    moduleMetadata({ imports: [CardAction, MatButton, MatIcon, TextLink] }),
+  ],
+};
+export default meta;
+type Story = StoryObj<CardArgs>;
+
+/**
+ * Renders a card of the given variant with the story's args and actions.
+ *
+ * @param variant Card variant.
+ * @param actions Template of the card's actions.
+ * @returns The story render function.
+ */
+function renderCard(variant: CardVariant, actions = ''): NonNullable<Story['render']> {
+  return (args) => ({
+    props: args,
+    template: `
+      <ang-card
+        variant="${variant}"
+        [eyebrow]="eyebrow"
+        [tagline]="tagline"
+        [subtagline]="subtagline"
+        [image]="image"
+        [icons]="icons"
+        [link]="link"
+        [external]="external"
+      >
+        {{ content }}
+        ${actions}
+      </ang-card>
+    `,
+  });
+}
+
+/** Two text link actions, one at each end of the action row. */
+const LINK_ACTIONS = `
+  <a angTextLink angCardAction href="https://example.com">Action 1</a>
+  <a angTextLink angCardAction alignment="end" href="https://example.com">Action 2</a>
+`;
+
+export const Elevated: Story = {
+  render: renderCard(
+    'elevated',
+    `
+      <button matButton angCardAction>Action 1</button>
+      <button matButton="filled" angCardAction alignment="end">Action 2</button>
+    `,
+  ),
+};
+
+export const Flat: Story = {
+  render: renderCard(
+    'flat',
+    `
+      <button matButton angCardAction>
+        Action 1
+        <mat-icon iconPositionEnd fontIcon="arrow_right_alt" />
+      </button>
+      <button matButton angCardAction alignment="end">
+        Action 2
+        <mat-icon iconPositionEnd fontIcon="arrow_right_alt" />
+      </button>
+    `,
+  ),
+};
+
+export const Outlined: Story = {
+  args: {
+    eyebrow: 'Standard operating procedure',
+    tagline: 'Create an HRA data mirror',
+    content: 'Follow the standard operating procedure for hosting and maintaining an HRA data mirror.',
+  },
+  render: renderCard('outlined', `<a angTextLink angCardAction href="https://example.com">Learn more</a>`),
+};
+
+export const OutlinedWithoutEyebrow: Story = {
+  args: {
+    tagline: 'Explore Human Reference Atlas data',
+    content: 'Find data, tools, and resources for using the Human Reference Atlas.',
+  },
+  render: renderCard('outlined', `<a angTextLink angCardAction href="https://example.com">Explore data</a>`),
+};
+
+export const OutlinedWithIcons: Story = {
+  args: {
+    icons: ['ang:data'],
+  },
+  render: renderCard('outlined-with-icons', LINK_ACTIONS),
+};
+
+/** The whole card is a link, so it has no actions. */
+export const Clickable: Story = {
+  args: {
+    eyebrow: 'App',
+    tagline: 'ASCT+B Reporter',
+    content: 'Explore relationships between anatomical structures, cell types, and biomarkers.',
+    link: 'https://apps.humanatlas.io/asctb-reporter/',
+    external: true,
+  },
+  render: renderCard('outlined'),
+};
+
+export const ClickableWithIcons: Story = {
+  args: {
+    ...Clickable.args,
+    icons: ['ang:asctb'],
+  },
+  render: renderCard('outlined-with-icons'),
+};
+
+export const ResponsiveCardGroup: Story = {
+  args: {
+    icons: ['ang:data'],
+  },
+  render: (args) => ({
+    props: args,
+    styles: [':host { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.5rem; }'],
+    template: `
+      @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9]; track i) {
+        <ang-card variant="outlined-with-icons" [tagline]="tagline" [icons]="icons">
+          {{ content }}
+          ${LINK_ACTIONS}
+        </ang-card>
+      }
+    `,
+  }),
+};
