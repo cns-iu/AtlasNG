@@ -1,5 +1,5 @@
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
-import { Meta, StoryObj } from '@storybook/angular';
+import preview from '../../../../.storybook/preview';
 import { CookiePermissionProvider } from '../provider-list/provider-list';
 import { CookiePermissionInfo, CookiePermissionItem } from './cookie-permission-item';
 
@@ -16,7 +16,7 @@ const DEFAULT_PROVIDERS: CookiePermissionProvider[] = [
   },
 ];
 
-const meta: Meta<CookiePermissionItem> = {
+const meta = preview.meta({
   title: 'Labs/Cookie Modal/Cookie Permission Item',
   component: CookiePermissionItem,
   args: {
@@ -24,20 +24,17 @@ const meta: Meta<CookiePermissionItem> = {
     enabled: false,
     providers: DEFAULT_PROVIDERS,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<CookiePermissionItem>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithoutProviders: Story = {
+export const WithoutProviders = meta.story({
   args: {
     providers: [],
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: {
     info: {
       ...DEFAULT_INFO,
@@ -45,4 +42,4 @@ export const Required: Story = {
     },
     enabled: true,
   },
-};
+});
