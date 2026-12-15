@@ -46,7 +46,7 @@ export class CookiePermissions {
   /**
    * Resolved cookie modal messages used for the default categories.
    */
-  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+  readonly #resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
     exclude: ['allowCategoryLabel', 'disallowCategoryLabel'],
   });
 
@@ -54,7 +54,7 @@ export class CookiePermissions {
    * Rendered categories: {@link info}, or else the default categories.
    */
   protected readonly items = computed((): CookiePermissionInfo[] => {
-    const text = this.resolvedMessages();
+    const text = this.#resolvedMessages();
     return (
       this.info() ?? [
         {
