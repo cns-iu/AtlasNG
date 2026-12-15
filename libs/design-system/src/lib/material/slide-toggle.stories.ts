@@ -1,6 +1,6 @@
 import { MatSlideToggle, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   label?: string;

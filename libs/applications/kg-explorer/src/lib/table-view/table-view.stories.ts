@@ -24,7 +24,7 @@ import {
 } from '@atlasng/design-system/header-shell';
 import { type Args, argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/kg-explorer/storybook/preview';
 import type { KgExplorerFilter } from '../models';
 import {
   kgExplorerChipColumn,

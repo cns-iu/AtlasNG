@@ -2,7 +2,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldAppearance, MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   disabled: boolean;

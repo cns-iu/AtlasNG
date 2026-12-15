@@ -3,7 +3,7 @@ import { MatIcon } from '@angular/material/icon';
 import { TextLink } from '@atlasng/design-system/links/text-link';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect, waitFor } from 'storybook/test';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import {
   CookieBanner,
   CookieBannerAction,

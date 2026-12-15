@@ -1,5 +1,5 @@
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/labs/storybook/preview';
 import { CookiePermissionProvider } from '../provider-list/provider-list';
 import { CookiePermissionInfo, CookiePermissionItem } from './cookie-permission-item';
 

@@ -2,7 +2,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTree, MatTreeModule } from '@angular/material/tree';
 import { type Args, type IStory, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 /** A node in the sample anatomical hierarchy. */
 interface AnatomyNode {

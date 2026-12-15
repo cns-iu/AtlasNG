@@ -1,7 +1,7 @@
 import { ContentParagraph } from '@atlasng/design-system/content/content-paragraph';
 import { ContentSection } from '@atlasng/design-system/content/content-section';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Notice, type NoticeVariant } from './notice';
 
 /** Story-only args: the text projected into the notice body. */

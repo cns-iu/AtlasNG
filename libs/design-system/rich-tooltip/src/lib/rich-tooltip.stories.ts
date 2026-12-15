@@ -2,7 +2,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { RichTooltip, RichTooltipAction, RichTooltipContent, RichTooltipTagline } from './rich-tooltip';
 import { RichTooltipClose } from './rich-tooltip-close';
 import { RichTooltipTrigger } from './rich-tooltip-trigger';

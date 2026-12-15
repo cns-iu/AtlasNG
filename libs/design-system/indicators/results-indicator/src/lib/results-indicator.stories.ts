@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ResultsIndicator } from './results-indicator';
 
 const meta = preview.meta({

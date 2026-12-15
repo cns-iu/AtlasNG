@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SocialMediaButton } from './social-media-button';
 import {
   DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS,

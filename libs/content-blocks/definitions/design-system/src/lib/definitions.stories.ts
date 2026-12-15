@@ -1,7 +1,7 @@
 import { ContentBlock, provideContentBlocks, withDefinitions } from '@atlasng/content-blocks';
 import { applicationConfig, argsToTemplate } from '@storybook/angular';
 import { expect } from 'storybook/test';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/content-blocks/storybook/preview';
 import { DESIGN_SYSTEM_DEFINITIONS } from './definitions';
 
 const meta = preview.meta({

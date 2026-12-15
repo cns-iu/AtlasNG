@@ -1,5 +1,5 @@
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { TableOfContents, TableOfContentsItem } from './table-of-contents';
 
 const items: TableOfContentsItem[] = [

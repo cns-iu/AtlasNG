@@ -1,6 +1,6 @@
 import { MatButton } from '@angular/material/button';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { BrandProfileCard, BrandProfileCardAction } from './brand-profile-card';
 
 const meta = preview.meta({

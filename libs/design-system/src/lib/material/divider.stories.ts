@@ -1,6 +1,6 @@
 import { MatDivider, MatDividerModule } from '@angular/material/divider';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 const meta = preview.meta({
   title: 'Material/Divider',

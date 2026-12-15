@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Overline } from './overline';
 
 /** Story-only args, such as the projected text. */

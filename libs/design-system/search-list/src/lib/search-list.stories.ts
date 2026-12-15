@@ -1,4 +1,4 @@
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SearchList, SearchListOption } from './search-list';
 
 const FILTER_OPTIONS = [

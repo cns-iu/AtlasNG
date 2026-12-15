@@ -12,7 +12,7 @@ import {
   type NumberSummaryCellConfig,
 } from '@atlasng/design-system/table/columns';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Row, Table, TableColumn, TableSummaryPosition } from '../index';
 
 /** Row displayed in table stories. */

@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ContentParagraph } from './content-paragraph';
 
 /** Story-only args, such as the projected text. */

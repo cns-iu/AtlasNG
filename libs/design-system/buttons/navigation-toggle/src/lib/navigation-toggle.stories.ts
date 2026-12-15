@@ -1,5 +1,5 @@
 import { argsToTemplate } from '@storybook/angular';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { NavigationToggle } from './navigation-toggle';
 
 const meta = preview.meta({

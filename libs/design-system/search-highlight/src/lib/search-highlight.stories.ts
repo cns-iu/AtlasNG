@@ -1,6 +1,6 @@
 import type { SearchRange } from '@atlasng/cdk/search';
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SearchHighlight } from './search-highlight';
 
 /** Story args. */

@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { BasicProfileCard } from './basic-profile-card';
 
 const meta = preview.meta({

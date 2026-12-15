@@ -1,6 +1,6 @@
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/labs/storybook/preview';
 import { CookiePermissionProvidersByCategory } from '../provider-list/provider-list';
 import { CookiePermissions } from './cookie-permissions';
 

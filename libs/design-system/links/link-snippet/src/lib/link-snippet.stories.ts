@@ -1,5 +1,5 @@
 import { componentWrapperDecorator } from '@storybook/angular';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { LinkSnippet } from './link-snippet';
 
 const meta = preview.meta({

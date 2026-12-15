@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideSkipLinkMessages, SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { HeaderShell, HeaderShellAction, HeaderShellNavigationItem } from './header-shell';
 import { NavigationContainer } from './navigation-container/navigation-container';
 

@@ -1,6 +1,6 @@
 import { MatButtonToggleGroup, MatButtonToggleModule } from '@angular/material/button-toggle';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 /** Organs offered as toggle options. */
 const ORGANS = ['Heart', 'Lungs', 'Kidney', 'Liver', 'Spleen'];
