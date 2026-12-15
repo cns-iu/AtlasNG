@@ -44,7 +44,10 @@ on:
         required: false
 
 env:
-  NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
+  # Setting the caller repository's DISABLE_NX_CLOUD variable to 'true' (for example during an
+  # Nx Cloud outage) runs every task on this runner without the remote cache or the token.
+  NX_NO_CLOUD: ${{ vars.DISABLE_NX_CLOUD == 'true' }}
+  NX_CLOUD_ACCESS_TOKEN: ${{ vars.DISABLE_NX_CLOUD != 'true' && secrets.NX_CLOUD_ACCESS_TOKEN || '' }}
   HUSKY: 0
 
 jobs:
