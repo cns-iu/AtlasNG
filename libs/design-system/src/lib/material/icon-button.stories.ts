@@ -70,7 +70,10 @@ export const WithMenu = meta.story({
     tooltip: 'Menu',
   },
   render: (args) => ({
-    props: args,
+    props: {
+      ...args,
+      onClick: fn().mockName('buttonClick'),
+    },
     template: `
       ${buttonTemplate('menu')}
 

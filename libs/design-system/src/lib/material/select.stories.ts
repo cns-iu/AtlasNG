@@ -35,9 +35,7 @@ const meta = preview.type<{ args: CustomizationControls }>().meta({
 
 export const Select = meta.story({
   render: (args) => ({
-    props: {
-      ...args,
-    },
+    props: args,
     template: `
       <mat-form-field [appearance]="appearance" subscriptSizing="dynamic">
         <mat-label>Sex</mat-label>

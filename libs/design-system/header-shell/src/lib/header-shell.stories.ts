@@ -23,9 +23,10 @@ const APP_MENU_ITEMS: HeaderShellNavigationItem[] = [
 
 const SOCIAL_MEDIA_IDS = ['linkedin', 'youtube', 'github', 'bluesky', 'instagram', 'facebook', 'x'];
 
+/** Story-only args. */
 interface WithMenuItems {
+  /** Items for the navigation container's apps menu. */
   rightNavigationItems?: HeaderShellNavigationItem[];
-  email?: string;
 }
 
 /** Example app-wide actions projected into the header shell. */
@@ -122,7 +123,6 @@ const meta = preview.type<{ args: WithMenuItems }>().meta({
     }),
   ],
   args: {
-    logoLink: '/',
     logoSrc: 'assets/logo-placeholder.svg',
     localNavigation: true,
     localNavigationIcon: 'menu',

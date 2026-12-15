@@ -1,4 +1,3 @@
-import { argsToTemplate } from '@storybook/angular';
 import preview from '../../../../.storybook/preview';
 import { BasicProfileCard } from './basic-profile-card';
 
@@ -23,11 +22,4 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({
-  render: (args) => ({
-    props: args,
-    template: `
-      <ang-basic-profile-card ${argsToTemplate(args)} />
-    `,
-  }),
-});
+export const Default = meta.story();

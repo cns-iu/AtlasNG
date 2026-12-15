@@ -1,3 +1,4 @@
+import { argsToTemplate } from '@storybook/angular';
 import preview from '../../../../.storybook/preview';
 import { NavigationButton } from './navigation-button';
 
@@ -15,7 +16,7 @@ const meta = preview.meta({
   },
   render: (args) => ({
     props: args,
-    template: `<ang-navigation-button [link]="link">Label</ang-navigation-button>`,
+    template: `<ang-navigation-button ${argsToTemplate(args)}>Label</ang-navigation-button>`,
   }),
 });
 

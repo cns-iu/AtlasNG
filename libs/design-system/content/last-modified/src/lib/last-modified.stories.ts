@@ -14,12 +14,7 @@ const meta = preview.meta({
     date: '2026-06-16',
   },
   argTypes: {
-    date: {
-      control: 'text',
-      description:
-        'When the page was last modified, as a `Date`, a timestamp in milliseconds, or an ISO 8601 string. ' +
-        'The component is hidden when this is empty or invalid.',
-    },
+    date: { control: 'text' },
   },
 });
 

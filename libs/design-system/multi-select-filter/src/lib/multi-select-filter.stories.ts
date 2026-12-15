@@ -77,7 +77,6 @@ const meta = preview.meta({
   argTypes: {
     infoPanel: { table: { disable: true } },
     sort: { control: 'inline-radio', options: ['asc', 'desc', 'none'] },
-    count: { control: 'number' },
   },
   decorators: [
     moduleMetadata({

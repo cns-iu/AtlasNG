@@ -20,19 +20,6 @@ const meta = preview.meta({
     level: {
       control: 'select',
       options: [1, 2, 3, 4, 5, 6],
-      description: 'The heading level (1-6) to determine the appropriate HTML tag.',
-    },
-    id: {
-      control: 'text',
-      description: 'The heading ID. A non-empty value also links the tagline to the heading.',
-    },
-    tagline: {
-      control: 'text',
-      description: 'The text displayed in the heading.',
-    },
-    underlined: {
-      control: 'boolean',
-      description: 'Whether to display a divider below the heading.',
     },
   },
 });

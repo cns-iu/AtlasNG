@@ -63,14 +63,12 @@ export const SingleLineSnackbar = meta.story({
   args: {
     message: 'Single-line snackbar',
     action: undefined,
-    showClose: false,
   },
 });
 
 export const SingleLineSnackbarWithAction = meta.story({
   args: {
     message: 'Single-line snackbar with action',
-    showClose: false,
   },
 });
 
@@ -78,21 +76,18 @@ export const TwoLineSnackbarWithoutAction = meta.story({
   args: {
     message: 'Two-line snackbar without action. This is a longer message that will wrap.',
     action: undefined,
-    showClose: false,
   },
 });
 
 export const TwoLineSnackbarWithAction = meta.story({
   args: {
     message: 'Two-line snackbar with action. This is a longer message that will wrap.',
-    showClose: false,
   },
 });
 
 export const TwoLineSnackbarWithLongerAction = meta.story({
   args: {
     message: 'Two-line snackbar with longer action. This is a longer message that will wrap.',
-    showClose: false,
     actionRow: true,
   },
 });

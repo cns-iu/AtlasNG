@@ -32,7 +32,6 @@ const meta = preview.type<{ args: CustomizationControls }>().meta({
   args: {
     options: SAMPLE_OPTIONS,
   },
-  argTypes: {},
   decorators: [
     moduleMetadata({
       imports: [MatListModule, MatIconModule],
@@ -99,10 +98,7 @@ export const NavigationList = meta.story({
 
 export const ActionList = meta.story({
   render: (args) => ({
-    props: {
-      ...args,
-      activeLink: signal(args.options[0]),
-    },
+    props: args,
     template: `
     <mat-action-list>
       @for (option of options; track option) {

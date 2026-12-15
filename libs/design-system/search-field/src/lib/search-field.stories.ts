@@ -61,17 +61,7 @@ const meta = preview.meta({
   component: SearchField,
   title: 'Design System/Search Field',
   args: {
-    placeholder: '',
     disabled: false,
-    value: '',
-  },
-  argTypes: {
-    disabled: {
-      control: 'boolean',
-    },
-    debounce: {
-      control: 'number',
-    },
   },
   render: (args) => ({
     props: args,

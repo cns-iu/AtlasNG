@@ -27,23 +27,14 @@ const meta = preview.type<{ args: NoticeArgs }>().meta({
       'limitation, or a step to complete before continuing.',
   },
   argTypes: {
-    variant: {
-      control: 'select',
-      options: VARIANTS,
-      description: 'Tone of the notice, which sets its colors, icon, and screen-reader label.',
-    },
-    tagline: {
-      control: 'text',
-      description: 'Optional title shown above the body.',
-    },
     content: {
       control: 'text',
       description: 'The text projected into the notice body.',
     },
   },
-  render: ({ content, ...args }) => ({
-    props: { ...args, content },
-    template: `<ang-notice ${argsToTemplate(args)}>{{ content }}</ang-notice>`,
+  render: (args) => ({
+    props: args,
+    template: `<ang-notice ${argsToTemplate(args, { exclude: ['content'] })}>{{ content }}</ang-notice>`,
   }),
 });
 
@@ -125,6 +116,9 @@ export const Variants = meta.story({
     tagline: 'Tagline',
     content: 'Lorem ipsum dolor sit amet consectetur adipiscing elit.',
   },
+  argTypes: {
+    variant: { control: false },
+  },
   render: (args) => ({
     props: { ...args, variants: VARIANTS },
     template: `
@@ -141,21 +135,20 @@ export const Variants = meta.story({
 export const InContentSection = meta.story({
   decorators: [moduleMetadata({ imports: [ContentSection, ContentParagraph] })],
   args: {
-    variant: 'info',
     tagline: 'Before you begin',
     content:
       'Each component is published as its own entry point, such as @atlasng/design-system/indicators/notice. ' +
       'Import only the components a page uses to keep application bundles small.',
   },
-  render: ({ content, ...args }) => ({
-    props: { ...args, content },
+  render: (args) => ({
+    props: args,
     template: `
       <ang-content-section tagline="Install the design system" [level]="2" id="install">
         <ang-content-paragraph>
           Add the AtlasNG design system to an Angular application to use its themed components, design tokens,
           and layout utilities.
         </ang-content-paragraph>
-        <ang-notice ${argsToTemplate(args)}>{{ content }}</ang-notice>
+        <ang-notice ${argsToTemplate(args, { exclude: ['content'] })}>{{ content }}</ang-notice>
         <ang-content-paragraph>
           After installing the package, add a component to the imports of the standalone component that uses it,
           then place its selector in that component's template.
