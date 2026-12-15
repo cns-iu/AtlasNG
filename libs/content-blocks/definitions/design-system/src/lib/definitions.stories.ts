@@ -1,5 +1,5 @@
 import { ContentBlock, provideContentBlocks, withDefinitions } from '@atlasng/content-blocks';
-import { applicationConfig } from '@storybook/angular';
+import { applicationConfig, argsToTemplate } from '@storybook/angular';
 import { expect } from 'storybook/test';
 import preview from '../../../../.storybook/preview';
 import { DESIGN_SYSTEM_DEFINITIONS } from './definitions';
@@ -12,7 +12,7 @@ const meta = preview.meta({
   ],
   render: (args) => ({
     props: args,
-    template: '<ang-content-block [document]="document" />',
+    template: `<ang-content-block ${argsToTemplate(args)} />`,
   }),
 });
 
