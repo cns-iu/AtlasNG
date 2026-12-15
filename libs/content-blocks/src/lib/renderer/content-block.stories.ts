@@ -4,7 +4,7 @@ import { DataLoader } from '@atlasng/content-blocks/loaders';
 import { ContentDefinition, ContentBlockNode } from '@atlasng/content-blocks/types';
 import { passthroughSchema } from '@atlasng/content-blocks/utils';
 import { StandardSchemaV1 } from '@standard-schema/spec';
-import { applicationConfig } from '@storybook/angular';
+import { applicationConfig, argsToTemplate } from '@storybook/angular';
 import { interval, map, startWith, switchMap, throwError, timer } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { JsonValue } from 'type-fest';
@@ -180,7 +180,7 @@ const meta = preview.meta({
   ],
   render: (args) => ({
     props: args,
-    template: '<ang-content-block [document]="document" />',
+    template: `<ang-content-block ${argsToTemplate(args)} />`,
   }),
 });
 
