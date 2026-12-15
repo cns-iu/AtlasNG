@@ -374,7 +374,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     columns: Object.values(SAMPLE_COLUMNS_BY_KEY),
     filters: SAMPLE_FILTERS,
     filtersOpen: false,
-    config: { ...SAMPLE_CONFIG, downloadFormats: sampleFormatsFor },
+    config: SAMPLE_CONFIG,
     viewSettingValues: { view: 'table' },
     density: 'default',
     cellSpacing: '8px',
@@ -391,8 +391,6 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       options: ['16px', '12px', '8px'],
       description: 'Padding on each side of every cell. KG Explorer uses 8px.',
     },
-    download: { action: 'download' },
-    resetView: { action: 'resetView' },
     columns: { control: false },
     ...Object.fromEntries(
       COLUMN_WIDTH_ARGS.map((name) => [
@@ -475,7 +473,6 @@ export const ReverseDownloadFormatsSort = meta.story({
   args: {
     config: {
       ...SAMPLE_CONFIG,
-      downloadFormats: sampleFormatsFor,
       downloadFormatsSort: (a, b) => b.label.localeCompare(a.label),
     },
   },
@@ -483,7 +480,7 @@ export const ReverseDownloadFormatsSort = meta.story({
 
 export const WithoutDownloadDescriptions = meta.story({
   args: {
-    config: { ...SAMPLE_CONFIG, downloadFormats: sampleFormatsFor, disableDownloadDescriptions: true },
+    config: { ...SAMPLE_CONFIG, disableDownloadDescriptions: true },
   },
 });
 
@@ -500,9 +497,6 @@ export const GroupedDownloadFormats = meta.story({
 });
 
 export const WithFooter = meta.story({
-  args: {
-    items: SAMPLE_ITEMS,
-  },
   render: (args) =>
     renderExplorer(
       args,
