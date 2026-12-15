@@ -1,4 +1,6 @@
 {
+  // Ultracache ignores reads of this file so new path mappings keep caches warm. After changing
+  // anything but `paths`, run CI once with --skip-nx-cache.
   "extends": "@atlasng/tsconfig/angular.json",
   "compileOnSave": false,
   "compilerOptions": {
