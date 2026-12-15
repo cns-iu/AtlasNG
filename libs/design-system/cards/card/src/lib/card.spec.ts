@@ -4,42 +4,82 @@ import { CoreEvents } from '@atlasng/analytics/events';
 import { provideAngIcons } from '@atlasng/design-system/icons';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { Card, CardAction } from './card';
+import { Card, CardAction, CardFreeContent } from './card';
 
 describe('Card', () => {
-  it('renders the tagline and projected content', async () => {
-    await render(`<ang-card variant="elevated" tagline="Title">Description</ang-card>`, { imports: [Card] });
+  describe('data', () => {
+    const data = {
+      label: 'Data label',
+      description: 'Data description',
+      link: '/data',
+      icon: 'ang:data',
+      image: '/data.png',
+    };
+    const providers = [provideAngIcons({ literals: { data: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } })];
+
+    it('populates the card', async () => {
+      await render(`<ang-card variant="outlined" [data]="data" />`, {
+        imports: [Card],
+        componentProperties: {
+          data: { label: data.label, description: data.description, link: data.link, image: data.image },
+        },
+      });
+
+      const link = screen.getByRole('link', { name: 'Data label' });
+      expect(link).toHaveAttribute('href', '/data');
+      expect(link).toHaveAccessibleDescription('Data description');
+      expect(screen.getByRole('presentation')).toHaveAttribute('src', '/data.png');
+    });
+
+    it('shows the icon from data', async () => {
+      await render(Card, { inputs: { variant: 'outlined', data }, providers });
+
+      expect(screen.getByRole('img', { hidden: true })).toHaveAttribute('data-mat-icon-name', 'data');
+    });
+
+    it('is overridden by inputs and projected content', async () => {
+      await render(
+        `<ang-card variant="outlined" [data]="data" label="Label" link="/input" icon="ang:input" image="/input.png">
+          Projected
+        </ang-card>`,
+        {
+          imports: [Card],
+          componentProperties: { data },
+          providers: [provideAngIcons({ literals: { input: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } })],
+        },
+      );
+
+      const link = screen.getByRole('link', { name: 'Label' });
+      expect(link).toHaveAttribute('href', '/input');
+      expect(link).toHaveAccessibleDescription('Projected');
+      expect(screen.queryByText('Data description')).not.toBeInTheDocument();
+      expect(screen.getByRole('img', { hidden: true })).toHaveAttribute('data-mat-icon-name', 'input');
+    });
+
+    it('lets the image input show when data has no icon', async () => {
+      await render(Card, { inputs: { variant: 'flat', data: { label: 'Data label' }, image: '/input.png' } });
+
+      expect(screen.getByRole('presentation')).toHaveAttribute('src', '/input.png');
+    });
+  });
+
+  it('renders the label and projected content', async () => {
+    await render(`<ang-card variant="elevated" label="Title">Description</ang-card>`, { imports: [Card] });
 
     expect(screen.getByText('Title')).toBeVisible();
     expect(screen.getByText('Description')).toBeVisible();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('shows the eyebrow for outlined cards', async () => {
-    await render(Card, { inputs: { variant: 'outlined', eyebrow: 'Digital object', tagline: 'Title' } });
+  it.each(['elevated', 'flat', 'outlined'] as const)('shows the eyebrow for %s cards', async (variant) => {
+    await render(Card, { inputs: { variant, eyebrow: 'Digital object', label: 'Title' } });
 
-    expect(screen.getByText('Digital object')).toHaveClass('ang-overline');
+    expect(screen.getByText('Digital object')).toHaveClass('ang-overline', 'ang-card--eyebrow');
   });
 
-  it.each(['elevated', 'flat', 'outlined-with-icons'] as const)('hides the eyebrow for %s cards', async (variant) => {
-    await render(Card, { inputs: { variant, eyebrow: 'Digital object', tagline: 'Title' } });
-
-    expect(screen.queryByText('Digital object')).not.toBeInTheDocument();
-  });
-
-  it('shows the subtagline for elevated cards only', async () => {
+  it('shows the image as decoration', async () => {
     const { rerender } = await render(Card, {
-      inputs: { variant: 'elevated', subtagline: 'Small label', tagline: 'Title' },
-    });
-    expect(screen.getByText('Small label')).toHaveClass('ang-overline');
-
-    await rerender({ inputs: { variant: 'outlined' }, partialUpdate: true });
-    expect(screen.queryByText('Small label')).not.toBeInTheDocument();
-  });
-
-  it('shows the image as decoration for all variants but outlined-with-icons', async () => {
-    const { rerender } = await render(Card, {
-      inputs: { variant: 'outlined', image: '/image.png', tagline: 'Title' },
+      inputs: { variant: 'outlined', image: '/image.png', label: 'Title' },
     });
     expect(screen.getByRole('presentation')).toHaveAttribute('src', '/image.png');
     expect(screen.getByRole('separator')).toBeInTheDocument();
@@ -47,41 +87,48 @@ describe('Card', () => {
     await rerender({ inputs: { variant: 'elevated' }, partialUpdate: true });
     expect(screen.getByRole('presentation')).toBeInTheDocument();
     expect(screen.queryByRole('separator')).not.toBeInTheDocument();
-
-    await rerender({ inputs: { variant: 'outlined-with-icons' }, partialUpdate: true });
-    expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
   });
 
   it('omits the divider of outlined cards without an image', async () => {
-    await render(Card, { inputs: { variant: 'outlined', tagline: 'Title' } });
+    await render(Card, { inputs: { variant: 'outlined', label: 'Title' } });
 
     expect(screen.queryByRole('separator')).not.toBeInTheDocument();
   });
 
-  it('shows decorative icons for outlined-with-icons cards only', async () => {
-    const { rerender } = await render(Card, {
-      inputs: { variant: 'outlined-with-icons', icons: 'ang:data', tagline: 'Title' },
-      providers: [provideAngIcons({ literals: { data: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } })],
-    });
-    const icon = screen.getByRole('img', { hidden: true });
-    expect(icon).toHaveAttribute('data-mat-icon-name', 'data');
-    expect(icon).toHaveAttribute('aria-hidden', 'true');
+  it.each(['elevated', 'flat', 'outlined'] as const)(
+    'shows a decorative icon instead of the image for %s cards',
+    async (variant) => {
+      const { fixture } = await render(Card, {
+        inputs: { variant, icon: 'ang:data', image: '/image.png', label: 'Title' },
+        providers: [provideAngIcons({ literals: { data: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } })],
+      });
+      const icon = screen.getByRole('img', { hidden: true });
+      expect(icon).toHaveAttribute('data-mat-icon-name', 'data');
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+      expect(screen.queryByRole('separator')).not.toBeInTheDocument();
+      expect(fixture.nativeElement).toHaveClass('ang-card--with-icon');
+    },
+  );
 
-    await rerender({ inputs: { variant: 'flat' }, partialUpdate: true });
+  it('omits the icon class without an icon', async () => {
+    const { fixture } = await render(Card, { inputs: { variant: 'outlined', label: 'Title' } });
+
     expect(screen.queryByRole('img', { hidden: true })).not.toBeInTheDocument();
+    expect(fixture.nativeElement).not.toHaveClass('ang-card--with-icon');
   });
 
   it('sets the variant class', async () => {
-    const { fixture } = await render(Card, { inputs: { variant: 'outlined-with-icons', tagline: 'Title' } });
+    const { fixture } = await render(Card, { inputs: { variant: 'outlined', label: 'Title' } });
 
-    expect(fixture.nativeElement).toHaveClass('ang-card', 'ang-card--outlined-with-icons');
+    expect(fixture.nativeElement).toHaveClass('ang-card', 'ang-card--outlined');
     expect(fixture.nativeElement).not.toHaveClass('ang-card--linked');
   });
 
   it('places actions at the start or end of the action row in keyboard order', async () => {
     const user = userEvent.setup();
     await render(
-      `<ang-card variant="elevated" tagline="Title">
+      `<ang-card variant="elevated" label="Title">
         <button matButton angCardAction alignment="end">End</button>
         Description
         <ang-card-action>
@@ -102,10 +149,29 @@ describe('Card', () => {
     expect(end).toHaveFocus();
   });
 
+  it('shows free content at the bottom of the card, after the actions', async () => {
+    await render(
+      `<ang-card variant="elevated" label="Title">
+        <p angCardFreeContent>Free content</p>
+        Description
+        <button matButton angCardAction>Action</button>
+      </ang-card>`,
+      { imports: [Card, CardAction, CardFreeContent, MatButton] },
+    );
+
+    const freeContent = screen.getByText('Free content');
+    expect(freeContent).toHaveClass('ang-card--free-content-item');
+    expect(within(screen.getByText('Description')).queryByText('Free content')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Action' }).compareDocumentPosition(freeContent) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   describe('with a link', () => {
-    it('wraps the whole card in a link named by the tagline and described by the content', async () => {
+    it('wraps the whole card in a link named by the label and described by the content', async () => {
       const { fixture } = await render(
-        `<ang-card variant="outlined" eyebrow="Eyebrow" image="/image.png" tagline="Title" link="https://example.com/apps">
+        `<ang-card variant="outlined" eyebrow="Eyebrow" image="/image.png" label="Title" link="https://example.com/apps">
           Description
         </ang-card>`,
         { imports: [Card] },
@@ -121,7 +187,7 @@ describe('Card', () => {
 
     it('does not show actions', async () => {
       await render(
-        `<ang-card variant="elevated" tagline="Title" link="/apps">
+        `<ang-card variant="elevated" label="Title" link="/apps">
           <button matButton angCardAction>Action</button>
         </ang-card>`,
         { imports: [Card, CardAction, MatButton] },
@@ -131,9 +197,20 @@ describe('Card', () => {
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
+    it('shows free content inside the link', async () => {
+      await render(
+        `<ang-card variant="flat" label="Title" link="/apps">
+          <ang-card-free-content>Free content</ang-card-free-content>
+        </ang-card>`,
+        { imports: [Card, CardFreeContent] },
+      );
+
+      expect(screen.getByRole('link', { name: 'Title' })).toContainElement(screen.getByText('Free content'));
+    });
+
     it('opens external links in a new tab and describes them as doing so', async () => {
       await render(
-        `<ang-card variant="flat" tagline="Title" link="https://example.com/apps" external>Description</ang-card>`,
+        `<ang-card variant="flat" label="Title" link="https://example.com/apps" external>Description</ang-card>`,
         { imports: [Card] },
       );
 
@@ -143,14 +220,14 @@ describe('Card', () => {
     });
 
     it('opens internal links in the same tab', async () => {
-      await render(Card, { inputs: { variant: 'flat', tagline: 'Title', link: '/apps' } });
+      await render(Card, { inputs: { variant: 'flat', label: 'Title', link: '/apps' } });
 
       expect(screen.getByRole('link', { name: 'Title' })).not.toHaveAttribute('target');
     });
 
     it('is reachable with the keyboard', async () => {
       const user = userEvent.setup();
-      await render(Card, { inputs: { variant: 'flat', tagline: 'Title', link: '/apps' } });
+      await render(Card, { inputs: { variant: 'flat', label: 'Title', link: '/apps' } });
 
       await user.tab();
 
@@ -161,7 +238,7 @@ describe('Card', () => {
       const user = userEvent.setup();
       const trackEvent = vi.fn((_event: unknown, _payload: { path?: string; trigger?: string }) => Promise.resolve());
       await render(Card, {
-        inputs: { variant: 'flat', tagline: 'Title', link: '#card' },
+        inputs: { variant: 'flat', label: 'Title', link: '#card' },
         providers: [{ provide: Analytics, useValue: { trackEvent } }],
       });
 

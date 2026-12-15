@@ -1,6 +1,7 @@
 @let variant = this.variant();
-@let image = this.image();
-@let link = this.link();
+@let image = resolvedImage();
+@let icon = resolvedIcon();
+@let link = resolvedLink();
 
 @if (link !== undefined) {
   <a
@@ -9,7 +10,7 @@
     angNewTabHint
     [angAnyLink]="link"
     [target]="external() ? '_blank' : undefined"
-    [attr.aria-labelledby]="taglineId"
+    [attr.aria-labelledby]="labelId"
     [aria-describedby]="descriptionId"
   >
     <ng-container [ngTemplateOutlet]="body" />
@@ -19,7 +20,7 @@
 }
 
 <ng-template #body>
-  @if (variant !== 'outlined-with-icons' && image) {
+  @if (!icon && image) {
     <div class="ang-card--image-container">
       <img class="ang-card--image" fill alt="" [ngSrc]="image" />
     </div>
@@ -30,23 +31,20 @@
   }
 
   <div class="ang-card--content">
-    @if (variant === 'outlined' && eyebrow()) {
+    @if (eyebrow()) {
       <div angOverline class="ang-card--eyebrow">{{ eyebrow() }}</div>
     }
-    @if (variant === 'elevated' && subtagline()) {
-      <div angOverline class="ang-card--subtagline">{{ subtagline() }}</div>
-    }
 
-    <div class="ang-card--tagline">
-      @if (variant === 'outlined-with-icons') {
-        @for (icon of icons(); track $index) {
-          <mat-icon class="ang-card--icon" [svgIcon]="icon" />
-        }
+    <div class="ang-card--label">
+      @if (icon) {
+        <mat-icon class="ang-card--icon" [svgIcon]="icon" />
       }
-      <span [id]="taglineId">{{ tagline() }}</span>
+      <span [id]="labelId">{{ resolvedLabel() }}</span>
     </div>
 
-    <div class="ang-card--description" [id]="descriptionId"><ng-content /></div>
+    <div class="ang-card--description" [id]="descriptionId">
+      <ng-content>{{ data()?.description }}</ng-content>
+    </div>
 
     @if (link === undefined) {
       <div class="ang-card--actions">
@@ -55,5 +53,7 @@
         <ng-content select="ang-card-action[alignment='end'], [angCardAction][alignment='end']" />
       </div>
     }
+
+    <div class="ang-card--free-content"><ng-content select="ang-card-free-content, [angCardFreeContent]" /></div>
   </div>
 </ng-template>

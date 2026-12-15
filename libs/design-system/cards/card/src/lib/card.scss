@@ -61,18 +61,17 @@
     flex-grow: 1;
   }
 
-  .ang-card--eyebrow,
-  .ang-card--subtagline {
+  .ang-card--eyebrow {
     margin-bottom: 0.25rem;
   }
 
-  .ang-card--tagline {
+  .ang-card--label {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 0.5rem;
-    color: token-utils.slot(tagline-color, $config);
-    @include token-utils.typography(tagline, $config);
+    color: token-utils.slot(label-color, $config);
+    @include token-utils.typography(label, $config);
     text-wrap: balance;
   }
 
@@ -103,13 +102,21 @@
     flex-grow: 1;
   }
 
+  .ang-card--free-content {
+    margin-top: 1rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
   &.ang-card--elevated {
     border-radius: token-utils.slot(container-shape, $config);
     background-color: token-utils.slot(elevated-container-color, $config);
     box-shadow: token-utils.slot(elevated-container-elevation-shadow, $config);
 
     .ang-card--content {
-      margin: 1rem;
+      padding: token-utils.slot(content-padding, $config);
     }
   }
 
@@ -117,14 +124,13 @@
     margin-top: 1.5rem;
   }
 
-  &.ang-card--outlined,
-  &.ang-card--outlined-with-icons {
+  &.ang-card--outlined {
     border: 0.0625rem solid token-utils.slot(outlined-outline-color, $config);
     border-radius: token-utils.slot(container-shape, $config);
     background-color: token-utils.slot(outlined-container-color, $config);
 
     .ang-card--content {
-      margin: 1rem;
+      padding: token-utils.slot(content-padding, $config);
     }
 
     .ang-card--description {
@@ -133,10 +139,10 @@
   }
 
   &.ang-card--outlined .ang-card--divider + .ang-card--content {
-    margin-top: 0.75rem;
+    padding-top: 0.75rem;
   }
 
-  &.ang-card--outlined-with-icons .ang-card--tagline {
+  &.ang-card--with-icon .ang-card--label {
     margin-bottom: 0.75rem;
   }
 }
