@@ -13,24 +13,6 @@ const meta = preview.meta({
     description: 'Design leader focused on creating clear, inclusive digital experiences.',
     centered: false,
   },
-  argTypes: {
-    image: {
-      control: 'text',
-      description: 'The URL of the profile image.',
-    },
-    name: {
-      control: 'text',
-      description: 'The name displayed on the card.',
-    },
-    description: {
-      control: 'text',
-      description: 'The profile description displayed below the name.',
-    },
-    centered: {
-      control: 'boolean',
-      description: 'Whether the card content and actions are centered.',
-    },
-  },
   decorators: [
     moduleMetadata({
       imports: [BrandProfileCardAction, MatButton],

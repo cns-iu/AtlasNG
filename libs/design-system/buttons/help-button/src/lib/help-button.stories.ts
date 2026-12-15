@@ -13,10 +13,7 @@ const meta = preview.meta({
     },
   },
   argTypes: {
-    link: {
-      control: 'text',
-      description: 'The URL to navigate to when the button is clicked.',
-    },
+    link: { control: 'text' },
   },
 });
 

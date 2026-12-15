@@ -148,12 +148,6 @@ const meta = preview.meta({
     rows: ROWS,
     columns: COLUMNS,
   },
-  argTypes: {
-    appearance: {
-      control: 'select',
-      options: ['striped', 'grid', 'vertical-rules', 'none'],
-    },
-  },
   render: (args) => ({
     props: args,
     template: `<ang-table style="max-height: 320px;" ${argsToTemplate(args)} />`,
@@ -466,8 +460,10 @@ export const WithSummaryConfig = meta.type<{ args: SummaryConfigArgs }>().story(
     coerce: { control: 'boolean' },
     nonFinite: { control: 'inline-radio', options: ['skip', 'include'] },
     summaryPosition: { control: 'inline-radio', options: ['top', 'bottom'] },
+    rows: { table: { disable: true } },
+    columns: { table: { disable: true } },
   },
-  render: ({ coerce, nonFinite, summaryPosition }) => {
+  render: ({ coerce, nonFinite, ...args }) => {
     const columns: TableColumn<Measurement>[] = [
       {
         name: 'Kind',
@@ -494,14 +490,14 @@ export const WithSummaryConfig = meta.type<{ args: SummaryConfigArgs }>().story(
     ];
 
     return {
-      props: { columns, rows: MEASUREMENTS, summaryPosition },
+      props: { ...args, columns, rows: MEASUREMENTS },
       template: `
         <ang-table
           style="max-height: 480px;"
           summaryRow
           [columns]="columns"
           [rows]="rows"
-          [summaryPosition]="summaryPosition"
+          ${argsToTemplate(args, { exclude: ['rows', 'columns'] })}
         />
       `,
     };
@@ -510,6 +506,9 @@ export const WithSummaryConfig = meta.type<{ args: SummaryConfigArgs }>().story(
 
 /** All supported appearance variants displayed together. */
 export const Appearances = meta.story({
+  argTypes: {
+    appearance: { table: { disable: true } },
+  },
   render: (args) => ({
     props: args,
     template: `
@@ -574,18 +573,21 @@ export const Compact = meta.story({
 
 /** Default and projected empty states displayed together. */
 export const Empty = meta.story({
+  argTypes: {
+    rows: { table: { disable: true } },
+  },
   render: (args) => ({
-    props: { ...args, rows: [] },
+    props: args,
     template: `
       <div style="display: grid; gap: 32px;">
         <section>
           <h2>Default empty state</h2>
-          <ang-table [rows]="rows" [columns]="columns" />
+          <ang-table ${argsToTemplate(args, { exclude: ['rows'] })} [rows]="[]" />
         </section>
 
         <section>
           <h2>Projected empty state</h2>
-          <ang-table [rows]="rows" [columns]="columns">
+          <ang-table ${argsToTemplate(args, { exclude: ['rows'] })} [rows]="[]">
             <p empty-content style="padding: 32px; text-align: center;">No archived people.</p>
           </ang-table>
         </section>

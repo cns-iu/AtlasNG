@@ -70,7 +70,11 @@ export const Group = meta.story({
 });
 
 export const Stateless = meta.story({
-  render: () => ({
+  argTypes: {
+    closeButton: { table: { disable: true } },
+  },
+  render: (args) => ({
+    props: args,
     template: `
       <mat-chip-set [disabled]="disabled">
         <mat-chip><span>Label</span></mat-chip>

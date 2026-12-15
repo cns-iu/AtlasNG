@@ -15,7 +15,6 @@ interface CustomizationControls {
   showPlaceholder: boolean;
   supportingText: string;
   appearance: MatFormFieldAppearance;
-  autocompleteOptions?: string[];
 }
 
 const meta = preview.type<{ args: CustomizationControls }>().meta({
@@ -85,7 +84,6 @@ export const Autocomplete = meta.story({
   render: (args) => ({
     props: {
       ...args,
-      placeholder: undefined,
       formControl: new FormControl({ value: '', disabled: args.disabled }),
       autocompleteOptions: ['Heart', 'Lungs', 'Kidney', 'Liver', 'Spleen', 'Pancreas'],
       doSearch: doSearch,
@@ -93,11 +91,14 @@ export const Autocomplete = meta.story({
     template: `
       <mat-form-field [appearance]="appearance" subscriptSizing="dynamic">
         <mat-label>Search organs</mat-label>
+        @if (showPrefixIcon) {
+          <mat-icon matPrefix>search</mat-icon>
+        }
         <input type="text"
           matInput
           [formControl]="formControl"
           [matAutocomplete]="auto"
-          [placeholder]="placeholder"
+          [placeholder]="showPlaceholder ? 'Placeholder' : null"
         >
         <mat-autocomplete #auto="matAutocomplete">
           @for (option of doSearch(formControl, autocompleteOptions); track option) {

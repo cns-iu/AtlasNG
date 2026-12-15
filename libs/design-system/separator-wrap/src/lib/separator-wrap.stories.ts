@@ -1,4 +1,4 @@
-import { moduleMetadata } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
 import preview from '../../../.storybook/preview';
 import { DEFAULT_SEPARATOR_WRAP_CHARACTERS, SeparatorWrap } from './separator-wrap';
 
@@ -13,20 +13,26 @@ const EXAMPLES = [
   { label: 'File name', text: 'hra_v2.3_asct-b_kidney-cortex_2026-11-12.final.xlsx' },
 ];
 
-const meta = preview.meta({
+/**
+ * Inputs under their template aliases, the names Compodoc gives the controls. The component's own arg types use the
+ * property names `text` and `characters`, which the template can't bind.
+ */
+interface SeparatorWrapArgs {
+  /** Text to render. */
+  angSeparatorWrap: string;
+  /** Symbols to break after. */
+  angSeparatorWrapCharacters?: string | readonly string[];
+}
+
+const meta = preview.type<{ args: SeparatorWrapArgs }>().meta({
   component: SeparatorWrap,
   title: 'Design System/Separator Wrap',
   args: {
-    text: EXAMPLES[0].text,
-    characters: [...DEFAULT_SEPARATOR_WRAP_CHARACTERS],
+    angSeparatorWrap: EXAMPLES[0].text,
+    angSeparatorWrapCharacters: [...DEFAULT_SEPARATOR_WRAP_CHARACTERS],
   },
   argTypes: {
-    text: {
-      control: 'text',
-      description: 'Text to render.',
-    },
-    characters: {
-      control: 'object',
+    angSeparatorWrapCharacters: {
       description: 'Symbols to break after, as a string of characters or a list of symbols.',
     },
   },
@@ -39,7 +45,7 @@ const meta = preview.meta({
     props: args,
     template: `
       <p style="${CONTAINER_STYLE}">
-        <span [angSeparatorWrap]="text" [angSeparatorWrapCharacters]="characters"></span>
+        <span ${argsToTemplate(args)}></span>
       </p>
     `,
   }),
@@ -49,15 +55,20 @@ export const Default = meta.story();
 
 /** A long URL, an IRI, and a file name in a narrow container, each wrapping after its separators. */
 export const Examples = meta.story({
-  render: () => ({
-    props: { examples: EXAMPLES },
+  argTypes: {
+    angSeparatorWrap: { table: { disable: true } },
+  },
+  render: (args) => ({
+    props: { ...args, examples: EXAMPLES },
     template: `
       <dl style="${CONTAINER_STYLE} margin: 0;">
         @for (example of examples; track example.label) {
           <dt style="font: var(--mat-sys-label-medium); color: var(--mat-sys-on-surface-variant);">
             {{ example.label }}
           </dt>
-          <dd style="margin: 0 0 1rem;"><span [angSeparatorWrap]="example.text"></span></dd>
+          <dd style="margin: 0 0 1rem;">
+            <span [angSeparatorWrap]="example.text" [angSeparatorWrapCharacters]="angSeparatorWrapCharacters"></span>
+          </dd>
         }
       </dl>
     `,
@@ -67,8 +78,8 @@ export const Examples = meta.story({
 /** Break only after slashes, so a path wraps between its segments. */
 export const CustomCharacters = meta.story({
   args: {
-    text: '/usr/local/share/applications/human-reference-atlas/kidney.desktop',
-    characters: '/',
+    angSeparatorWrap: '/usr/local/share/applications/human-reference-atlas/kidney.desktop',
+    angSeparatorWrapCharacters: '/',
   },
 });
 
@@ -80,11 +91,11 @@ export const Comparison = meta.story({
       <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
         <p style="${CONTAINER_STYLE}">
           <strong style="display: block; margin-bottom: 0.5rem;">Without</strong>
-          <span>{{ text }}</span>
+          <span>{{ angSeparatorWrap }}</span>
         </p>
         <p style="${CONTAINER_STYLE}">
           <strong style="display: block; margin-bottom: 0.5rem;">Separator wrap</strong>
-          <span [angSeparatorWrap]="text" [angSeparatorWrapCharacters]="characters"></span>
+          <span ${argsToTemplate(args)}></span>
         </p>
       </div>
     `,

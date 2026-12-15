@@ -106,9 +106,6 @@ const meta = preview.meta({
     sort: 'asc',
   },
   argTypes: {
-    disableSearch: {
-      control: 'boolean',
-    },
     sort: {
       control: 'inline-radio',
       options: ['asc', 'desc', 'none'],

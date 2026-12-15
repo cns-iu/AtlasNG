@@ -63,60 +63,36 @@ const meta = preview.meta({
     videoId: 'pzUFmDhQEO8',
     width: 640,
     height: 390,
-    startSeconds: undefined,
-    endSeconds: undefined,
     suggestedQuality: 'default',
     playerVars: {},
     disablePlaceholder: false,
     placeholderImageQuality: 'standard',
   },
   argTypes: {
-    videoId: {
-      control: 'text',
-      description: 'YouTube video ID to load or link to.',
-      table: { category: 'Inputs' },
-    },
     width: {
       control: { type: 'number', min: 1 },
       description: 'Largest player and placeholder width in pixels. Also sets the aspect ratio with height.',
-      table: { category: 'Inputs' },
     },
     height: {
       control: { type: 'number', min: 1 },
       description: 'Largest player and placeholder height in pixels. Also sets the aspect ratio with width.',
-      table: { category: 'Inputs' },
     },
     startSeconds: {
       control: { type: 'number', min: 0 },
-      description: 'Time, in seconds, at which playback begins.',
-      table: { category: 'Inputs' },
     },
     endSeconds: {
       control: { type: 'number', min: 0 },
-      description: 'Time, in seconds, at which playback stops.',
-      table: { category: 'Inputs' },
     },
     suggestedQuality: {
       control: 'select',
-      description: 'Suggested playback quality passed to the YouTube player.',
       options: ['default', 'small', 'medium', 'large', 'hd720', 'hd1080', 'highres'],
-      table: { category: 'Inputs' },
-    },
-    playerVars: {
-      control: 'object',
-      description: 'YouTube IFrame Player API parameters merged over the component defaults.',
-      table: { category: 'Inputs' },
     },
     disablePlaceholder: {
       control: 'boolean',
-      description: "Whether Angular's built-in placeholder is disabled after the player is enabled.",
-      table: { category: 'Inputs' },
     },
     placeholderImageQuality: {
       control: 'select',
-      description: 'Thumbnail quality used by the disabled and enabled player placeholders.',
       options: ['low', 'standard', 'high'],
-      table: { category: 'Inputs' },
     },
     ready: {
       control: false,

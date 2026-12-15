@@ -1,27 +1,15 @@
 import { argsToTemplate } from '@storybook/angular';
 import preview from '../../../../.storybook/preview';
-import { Skeleton, type SkeletonShape } from './skeleton';
-
-/** Every supported skeleton shape, in display order. */
-const SHAPES: SkeletonShape[] = ['text', 'circle', 'rect'];
+import { Skeleton } from './skeleton';
 
 const meta = preview.meta({
   component: Skeleton,
   title: 'Design System/Indicators/Skeleton',
   args: {
     shape: 'text',
-    lines: 1,
   },
   argTypes: {
-    shape: {
-      control: 'select',
-      options: SHAPES,
-      description: 'A line of text, a circle, or a rectangle.',
-    },
-    lines: {
-      control: { type: 'number', min: 1 },
-      description: 'Number of text lines to stack. The last line is shorter when there is more than one.',
-    },
+    lines: { control: { type: 'number', min: 1 } },
   },
   render: (args) => ({
     props: args,
@@ -63,6 +51,10 @@ export const Rect = meta.story({
  * so screen readers wait for the real content.
  */
 export const LoadingCard = meta.story({
+  argTypes: {
+    shape: { control: false },
+    lines: { control: false },
+  },
   render: () => ({
     template: `
       <div aria-busy="true" aria-label="Profile" role="region"

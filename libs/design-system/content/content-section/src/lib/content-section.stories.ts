@@ -121,7 +121,7 @@ export const WithContent = meta.story({
   render: (args) => ({
     props: { ...args, rows: ROWS, columns: COLUMNS },
     template: `
-      <ang-content-section tagline="People" id="people" level="2">
+      <ang-content-section tagline="People" id="people" level="2" [underlined]="underlined">
         <span>${SAMPLE_TEXT}</span>
         <span>${SAMPLE_TEXT}</span>
         <ang-table [rows]="rows" [columns]="columns" />

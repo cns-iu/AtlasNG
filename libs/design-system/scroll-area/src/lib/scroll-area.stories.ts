@@ -52,21 +52,14 @@ const meta = preview.meta({
     orientation: {
       control: 'select',
       options: ['auto', 'vertical', 'horizontal'] satisfies ScrollbarOrientation[],
-      description: 'Directions the content can scroll in.',
     },
     visibility: {
       control: 'select',
       options: ['hover', 'visible', 'native'] satisfies ScrollbarVisibility[],
-      description: 'When the scrollbar is shown.',
     },
     position: {
       control: 'select',
       options: ['native', 'invertY', 'invertX', 'invertAll'] satisfies ScrollbarPosition[],
-      description: 'Side of the container each scrollbar is placed on.',
-    },
-    disableFade: {
-      control: 'boolean',
-      description: 'Whether to disable fade effects.',
     },
   },
   render: (args) => ({

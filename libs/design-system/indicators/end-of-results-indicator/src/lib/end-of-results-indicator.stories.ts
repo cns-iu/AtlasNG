@@ -15,11 +15,7 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story({
-  args: {
-    count: 2,
-  },
-});
+export const Default = meta.story();
 
 export const WithCustomLabels = meta.story({
   args: {
