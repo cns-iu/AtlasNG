@@ -1,6 +1,6 @@
 import { MatCheckbox, MatCheckboxModule } from '@angular/material/checkbox';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   label?: string | undefined;

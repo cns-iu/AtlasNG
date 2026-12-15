@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/labs/storybook/preview';
 import { ProviderList } from './provider-list';
 
 const meta = preview.meta({

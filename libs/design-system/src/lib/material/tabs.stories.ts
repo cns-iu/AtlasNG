@@ -1,6 +1,6 @@
 import { MatTabGroup, MatTabsModule } from '@angular/material/tabs';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   firstTabLabel: string;

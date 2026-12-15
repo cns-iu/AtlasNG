@@ -1,7 +1,7 @@
 import { normalizeSearchText, provideSearch, SearchEngine, SearchIndex, withCustomEngine } from '@atlasng/cdk/search';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { applicationConfig } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SearchField } from './search-field';
 
 const ORGANS = [

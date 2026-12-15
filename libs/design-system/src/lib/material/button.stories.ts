@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { MatButtonAppearance, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationArgs {
   appearance: MatButtonAppearance;

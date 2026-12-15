@@ -8,7 +8,7 @@ import { applicationConfig, argsToTemplate } from '@storybook/angular';
 import { interval, map, startWith, switchMap, throwError, timer } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { JsonValue } from 'type-fest';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/content-blocks/storybook/preview';
 import { provideContentBlocks, withDataLoaders, withDefinitions } from '../providers';
 import { ContentBlock } from './content-block';
 

@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { LastModified } from './last-modified';
 
 const meta = preview.meta({

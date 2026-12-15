@@ -6,7 +6,7 @@ import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
 import { provideLabsMessages } from '@atlasng/labs/i18n';
 import { applicationConfig } from '@storybook/angular';
 import 'storybook/test';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/labs/storybook/preview';
 import { CookieModal, CookieModalData } from './cookie-modal';
 import { CookiePermissionProvidersByCategory } from './provider-list/provider-list';
 

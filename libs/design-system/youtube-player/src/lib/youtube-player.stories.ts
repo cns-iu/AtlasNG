@@ -8,7 +8,7 @@ import {
   provideInitialAnalyticsPermissions,
 } from '@atlasng/analytics/permissions';
 import { applicationConfig, type Args, argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { YouTubePlayer } from './youtube-player';
 
 @Component({

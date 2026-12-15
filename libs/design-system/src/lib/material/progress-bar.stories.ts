@@ -1,6 +1,6 @@
 import { MatProgressBar, MatProgressBarModule } from '@angular/material/progress-bar';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 const meta = preview.meta({
   title: 'Material/Progress Bar',

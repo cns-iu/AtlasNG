@@ -1,6 +1,6 @@
 import { MatButtonModule } from '@angular/material/button';
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ErrorPage, ErrorPageAction, ErrorPageDescription, ErrorPageTitle } from './error-page';
 import { NotFoundPage } from './not-found-page/not-found-page';
 import { ServerErrorPage } from './server-error-page/server-error-page';

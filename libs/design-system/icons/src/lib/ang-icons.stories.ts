@@ -1,7 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ANG_ICONS_FONT_SET, ANG_ICONS_NAMESPACE, provideAngIcons } from './ang-icons';
 
 /** Base URL of the `@atlasng/icons` build output, served by the design-system Storybook `staticDirs`. */

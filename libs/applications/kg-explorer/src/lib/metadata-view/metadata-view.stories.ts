@@ -15,7 +15,7 @@ import { SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
 import { HeaderShell, HeaderShellNavigationItem, NavigationContainer } from '@atlasng/design-system/header-shell';
 import { applicationConfig, argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect } from 'storybook/test';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/kg-explorer/storybook/preview';
 import { KgExplorerMetadataView, KgExplorerMetadataSection } from './metadata-view';
 
 const DESCRIPTION =

@@ -17,7 +17,11 @@ const baseConfig = [
         'error',
         {
           enforceBuildableLibDependency: true,
-          allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
+          allow: [
+            '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
+            // Stories import their library's Storybook preview through a tsconfig.base.json alias
+            '^@atlasng/[^/]+/storybook/preview$',
+          ],
           depConstraints: [
             {
               sourceTag: 'layer:core',

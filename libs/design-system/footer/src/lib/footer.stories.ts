@@ -1,6 +1,6 @@
 import { MatButton } from '@angular/material/button';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Footer, FooterAction, FooterLogo } from './footer';
 import { SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 

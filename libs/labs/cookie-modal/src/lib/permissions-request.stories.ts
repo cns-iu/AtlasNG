@@ -6,7 +6,7 @@ import {
 import { YouTubePlayer } from '@atlasng/design-system/youtube-player';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
 import 'storybook/test';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/labs/storybook/preview';
 import { provideCookieModalPermissionsRequest } from './permissions-request';
 
 const meta = preview.meta({

@@ -1,6 +1,6 @@
 import { MatSlider, MatSliderModule } from '@angular/material/slider';
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   value?: number;

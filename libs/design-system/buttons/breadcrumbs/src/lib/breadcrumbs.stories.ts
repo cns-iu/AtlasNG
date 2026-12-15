@@ -1,4 +1,4 @@
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Breadcrumbs } from './breadcrumbs';
 
 const meta = preview.meta({

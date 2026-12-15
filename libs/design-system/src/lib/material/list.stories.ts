@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatList, MatListModule } from '@angular/material/list';
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 const SAMPLE_OPTIONS = [
   { label: 'Pomeranian', description: 'Second line', description2: 'Third line', count: 232 },

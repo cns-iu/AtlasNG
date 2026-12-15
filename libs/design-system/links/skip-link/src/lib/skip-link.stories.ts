@@ -1,6 +1,6 @@
 import { argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect } from 'storybook/test';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SkipLink } from './skip-link';
 import { SkipLinkTarget } from './skip-link-target';
 

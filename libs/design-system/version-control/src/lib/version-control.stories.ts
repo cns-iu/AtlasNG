@@ -1,6 +1,6 @@
 import { argsToTemplate } from '@storybook/angular';
 import { fn } from 'storybook/test';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import {
   CSV_FILE_FORMAT,
   FILE_FORMATS,

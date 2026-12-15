@@ -11,7 +11,7 @@ import {
 } from '@atlasng/design-system/table/columns';
 import { YouTubePlayer } from '@atlasng/design-system/youtube-player';
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ContentSection } from './content-section';
 
 interface Person extends Row {

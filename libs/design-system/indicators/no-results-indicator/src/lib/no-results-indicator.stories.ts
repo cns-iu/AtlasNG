@@ -1,5 +1,5 @@
 import { fn } from 'storybook/test';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { NoResultsIndicator } from './no-results-indicator';
 
 const meta = preview.meta({

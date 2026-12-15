@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { moduleMetadata } from '@storybook/angular';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   disabled: boolean;

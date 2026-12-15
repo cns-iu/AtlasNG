@@ -1,6 +1,6 @@
 import { MatIconModule } from '@angular/material/icon';
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { TextLink } from './text-link';
 
 interface WithIcon {

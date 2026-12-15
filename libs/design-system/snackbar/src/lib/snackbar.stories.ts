@@ -2,7 +2,7 @@ import { omitUndefined } from '@atlasng/core';
 import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { createSnackbarConfig, Snackbar } from './snackbar';
 
 @Component({

@@ -1,6 +1,6 @@
 import { TextLink } from '@atlasng/design-system/links/text-link';
 import { moduleMetadata } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { DescriptionList } from './description-list';
 
 /** One label and value pair. */

@@ -1,5 +1,5 @@
 import { argsToTemplate } from '@storybook/angular';
-import preview from '../../../.storybook/preview';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ScrollArea, type ScrollbarOrientation, type ScrollbarPosition, type ScrollbarVisibility } from './scroll-area';
 
 /** Paragraphs of filler text long enough to overflow the demo containers. */
