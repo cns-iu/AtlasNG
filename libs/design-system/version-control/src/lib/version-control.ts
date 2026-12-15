@@ -94,9 +94,6 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
-  /** File formats of the active version; empty when there are no versions. */
-  readonly formats = computed(() => this.activeVersion()?.formats ?? []);
-
   /** Heading level of the tagline. Defaults to 2. */
   readonly headingLevel = input(2);
 
@@ -134,9 +131,12 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
     return selected && versions.includes(selected) ? selected : versions[0];
   });
 
+  /** File formats of the active version; empty when there are no versions. */
+  readonly #formats = computed(() => this.activeVersion()?.formats ?? []);
+
   /** Non-empty format groups of the selected version in their given order; one list of formats is a single group. */
   readonly #groupedFormats = computed(() => {
-    const formats = this.formats();
+    const formats = this.#formats();
     const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly T[])[];
     return groups.filter((group) => group.length > 0);
   });
