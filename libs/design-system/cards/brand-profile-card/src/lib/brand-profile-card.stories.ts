@@ -1,8 +1,9 @@
 import { MatButton } from '@angular/material/button';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { BrandProfileCard, BrandProfileCardAction } from './brand-profile-card';
 
-const meta: Meta<BrandProfileCard> = {
+const meta = preview.meta({
   title: 'Design System/Cards/Brand Profile Card',
   component: BrandProfileCard,
   subcomponents: { BrandProfileCardAction },
@@ -11,24 +12,6 @@ const meta: Meta<BrandProfileCard> = {
     name: 'Jane Doe',
     description: 'Design leader focused on creating clear, inclusive digital experiences.',
     centered: false,
-  },
-  argTypes: {
-    image: {
-      control: 'text',
-      description: 'The URL of the profile image.',
-    },
-    name: {
-      control: 'text',
-      description: 'The name displayed on the card.',
-    },
-    description: {
-      control: 'text',
-      description: 'The profile description displayed below the name.',
-    },
-    centered: {
-      control: 'boolean',
-      description: 'Whether the card content and actions are centered.',
-    },
   },
   decorators: [
     moduleMetadata({
@@ -46,24 +29,21 @@ const meta: Meta<BrandProfileCard> = {
       </ang-brand-profile-card>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<BrandProfileCard>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Centered: Story = {
+export const Centered = meta.story({
   args: {
     centered: true,
   },
-};
+});
 
-export const WithoutActions: Story = {
+export const WithoutActions = meta.story({
   render: (args) => ({
     props: args,
     template: `
       <ang-brand-profile-card ${argsToTemplate(args)} />
     `,
   }),
-};
+});

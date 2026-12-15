@@ -11,7 +11,8 @@ import {
   TextHeaderCellDefinition,
   type NumberSummaryCellConfig,
 } from '@atlasng/design-system/table/columns';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Row, Table, TableColumn, TableSummaryPosition } from '../index';
 
 /** Row displayed in table stories. */
@@ -127,7 +128,7 @@ const COLUMNS: TableColumn<Person>[] = [
   },
 ];
 
-const meta: Meta<Table<Person>> = {
+const meta = preview.meta({
   title: 'Design System/Table',
   component: Table as Type<Table<Person>>,
   decorators: [
@@ -147,33 +148,24 @@ const meta: Meta<Table<Person>> = {
     rows: ROWS,
     columns: COLUMNS,
   },
-  argTypes: {
-    appearance: {
-      control: 'select',
-      options: ['striped', 'grid', 'vertical-rules', 'none'],
-    },
-  },
   render: (args) => ({
     props: args,
     template: `<ang-table style="max-height: 320px;" ${argsToTemplate(args)} />`,
   }),
-};
-
-export default meta;
-type Story = StoryObj<Table<Person>>;
+});
 
 /** Basic virtualized table. */
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** Virtualized table with enough rows to demonstrate vertical scrolling. */
-export const WithManyRows: Story = {
+export const WithManyRows = meta.story({
   args: {
     rows: MANY_ROWS,
   },
-};
+});
 
 /** Frozen left and right columns that stay in place while the center columns scroll horizontally. */
-export const WithFrozenColumns: Story = {
+export const WithFrozenColumns = meta.story({
   args: {
     rows: MANY_ROWS,
     columns: COLUMNS.map((column, index, columns) => ({
@@ -187,10 +179,10 @@ export const WithFrozenColumns: Story = {
     props: args,
     template: `<ang-table style="max-height: 320px; max-width: 800px;" ${argsToTemplate(args)} />`,
   }),
-};
+});
 
 /** Table with an explicit Material checkbox selection column. */
-export const WithSelection: Story = {
+export const WithSelection = meta.story({
   args: {
     selectionType: 'checkbox',
     selected: [ROWS[0]],
@@ -206,17 +198,17 @@ export const WithSelection: Story = {
       ...COLUMNS,
     ],
   },
-};
+});
 
 /** Table initialized with a descending score sort. */
-export const WithSorting: Story = {
+export const WithSorting = meta.story({
   args: {
     sorts: [{ prop: 'score', dir: 'desc' }],
   },
-};
+});
 
 /** Sortable and static headers with matching cells, using reusable logical alignment configuration. */
-export const WithHeaderAlignment: Story = {
+export const WithHeaderAlignment = meta.story({
   args: {
     columns: [
       {
@@ -248,7 +240,7 @@ export const WithHeaderAlignment: Story = {
       },
     ],
   },
-};
+});
 
 /** Columns with a content-sized score column whose header is wider than its values. */
 const CONTENT_SIZED_COLUMNS: TableColumn<Person>[] = COLUMNS.map((column) =>
@@ -261,7 +253,7 @@ const CONTENT_SIZED_COLUMNS: TableColumn<Person>[] = COLUMNS.map((column) =>
  * `@include ds.table-overrides((header-text-wrap: nowrap))`. Include it under a column's `headerClass` selector to change
  * only that column.
  */
-export const WithContentSizedColumns: Story = {
+export const WithContentSizedColumns = meta.story({
   args: {
     columns: CONTENT_SIZED_COLUMNS,
   },
@@ -281,10 +273,10 @@ export const WithContentSizedColumns: Story = {
       </div>
     `,
   }),
-};
+});
 
 /** Link labels supplied by static, row-property, and computed configurations. */
-export const WithLinkLabels: Story = {
+export const WithLinkLabels = meta.story({
   args: {
     columns: [
       {
@@ -316,7 +308,7 @@ export const WithLinkLabels: Story = {
       },
     ],
   },
-};
+});
 
 /** Row displayed in the chip cell story. */
 interface DigitalObject extends Row {
@@ -360,36 +352,41 @@ const CHIP_COLUMNS: TableColumn<DigitalObject>[] = [
  * Data tags rendered as wrapping stateless chips. Rows are virtualized with a fixed height,
  * so increase `rowHeight` to fit the expected number of chip lines; additional lines scroll within the cell.
  */
-export const WithChips: StoryObj<Table<DigitalObject>> = {
+export const WithChips = meta.story({
   args: {
-    rows: DIGITAL_OBJECTS,
-    columns: CHIP_COLUMNS,
+    // The meta types args for `Person` rows, so cast the chip story rows and columns.
+    rows: DIGITAL_OBJECTS as unknown as Person[],
+    columns: CHIP_COLUMNS as unknown as TableColumn<Person>[],
     rowHeight: 96,
   },
   render: (args) => ({
     props: args,
     template: `<ang-table style="max-height: 480px;" ${argsToTemplate(args)} />`,
   }),
-};
+});
 
 /** Chips too long for their cell end in an ellipsis, and the chips after them wrap inside the cell. */
-export const WithLongChips: StoryObj<Table<DigitalObject>> = {
+export const WithLongChips = meta.story({
   args: {
+    // The meta types args for `Person` rows, so cast the chip story rows and columns.
     rows: [
       { title: 'Heart', organs: ['Cardiac muscle tissue of interatrial septum', 'Lung', 'Heart'] },
       { title: 'Respiratory system', organs: ['Lung', 'Respiratory system epithelial cell of bronchus'] },
-    ],
-    columns: [CHIP_COLUMNS[0], { ...CHIP_COLUMNS[1], minWidth: 212, maxWidth: 212 }],
+    ] satisfies DigitalObject[] as unknown as Person[],
+    columns: [
+      CHIP_COLUMNS[0],
+      { ...CHIP_COLUMNS[1], minWidth: 212, maxWidth: 212 },
+    ] satisfies TableColumn<DigitalObject>[] as unknown as TableColumn<Person>[],
     rowHeight: 96,
   },
   render: (args) => ({
     props: args,
     template: `<ang-table style="max-height: 480px;" ${argsToTemplate(args)} />`,
   }),
-};
+});
 
 /** Summary row computed with default, custom, and disabled summary functions. */
-export const WithSummaryRow: Story = {
+export const WithSummaryRow = meta.story({
   args: {
     summaryRow: true,
     summaryPosition: 'bottom',
@@ -429,7 +426,7 @@ export const WithSummaryRow: Story = {
       options: ['top', 'bottom'],
     },
   },
-};
+});
 
 /** Row with a deliberately mixed value used to demonstrate number summary configuration. */
 interface Measurement extends Row {
@@ -453,7 +450,7 @@ const MEASUREMENTS: Measurement[] = [
 type SummaryConfigArgs = Required<NumberSummaryCellConfig> & { summaryPosition: TableSummaryPosition };
 
 /** Number summary over mixed values, with controls for coercion and non-finite handling. */
-export const WithSummaryConfig: StoryObj<SummaryConfigArgs> = {
+export const WithSummaryConfig = meta.type<{ args: SummaryConfigArgs }>().story({
   args: {
     coerce: false,
     nonFinite: 'skip',
@@ -463,8 +460,10 @@ export const WithSummaryConfig: StoryObj<SummaryConfigArgs> = {
     coerce: { control: 'boolean' },
     nonFinite: { control: 'inline-radio', options: ['skip', 'include'] },
     summaryPosition: { control: 'inline-radio', options: ['top', 'bottom'] },
+    rows: { table: { disable: true } },
+    columns: { table: { disable: true } },
   },
-  render: ({ coerce, nonFinite, summaryPosition }) => {
+  render: ({ coerce, nonFinite, ...args }) => {
     const columns: TableColumn<Measurement>[] = [
       {
         name: 'Kind',
@@ -491,22 +490,25 @@ export const WithSummaryConfig: StoryObj<SummaryConfigArgs> = {
     ];
 
     return {
-      props: { columns, rows: MEASUREMENTS, summaryPosition },
+      props: { ...args, columns, rows: MEASUREMENTS },
       template: `
         <ang-table
           style="max-height: 480px;"
           summaryRow
           [columns]="columns"
           [rows]="rows"
-          [summaryPosition]="summaryPosition"
+          ${argsToTemplate(args, { exclude: ['rows', 'columns'] })}
         />
       `,
     };
   },
-};
+});
 
 /** All supported appearance variants displayed together. */
-export const Appearances: Story = {
+export const Appearances = meta.story({
+  argTypes: {
+    appearance: { table: { disable: true } },
+  },
   render: (args) => ({
     props: args,
     template: `
@@ -522,7 +524,7 @@ export const Appearances: Story = {
       </div>
     `,
   }),
-};
+});
 
 /** Row padding of the comfortable density. */
 const COMFORTABLE_TOKENS = ['--ang-table-cell-top-padding: 16px', '--ang-table-cell-bottom-padding: 16px'].join('; ');
@@ -533,12 +535,12 @@ const COMFORTABLE_TOKENS = ['--ang-table-cell-top-padding: 16px', '--ang-table-c
  * `header-bottom-padding`, `cell-horizontal-padding`, `cell-vertical-alignment`, `header-vertical-alignment`, and
  * `summary-row-background-color` tokens change the rest of the style the same way.
  */
-export const Comfortable: Story = {
+export const Comfortable = meta.story({
   render: (args) => ({
     props: args,
     template: `<ang-table style="max-height: 480px; ${COMFORTABLE_TOKENS}" ${argsToTemplate(args)} />`,
   }),
-};
+});
 
 /** Row padding of the compact density. */
 const COMPACT_TOKENS = ['--ang-table-cell-top-padding: 8px', '--ang-table-cell-bottom-padding: 8px'].join('; ');
@@ -548,7 +550,7 @@ const COMPACT_TOKENS = ['--ang-table-cell-top-padding: 8px', '--ang-table-cell-b
  * and a summary row with the header's background. Chips, checkboxes, and buttons stay centered on the first line of
  * text.
  */
-export const Compact: Story = {
+export const Compact = meta.story({
   args: {
     summaryRow: true,
     summaryPosition: 'bottom',
@@ -567,26 +569,29 @@ export const Compact: Story = {
     props: args,
     template: `<ang-table style="max-height: 480px; ${COMPACT_TOKENS}" ${argsToTemplate(args)} />`,
   }),
-};
+});
 
 /** Default and projected empty states displayed together. */
-export const Empty: Story = {
+export const Empty = meta.story({
+  argTypes: {
+    rows: { table: { disable: true } },
+  },
   render: (args) => ({
-    props: { ...args, rows: [] },
+    props: args,
     template: `
       <div style="display: grid; gap: 32px;">
         <section>
           <h2>Default empty state</h2>
-          <ang-table [rows]="rows" [columns]="columns" />
+          <ang-table ${argsToTemplate(args, { exclude: ['rows'] })} [rows]="[]" />
         </section>
 
         <section>
           <h2>Projected empty state</h2>
-          <ang-table [rows]="rows" [columns]="columns">
+          <ang-table ${argsToTemplate(args, { exclude: ['rows'] })} [rows]="[]">
             <p empty-content style="padding: 32px; text-align: center;">No archived people.</p>
           </ang-table>
         </section>
       </div>
     `,
   }),
-};
+});

@@ -1,7 +1,8 @@
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTree, MatTreeModule } from '@angular/material/tree';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { type Args, type IStory, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
 /** A node in the sample anatomical hierarchy. */
 interface AnatomyNode {
@@ -97,7 +98,7 @@ interface CustomizationControls {
  * @param styles Styles applied to the story.
  * @returns A story render function.
  */
-function renderTree(styles: string[] = []): NonNullable<Story['render']> {
+function renderTree(styles: string[] = []): (args: Args) => IStory {
   return (args) => ({
     props: { ...args, nodes: ANATOMY, childrenAccessor, hasChildren },
     template: `
@@ -125,7 +126,7 @@ function renderTree(styles: string[] = []): NonNullable<Story['render']> {
   });
 }
 
-const meta: Meta<MatTree<AnatomyNode> & CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Tree',
   component: MatTree,
   args: {
@@ -142,14 +143,12 @@ const meta: Meta<MatTree<AnatomyNode> & CustomizationControls> = {
       imports: [MatButtonModule, MatIconModule, MatTreeModule],
     }),
   ],
-};
-export default meta;
-type Story = StoryObj<MatTree<AnatomyNode> & CustomizationControls>;
+});
 
-export const Basic: Story = {
+export const Basic = meta.story({
   render: renderTree(),
-};
+});
 
-export const Compact: Story = {
+export const Compact = meta.story({
   render: renderTree(COMPACT_STYLES),
-};
+});

@@ -1,7 +1,8 @@
 import { MatProgressBar, MatProgressBarModule } from '@angular/material/progress-bar';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
-const meta: Meta<MatProgressBar> = {
+const meta = preview.meta({
   title: 'Material/Progress Bar',
   component: MatProgressBar,
   parameters: {
@@ -40,28 +41,25 @@ const meta: Meta<MatProgressBar> = {
     props: args,
     template: `<mat-progress-bar aria-label="Loading" ${argsToTemplate(args)} />`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatProgressBar>;
+export const Determinate = meta.story();
 
-export const Determinate: Story = {};
-
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   args: {
     mode: 'indeterminate',
   },
-};
+});
 
-export const Buffer: Story = {
+export const Buffer = meta.story({
   args: {
     bufferValue: 70,
     mode: 'buffer',
   },
-};
+});
 
-export const Query: Story = {
+export const Query = meta.story({
   args: {
     mode: 'query',
   },
-};
+});

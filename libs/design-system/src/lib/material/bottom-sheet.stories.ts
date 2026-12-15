@@ -3,8 +3,8 @@ import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-shee
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
-import { Meta, StoryObj } from '@storybook/angular';
 import { fn } from 'storybook/test';
+import preview from '@atlasng/design-system/storybook/preview';
 
 /** Actions listed in the bottom sheet. */
 const ACTIONS = [
@@ -74,7 +74,7 @@ class BottomSheetStory {
   }
 }
 
-const meta: Meta<BottomSheetStory> = {
+const meta = preview.meta({
   title: 'Material/Bottom Sheet',
   component: BottomSheetStory,
   parameters: {
@@ -101,15 +101,12 @@ const meta: Meta<BottomSheetStory> = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open bottom sheet' }));
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<BottomSheetStory>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const DisableClose: Story = {
+export const DisableClose = meta.story({
   args: {
     disableClose: true,
   },
-};
+});

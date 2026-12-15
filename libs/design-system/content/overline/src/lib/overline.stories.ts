@@ -1,9 +1,10 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Overline } from './overline';
 
-type OverlineArgs = Overline & { content: string };
+/** Story-only args, such as the projected text. */
+type OverlineArgs = { content: string };
 
-const meta: Meta<OverlineArgs> = {
+const meta = preview.type<{ args: OverlineArgs }>().meta({
   component: Overline,
   title: 'Design System/Content/Overline',
   parameters: {
@@ -40,18 +41,15 @@ A short uppercase label above a heading that names its category or context.
     props: args,
     template: `<ang-overline>{{ content }}</ang-overline>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<OverlineArgs>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 /**
  * Place the overline directly above the heading it introduces when it adds extra context.
  * Readers who jump between headings skip it, so don't put anything essential in it.
  */
-export const AboveHeading: Story = {
+export const AboveHeading = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -61,10 +59,10 @@ export const AboveHeading: Story = {
       </h3>
     `,
   }),
-};
+});
 
 /** Put the overline inside the heading when the heading needs it, so it becomes part of the heading's name. */
-export const InsideHeading: Story = {
+export const InsideHeading = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -73,10 +71,10 @@ export const InsideHeading: Story = {
       </h3>
     `,
   }),
-};
+});
 
 /** Make the overline the heading when it titles a card or stat. Keep heading levels in order. */
-export const AsHeading: Story = {
+export const AsHeading = meta.story({
   args: { content: 'Processes' },
   render: (args) => ({
     props: args,
@@ -85,18 +83,18 @@ export const AsHeading: Story = {
       <p style="margin: 0; font: var(--mat-sys-display-small); color: var(--mat-sys-on-surface);">809</p>
     `,
   }),
-};
+});
 
 /**
  * Change the color with the `color` token, for example
  * `@include ds.overline-overrides((color: ds.sys-slot(on-primary-container)))`, which Human Reference Atlas (HRA) apps
  * use for contrast. Check the new color for a contrast ratio of at least 4.5:1 on every surface it sits on.
  */
-export const CustomColor: Story = {
+export const CustomColor = meta.story({
   render: (args) => ({
     props: args,
     template: `
       <ang-overline style="--ang-overline-color: var(--mat-sys-on-primary-container);">{{ content }}</ang-overline>
     `,
   }),
-};
+});

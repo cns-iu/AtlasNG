@@ -1,9 +1,10 @@
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect } from 'storybook/test';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SkipLink } from './skip-link';
 import { SkipLinkTarget } from './skip-link-target';
 
-const meta: Meta<SkipLink> = {
+const meta = preview.meta({
   component: SkipLink,
   title: 'Design System/Links/Skip Link',
   parameters: {
@@ -29,27 +30,24 @@ const meta: Meta<SkipLink> = {
       </main>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<SkipLink>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },
-};
+});
 
-export const MovesFocusToTarget: Story = {
+export const MovesFocusToTarget = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     await expect(canvas.getByRole('main')).toHaveFocus();
   },
-};
+});
 
 /** An explicit `anchorId` links to that element instead of the `angSkipLinkTarget`. */
-export const WithAnchorId: Story = {
+export const WithAnchorId = meta.story({
   args: {
     anchorId: 'page-content',
   },
@@ -71,4 +69,4 @@ export const WithAnchorId: Story = {
     await userEvent.keyboard('{Enter}');
     await expect(canvas.getByRole('region', { name: 'Page content' })).toHaveFocus();
   },
-};
+});

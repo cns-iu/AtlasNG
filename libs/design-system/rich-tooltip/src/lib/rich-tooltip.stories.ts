@@ -1,7 +1,8 @@
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
+import preview from '@atlasng/design-system/storybook/preview';
 import { RichTooltip, RichTooltipAction, RichTooltipContent, RichTooltipTagline } from './rich-tooltip';
 import { RichTooltipClose } from './rich-tooltip-close';
 import { RichTooltipTrigger } from './rich-tooltip-trigger';
@@ -14,7 +15,7 @@ type RichTooltipArgs = {
   actionClick: () => void;
 };
 
-const meta: Meta<RichTooltipArgs> = {
+const meta = preview.type<{ args: RichTooltipArgs }>().meta({
   title: 'Design System/Rich Tooltip',
   parameters: {
     design: {
@@ -62,23 +63,21 @@ const meta: Meta<RichTooltipArgs> = {
       </button>
     `,
   }),
-};
-export default meta;
-type Story = StoryObj<RichTooltipArgs>;
+});
 
 /** A rich tooltip with a title and supporting text. */
-export const Simple: Story = {};
+export const Simple = meta.story();
 
 /** A rich tooltip with a single action button. */
-export const SimpleWithAction: Story = {
+export const SimpleWithAction = meta.story({
   name: 'Simple with action',
   args: {
     actionLabel: 'Action',
   },
-};
+});
 
 /** Custom content with a close button and an additional action. */
-export const CustomContent: Story = {
+export const CustomContent = meta.story({
   name: 'Custom content',
   argTypes: {
     tagline: { table: { disable: true } },
@@ -101,4 +100,4 @@ export const CustomContent: Story = {
       </button>
     `,
   }),
-};
+});

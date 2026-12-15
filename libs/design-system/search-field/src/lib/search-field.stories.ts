@@ -1,6 +1,7 @@
 import { normalizeSearchText, provideSearch, SearchEngine, SearchIndex, withCustomEngine } from '@atlasng/cdk/search';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
-import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular';
+import { applicationConfig } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SearchField } from './search-field';
 
 const ORGANS = [
@@ -56,55 +57,42 @@ class StartsWithSearchEngine implements SearchEngine {
   }
 }
 
-const meta: Meta<SearchField> = {
+const meta = preview.meta({
   component: SearchField,
   title: 'Design System/Search Field',
   args: {
-    placeholder: '',
     disabled: false,
-    value: '',
-  },
-  argTypes: {
-    disabled: {
-      control: 'boolean',
-    },
-    debounce: {
-      control: 'number',
-    },
   },
   render: (args) => ({
     props: args,
     styles: ['ang-search-field { max-width: 36.25rem; }'],
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<SearchField>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     items: ORGANS,
   },
-};
+});
 
-export const HighlightedSuggestions: Story = {
+export const HighlightedSuggestions = meta.story({
   args: {
     items: ORGANS,
     label: 'Search organs',
     placeholder: 'Try "pancreas" or "vesicule"',
     value: 'pa',
   },
-};
+});
 
-export const ExplicitSuggestions: Story = {
+export const ExplicitSuggestions = meta.story({
   args: {
     suggestions: ['Kidney', 'Kidney, left', 'Kidney, right'],
     label: 'Search remote organs',
     value: 'kid',
   },
-};
+});
 
-export const CustomEngine: Story = {
+export const CustomEngine = meta.story({
   args: {
     items: ORGANS,
     label: 'Search organs by prefix',
@@ -119,17 +107,17 @@ export const CustomEngine: Story = {
       ],
     }),
   ],
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     items: ORGANS,
     disabled: true,
     value: 'Heart',
   },
-};
+});
 
-export const Localized: Story = {
+export const Localized = meta.story({
   args: {
     items: ORGANS,
     value: 'Heart',
@@ -139,4 +127,4 @@ export const Localized: Story = {
       providers: [provideDesignSystemMessages({ searchField: { label: 'Suchen', clearLabel: 'Suche löschen' } })],
     }),
   ],
-};
+});

@@ -1,7 +1,8 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { argsToTemplate } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { NavigationButton } from './navigation-button';
 
-const meta: Meta<NavigationButton> = {
+const meta = preview.meta({
   component: NavigationButton,
   title: 'Design System/Buttons/Navigation Button',
   parameters: {
@@ -15,11 +16,8 @@ const meta: Meta<NavigationButton> = {
   },
   render: (args) => ({
     props: args,
-    template: `<ang-navigation-button [link]="link">Label</ang-navigation-button>`,
+    template: `<ang-navigation-button ${argsToTemplate(args)}>Label</ang-navigation-button>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<NavigationButton>;
-
-export const Default: Story = {};
+export const Default = meta.story();

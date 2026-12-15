@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SocialMediaButton } from './social-media-button';
 import {
   DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS,
@@ -54,7 +54,7 @@ const customDefinitions: SocialMediaButtonDefinition[] = [
   },
 ];
 
-const meta: Meta<SocialMediaButton> = {
+const meta = preview.meta({
   component: SocialMediaButton,
   title: 'Design System/Buttons/Social Media Button',
   parameters: {
@@ -63,12 +63,9 @@ const meta: Meta<SocialMediaButton> = {
       url: 'https://www.figma.com/design/BCEJn9KCIbBJ5MzqnojKQp/AtlasNG-Components?node-id=2470-413',
     },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<SocialMediaButton>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     social: IDS[0],
   },
@@ -78,13 +75,13 @@ export const Default: Story = {
       options: IDS,
     },
   },
-};
+});
 
-export const CustomUrl: Story = {
+export const CustomUrl = meta.story({
   render: (args) => ({
     component: SocialMediaButton,
     providers: [provideSocialMediaButtons(customDefinitions)],
     props: args,
   }),
   args: { social: customDefinitions[2] },
-};
+});

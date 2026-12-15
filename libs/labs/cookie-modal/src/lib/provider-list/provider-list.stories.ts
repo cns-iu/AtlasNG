@@ -1,15 +1,12 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import preview from '@atlasng/labs/storybook/preview';
 import { ProviderList } from './provider-list';
 
-const meta: Meta<ProviderList> = {
+const meta = preview.meta({
   component: ProviderList,
   title: 'Labs/Cookie Modal/Provider List',
-};
+});
 
-export default meta;
-type Story = StoryObj<ProviderList>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     providers: [
       {
@@ -22,10 +19,10 @@ export const Default: Story = {
       },
     ],
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   args: {
     providers: [],
   },
-};
+});

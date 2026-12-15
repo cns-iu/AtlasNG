@@ -1,9 +1,10 @@
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Material/Chips',
   parameters: {
     design: {
@@ -30,11 +31,9 @@ const meta: Meta = {
       imports: [MatButtonModule, MatIconModule, MatChipsModule],
     }),
   ],
-};
-export default meta;
-type Story = StoryObj;
+});
 
-export const Single: Story = {
+export const Single = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -48,9 +47,9 @@ export const Single: Story = {
       </mat-chip-row>
     `,
   }),
-};
+});
 
-export const Group: Story = {
+export const Group = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -68,10 +67,14 @@ export const Group: Story = {
       </mat-chip-set>
     `,
   }),
-};
+});
 
-export const Stateless: Story = {
-  render: () => ({
+export const Stateless = meta.story({
+  argTypes: {
+    closeButton: { table: { disable: true } },
+  },
+  render: (args) => ({
+    props: args,
     template: `
       <mat-chip-set [disabled]="disabled">
         <mat-chip><span>Label</span></mat-chip>
@@ -84,4 +87,4 @@ export const Stateless: Story = {
     // Labels get their own spans because the chip's internal spans are outside the story's style scope.
     styles: [`mat-chip { --mat-chip-hover-state-layer-opacity: 0; span { user-select: all; } }`],
   }),
-};
+});
