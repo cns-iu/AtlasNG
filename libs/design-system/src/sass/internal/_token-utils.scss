@@ -149,7 +149,15 @@
   letter-spacing: slot(#{$token-prefix}tracking, $tokens-config);
 }
 
-// The color token defaults to `<prefix>-color`, or `color` for a null `$prefix`.
+/// Applies a component's text color and typography tokens. See `typography`.
+/// @param {String | Null} $prefix Token name prefix.
+/// @param {Map} $tokens-config Component token config with `namespace` and `tokens`.
+/// @param {String | Null} $color-token [null] Color token name. Defaults to `<prefix>-color`, or `color` for a null
+///   `$prefix`.
+/// @example scss
+///   @include text-style(title, $config); // color: var(--ang-footer-title-color, ...), font-family: ...
+///   // color: var(--ang-footer-link-color, ...), font-family: ...
+///   @include text-style(title, $config, $color-token: link-color);
 @mixin text-style($prefix, $tokens-config, $color-token: null) {
   @if $color-token == null and $prefix == null {
     $color-token: color;
@@ -161,7 +169,12 @@
   @include typography($prefix, $tokens-config);
 }
 
-// Merges token maps from left to right, e.g. a token file's own tokens and its `typescale` tokens.
+/// Merges token maps from left to right, so later maps win, for example a config's own tokens and its `typescale`
+/// tokens.
+/// @param {Map} $maps... Token maps.
+/// @return {Map} Merged token map.
+/// @example scss
+///   merge-tokens((heading-color: sys-token(on-surface)), typescale(heading, title-medium))
 @function merge-tokens($maps...) {
   $result: ();
   @each $map in $maps {
@@ -171,7 +184,13 @@
   @return $result;
 }
 
-// Returns a Material type style as `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens.
+/// Returns a Material type style as `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens.
+/// A null `$prefix` returns the unprefixed `font`, `size`, `weight`, `line-height`, and `tracking` tokens.
+/// @param {String | Null} $prefix Token name prefix.
+/// @param {String} $style Material type style, such as `title-medium`.
+/// @return {Map} Token defaults by name.
+/// @example scss
+///   typescale(heading, title-medium) // (heading-font: --mat-sys-title-medium-font, heading-size: ..., ...)
 @function typescale($prefix, $style) {
   $token-prefix: '';
   @if $prefix != null {

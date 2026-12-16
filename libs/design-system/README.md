@@ -246,7 +246,43 @@ $config: (
 
 Helpers that take a token config, such as `ds.slot`, `ds.typography`, and `ds.apply-overrides`, take it after their required arguments. Pass any optional arguments after the config by keyword, for example `ds.slot($token, $config, $fallback: $fallback)`.
 
-`ds.typography($prefix, $config)` sets `font-family`, `font-size`, `font-weight`, `line-height`, and `letter-spacing` from the `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens, for example `@include ds.typography(heading, $config)`.
+`ds.typescale($prefix, $style)` returns the `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens of a Material type style, and `ds.merge-tokens($maps...)` merges token maps, with later maps winning:
+
+```scss
+$config: (
+  namespace: 'my-panel',
+  tokens: ds.merge-tokens(
+      (
+        heading-color: ds.sys-token(on-surface),
+      ),
+      ds.typescale(heading, title-medium)
+    ),
+);
+```
+
+`ds.typography($prefix, $config)` sets `font-family`, `font-size`, `font-weight`, `line-height`, and `letter-spacing` from those tokens, and `ds.text-style($prefix, $config)` also sets `color` from `<prefix>-color`, for example `@include ds.text-style(heading, $config)`. Pass `$color-token` by keyword to read a different one, as in `ds.text-style(heading, $config, $color-token: link-color)`.
+
+### Style helpers
+
+- `ds.focus-ring($color, $width: 2px, $offset: null)` sets a solid `outline` and `outline-offset`.
+- `ds.state-color($color, $state)` returns `$color` at the opacity of a Material state layer (`hover`, `focus`, `pressed`, or `dragged`).
+- `ds.motion-safe` and `ds.reduced-motion` wrap their content in a `prefers-reduced-motion: no-preference` or `reduce` media query.
+
+```scss
+.my-button {
+  &:hover {
+    background: ds.state-color(--mat-sys-primary, hover);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring(ds.sys-slot(primary), $offset: 2px);
+  }
+
+  @include ds.motion-safe {
+    transition: background 200ms;
+  }
+}
+```
 
 ### Defaults
 
