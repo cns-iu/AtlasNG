@@ -1,7 +1,7 @@
 import { MatButton } from '@angular/material/button';
 import { Analytics } from '@atlasng/analytics';
 import { CoreEvents } from '@atlasng/analytics/events';
-import { provideAngIcons } from '@atlasng/design-system/icons';
+import { provideIcons } from '@atlasng/design-system/icons';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Card, CardAction, CardFreeContent } from './card';
@@ -44,7 +44,7 @@ describe('Card', () => {
     async (variant) => {
       const { fixture } = await render(Card, {
         inputs: { variant, icon: 'ang:data', image: '/image.png', label: 'Title' },
-        providers: [provideAngIcons({ literals: { data: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } })],
+        providers: [provideIcons({ literals: { data: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } })],
       });
       const icon = screen.getByRole('img', { hidden: true });
       expect(icon).toHaveAttribute('data-mat-icon-name', 'data');
@@ -54,6 +54,15 @@ describe('Card', () => {
       expect(fixture.nativeElement).toHaveClass('ang-card--with-icon');
     },
   );
+
+  it('shows a font icon', async () => {
+    const { fixture } = await render(Card, { inputs: { icon: { fontIcon: 'home' }, label: 'Title' } });
+
+    const icon = screen.getByRole('img', { hidden: true });
+    expect(icon).toHaveAttribute('data-mat-icon-type', 'font');
+    expect(icon).toHaveAttribute('data-mat-icon-name', 'home');
+    expect(fixture.nativeElement).toHaveClass('ang-card--with-icon');
+  });
 
   it('omits the icon class without an icon', async () => {
     const { fixture } = await render(Card, { inputs: { variant: 'outlined', label: 'Title' } });

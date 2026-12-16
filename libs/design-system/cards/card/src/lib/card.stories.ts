@@ -1,6 +1,6 @@
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { provideAngIcons } from '@atlasng/design-system/icons';
+import { provideIcons } from '@atlasng/design-system/icons';
 import { TextLink } from '@atlasng/design-system/links/text-link';
 import preview from '@atlasng/design-system/storybook/preview';
 import { applicationConfig, moduleMetadata, type Args, type IStory } from '@storybook/angular';
@@ -23,7 +23,7 @@ const meta = preview.type<{ args: CardArgs }>().meta({
     content: { control: 'text', description: 'Projected description.' },
   },
   decorators: [
-    applicationConfig<Args>({ providers: [provideAngIcons({ spriteUrl: 'ang-icons/sprite.svg' })] }),
+    applicationConfig<Args>({ providers: [provideIcons({ spriteUrl: 'ang-icons/sprite.svg' })] }),
     moduleMetadata({ imports: [CardAction, CardFreeContent, MatButton, MatIcon, TextLink] }),
   ],
 });

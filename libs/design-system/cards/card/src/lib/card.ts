@@ -6,6 +6,7 @@ import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { NewTabHint } from '@atlasng/cdk/a11y';
 import { AnyLink, AnyLinkCommand, IdGenerator } from '@atlasng/common';
 import { Overline } from '@atlasng/design-system/content/overline';
+import { Icon, iconAttribute } from '@atlasng/design-system/icons';
 
 /** Layout of a {@link Card}. */
 export type CardVariant = 'elevated' | 'flat' | 'outlined';
@@ -58,6 +59,7 @@ export class CardFreeContent {}
   imports: [
     NgOptimizedImage,
     NgTemplateOutlet,
+    Icon,
     MatDividerModule,
     MatIconModule,
     AnyLink,
@@ -89,10 +91,10 @@ export class Card {
   readonly image = input<string>();
 
   /**
-   * Name of a decorative SVG icon registered with `MatIconRegistry`, e.g. `ang:data`, shown before the label in
-   * place of the `image`.
+   * Decorative icon shown before the label in place of the `image`. A string is an SVG icon name, e.g. `ang:data`;
+   * pass `{ fontIcon }` for a font icon.
    */
-  readonly icon = input<string>();
+  readonly icon = input(undefined, { transform: iconAttribute });
 
   /**
    * Destination that makes the whole card a link, e.g. `"/apps"`, `["/apps", 42]`, or `"https://example.com"`.
