@@ -7,62 +7,6 @@ import userEvent from '@testing-library/user-event';
 import { Card, CardAction, CardFreeContent } from './card';
 
 describe('Card', () => {
-  describe('data', () => {
-    const data = {
-      label: 'Data label',
-      description: 'Data description',
-      link: '/data',
-      icon: 'ang:data',
-      image: '/data.png',
-    };
-    const providers = [provideAngIcons({ literals: { data: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } })];
-
-    it('populates the card', async () => {
-      await render(`<ang-card variant="outlined" [data]="data" />`, {
-        imports: [Card],
-        componentProperties: {
-          data: { label: data.label, description: data.description, link: data.link, image: data.image },
-        },
-      });
-
-      const link = screen.getByRole('link', { name: 'Data label' });
-      expect(link).toHaveAttribute('href', '/data');
-      expect(link).toHaveAccessibleDescription('Data description');
-      expect(screen.getByRole('presentation')).toHaveAttribute('src', '/data.png');
-    });
-
-    it('shows the icon from data', async () => {
-      await render(Card, { inputs: { variant: 'outlined', data }, providers });
-
-      expect(screen.getByRole('img', { hidden: true })).toHaveAttribute('data-mat-icon-name', 'data');
-    });
-
-    it('is overridden by inputs and projected content', async () => {
-      await render(
-        `<ang-card variant="outlined" [data]="data" label="Label" link="/input" icon="ang:input" image="/input.png">
-          Projected
-        </ang-card>`,
-        {
-          imports: [Card],
-          componentProperties: { data },
-          providers: [provideAngIcons({ literals: { input: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } })],
-        },
-      );
-
-      const link = screen.getByRole('link', { name: 'Label' });
-      expect(link).toHaveAttribute('href', '/input');
-      expect(link).toHaveAccessibleDescription('Projected');
-      expect(screen.queryByText('Data description')).not.toBeInTheDocument();
-      expect(screen.getByRole('img', { hidden: true })).toHaveAttribute('data-mat-icon-name', 'input');
-    });
-
-    it('lets the image input show when data has no icon', async () => {
-      await render(Card, { inputs: { variant: 'flat', data: { label: 'Data label' }, image: '/input.png' } });
-
-      expect(screen.getByRole('presentation')).toHaveAttribute('src', '/input.png');
-    });
-  });
-
   it('renders the label and projected content', async () => {
     await render(`<ang-card variant="elevated" label="Title">Description</ang-card>`, { imports: [Card] });
 

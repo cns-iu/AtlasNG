@@ -1,7 +1,7 @@
 @let variant = this.variant();
-@let image = resolvedImage();
-@let icon = resolvedIcon();
-@let link = resolvedLink();
+@let image = this.image();
+@let icon = this.icon();
+@let link = this.link();
 
 @if (link !== undefined) {
   <a
@@ -39,11 +39,11 @@
       @if (icon) {
         <mat-icon class="ang-card--icon" [svgIcon]="icon" />
       }
-      <span [id]="labelId">{{ resolvedLabel() }}</span>
+      <span [id]="labelId">{{ label() }}</span>
     </div>
 
     <div class="ang-card--description" [id]="descriptionId">
-      <ng-content>{{ data()?.description }}</ng-content>
+      <ng-content />
     </div>
 
     @if (link === undefined) {

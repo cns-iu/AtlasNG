@@ -1,8 +1,1 @@
-export {
-  Card,
-  CardAction,
-  CardFreeContent,
-  type CardActionAlignment,
-  type CardData,
-  type CardVariant,
-} from './lib/card';
+export { Card, CardAction, CardFreeContent, type CardActionAlignment, type CardVariant } from './lib/card';

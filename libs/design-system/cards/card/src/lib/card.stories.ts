@@ -162,19 +162,3 @@ export const ResponsiveCardGroup = meta.story({
     `,
   }),
 });
-
-/** The card's content comes from one `data` object, such as an item from a list. */
-export const FromData = meta.story({
-  args: {
-    data: {
-      label: 'ASCT+B Reporter',
-      description: 'Explore relationships between anatomical structures, cell types, and biomarkers.',
-      icon: 'ang:asctb',
-      link: 'https://apps.humanatlas.io/asctb-reporter/',
-    },
-  },
-  render: (args) => ({
-    props: args,
-    template: `<ang-card variant="outlined" [data]="data" external />`,
-  }),
-});

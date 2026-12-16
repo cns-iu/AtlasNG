@@ -1,5 +1,5 @@
 import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
-import { booleanAttribute, Component, computed, Directive, inject, input } from '@angular/core';
+import { booleanAttribute, Component, Directive, inject, input } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
@@ -9,23 +9,6 @@ import { Overline } from '@atlasng/design-system/content/overline';
 
 /** Layout of a {@link Card}. */
 export type CardVariant = 'elevated' | 'flat' | 'outlined';
-
-/**
- * Content of a {@link Card} given as one object, such as an item from a list of cards. The card's inputs and its
- * projected content override the matching fields.
- */
-export interface CardData {
-  /** Title of the card. Overridden by the `label` input. */
-  label?: string;
-  /** Description shown when the card has no projected content. */
-  description?: string;
-  /** Destination that makes the whole card a link. Overridden by the `link` input. */
-  link?: AnyLinkCommand;
-  /** Name of a decorative SVG icon registered with `MatIconRegistry`. Overridden by the `icon` input. */
-  icon?: string;
-  /** URL of a decorative image. Overridden by the `image` input. */
-  image?: string;
-}
 
 /** Side of a card's action row that a {@link CardAction} is placed on. */
 export type CardActionAlignment = 'start' | 'end';
@@ -64,9 +47,6 @@ export class CardFreeContent {}
  * The card shows the `icon` before the label or, without an `icon`, the `image` on top, and the `eyebrow` above the
  * label.
  *
- * Pass the label, description, link, icon, and image as one `data` object, for example when rendering a list of
- * cards. The matching inputs override its fields, and projected content overrides its description.
- *
  * Without a `link`, mark actions with `angCardAction`; they are placed at the start of the action row, or at its end
  * with `alignment="end"`. With a `link`, the card is a single link named by its label and described by its content,
  * and actions are not shown, so the projected content must not hold links, buttons, or other controls.
@@ -91,28 +71,19 @@ export class CardFreeContent {}
   host: {
     class: 'ang-card',
     '[class]': '"ang-card--" + variant()',
-    '[class.ang-card--linked]': 'resolvedLink() !== undefined',
-    '[class.ang-card--with-icon]': 'resolvedIcon() !== undefined',
+    '[class.ang-card--linked]': 'link() !== undefined',
+    '[class.ang-card--with-icon]': 'icon() !== undefined',
   },
 })
 export class Card {
   /** Layout of the card. */
-  readonly variant = input.required<CardVariant>();
+  readonly variant = input<CardVariant>('flat');
 
   /** Short text above the label, such as the kind of resource. */
   readonly eyebrow = input<string>();
 
-  /**
-   * Content of the card as one object. The `label`, `link`, `icon`, and `image` inputs override its fields, and
-   * projected content overrides its `description`.
-   */
-  readonly data = input<CardData>();
-
-  /**
-   * Title of the card, which also names the link of cards with a `link`. Set it here or through `data`; every card
-   * needs one.
-   */
-  readonly label = input<string>();
+  /** Title of the card, which also names the link of cards with a `link`. */
+  readonly label = input.required<string>();
 
   /** URL of a decorative image shown on top. Not shown when the card has an `icon`. */
   readonly image = input<string>();
@@ -131,18 +102,6 @@ export class Card {
 
   /** Whether the card's `link` opens in a new tab. */
   readonly external = input(false, { transform: booleanAttribute });
-
-  /** Label from the `label` input, or else from `data`. */
-  protected readonly resolvedLabel = computed(() => this.label() ?? this.data()?.label);
-
-  /** Image from the `image` input, or else from `data`. */
-  protected readonly resolvedImage = computed(() => this.image() ?? this.data()?.image);
-
-  /** Icon from the `icon` input, or else from `data`. */
-  protected readonly resolvedIcon = computed(() => this.icon() ?? this.data()?.icon);
-
-  /** Link from the `link` input, or else from `data`. */
-  protected readonly resolvedLink = computed(() => this.link() ?? this.data()?.link);
 
   /** Prefix of the ids of the label and description. */
   readonly #id = inject(IdGenerator).getId('ang-card');
