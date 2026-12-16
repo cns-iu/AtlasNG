@@ -288,14 +288,14 @@ Breadcrumbs, icons, and the URL are hidden when they have no data; leave them ou
 
 ### Icons
 
-Icons come from [`@atlasng/icons`](../../resources/icons/README.md) and render with its icon font as `<mat-icon fontSet="ang-icons" [fontIcon]="name">`, labelled with `label` for assistive technology. Install `@atlasng/icons`, load its CSS, and register the font set with `provideAngIcons` from `@atlasng/design-system/icons`:
+Icons come from [`@atlasng/icons`](../../resources/icons/README.md) and render with its icon font as `<mat-icon fontSet="ang-icons" [fontIcon]="name">`, labelled with `label` for assistive technology. Install `@atlasng/icons`, load its CSS, and register the font set with `provideIcons` from `@atlasng/design-system/icons`:
 
 ```json
 "styles": ["@atlasng/icons", "src/styles.scss"]
 ```
 
 ```ts
-providers: [provideAngIcons()];
+providers: [provideIcons()];
 ```
 
 ```ts

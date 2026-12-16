@@ -4,7 +4,7 @@
  * @param code Numeric error code.
  * @returns The prefixed, zero-padded code.
  */
-export function formatAngErrorCode(code: number): string {
+export function formatErrorCode(code: number): string {
   return `ANG${String(code).padStart(4, '0')}`;
 }
 
@@ -30,7 +30,7 @@ export class AngError<C extends number = number> extends Error {
    * @param message Dev-mode message; omitted from the formatted message when falsy.
    */
   constructor(code: C, message?: string | false | null) {
-    super(formatAngErrorCode(code) + (message ? `: ${message}` : ''));
+    super(formatErrorCode(code) + (message ? `: ${message}` : ''));
     this.name = 'AngError';
     this.code = code;
   }

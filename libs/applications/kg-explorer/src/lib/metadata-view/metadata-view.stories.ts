@@ -10,7 +10,7 @@ import {
   VersionControlFileFormat,
   VersionControlItem,
 } from '@atlasng/design-system/version-control';
-import { provideAngIcons } from '@atlasng/design-system/icons';
+import { provideIcons } from '@atlasng/design-system/icons';
 import { SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
 import { HeaderShell, HeaderShellNavigationItem, NavigationContainer } from '@atlasng/design-system/header-shell';
 import { applicationConfig, argsToTemplate, moduleMetadata } from '@storybook/angular';
@@ -115,7 +115,7 @@ const meta = preview.meta({
   component: KgExplorerMetadataView,
   decorators: [
     applicationConfig({
-      providers: [provideAngIcons()],
+      providers: [provideIcons()],
     }),
   ],
   loaders: [loadIconStylesheet],

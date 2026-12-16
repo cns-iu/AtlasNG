@@ -50,7 +50,7 @@ interface KgExplorerMetadataSectionView {
  * An `@atlasng/icons` icon displayed above the page title, for example a product or organ icon.
  *
  * Icons are rendered with the `@atlasng/icons` icon font as `<mat-icon fontSet="ang-icons" fontIcon="<name>">`, so the
- * application must load the `@atlasng/icons` CSS and include `provideAngIcons()` from `@atlasng/design-system/icons`.
+ * application must load the `@atlasng/icons` CSS and include `provideIcons()` from `@atlasng/design-system/icons`.
  */
 export interface KgExplorerMetadataIcon {
   /** Name of the `@atlasng/icons` icon, e.g. `'heart'` or `'kg-explorer'`. */

@@ -62,4 +62,4 @@ export { resolveInjector, type InjectorOptions } from './lib/utils/injector';
 export { omitUndefined } from './lib/utils/objects';
 export { asSignal, asSignalWithDefault, type MaybeSignalLike, type SignalLike } from './lib/utils/signals';
 export { SafeStorage } from './lib/utils/storage';
-export { AngError, formatAngErrorCode } from './lib/errors';
+export { AngError, formatErrorCode } from './lib/errors';

@@ -145,14 +145,15 @@ export class MultiSelectFilter<T extends SearchListOption> {
   /** Origin of the full-screen search list. */
   protected readonly fullScreenOrigin = FULL_SCREEN_ORIGIN;
 
-  /** Unique id of the search list panel, referenced by the label button's `aria-controls`. */
-  protected readonly panelId = inject(IdGenerator).getId('ang-multi-select-filter--panel');
-
-  /** Unique id of the unique item counter, part of the label button's accessible description. */
-  protected readonly counterId = inject(IdGenerator).getId('ang-multi-select-filter--counter');
-
-  /** Unique id of the hidden counter tooltip text, part of the label button's accessible description. */
-  protected readonly counterDescriptionId = inject(IdGenerator).getId('ang-multi-select-filter--counter-description');
+  /**
+   * Ids of the search list panel, referenced by the label button's `aria-controls`, and of the unique
+   * item counter and its hidden tooltip text, which form the label button's accessible description.
+   */
+  protected readonly ids = inject(IdGenerator).getIds('ang-multi-select-filter', [
+    'panel',
+    'counter',
+    'counter-description',
+  ]);
 
   /**
    * Positions of the search list panel. It opens to the right of the filter row with its search

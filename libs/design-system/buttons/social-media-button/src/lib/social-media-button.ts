@@ -5,6 +5,7 @@ import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { NewTabHint } from '@atlasng/cdk/a11y';
 import { AngError, injectMessages } from '@atlasng/core';
 import { DesignSystemErrorCode } from '@atlasng/design-system/errors';
+import { Icon } from '@atlasng/design-system/icons';
 import {
   DEFAULT_SOCIAL_MEDIA_BUTTON_DEFINITIONS,
   FALLBACK_SOCIAL_MEDIA_BUTTON_DEFINITION,
@@ -23,7 +24,7 @@ import { SOCIAL_MEDIA_BUTTON_MESSAGES } from './config';
  */
 @Component({
   selector: 'ang-social-media-button',
-  imports: [MatButtonModule, MatIconModule, NewTabHint, TrackClick],
+  imports: [Icon, MatButtonModule, MatIconModule, NewTabHint, TrackClick],
   templateUrl: './social-media-button.html',
   styleUrl: './social-media-button.scss',
   providers: [provideEventScope('social-media-button')],

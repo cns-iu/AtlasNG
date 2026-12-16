@@ -12,7 +12,7 @@ const SOCIALS: (string | SocialMediaButtonDefinition)[] = [
   'github',
   'bluesky',
   'x',
-  { id: 'mail', label: 'Email', url: 'mailto:example@gmail.com', fontIcon: 'mail' },
+  { id: 'mail', label: 'Email', url: 'mailto:example@gmail.com', icon: { fontIcon: 'mail' } },
 ];
 
 const meta = preview.meta({

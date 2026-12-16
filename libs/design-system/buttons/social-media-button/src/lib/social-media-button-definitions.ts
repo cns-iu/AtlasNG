@@ -1,53 +1,25 @@
 import { InjectionToken, type Provider } from '@angular/core';
-
-/** Properties shared by every social media button definition. */
-interface SocialMediaButtonDefinitionBase {
-  /** Key used for `id`-based lookup. */
-  id: string;
-  /** Accessible label for the anchor button. */
-  label: string;
-  /** Destination URL for the external social media link. */
-  url: string;
-}
-
-/** Social media button definition rendered with an SVG icon. */
-export interface SocialMediaButtonSvgIconDefinition extends SocialMediaButtonDefinitionBase {
-  /** SVG icon name registered with `MatIconRegistry`. */
-  icon: string;
-  /** Font icons cannot be combined with an SVG icon. */
-  fontIcon?: never;
-  /** CSS classes applied to the icon element. */
-  classes?: string | string[];
-}
-
-/** Social media button definition rendered with a font icon. */
-export interface SocialMediaButtonFontIconDefinition extends SocialMediaButtonDefinitionBase {
-  /** Font icon name rendered by `mat-icon`. */
-  fontIcon: string;
-  /** SVG icons cannot be combined with a font icon. */
-  icon?: never;
-  /** CSS classes applied to the icon element. */
-  classes?: string | string[];
-}
-
-/** Social media button definition rendered through CSS classes. */
-export interface SocialMediaButtonClassIconDefinition extends SocialMediaButtonDefinitionBase {
-  /** CSS classes that provide a mask icon or other custom rendering. */
-  classes: string | string[];
-  /** No SVG icon is rendered when classes provide the icon. */
-  icon?: never;
-  /** No font icon is rendered when classes provide the icon. */
-  fontIcon?: never;
-}
+import { type AnyIcon } from '@atlasng/design-system/icons';
+import { RequireAtLeastOne, Simplify } from 'type-fest';
 
 /**
  * Definition for a social media button.
  *
- * Exactly one icon strategy is required. CSS classes may also be applied
- * when an SVG or font icon is used.
+ * Either an icon or CSS classes that provide the icon are required. CSS classes may also be applied
+ * when an icon is used.
  */
-export type SocialMediaButtonDefinition =
-  SocialMediaButtonSvgIconDefinition | SocialMediaButtonFontIconDefinition | SocialMediaButtonClassIconDefinition;
+export type SocialMediaButtonDefinition = Simplify<
+  RequireAtLeastOne<
+    {
+      id: string;
+      label: string;
+      url: string;
+      icon: AnyIcon;
+      classes: string | string[];
+    },
+    'icon' | 'classes'
+  >
+>;
 
 /**
  * Multi-provider DI token for optional application-specific button definitions.
@@ -119,7 +91,7 @@ export const FALLBACK_SOCIAL_MEDIA_BUTTON_DEFINITION: SocialMediaButtonDefinitio
   label: 'Not available',
   url: '',
   classes: ['ang-social-media-button--fallback'],
-  fontIcon: 'error',
+  icon: { fontIcon: 'error' },
 };
 
 /**

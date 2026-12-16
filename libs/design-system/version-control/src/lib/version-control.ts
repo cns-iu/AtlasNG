@@ -115,11 +115,11 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();
 
-  /** Id of the tagline, labelling the version selector group. */
-  protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');
-
-  /** Id of the download options heading, labelling the download list. */
-  protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
+  /**
+   * Ids of the tagline, labelling the version selector group, and of the download options heading,
+   * labelling the download list.
+   */
+  protected readonly ids = inject(IdGenerator).getIds('ang-version-control', ['tagline', 'download-heading']);
 
   /**
    * Version shown and used for downloads: {@link selectedVersion} while it is one of {@link versions}, otherwise the

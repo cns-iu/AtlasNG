@@ -1,3 +1,5 @@
+import { MatIconRegistry } from '@angular/material/icon';
+import { FakeMatIconRegistry } from '@angular/material/icon/testing';
 import { LOCATION } from '@atlasng/core';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen, within } from '@testing-library/angular';
@@ -37,15 +39,21 @@ describe('NavigationMenu', () => {
     await render(NavigationMenu, {
       inputs: {
         navigationItems: [
-          { id: 'home', label: 'Home', link: '/home', icon: 'home' },
+          { id: 'home', label: 'Home', link: '/home', icon: 'ang:home' },
+          { id: 'search', label: 'Search', link: '/search', icon: { fontIcon: 'search' } },
           { id: 'about', label: 'About', link: '/about' },
         ],
         socials: [],
       },
+      providers: [{ provide: MatIconRegistry, useClass: FakeMatIconRegistry }],
     });
 
     // Icons are decorative, so they are hidden from assistive technology.
-    expect(within(screen.getByRole('link', { name: 'Home' })).getByRole('img', { hidden: true })).toBeInTheDocument();
+    const homeIcon = within(screen.getByRole('link', { name: 'Home' })).getByRole('img', { hidden: true });
+    const searchIcon = within(screen.getByRole('link', { name: 'Search' })).getByRole('img', { hidden: true });
+    expect(homeIcon).toHaveAttribute('data-mat-icon-type', 'svg');
+    expect(searchIcon).toHaveAttribute('data-mat-icon-type', 'font');
+    expect(searchIcon).toHaveAttribute('data-mat-icon-name', 'search');
     expect(within(screen.getByRole('link', { name: 'About' })).queryByRole('img', { hidden: true })).toBeNull();
   });
 

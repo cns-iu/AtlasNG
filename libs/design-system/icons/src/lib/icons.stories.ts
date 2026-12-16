@@ -2,7 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { applicationConfig, moduleMetadata } from '@storybook/angular';
 import preview from '@atlasng/design-system/storybook/preview';
-import { ANG_ICONS_FONT_SET, ANG_ICONS_NAMESPACE, provideAngIcons } from './ang-icons';
+import { ICONS_FONT_SET, ICONS_NAMESPACE, provideIcons } from './providers';
 
 /** Base URL of the `@atlasng/icons` build output, served by the design-system Storybook `staticDirs`. */
 const ICONS_BASE_URL = 'ang-icons';
@@ -127,10 +127,10 @@ class IconGallery {
   readonly icons = input<IconEntry[]>([]);
 
   /** Font set alias used by the font previews. */
-  protected readonly fontSet = ANG_ICONS_FONT_SET;
+  protected readonly fontSet = ICONS_FONT_SET;
 
   /** Namespace used by the SVG previews. */
-  protected readonly namespace = ANG_ICONS_NAMESPACE;
+  protected readonly namespace = ICONS_NAMESPACE;
 
   /** Current search text. */
   protected readonly query = signal('');
@@ -165,7 +165,7 @@ class IconGallery {
 const meta = preview.meta({
   title: 'Design System/Icons',
   decorators: [
-    applicationConfig({ providers: [provideAngIcons({ spriteUrl: `${ICONS_BASE_URL}/sprite.svg` })] }),
+    applicationConfig({ providers: [provideIcons({ spriteUrl: `${ICONS_BASE_URL}/sprite.svg` })] }),
     moduleMetadata({ imports: [IconGallery, MatIcon] }),
   ],
   loaders: [loadIcons],
@@ -173,14 +173,14 @@ const meta = preview.meta({
     docs: {
       description: {
         component: `
-Icons from \`@atlasng/icons\`, registered with \`provideAngIcons\` from \`@atlasng/design-system/icons\`.
+Icons from \`@atlasng/icons\`, registered with \`provideIcons\` from \`@atlasng/design-system/icons\`.
 
 \`\`\`ts
-import { provideAngIcons } from '@atlasng/design-system/icons';
+import { provideIcons } from '@atlasng/design-system/icons';
 import * as literals from '@atlasng/icons/literals';
 
-provideAngIcons({ spriteUrl: 'assets/ang-icons/sprite.svg' }); // SVG sprite
-provideAngIcons({ literals }); // or SVG literals, bundled with the app
+provideIcons({ spriteUrl: 'assets/ang-icons/sprite.svg' }); // SVG sprite
+provideIcons({ literals }); // or SVG literals, bundled with the app
 \`\`\`
 
 Load \`@atlasng/icons\` CSS for the font, e.g. \`"styles": ["node_modules/@atlasng/icons/index.css"]\`.
@@ -205,8 +205,8 @@ export const Usage = meta.story({
       description: {
         story: `
 - Font ligature: \`<mat-icon fontSet="ang-icons" fontIcon="name" />\` or \`<mat-icon fontSet="ang-icons">name</mat-icon>\` (needs the \`@atlasng/icons\` CSS)
-- SVG sprite: \`<mat-icon svgIcon="ang:name" />\` with \`provideAngIcons({ spriteUrl })\`
-- SVG literal: \`<mat-icon svgIcon="ang:name" />\` with \`provideAngIcons({ literals })\`
+- SVG sprite: \`<mat-icon svgIcon="ang:name" />\` with \`provideIcons({ spriteUrl })\`
+- SVG literal: \`<mat-icon svgIcon="ang:name" />\` with \`provideIcons({ literals })\`
         `,
       },
     },

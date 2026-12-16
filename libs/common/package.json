@@ -20,5 +20,8 @@
     "@angular/router": "^22.1.5",
     "@atlasng/core": "^0.0.17"
   },
+  "dependencies": {
+    "type-fest": "^6.0.3"
+  },
   "sideEffects": false
 }

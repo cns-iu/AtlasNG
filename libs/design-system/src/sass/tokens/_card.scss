@@ -1,0 +1,54 @@
+@use 'sass:list';
+@use '../internal/sass-utils';
+@use '../internal/token-utils';
+
+$config: (
+  namespace: 'card',
+  tokens: (
+    container-shape: token-utils.sys-token(corner-medium),
+    image-aspect-ratio: list.slash(16, 9),
+    icon-size: 3rem,
+    content-padding: 1rem,
+    elevated-container-color: token-utils.sys-token(surface-container-low),
+    elevated-container-elevation-shadow: 0 5px 16px 0
+      sass-utils.color-with-opacity(token-utils.sys-token(secondary), 24%),
+    outlined-container-color: token-utils.sys-token(on-primary),
+    outlined-outline-color: token-utils.sys-token(outline),
+    state-layer-color: token-utils.sys-token(on-surface),
+    hover-state-layer-opacity: token-utils.sys-token(hover-state-layer-opacity),
+    pressed-state-layer-opacity: token-utils.sys-token(pressed-state-layer-opacity),
+    focus-outline-color: token-utils.sys-token(on-surface),
+    label-color: token-utils.sys-token(on-surface),
+    label-font: token-utils.sys-token(title-medium-font),
+    label-size: token-utils.sys-token(title-medium-size),
+    label-weight: token-utils.sys-token(title-medium-weight),
+    label-line-height: token-utils.sys-token(title-medium-line-height),
+    label-tracking: token-utils.sys-token(title-medium-tracking),
+    description-color: token-utils.sys-token(on-surface-variant),
+    description-font: token-utils.sys-token(body-medium-font),
+    description-size: token-utils.sys-token(body-medium-size),
+    description-weight: token-utils.sys-token(body-medium-weight),
+    description-line-height: token-utils.sys-token(body-medium-line-height),
+    description-tracking: token-utils.sys-token(body-medium-tracking),
+    outlined-description-font: token-utils.sys-token(body-large-font),
+    outlined-description-size: token-utils.sys-token(body-large-size),
+    outlined-description-weight: token-utils.sys-token(body-large-weight),
+    outlined-description-line-height: token-utils.sys-token(body-large-line-height),
+    outlined-description-tracking: token-utils.sys-token(body-large-tracking),
+    actions-font: token-utils.sys-token(label-large-font),
+    actions-size: token-utils.sys-token(label-large-size),
+    actions-weight: token-utils.sys-token(label-large-weight),
+    actions-line-height: token-utils.sys-token(label-large-line-height),
+    actions-tracking: token-utils.sys-token(label-large-tracking),
+  ),
+);
+
+/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+@mixin overrides($overrides) {
+  @include token-utils.apply-overrides($overrides, $config);
+}
+
+/// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
+@function slot($token, $fallback: null) {
+  @return token-utils.slot($token, $config, $fallback);
+}
