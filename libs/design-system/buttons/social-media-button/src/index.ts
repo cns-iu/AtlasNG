@@ -5,6 +5,5 @@ export {
   provideSocialMediaButtons,
   type SocialMediaButtonClassIconDefinition,
   type SocialMediaButtonDefinition,
-  type SocialMediaButtonFontIconDefinition,
-  type SocialMediaButtonSvgIconDefinition,
+  type SocialMediaButtonIconDefinition,
 } from './lib/social-media-button-definitions';

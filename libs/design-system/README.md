@@ -42,7 +42,7 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/error-page`                          | `ErrorPage` and its content directives, `NotFoundPage`, `ServerErrorPage`, `provideNotFoundPageMessages`, `provideServerErrorPageMessages` |
 | `@atlasng/design-system/footer`                              | `Footer`, `FooterLogo`, `FooterAction`, `provideFooterMessages`                                                                            |
 | `@atlasng/design-system/header-shell`                        | `HeaderShell`, `HeaderShellAction`, `NavigationMenu`, `NavigationContainer`, and their `provide<Component>Messages` functions              |
-| `@atlasng/design-system/icons`                               | `provideAngIcons`, `AngIconsOptions`                                                                                                       |
+| `@atlasng/design-system/icons`                               | `provideAngIcons`, `AngIconsOptions`, `AngIcon`, `AngIconDirective`, `angIconAttribute`, `resolveAngIcon`                                  |
 | `@atlasng/design-system/indicators/end-of-results-indicator` | `EndOfResultsIndicator`, `provideEndOfResultsIndicatorMessages`                                                                            |
 | `@atlasng/design-system/indicators/no-results-indicator`     | `NoResultsIndicator`, `provideNoResultsIndicatorMessages`                                                                                  |
 | `@atlasng/design-system/indicators/notice`                   | `Notice`, `provideNoticeMessages`                                                                                                          |
@@ -146,6 +146,26 @@ export const appConfig: ApplicationConfig = {
 The font set alias `ang-icons` is always registered. `spriteUrl` and `literals` register SVG icons in the `ang` namespace (change it with `namespace`). `literals` accepts icon names (`{ heart: angIconHeart }`) or the `@atlasng/icons/literals` module namespace; export names are converted to icon names with `toAngIconName`.
 
 With server-side rendering, the server requests `spriteUrl` too. Angular resolves a relative URL against the request URL, so the sprite must be reachable from the server at that address; otherwise pass an absolute URL. `literals` need no request.
+
+### Icon inputs
+
+Components that accept an icon, such as `HeaderShellNavigationItem.icon` and `SocialMediaButtonDefinition.icon`, take an `AngIcon`. A string is an SVG icon name, and an object picks the kind explicitly:
+
+```ts
+const svg: AngIcon = 'ang:heart'; // same as { svgIcon: 'ang:heart' }
+const font: AngIcon = { fontIcon: 'home' }; // default font set
+const angFont: AngIcon = { fontIcon: 'heart', fontSet: 'ang-icons' };
+```
+
+To accept an icon in your own component, resolve the input with `angIconAttribute` and render it with `AngIconDirective`:
+
+```ts
+readonly icon = input(undefined, { transform: angIconAttribute });
+```
+
+```html
+<mat-icon [angIcon]="icon()" />
+```
 
 ## Sass API
 

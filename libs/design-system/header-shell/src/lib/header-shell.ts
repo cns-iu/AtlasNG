@@ -8,6 +8,7 @@ import { watchBreakpoint } from '@atlasng/cdk';
 import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, AnyLinkCommand } from '@atlasng/common';
 import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { HelpButton } from '@atlasng/design-system/buttons/help-button';
+import { type AngIcon } from '@atlasng/design-system/icons';
 import { NavigationButton } from '@atlasng/design-system/buttons/navigation-button';
 import { SkipLink } from '@atlasng/design-system/links/skip-link';
 import { HEADER_SHELL_MESSAGES, type HeaderShellMessages } from './config';
@@ -23,8 +24,8 @@ export interface HeaderShellNavigationItem {
   link?: AnyLinkCommand;
   /** Optional tooltip for navigation toggle items. */
   tooltip?: string;
-  /** Optional icon for the navigation item. */
-  icon?: string;
+  /** Optional icon for the navigation item. A string is an SVG icon name; pass `{ fontIcon }` for a font icon. */
+  icon?: AngIcon;
   /** Whether the link is external. */
   external?: boolean;
   /** Whether to render a divider above this item, separating it from the preceding items. */
