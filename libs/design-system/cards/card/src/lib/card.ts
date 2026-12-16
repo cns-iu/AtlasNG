@@ -103,12 +103,6 @@ export class Card {
   /** Whether the card's `link` opens in a new tab. */
   readonly external = input(false, { transform: booleanAttribute });
 
-  /** Prefix of the ids of the label and description. */
-  readonly #id = inject(IdGenerator).getId('ang-card');
-
-  /** Id of the label, which names the link. */
-  protected readonly labelId = `${this.#id}-label`;
-
-  /** Id of the projected content, which describes the link. */
-  protected readonly descriptionId = `${this.#id}-description`;
+  /** Ids of the label, which names the link, and of the projected content, which describes it. */
+  protected readonly ids = inject(IdGenerator).getIds('ang-card', ['label', 'description']);
 }

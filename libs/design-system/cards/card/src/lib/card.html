@@ -10,8 +10,8 @@
     angNewTabHint
     [angAnyLink]="link"
     [target]="external() ? '_blank' : undefined"
-    [attr.aria-labelledby]="labelId"
-    [aria-describedby]="descriptionId"
+    [attr.aria-labelledby]="ids.label"
+    [aria-describedby]="ids.description"
   >
     <ng-container [ngTemplateOutlet]="body" />
   </a>
@@ -39,10 +39,10 @@
       @if (icon) {
         <mat-icon class="ang-card--icon" [svgIcon]="icon" />
       }
-      <span [id]="labelId">{{ label() }}</span>
+      <span [id]="ids.label">{{ label() }}</span>
     </div>
 
-    <div class="ang-card--description" [id]="descriptionId">
+    <div class="ang-card--description" [id]="ids.description">
       <ng-content />
     </div>
 
