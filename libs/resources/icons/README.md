@@ -35,15 +35,15 @@ Colour is lost in the font; glyphs render in the current text colour. The sprite
 
 ## Angular Material `mat-icon`
 
-Register the icons with `provideAngIcons` from `@atlasng/design-system/icons`:
+Register the icons with `provideIcons` from `@atlasng/design-system/icons`:
 
 ```ts
-import { provideAngIcons } from '@atlasng/design-system/icons';
+import { provideIcons } from '@atlasng/design-system/icons';
 import * as literals from '@atlasng/icons/literals';
 
-provideAngIcons(); // font ligatures only: <mat-icon fontSet="ang-icons" fontIcon="heart" /> or <mat-icon fontSet="ang-icons">heart</mat-icon>
-provideAngIcons({ spriteUrl: 'assets/ang-icons/sprite.svg' }); // SVG sprite: <mat-icon svgIcon="ang:heart" />
-provideAngIcons({ literals }); // SVG literals bundled with the app: <mat-icon svgIcon="ang:heart" />
+provideIcons(); // font ligatures only: <mat-icon fontSet="ang-icons" fontIcon="heart" /> or <mat-icon fontSet="ang-icons">heart</mat-icon>
+provideIcons({ spriteUrl: 'assets/ang-icons/sprite.svg' }); // SVG sprite: <mat-icon svgIcon="ang:heart" />
+provideIcons({ literals }); // SVG literals bundled with the app: <mat-icon svgIcon="ang:heart" />
 ```
 
 For the sprite, copy it into the application's assets in `angular.json` (or `project.json`):

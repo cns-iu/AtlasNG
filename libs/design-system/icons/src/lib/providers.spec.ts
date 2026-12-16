@@ -4,21 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { MatIcon, MatIconRegistry } from '@angular/material/icon';
 import { render, screen } from '@testing-library/angular';
 import { firstValueFrom } from 'rxjs';
-import {
-  ANG_ICONS_FONT_CLASS,
-  ANG_ICONS_FONT_SET,
-  type AngIconsOptions,
-  provideAngIcons,
-  toAngIconName,
-} from './ang-icons';
+import { ICONS_FONT_CLASS, ICONS_FONT_SET, type IconsOptions, provideIcons, toIconName } from './providers';
 
 const HEART_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
 const SPRITE_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg"><symbol id="heart" viewBox="0 0 24 24"><path d="M1 1h22v22H1z"/></symbol></svg>';
 
-function setup(options?: AngIconsOptions) {
+function setup(options?: IconsOptions) {
   TestBed.configureTestingModule({
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideAngIcons(options)],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideIcons(options)],
   });
   return {
     registry: TestBed.inject(MatIconRegistry),
@@ -26,27 +20,27 @@ function setup(options?: AngIconsOptions) {
   };
 }
 
-describe('provideAngIcons', () => {
+describe('provideIcons', () => {
   it('registers the font set alias', () => {
     const { registry } = setup();
-    expect(registry.classNameForFontAlias(ANG_ICONS_FONT_SET)).toBe(`${ANG_ICONS_FONT_CLASS} mat-ligature-font`);
+    expect(registry.classNameForFontAlias(ICONS_FONT_SET)).toBe(`${ICONS_FONT_CLASS} mat-ligature-font`);
   });
 
   it('renders font ligature icons with the font class', async () => {
     await render(`<mat-icon fontSet="ang-icons">heart</mat-icon>`, {
       imports: [MatIcon],
-      providers: [provideAngIcons()],
+      providers: [provideIcons()],
     });
-    expect(screen.getByText('heart')).toHaveClass(ANG_ICONS_FONT_CLASS);
+    expect(screen.getByText('heart')).toHaveClass(ICONS_FONT_CLASS);
   });
 
   it('renders fontIcon icons as ligatures', async () => {
     await render(`<mat-icon fontSet="ang-icons" fontIcon="heart" data-testid="icon" />`, {
       imports: [MatIcon],
-      providers: [provideAngIcons()],
+      providers: [provideIcons()],
     });
     const icon = screen.getByTestId('icon');
-    expect(icon).toHaveClass(ANG_ICONS_FONT_CLASS, 'mat-ligature-font');
+    expect(icon).toHaveClass(ICONS_FONT_CLASS, 'mat-ligature-font');
     expect(icon).not.toHaveClass('heart');
     expect(icon).toHaveAttribute('fontIcon', 'heart');
   });
@@ -72,7 +66,7 @@ describe('provideAngIcons', () => {
   });
 });
 
-describe('toAngIconName', () => {
+describe('toIconName', () => {
   it.each([
     ['angIconHeart', 'heart'],
     ['angIconLeftKidney', 'left-kidney'],
@@ -80,6 +74,6 @@ describe('toAngIconName', () => {
     ['left-kidney', 'left-kidney'],
     ['angIcon', 'angIcon'],
   ])('converts %s to %s', (key, name) => {
-    expect(toAngIconName(key)).toBe(name);
+    expect(toIconName(key)).toBe(name);
   });
 });

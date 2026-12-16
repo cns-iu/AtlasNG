@@ -11,9 +11,7 @@
   [attr.href]="isUnavailable ? null : definition.url"
 >
   @if (definition.icon; as icon) {
-    <mat-icon [class]="definition.classes" [svgIcon]="icon" />
-  } @else if (definition.fontIcon; as icon) {
-    <mat-icon [class]="definition.classes" [fontIcon]="icon" />
+    <mat-icon [class]="definition.classes" [angIcon]="icon" />
   } @else {
     <div class="ang-social-media-button--mask-icon" [class]="definition.classes"></div>
   }
