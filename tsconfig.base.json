@@ -30,6 +30,7 @@
       "@atlasng/content-blocks/types": ["./libs/content-blocks/types/src/index.ts"],
       "@atlasng/content-blocks/utils": ["./libs/content-blocks/utils/src/index.ts"],
       "@atlasng/core": ["./libs/core/src/index.ts"],
+      "@atlasng/dashboard": ["./libs/applications/dashboard/src/index.ts"],
       "@atlasng/design-system/storybook/preview": ["./libs/design-system/.storybook/preview.ts"],
       "@atlasng/design-system": ["./libs/design-system/src/index.ts"],
       "@atlasng/design-system/buttons": ["./libs/design-system/buttons/src/index.ts"],

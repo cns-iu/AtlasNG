@@ -1,0 +1,13 @@
+@use 'internal/token-utils';
+@use './../../sass/tokens/dashboard-view' as *;
+
+.ang-dashboard-view {
+  display: block;
+
+  .ang-dashboard-view--heading {
+    margin: 0 0 1.5rem;
+    font: token-utils.sys-slot(headline-small);
+    font-weight: slot(heading-weight);
+    color: slot(heading-color);
+  }
+}

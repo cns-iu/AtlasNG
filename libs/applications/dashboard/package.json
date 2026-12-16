@@ -1,0 +1,33 @@
+{
+  "name": "@atlasng/dashboard",
+  "version": "0.0.0",
+  "description": "Dashboard application library for AtlasNG",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cns-iu/AtlasNG.git"
+  },
+  "homepage": "https://github.com/cns-iu/AtlasNG",
+  "bugs": {
+    "url": "https://github.com/cns-iu/AtlasNG/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "sass": "./sass/_index.scss"
+    }
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.1.5",
+    "@atlasng/design-system": "^0.0.17"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "*",
+    "@storybook/addon-designs": "*",
+    "@storybook/addon-docs": "*",
+    "@storybook/addon-themes": "*"
+  },
+  "sideEffects": false
+}
