@@ -14,14 +14,12 @@
 
   .ang-provider-list--label {
     margin: 0 0 4px;
-    color: slot(title-color);
-    @include ds.typography(title, $config);
+    @include ds.text-style(title, $config);
   }
 
   .ang-provider-list--link,
   .ang-provider-list--empty-text {
     margin: 0;
-    color: slot(description-color);
-    @include ds.typography(description, $config);
+    @include ds.text-style(description, $config);
   }
 }

@@ -20,7 +20,7 @@
         text-icon-spacing: 20px,
         text-label-text-color: slot(title-color),
         text-state-layer-color: slot(title-color),
-        text-ripple-color: ds.color-with-opacity(slot(title-color), ds.sys-token(pressed-state-layer-opacity)),
+        text-ripple-color: ds.state-color(slot(title-color), pressed),
         text-label-text-font: slot(title-font),
         text-label-text-size: slot(title-size),
         text-label-text-weight: slot(title-weight),
@@ -37,8 +37,7 @@
 
   .ang-cookie-permission-item--description {
     margin: 8px 0 16px;
-    color: slot(description-color);
-    @include ds.typography(description, $config);
+    @include ds.text-style(description, $config);
   }
 
   .ang-cookie-permission-item--body {
@@ -47,7 +46,7 @@
     grid-template-columns: 100%;
     overflow: hidden;
 
-    @media (prefers-reduced-motion: no-preference) {
+    @include ds.motion-safe {
       transition: grid-template-rows 225ms cubic-bezier(0.4, 0, 0.2, 1);
     }
   }
@@ -58,7 +57,7 @@
     min-height: 0;
     visibility: hidden;
 
-    @media (prefers-reduced-motion: no-preference) {
+    @include ds.motion-safe {
       transition: visibility 190ms linear;
     }
   }
