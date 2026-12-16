@@ -5,12 +5,12 @@
 $config: (
   namespace: 'card',
   tokens: (
-    container-shape: 0.75rem,
+    container-shape: token-utils.sys-token(corner-medium),
     image-aspect-ratio: list.slash(16, 9),
     icon-size: 3rem,
     content-padding: 1rem,
     elevated-container-color: token-utils.sys-token(surface-container-low),
-    elevated-container-elevation-shadow: 0 0.3125rem 1rem 0
+    elevated-container-elevation-shadow: 0 5px 16px 0
       sass-utils.color-with-opacity(token-utils.sys-token(secondary), 24%),
     outlined-container-color: token-utils.sys-token(on-primary),
     outlined-outline-color: token-utils.sys-token(outline),
