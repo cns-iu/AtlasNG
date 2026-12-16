@@ -5,9 +5,9 @@
     class="ang-cookie-permission-item--toggle"
     angEventScope="toggle"
     angTrackClick
-    [attr.id]="toggleId"
+    [attr.id]="ids.headerToggle"
     [attr.aria-expanded]="expanded"
-    [attr.aria-controls]="bodyId"
+    [attr.aria-controls]="ids.body"
     (click)="toggle()"
   >
     <mat-icon class="ang-cookie-permission-item--toggle-icon" [fontIcon]="expanded ? 'remove' : 'add'" />
@@ -38,8 +38,8 @@
     class="ang-cookie-permission-item--body-content"
     angEventScope="providers"
     role="region"
-    [attr.id]="bodyId"
-    [attr.aria-labelledby]="toggleId"
+    [attr.id]="ids.body"
+    [attr.aria-labelledby]="ids.headerToggle"
   >
     <ang-providers-list [providers]="providers()" />
   </div>
