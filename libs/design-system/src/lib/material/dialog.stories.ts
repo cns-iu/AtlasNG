@@ -1,8 +1,8 @@
 import { Component, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { Meta, StoryObj } from '@storybook/angular';
 import { fn } from 'storybook/test';
+import preview from '@atlasng/design-system/storybook/preview';
 
 /** Data passed to the dialog content. */
 interface DialogStoryData {
@@ -66,7 +66,7 @@ class DialogStory {
   }
 }
 
-const meta: Meta<DialogStory> = {
+const meta = preview.meta({
   title: 'Material/Dialog',
   component: DialogStory,
   parameters: {
@@ -98,21 +98,18 @@ const meta: Meta<DialogStory> = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open dialog' }));
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<DialogStory>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const ScrollingContent: Story = {
+export const ScrollingContent = meta.story({
   args: {
     paragraphs: 12,
   },
-};
+});
 
-export const DisableClose: Story = {
+export const DisableClose = meta.story({
   args: {
     disableClose: true,
   },
-};
+});

@@ -2,7 +2,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
 /** Navigation entries listed in the sidenav. */
 const NAV_ITEMS = [
@@ -45,7 +46,7 @@ const CONTENT = `
   </div>
 `;
 
-const meta: Meta<MatSidenav> = {
+const meta = preview.meta({
   title: 'Material/Sidenav',
   component: MatSidenav,
   args: {
@@ -90,35 +91,32 @@ const meta: Meta<MatSidenav> = {
     `,
     styles: SIDENAV_STYLES,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatSidenav>;
+export const Over = meta.story();
 
-export const Over: Story = {};
-
-export const Push: Story = {
+export const Push = meta.story({
   args: {
     mode: 'push',
     opened: true,
   },
-};
+});
 
-export const Side: Story = {
+export const Side = meta.story({
   args: {
     mode: 'side',
     opened: true,
   },
-};
+});
 
-export const EndPosition: Story = {
+export const EndPosition = meta.story({
   args: {
     opened: true,
     position: 'end',
   },
-};
+});
 
-export const Drawer: Story = {
+export const Drawer = meta.story({
   args: {
     mode: 'side',
     opened: true,
@@ -133,4 +131,4 @@ export const Drawer: Story = {
     `,
     styles: SIDENAV_STYLES,
   }),
-};
+});

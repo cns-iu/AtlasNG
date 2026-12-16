@@ -1,7 +1,7 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { LastModified } from './last-modified';
 
-const meta: Meta<LastModified> = {
+const meta = preview.meta({
   component: LastModified,
   title: 'Design System/Content/Last Modified',
   parameters: {
@@ -14,16 +14,8 @@ const meta: Meta<LastModified> = {
     date: '2026-06-16',
   },
   argTypes: {
-    date: {
-      control: 'text',
-      description:
-        'When the page was last modified, as a `Date`, a timestamp in milliseconds, or an ISO 8601 string. ' +
-        'The component is hidden when this is empty or invalid.',
-    },
+    date: { control: 'text' },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<LastModified>;
-
-export const Default: Story = {};
+export const Default = meta.story();

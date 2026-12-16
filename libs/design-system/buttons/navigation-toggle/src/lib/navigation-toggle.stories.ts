@@ -1,7 +1,8 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { argsToTemplate } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { NavigationToggle } from './navigation-toggle';
 
-const meta: Meta<NavigationToggle> = {
+const meta = preview.meta({
   component: NavigationToggle,
   title: 'Design System/Buttons/Navigation Toggle',
   parameters: {
@@ -12,11 +13,8 @@ const meta: Meta<NavigationToggle> = {
   },
   render: (args) => ({
     props: args,
-    template: `<ang-navigation-toggle>Label</ang-navigation-toggle>`,
+    template: `<ang-navigation-toggle ${argsToTemplate(args)}>Label</ang-navigation-toggle>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<NavigationToggle>;
-
-export const Default: Story = {};
+export const Default = meta.story();

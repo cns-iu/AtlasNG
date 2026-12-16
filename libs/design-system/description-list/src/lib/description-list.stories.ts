@@ -1,5 +1,6 @@
 import { TextLink } from '@atlasng/design-system/links/text-link';
-import { type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { DescriptionList } from './description-list';
 
 /** One label and value pair. */
@@ -60,7 +61,7 @@ const TEMPLATE = `
   </dl>
 `;
 
-const meta: Meta<DescriptionListArgs> = {
+const meta = preview.type<{ args: DescriptionListArgs }>().meta({
   title: 'Design System/Description List',
   args: {
     items: GLOSSARY,
@@ -80,15 +81,12 @@ const meta: Meta<DescriptionListArgs> = {
     props: args,
     template: TEMPLATE,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<DescriptionListArgs>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** Values that link elsewhere. */
-export const Links: Story = {
+export const Links = meta.story({
   args: {
     items: [
       { label: 'Organ', value: 'Large Intestine' },
@@ -100,10 +98,10 @@ export const Links: Story = {
       { label: 'Dataset', value: 'hubmapconsortium.org', href: 'https://hubmapconsortium.org' },
     ],
   },
-};
+});
 
 /** Long labels and values without spaces wrap instead of overflowing. */
-export const LongContent: Story = {
+export const LongContent = meta.story({
   args: {
     items: [
       {
@@ -121,10 +119,10 @@ export const LongContent: Story = {
     props: args,
     template: `<div style="max-width: 480px;">${TEMPLATE}</div>`,
   }),
-};
+});
 
 /** A compact list for panels and popups, set through the `description-list` tokens. */
-export const Compact: Story = {
+export const Compact = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -138,4 +136,4 @@ export const Compact: Story = {
       </div>
     `,
   }),
-};
+});

@@ -1,7 +1,7 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Heading } from './heading';
 
-const meta: Meta<Heading> = {
+const meta = preview.meta({
   component: Heading,
   title: 'Design System/Content/Heading',
   args: {
@@ -15,9 +15,6 @@ const meta: Meta<Heading> = {
       options: [1, 2, 3, 4, 5, 6],
     },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<Heading>;
-
-export const Default: Story = {};
+export const Default = meta.story();

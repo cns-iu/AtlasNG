@@ -1,8 +1,9 @@
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TextLink } from '@atlasng/design-system/links/text-link';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect, waitFor } from 'storybook/test';
+import preview from '@atlasng/design-system/storybook/preview';
 import {
   CookieBanner,
   CookieBannerAction,
@@ -32,7 +33,7 @@ const PRIVACY_POLICY = `
   </a>
 `;
 
-const meta: Meta<CookieBanner> = {
+const meta = preview.meta({
   title: 'Design System/Cookie Banner',
   component: CookieBanner,
   subcomponents: {
@@ -76,14 +77,11 @@ const meta: Meta<CookieBanner> = {
       </ang-cookie-banner>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<CookieBanner>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const CustomContent: Story = {
+export const CustomContent = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -102,9 +100,9 @@ export const CustomContent: Story = {
       </ang-cookie-banner>
     `,
   }),
-};
+});
 
-export const EmbeddedContainer: Story = {
+export const EmbeddedContainer = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -119,9 +117,9 @@ export const EmbeddedContainer: Story = {
       <p>Additional content after "embedded" cookie banner.</p>
     `,
   }),
-};
+});
 
-export const ScrollableContainer: Story = {
+export const ScrollableContainer = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -135,9 +133,9 @@ export const ScrollableContainer: Story = {
       </div>
     `,
   }),
-};
+});
 
-export const Animations: Story = {
+export const Animations = meta.story({
   play: async ({ canvas, userEvent }) => {
     const banner = canvas.getByTestId('cookie-banner');
     const openButton = canvas.getByRole('button', { name: 'Open banner' });
@@ -152,4 +150,4 @@ export const Animations: Story = {
     await userEvent.click(openButton);
     await waitFor(() => expect(banner).toBeVisible(), { timeout: 2000 });
   },
-};
+});

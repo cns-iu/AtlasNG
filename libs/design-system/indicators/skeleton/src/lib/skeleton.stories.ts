@@ -1,26 +1,15 @@
-import { argsToTemplate, type Meta, type StoryObj } from '@storybook/angular';
-import { Skeleton, type SkeletonShape } from './skeleton';
+import { argsToTemplate } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
+import { Skeleton } from './skeleton';
 
-/** Every supported skeleton shape, in display order. */
-const SHAPES: SkeletonShape[] = ['text', 'circle', 'rect'];
-
-const meta: Meta<Skeleton> = {
+const meta = preview.meta({
   component: Skeleton,
   title: 'Design System/Indicators/Skeleton',
   args: {
     shape: 'text',
-    lines: 1,
   },
   argTypes: {
-    shape: {
-      control: 'select',
-      options: SHAPES,
-      description: 'A line of text, a circle, or a rectangle.',
-    },
-    lines: {
-      control: { type: 'number', min: 1 },
-      description: 'Number of text lines to stack. The last line is shorter when there is more than one.',
-    },
+    lines: { control: { type: 'number', min: 1 } },
   },
   render: (args) => ({
     props: args,
@@ -30,41 +19,42 @@ const meta: Meta<Skeleton> = {
       </div>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<Skeleton>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** Stack several text lines in place of a paragraph. Each line takes the line height of the surrounding type. */
-export const Paragraph: Story = {
+export const Paragraph = meta.story({
   args: { lines: 4 },
-};
+});
 
 /** Use a circle in place of an avatar or icon. Size the host to the content it replaces. */
-export const Circle: Story = {
+export const Circle = meta.story({
   args: { shape: 'circle' },
   render: (args) => ({
     props: args,
     template: `<ang-skeleton ${argsToTemplate(args)} style="width: 2.5rem; height: 2.5rem;" />`,
   }),
-};
+});
 
 /** Use a rectangle in place of an image, chart, or other block of content. */
-export const Rect: Story = {
+export const Rect = meta.story({
   args: { shape: 'rect' },
   render: (args) => ({
     props: args,
     template: `<ang-skeleton ${argsToTemplate(args)} style="width: 20rem; height: 10rem;" />`,
   }),
-};
+});
 
 /**
  * Compose shapes into the layout of the content that is loading, and set `aria-busy` on the region
  * so screen readers wait for the real content.
  */
-export const LoadingCard: Story = {
+export const LoadingCard = meta.story({
+  argTypes: {
+    shape: { control: false },
+    lines: { control: false },
+  },
   render: () => ({
     template: `
       <div aria-busy="true" aria-label="Profile" role="region"
@@ -79,4 +69,4 @@ export const LoadingCard: Story = {
       </div>
     `,
   }),
-};
+});

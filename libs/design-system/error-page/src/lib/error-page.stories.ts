@@ -1,10 +1,11 @@
 import { MatButtonModule } from '@angular/material/button';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ErrorPage, ErrorPageAction, ErrorPageDescription, ErrorPageTitle } from './error-page';
 import { NotFoundPage } from './not-found-page/not-found-page';
 import { ServerErrorPage } from './server-error-page/server-error-page';
 
-const meta: Meta = {
+const meta = preview.meta({
   component: ErrorPage,
   title: 'Design System/Error Page',
   parameters: {
@@ -19,12 +20,9 @@ const meta: Meta = {
       imports: [ErrorPageTitle, ErrorPageDescription, ErrorPageAction, MatButtonModule, NotFoundPage, ServerErrorPage],
     }),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj;
-
-export const CustomContent: Story = {
+export const CustomContent = meta.story({
   render: () => ({
     template: `
       <ang-error-page>
@@ -35,20 +33,20 @@ export const CustomContent: Story = {
       </ang-error-page>
     `,
   }),
-};
+});
 
-export const NotFound: Story = {
+export const NotFound = meta.story({
   render: () => ({
     template: `
       <ang-not-found-page />
     `,
   }),
-};
+});
 
-export const ServerError: Story = {
+export const ServerError = meta.story({
   render: () => ({
     template: `
       <ang-server-error-page reportIssueLink="https://example.com/report-issue" />
     `,
   }),
-};
+});

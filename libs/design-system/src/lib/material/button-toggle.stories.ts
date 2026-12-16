@@ -1,10 +1,11 @@
 import { MatButtonToggleGroup, MatButtonToggleModule } from '@angular/material/button-toggle';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
 /** Organs offered as toggle options. */
 const ORGANS = ['Heart', 'Lungs', 'Kidney', 'Liver', 'Spleen'];
 
-const meta: Meta<MatButtonToggleGroup> = {
+const meta = preview.meta({
   title: 'Material/Button Toggle',
   component: MatButtonToggleGroup,
   parameters: {
@@ -67,28 +68,25 @@ const meta: Meta<MatButtonToggleGroup> = {
       }
     </mat-button-toggle-group>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatButtonToggleGroup>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Multiple: Story = {
+export const Multiple = meta.story({
   args: {
     multiple: true,
     value: ['Heart', 'Kidney'],
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     vertical: true,
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
   },
-};
+});

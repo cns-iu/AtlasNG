@@ -1,6 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { applicationConfig, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { applicationConfig, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ANG_ICONS_FONT_SET, ANG_ICONS_NAMESPACE, provideAngIcons } from './ang-icons';
 
 /** Base URL of the `@atlasng/icons` build output, served by the design-system Storybook `staticDirs`. */
@@ -161,7 +162,7 @@ class IconGallery {
   }
 }
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Design System/Icons',
   decorators: [
     applicationConfig({ providers: [provideAngIcons({ spriteUrl: `${ICONS_BASE_URL}/sprite.svg` })] }),
@@ -187,21 +188,18 @@ Load \`@atlasng/icons\` CSS for the font, e.g. \`"styles": ["node_modules/@atlas
       },
     },
   },
-};
-
-export default meta;
-type Story = StoryObj;
+});
 
 /** Every icon in the manifest, rendered with the font and the SVG sprite. */
-export const Gallery: Story = {
+export const Gallery = meta.story({
   render: (_args, { loaded }) => ({
     props: { icons: loaded['icons'] },
     template: `<ang-icon-gallery [icons]="icons" />`,
   }),
-};
+});
 
 /** The three ways to render an icon with `mat-icon`. */
-export const Usage: Story = {
+export const Usage = meta.story({
   parameters: {
     docs: {
       description: {
@@ -220,4 +218,4 @@ export const Usage: Story = {
       <p><mat-icon [svgIcon]="'ang:' + name" /> <code>&lt;mat-icon svgIcon="ang:{{ name }}" /&gt;</code></p>
     `,
   }),
-};
+});
