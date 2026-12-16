@@ -2,13 +2,14 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { provideAngIcons } from '@atlasng/design-system/icons';
 import { TextLink } from '@atlasng/design-system/links/text-link';
-import { applicationConfig, moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
+import { applicationConfig, moduleMetadata, type Args, type IStory } from '@storybook/angular';
 import { Card, CardAction, CardFreeContent, type CardVariant } from './card';
 
-/** Story args: the card inputs and its projected description. */
-type CardArgs = Card & { content: string };
+/** Story-only args: the description projected into the card. */
+type CardArgs = { content: string };
 
-const meta: Meta<CardArgs> = {
+const meta = preview.type<{ args: CardArgs }>().meta({
   title: 'Design System/Cards/Card',
   component: Card,
   subcomponents: { CardAction, CardFreeContent },
@@ -22,12 +23,10 @@ const meta: Meta<CardArgs> = {
     content: { control: 'text', description: 'Projected description.' },
   },
   decorators: [
-    applicationConfig({ providers: [provideAngIcons({ spriteUrl: 'ang-icons/sprite.svg' })] }),
+    applicationConfig<Args>({ providers: [provideAngIcons({ spriteUrl: 'ang-icons/sprite.svg' })] }),
     moduleMetadata({ imports: [CardAction, CardFreeContent, MatButton, MatIcon, TextLink] }),
   ],
-};
-export default meta;
-type Story = StoryObj<CardArgs>;
+});
 
 /**
  * Renders a card of the given variant with the story's args and actions.
@@ -36,7 +35,7 @@ type Story = StoryObj<CardArgs>;
  * @param actions Template of the card's actions.
  * @returns The story render function.
  */
-function renderCard(variant: CardVariant, actions = ''): NonNullable<Story['render']> {
+function renderCard(variant: CardVariant, actions = ''): (args: Args) => IStory {
   return (args) => ({
     props: args,
     template: `
@@ -62,7 +61,7 @@ const LINK_ACTIONS = `
   <a angTextLink angCardAction alignment="end" href="https://example.com">Action 2</a>
 `;
 
-export const Elevated: Story = {
+export const Elevated = meta.story({
   args: {
     eyebrow: 'Small label',
   },
@@ -73,9 +72,9 @@ export const Elevated: Story = {
       <button matButton="filled" angCardAction alignment="end">Action 2</button>
     `,
   ),
-};
+});
 
-export const Flat: Story = {
+export const Flat = meta.story({
   render: renderCard(
     'flat',
     `
@@ -89,33 +88,33 @@ export const Flat: Story = {
       </button>
     `,
   ),
-};
+});
 
-export const Outlined: Story = {
+export const Outlined = meta.story({
   args: {
     eyebrow: 'Standard operating procedure',
     label: 'Create an HRA data mirror',
     content: 'Follow the standard operating procedure for hosting and maintaining an HRA data mirror.',
   },
   render: renderCard('outlined', `<a angTextLink angCardAction href="https://example.com">Learn more</a>`),
-};
+});
 
-export const OutlinedWithoutEyebrow: Story = {
+export const OutlinedWithoutEyebrow = meta.story({
   args: {
     label: 'Explore Human Reference Atlas data',
     content: 'Find data, tools, and resources for using the Human Reference Atlas.',
   },
   render: renderCard('outlined', `<a angTextLink angCardAction href="https://example.com">Explore data</a>`),
-};
+});
 
-export const OutlinedWithIcon: Story = {
+export const OutlinedWithIcon = meta.story({
   args: {
     icon: 'ang:data',
   },
   render: renderCard('outlined', LINK_ACTIONS),
-};
+});
 
-export const WithFreeContent: Story = {
+export const WithFreeContent = meta.story({
   render: renderCard(
     'outlined',
     `
@@ -123,10 +122,10 @@ export const WithFreeContent: Story = {
       <p angCardFreeContent style="margin: 0">Free content at the bottom of the card, after the actions.</p>
     `,
   ),
-};
+});
 
 /** The whole card is a link, so it has no actions. */
-export const Clickable: Story = {
+export const Clickable = meta.story({
   args: {
     eyebrow: 'App',
     label: 'ASCT+B Reporter',
@@ -135,18 +134,18 @@ export const Clickable: Story = {
     external: true,
   },
   render: renderCard('outlined'),
-};
+});
 
-export const ClickableWithIcon: Story = {
+export const ClickableWithIcon = meta.story({
   args: {
-    ...Clickable.args,
+    ...Clickable.input.args,
     eyebrow: undefined,
     icon: 'ang:asctb',
   },
   render: renderCard('outlined'),
-};
+});
 
-export const ResponsiveCardGroup: Story = {
+export const ResponsiveCardGroup = meta.story({
   args: {
     icon: 'ang:data',
   },
@@ -162,10 +161,10 @@ export const ResponsiveCardGroup: Story = {
       }
     `,
   }),
-};
+});
 
 /** The card's content comes from one `data` object, such as an item from a list. */
-export const FromData: Story = {
+export const FromData = meta.story({
   args: {
     data: {
       label: 'ASCT+B Reporter',
@@ -178,4 +177,4 @@ export const FromData: Story = {
     props: args,
     template: `<ang-card variant="outlined" [data]="data" external />`,
   }),
-};
+});
