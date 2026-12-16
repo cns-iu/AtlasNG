@@ -66,8 +66,7 @@ export class ProviderList {
   protected readonly items = computed(() =>
     this.providers().map((provider) => ({
       provider,
-      labelId: this.#idGenerator.getId('ang-provider-list--label'),
-      linkTextId: this.#idGenerator.getId('ang-provider-list--link-text'),
+      ids: this.#idGenerator.getIds('ang-provider-list', ['label', 'link-text']),
     })),
   );
 }

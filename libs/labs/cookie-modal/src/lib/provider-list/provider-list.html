@@ -2,16 +2,16 @@
   @let provider = item.provider;
 
   <div class="ang-provider-list--card" [angEventScope]="provider.label.toLowerCase()">
-    <span class="ang-provider-list--label" [attr.id]="item.labelId">{{ provider.label }}</span>
+    <span class="ang-provider-list--label" [attr.id]="item.ids.label">{{ provider.label }}</span>
     <a
       class="ang-provider-list--link"
       angTextLink
       target="_blank"
       angNewTabHint
       [angAnyLink]="provider.href"
-      [attr.aria-labelledby]="`${item.linkTextId} ${item.labelId}`"
+      [attr.aria-labelledby]="`${item.ids.linkText} ${item.ids.label}`"
     >
-      <span [attr.id]="item.linkTextId">{{ resolvedMessages().providerLinkLabel }}</span>
+      <span [attr.id]="item.ids.linkText">{{ resolvedMessages().providerLinkLabel }}</span>
       <mat-icon fontIcon="open_in_new" />
     </a>
   </div>
