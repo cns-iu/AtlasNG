@@ -97,11 +97,11 @@ export class RichTooltip {
   /** Unique id of the panel element, referenced by the trigger's `aria-controls`. */
   readonly id = inject(IdGenerator).getId('ang-rich-tooltip');
 
-  /** Id of the tagline row, referenced by the panel's `aria-labelledby`. */
-  protected readonly taglineId = inject(IdGenerator).getId('ang-rich-tooltip--tagline');
-
-  /** Id of the content row, referenced by the panel's `aria-describedby`. */
-  protected readonly contentId = inject(IdGenerator).getId('ang-rich-tooltip--content');
+  /**
+   * Ids of the tagline row, referenced by the panel's `aria-labelledby`, and of the content row,
+   * referenced by its `aria-describedby`.
+   */
+  protected readonly ids = inject(IdGenerator).getIds('ang-rich-tooltip', ['tagline', 'content']);
 
   /** Projected custom tagline, if any. */
   protected readonly customTagline = contentChild(RichTooltipTagline);
@@ -120,12 +120,12 @@ export class RichTooltip {
 
   /** Ids labelling the panel: the consumer's ids, else the tagline row unless an `aria-label` is set. */
   protected readonly labelledby = computed(
-    () => this.ariaLabelledby() ?? (this.hasTagline() && !this.ariaLabel() ? this.taglineId : null),
+    () => this.ariaLabelledby() ?? (this.hasTagline() && !this.ariaLabel() ? this.ids.tagline : null),
   );
 
   /** Ids describing the panel: the consumer's ids, else the content row. */
   protected readonly describedby = computed(
-    () => this.ariaDescribedby() ?? (this.hasContent() ? this.contentId : null),
+    () => this.ariaDescribedby() ?? (this.hasContent() ? this.ids.content : null),
   );
 
   /** Requests every trigger that currently shows this panel to close it. */
