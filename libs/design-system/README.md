@@ -239,9 +239,12 @@ $config: (
 }
 
 @function slot($token, $fallback: null) {
-  @return ds.slot($token, $config, $fallback); // var(--ang-my-panel-heading-color, var(--mat-sys-on-surface))
+  // var(--ang-my-panel-heading-color, var(--mat-sys-on-surface))
+  @return ds.slot($token, $config, $fallback: $fallback);
 }
 ```
+
+Helpers that take a token config, such as `ds.slot`, `ds.typography`, and `ds.apply-overrides`, take it after their required arguments. Pass any optional arguments after the config by keyword, for example `ds.slot($token, $config, $fallback: $fallback)`.
 
 `ds.typography($prefix, $config)` sets `font-family`, `font-size`, `font-weight`, `line-height`, and `letter-spacing` from the `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens, for example `@include ds.typography(heading, $config)`.
 

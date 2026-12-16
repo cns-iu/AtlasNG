@@ -1,21 +1,15 @@
 @use 'sass:map';
 @use '@angular/material' as mat;
-@use './internal/sass-utils';
+@use './internal/states';
 @use './internal/token-utils';
 @use './tokens/snackbar';
 
 $button-defaults: (
   outlined-label-text-color: token-utils.sys-slot(on-surface-variant),
-  outlined-ripple-color: sass-utils.color-with-opacity(
-      token-utils.sys-token(on-surface-variant),
-      token-utils.sys-token(pressed-state-layer-opacity)
-    ),
+  outlined-ripple-color: states.state-color(token-utils.sys-token(on-surface-variant), pressed),
   outlined-state-layer-color: token-utils.sys-slot(on-surface-variant),
   text-label-text-color: token-utils.sys-slot(on-primary-container),
-  text-ripple-color: sass-utils.color-with-opacity(
-      token-utils.sys-token(on-primary-container),
-      token-utils.sys-token(pressed-state-layer-opacity)
-    ),
+  text-ripple-color: states.state-color(token-utils.sys-token(on-primary-container), pressed),
   text-state-layer-color: token-utils.sys-slot(on-primary-container),
 );
 

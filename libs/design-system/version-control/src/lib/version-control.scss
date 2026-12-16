@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'internal/layout';
 @use 'internal/token-utils';
 @use 'tokens/version-control' as *;
 @use 'tokens/scroll-area' as scroll;
@@ -12,8 +13,7 @@
   min-width: token-utils.slot(min-width, $config);
   min-height: max-content;
   background-color: token-utils.slot(container-color, $config);
-  border-radius: token-utils.slot(container-shape, $config);
-  border: 1px solid token-utils.slot(outline-color, $config);
+  @include layout.outlined(outline-color, container-shape, $config);
 
   &:has(.ang-version-control-download-options--option:nth-child(3)) {
     min-height: token-utils.slot(min-height, $config);
@@ -33,8 +33,7 @@
   }
 
   ang-heading {
-    color: token-utils.slot(heading-color, $config);
-    @include token-utils.typography(heading, $config);
+    @include token-utils.text-style(heading, $config);
   }
 
   ang-scroll-area {

@@ -1,4 +1,6 @@
 @use '@angular/material' as mat;
+@use 'internal/focus';
+@use 'internal/layout';
 @use 'internal/token-utils';
 @use 'tokens/content-header' as *;
 @use 'breakpoints';
@@ -7,15 +9,11 @@
 @mixin heading-level($level) {
   $line-height: token-utils.slot(level-#{$level}-line-height, $config);
 
-  font-family: token-utils.slot(level-#{$level}-font, $config);
-  font-size: token-utils.slot(level-#{$level}-size, $config);
-  font-weight: token-utils.slot(level-#{$level}-weight, $config);
-  line-height: $line-height;
-  letter-spacing: token-utils.slot(level-#{$level}-tracking, $config);
+  @include token-utils.typography(level-#{$level}, $config);
 
   .ang-content-header--link .ang-content-header--icon {
     margin-inline-start: token-utils.slot(level-#{$level}-icon-offset, $config);
-    transform: translateY(calc(($line-height - 24px) / 2));
+    transform: translateY(layout.center-offset($line-height, 24px));
   }
 
   & + .ang-content-header--underline {
@@ -58,8 +56,7 @@
       }
 
       &:focus-visible {
-        outline: solid 2px token-utils.slot(color, $config);
-        outline-offset: 1px;
+        @include focus.focus-ring(token-utils.slot(color, $config), $offset: 1px);
       }
     }
   }

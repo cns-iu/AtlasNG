@@ -1,5 +1,4 @@
 @use 'internal/nav-text-button';
-@use 'internal/token-utils';
 @use 'tokens/navigation-button' as *;
 
 :host {
@@ -9,14 +8,6 @@
   @include nav-text-button.button-overrides($config);
 
   .ang-navigation-button--button {
-    &:focus-visible {
-      outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
-    }
-
-    :is(&:hover, &:active, &:focus-visible) {
-      .ang-navigation-button--text {
-        @include nav-text-button.underline($config);
-      }
-    }
+    @include nav-text-button.interactive('.ang-navigation-button--text', $config);
   }
 }

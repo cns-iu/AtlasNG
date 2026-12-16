@@ -10,7 +10,6 @@
     margin-bottom: 1.5rem;
     text-align: center;
 
-    color: token-utils.slot(text-color, $config);
-    @include token-utils.typography(text, $config);
+    @include token-utils.text-style(text, $config);
   }
 }

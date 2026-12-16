@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'focus';
 @use 'token-utils';
 
 // Shared styles of the text buttons in navigation: navigation-button, navigation-toggle, and the header shell's
@@ -26,4 +27,17 @@
   text-underline-offset: 0.25rem;
   text-decoration-thickness: 0.125rem;
   text-decoration-color: token-utils.slot(underline-color, $config);
+}
+
+// Include it in the button's selector. `$text-selector` matches the label that takes the underline.
+@mixin interactive($text-selector, $config) {
+  &:focus-visible {
+    @include focus.focus-ring(token-utils.slot(focus-outline-color, $config));
+  }
+
+  :is(&:hover, &:active, &:focus-visible) {
+    #{$text-selector} {
+      @include underline($config);
+    }
+  }
 }

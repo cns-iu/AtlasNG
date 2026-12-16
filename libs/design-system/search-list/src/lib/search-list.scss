@@ -1,4 +1,6 @@
+@use 'sass:map';
 @use '@angular/material' as mat;
+@use 'internal/layout';
 @use 'internal/token-utils';
 @use 'tokens/search-list' as *;
 @use 'tokens/scroll-area' as scroll;
@@ -55,8 +57,7 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
     overflow: hidden;
     margin: 0 0 0.25rem;
     overflow-wrap: anywhere;
-    color: token-utils.slot(no-results-color, $config);
-    @include token-utils.typography(no-results, $config);
+    @include token-utils.text-style(no-results, $config);
   }
 
   .ang-search-list--list {
@@ -114,30 +115,25 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
 
       // Centers the 2.5rem checkbox on the label's line.
       .mdc-list-item__start {
-        margin-top: calc(($two-line-height - $description-line-height) / 2 - 1.25rem);
+        margin-top: layout.center-offset($two-line-height, $description-line-height, 1.25rem);
       }
     }
 
     .ang-search-list--count {
-      color: token-utils.slot(count-color, $config);
-      @include token-utils.typography(count, $config);
+      @include token-utils.text-style(count, $config);
     }
 
     @include mat.list-overrides(
-      (
-        list-item-one-line-container-height: 2.5rem,
-        list-item-label-text-color: token-utils.slot(label-color, $config),
-        list-item-label-text-font: token-utils.slot(label-font, $config),
-        list-item-label-text-size: token-utils.slot(label-size, $config),
-        list-item-label-text-line-height: token-utils.slot(label-line-height, $config),
-        list-item-label-text-weight: token-utils.slot(label-weight, $config),
-        list-item-label-text-tracking: token-utils.slot(label-tracking, $config),
-        list-item-supporting-text-color: token-utils.slot(description-color, $config),
-        list-item-supporting-text-font: token-utils.slot(description-font, $config),
-        list-item-supporting-text-size: token-utils.slot(description-size, $config),
-        list-item-supporting-text-line-height: token-utils.slot(description-line-height, $config),
-        list-item-supporting-text-weight: token-utils.slot(description-weight, $config),
-        list-item-supporting-text-tracking: token-utils.slot(description-tracking, $config),
+      map.merge(
+        (
+          list-item-one-line-container-height: 2.5rem,
+          list-item-label-text-color: token-utils.slot(label-color, $config),
+          list-item-supporting-text-color: token-utils.slot(description-color, $config),
+        ),
+        map.merge(
+          token-utils.typography-map(list-item-label-text, label, $config),
+          token-utils.typography-map(list-item-supporting-text, description, $config)
+        )
       )
     );
   }

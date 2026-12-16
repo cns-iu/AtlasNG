@@ -1,3 +1,4 @@
+@use 'internal/motion';
 @use 'internal/token-utils';
 @use 'breakpoints';
 @use 'tokens/cookie-banner' as *;
@@ -58,20 +59,17 @@ body.ang-cookie-banner--container {
 
   .ang-cookie-banner--title {
     margin: 0;
-    color: token-utils.slot(title-color, $config);
-    @include token-utils.typography(title, $config);
+    @include token-utils.text-style(title, $config);
   }
 
   .ang-cookie-banner--description {
     margin: 0;
     flex: auto;
-    color: token-utils.slot(description-color, $config);
-    @include token-utils.typography(description, $config);
+    @include token-utils.text-style(description, $config);
   }
 
   .ang-cookie-banner--privacy-policy {
-    color: token-utils.slot(privacy-policy-color, $config);
-    @include token-utils.typography(privacy-policy, $config);
+    @include token-utils.text-style(privacy-policy, $config);
   }
 
   .ang-cookie-banner--actions {
@@ -115,7 +113,7 @@ body.ang-cookie-banner--container {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@include motion.motion-safe {
   .ang-cookie-banner.ang-cookie-banner--opened {
     animation: ang-cookie-banner-opened 1s ease-in forwards;
   }

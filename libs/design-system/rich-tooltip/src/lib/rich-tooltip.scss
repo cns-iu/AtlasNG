@@ -14,13 +14,11 @@
 
   .ang-rich-tooltip--tagline-container {
     margin-bottom: 0.25rem;
-    color: token-utils.slot(tagline-color, $config);
-    @include token-utils.typography(tagline, $config);
+    @include token-utils.text-style(tagline, $config);
   }
 
   .ang-rich-tooltip--content-container {
-    color: token-utils.slot(content-color, $config);
-    @include token-utils.typography(content, $config);
+    @include token-utils.text-style(content, $config);
   }
 
   .ang-rich-tooltip--actions {

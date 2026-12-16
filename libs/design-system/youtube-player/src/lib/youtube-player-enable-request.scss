@@ -4,8 +4,7 @@
 .ang-youtube-player--enable-request {
   margin-top: 0.5rem;
 
-  color: token-utils.slot(enable-request-color, tokens.$config);
-  @include token-utils.typography(enable-request, tokens.$config);
+  @include token-utils.text-style(enable-request, tokens.$config);
 
   .ang-youtube-player--enable-request-button {
     color: inherit;
