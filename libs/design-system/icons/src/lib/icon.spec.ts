@@ -1,12 +1,12 @@
 import { Component, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { render, screen } from '@testing-library/angular';
-import { type AngIcon, angIconAttribute, AngIconDirective, resolveAngIcon } from './ang-icon';
-import { ANG_ICONS_FONT_CLASS, provideAngIcons } from './ang-icons';
+import { Icon, type AnyIcon, iconAttribute, resolveIcon } from './icon';
+import { ICONS_FONT_CLASS, provideIcons } from './providers';
 
 const HEART_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
 
-describe('resolveAngIcon', () => {
+describe('resolveIcon', () => {
   it.each([
     ['ang:heart', { svgIcon: 'ang:heart' }],
     [{ svgIcon: 'ang:heart' }, { svgIcon: 'ang:heart' }],
@@ -15,28 +15,26 @@ describe('resolveAngIcon', () => {
       { fontIcon: 'heart', fontSet: 'ang-icons' },
       { fontIcon: 'heart', fontSet: 'ang-icons' },
     ],
-    [{ svgIcon: 'ang:heart', fontIcon: 'home' }, { svgIcon: 'ang:heart' }],
-    [{ fontIcon: '' }, undefined],
     ['', undefined],
     [null, undefined],
     [undefined, undefined],
   ])('resolves %j to %j', (icon, resolved) => {
-    expect(resolveAngIcon(icon)).toEqual(resolved);
+    expect(resolveIcon(icon)).toEqual(resolved);
   });
 
   it('returns an equivalent value for a resolved icon', () => {
-    const resolved = resolveAngIcon({ fontIcon: 'heart', fontSet: 'ang-icons' });
-    expect(resolveAngIcon(resolved)).toEqual(resolved);
+    const resolved = resolveIcon({ fontIcon: 'heart', fontSet: 'ang-icons' });
+    expect(resolveIcon(resolved)).toEqual(resolved);
   });
 });
 
-describe('angIconAttribute', () => {
+describe('iconAttribute', () => {
   @Component({
     selector: 'ang-test-icon-host',
     template: `<span data-testid="value">{{ icon()?.svgIcon ?? icon()?.fontIcon }}</span>`,
   })
   class IconHost {
-    readonly icon = input.required({ transform: angIconAttribute });
+    readonly icon = input.required({ transform: iconAttribute });
   }
 
   it('transforms required inputs', async () => {
@@ -45,11 +43,11 @@ describe('angIconAttribute', () => {
   });
 });
 
-describe('AngIconDirective', () => {
-  async function setup(icon: AngIcon | undefined) {
+describe('Icon', () => {
+  async function setup(icon: AnyIcon | undefined) {
     const result = await render(`<mat-icon data-testid="icon" [angIcon]="icon" />`, {
-      imports: [MatIcon, AngIconDirective],
-      providers: [provideAngIcons({ literals: { heart: HEART_SVG } })],
+      imports: [MatIcon, Icon],
+      providers: [provideIcons({ literals: { heart: HEART_SVG } })],
       componentProperties: { icon },
     });
     await result.fixture.whenStable();
@@ -70,7 +68,7 @@ describe('AngIconDirective', () => {
 
   it('renders a font icon in a custom font set', async () => {
     const { icon } = await setup({ fontIcon: 'heart', fontSet: 'ang-icons' });
-    expect(icon).toHaveClass(ANG_ICONS_FONT_CLASS, 'mat-ligature-font');
+    expect(icon).toHaveClass(ICONS_FONT_CLASS, 'mat-ligature-font');
     expect(icon).toHaveAttribute('fontIcon', 'heart');
   });
 
@@ -79,7 +77,7 @@ describe('AngIconDirective', () => {
     await rerender({ componentProperties: { icon: { fontIcon: 'heart', fontSet: 'ang-icons' } } });
     await fixture.whenStable();
     expect(icon.querySelector('svg')).not.toBeInTheDocument();
-    expect(icon).toHaveClass(ANG_ICONS_FONT_CLASS);
+    expect(icon).toHaveClass(ICONS_FONT_CLASS);
     expect(icon).toHaveAttribute('fontIcon', 'heart');
   });
 

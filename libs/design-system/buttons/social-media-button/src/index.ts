@@ -3,7 +3,5 @@ export { SocialMediaButton } from './lib/social-media-button';
 export {
   DEFAULT_SOCIAL_MEDIA_IDS,
   provideSocialMediaButtons,
-  type SocialMediaButtonClassIconDefinition,
   type SocialMediaButtonDefinition,
-  type SocialMediaButtonIconDefinition,
 } from './lib/social-media-button-definitions';

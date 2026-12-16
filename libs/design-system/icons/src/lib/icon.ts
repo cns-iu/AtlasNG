@@ -1,14 +1,15 @@
 import { Directive, effect, inject, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
+import { ExclusifyUnion } from 'type-fest';
 
 /** SVG icon registered with `MatIconRegistry`, such as `{ svgIcon: 'ang:heart' }`. */
-export interface AngSvgIcon {
+export interface SvgIcon {
   /** SVG icon name, optionally prefixed with its namespace (`<namespace>:<name>`). */
   readonly svgIcon: string;
 }
 
 /** Font icon, such as `{ fontIcon: 'home' }` or `{ fontIcon: 'heart', fontSet: 'ang-icons' }`. */
-export interface AngFontIcon {
+export interface FontIcon {
   /** Ligature or class name of the icon within its font set. */
   readonly fontIcon: string;
   /** Font set alias or class. Defaults to the `MatIconRegistry` default font set. */
@@ -19,19 +20,12 @@ export interface AngFontIcon {
  * Any icon accepted by design-system components.
  *
  * A string is shorthand for an SVG icon, so `'ang:heart'` is the same as `{ svgIcon: 'ang:heart' }`.
- * Pass an {@link AngFontIcon} for font icons.
+ * Pass an {@link FontIcon} for font icons.
  */
-export type AngIcon = string | AngSvgIcon | AngFontIcon;
+export type AnyIcon = string | ExclusifyUnion<SvgIcon | FontIcon>;
 
 /** An icon split into the `MatIcon` inputs. Only the inputs of one icon kind are set. */
-export interface ResolvedAngIcon {
-  /** SVG icon name, set for SVG icons. */
-  readonly svgIcon?: string;
-  /** Font icon name, set for font icons. */
-  readonly fontIcon?: string;
-  /** Font set, optionally set for font icons. */
-  readonly fontSet?: string;
-}
+export type ResolvedIcon = Exclude<AnyIcon, string>;
 
 /**
  * Splits an icon into the `MatIcon` inputs.
@@ -41,39 +35,31 @@ export interface ResolvedAngIcon {
  * @param icon Icon to resolve.
  * @returns The `MatIcon` inputs, or `undefined` when there is no icon.
  */
-export function resolveAngIcon(icon: AngIcon | ResolvedAngIcon | null | undefined): ResolvedAngIcon | undefined {
-  if (icon === null || icon === undefined || icon === '') {
+export function resolveIcon(icon: AnyIcon | null | undefined): ResolvedIcon | undefined {
+  if (!icon) {
     return undefined;
-  }
-  if (typeof icon === 'string') {
+  } else if (typeof icon === 'string') {
     return { svgIcon: icon };
   }
-  const { svgIcon, fontIcon, fontSet }: ResolvedAngIcon = icon;
-  if (svgIcon) {
-    return { svgIcon };
-  }
-  if (fontIcon) {
-    return fontSet ? { fontIcon, fontSet } : { fontIcon };
-  }
 
-  return undefined;
+  return icon;
 }
 
 /**
  * Input transform for icon inputs, in the style of `booleanAttribute`.
  *
  * @example
- * readonly icon = input(undefined, { transform: angIconAttribute });
+ * readonly icon = input(undefined, { transform: iconAttribute });
  *
  * @param icon Icon to resolve.
  * @returns The `MatIcon` inputs, or `undefined` when there is no icon.
  */
-export function angIconAttribute(icon: AngIcon | ResolvedAngIcon | null | undefined): ResolvedAngIcon | undefined {
-  return resolveAngIcon(icon);
+export function iconAttribute(icon: AnyIcon | null | undefined): ResolvedIcon | undefined {
+  return resolveIcon(icon);
 }
 
 /**
- * Renders any {@link AngIcon} in a `mat-icon`, as an SVG icon or a font icon.
+ * Renders any {@link AnyIcon} in a `mat-icon`, as an SVG icon or a font icon.
  *
  * Switching an icon from a font icon to an SVG icon leaves the font set class on the element, because `MatIcon`
  * only updates font classes while it renders a font icon. Ligature fonts draw nothing from that class.
@@ -84,9 +70,9 @@ export function angIconAttribute(icon: AngIcon | ResolvedAngIcon | null | undefi
 @Directive({
   selector: 'mat-icon[angIcon]',
 })
-export class AngIconDirective {
+export class Icon {
   /** Icon to render. A string is an SVG icon name. */
-  readonly icon = input(undefined, { alias: 'angIcon', transform: angIconAttribute });
+  readonly icon = input(undefined, { alias: 'angIcon', transform: iconAttribute });
 
   /** Icon whose inputs this directive sets. */
   readonly #matIcon = inject(MatIcon, { self: true });

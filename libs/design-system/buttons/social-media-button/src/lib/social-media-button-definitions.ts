@@ -1,31 +1,6 @@
 import { InjectionToken, type Provider } from '@angular/core';
-import { type AngIcon } from '@atlasng/design-system/icons';
-
-/** Properties shared by every social media button definition. */
-interface SocialMediaButtonDefinitionBase {
-  /** Key used for `id`-based lookup. */
-  id: string;
-  /** Accessible label for the anchor button. */
-  label: string;
-  /** Destination URL for the external social media link. */
-  url: string;
-}
-
-/** Social media button definition rendered with an icon. */
-export interface SocialMediaButtonIconDefinition extends SocialMediaButtonDefinitionBase {
-  /** Icon to render. A string is an SVG icon name registered with `MatIconRegistry`; pass `{ fontIcon }` for a font icon. */
-  icon: AngIcon;
-  /** CSS classes applied to the icon element. */
-  classes?: string | string[];
-}
-
-/** Social media button definition rendered through CSS classes. */
-export interface SocialMediaButtonClassIconDefinition extends SocialMediaButtonDefinitionBase {
-  /** CSS classes that provide a mask icon or other custom rendering. */
-  classes: string | string[];
-  /** No icon is rendered when classes provide the icon. */
-  icon?: never;
-}
+import { type AnyIcon } from '@atlasng/design-system/icons';
+import { RequireAtLeastOne, Simplify } from 'type-fest';
 
 /**
  * Definition for a social media button.
@@ -33,7 +8,18 @@ export interface SocialMediaButtonClassIconDefinition extends SocialMediaButtonD
  * Either an icon or CSS classes that provide the icon are required. CSS classes may also be applied
  * when an icon is used.
  */
-export type SocialMediaButtonDefinition = SocialMediaButtonIconDefinition | SocialMediaButtonClassIconDefinition;
+export type SocialMediaButtonDefinition = Simplify<
+  RequireAtLeastOne<
+    {
+      id: string;
+      label: string;
+      url: string;
+      icon: AnyIcon;
+      classes: string | string[];
+    },
+    'icon' | 'classes'
+  >
+>;
 
 /**
  * Multi-provider DI token for optional application-specific button definitions.
