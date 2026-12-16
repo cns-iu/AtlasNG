@@ -207,16 +207,12 @@ export class CookieBanner {
   /**
    * Id used by aria-labelledby. Falls back to a generated id if no title directive is projected.
    */
-  protected readonly titleId = computed(
-    () => this.titleDir()?.id() ?? this.#idGenerator.getId(DEFAULT_TITLE_ID_PREFIX),
-  );
+  protected readonly titleId = computed(() => this.titleDir()?.id() ?? this.#fallbackIds.title);
 
   /**
    * Id used by aria-describedby. Falls back to a generated id if no description directive is projected.
    */
-  protected readonly descriptionId = computed(
-    () => this.descriptionDir()?.id() ?? this.#idGenerator.getId(DEFAULT_DESCRIPTION_ID_PREFIX),
-  );
+  protected readonly descriptionId = computed(() => this.descriptionDir()?.id() ?? this.#fallbackIds.description);
 
   /** Reference to the projected description directive. */
   protected readonly descriptionDir = contentChild(CookieBannerDescription, { descendants: true });
@@ -224,8 +220,8 @@ export class CookieBanner {
   /** Reference to the projected title directive. */
   protected readonly titleDir = contentChild(CookieBannerTitle, { descendants: true });
 
-  /** Reference to the id generator. */
-  readonly #idGenerator = inject(IdGenerator);
+  /** Fallback title and description ids, generated once so they stay stable across recomputes. */
+  readonly #fallbackIds = inject(IdGenerator).getIds('ang-cookie-banner', ['title', 'description']);
 
   /** Renderer used to update host/container classes and inline CSS variables. */
   readonly #renderer = inject(Renderer2);
