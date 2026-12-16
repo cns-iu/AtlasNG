@@ -1,12 +1,12 @@
 @use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/basic-profile-card' as *;
+@use 'tokens/basic-profile-card' as tokens;
 
 :host {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  color: token-utils.slot(card-color, $config);
+  color: token-utils.slot(card-color, tokens.$config);
   width: 100%;
   max-width: 22.75rem;
   min-width: 16.75rem;
@@ -17,7 +17,7 @@
     border-radius: 0.5rem;
     max-width: 20rem;
     height: auto;
-    @include layout.image-container('.ang-basic-profile-card--image', $config);
+    @include layout.image-container('.ang-basic-profile-card--image', tokens.$config);
   }
 
   .ang-basic-profile-card--content {
@@ -25,13 +25,13 @@
     flex-grow: 1;
 
     .ang-basic-profile-card--name {
-      @include token-utils.text-style(title, $config);
+      @include token-utils.text-style(title, tokens.$config);
 
       margin-bottom: 0.375rem;
     }
 
     .ang-basic-profile-card--descriptions {
-      @include token-utils.text-style(description, $config);
+      @include token-utils.text-style(description, tokens.$config);
 
       display: flex;
       flex-direction: column;

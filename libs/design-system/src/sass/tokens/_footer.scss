@@ -2,24 +2,19 @@
 
 $config: (
   namespace: 'footer',
-  tokens: (
-    background-color: token-utils.sys-token(surface-variant),
-    action-font: token-utils.sys-token(label-medium-font),
-    action-size: token-utils.sys-token(label-medium-size),
-    action-weight: token-utils.sys-token(label-medium-weight),
-    // Deprecated: unused, because Material buttons have no line-height token. Will be removed.
-    action-line-height: token-utils.sys-token(label-medium-line-height),
-    action-tracking: token-utils.sys-token(label-medium-tracking),
-    copyright-color: token-utils.sys-token(on-surface-variant),
-    copyright-font: token-utils.sys-token(body-small-font),
-    copyright-size: token-utils.sys-token(body-small-size),
-    copyright-weight: token-utils.sys-token(body-small-weight),
-    copyright-line-height: token-utils.sys-token(body-small-line-height),
-    copyright-tracking: token-utils.sys-token(body-small-tracking),
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        background-color: token-utils.sys-token(surface-variant),
+        copyright-color: token-utils.sys-token(on-surface-variant),
+      ),
+      // Deprecated: action-line-height is unused, because Material buttons have no line-height token.
+      // Will be removed.
+      token-utils.typescale(action, label-medium),
+      token-utils.typescale(copyright, body-small)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }

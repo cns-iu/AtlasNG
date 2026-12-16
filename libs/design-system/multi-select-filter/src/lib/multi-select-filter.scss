@@ -1,6 +1,6 @@
 @use 'internal/motion';
 @use 'internal/token-utils';
-@use 'tokens/multi-select-filter' as *;
+@use 'tokens/multi-select-filter' as tokens;
 @use 'tokens/scroll-area';
 @use 'tokens/search-list';
 
@@ -17,7 +17,7 @@
   .ang-multi-select-filter--label {
     flex: 1 1 auto;
     justify-content: flex-start;
-    color: token-utils.slot(label-text-color, $config);
+    color: token-utils.slot(label-text-color, tokens.$config);
   }
 
   .ang-multi-select-filter--counter {
@@ -27,8 +27,8 @@
     min-width: 3rem;
     min-height: 3rem;
 
-    @include token-utils.text-style(counter-text, $config);
-    border-radius: token-utils.slot(counter-shape, $config);
+    @include token-utils.text-style(counter-text, tokens.$config);
+    border-radius: token-utils.slot(counter-shape, tokens.$config);
   }
 }
 
@@ -54,12 +54,12 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  background: token-utils.slot(dialog-container-color, $config);
+  background: token-utils.slot(dialog-container-color, tokens.$config);
 
   .ang-multi-select-filter--dialog-title {
     margin: 0;
     padding: 1rem;
-    @include token-utils.text-style(dialog-title-text, $config);
+    @include token-utils.text-style(dialog-title-text, tokens.$config);
   }
 
   // The full-screen surface replaces the search list's own card.
@@ -68,7 +68,7 @@
 
     @include search-list.overrides(
       (
-        background: token-utils.slot(dialog-container-color, $config),
+        background: token-utils.slot(dialog-container-color, tokens.$config),
         radius: 0,
         container-elevation: none,
       )
@@ -103,7 +103,7 @@
 
     @include scroll-area.overrides(
       (
-        container-color: token-utils.slot(dialog-container-color, $config),
+        container-color: token-utils.slot(dialog-container-color, tokens.$config),
       )
     );
   }

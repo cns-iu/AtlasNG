@@ -1,16 +1,16 @@
 @use 'internal/token-utils';
-@use 'tokens/content-paragraph' as *;
+@use 'tokens/content-paragraph' as tokens;
 
 :host {
   display: block;
-  @include token-utils.text-style(null, $config);
+  @include token-utils.text-style(null, tokens.$config);
 
   .ang-content-paragraph--paragraph {
-    $size-multiplier: token-utils.slot(size-multiplier, $config);
-    $line-height-multiplier: token-utils.slot(line-height-multiplier, $config, $fallback: $size-multiplier);
+    $size-multiplier: token-utils.slot(size-multiplier, tokens.$config);
+    $line-height-multiplier: token-utils.slot(line-height-multiplier, tokens.$config, $fallback: $size-multiplier);
 
     margin: 0;
-    font-size: calc(#{$size-multiplier} * #{token-utils.slot(size, $config)});
-    line-height: calc(#{$line-height-multiplier} * #{token-utils.slot(line-height, $config)});
+    font-size: calc(#{$size-multiplier} * #{token-utils.slot(size, tokens.$config)});
+    line-height: calc(#{$line-height-multiplier} * #{token-utils.slot(line-height, tokens.$config)});
   }
 }

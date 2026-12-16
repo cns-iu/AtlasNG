@@ -1,7 +1,7 @@
 @use '@angular/material' as mat;
 @use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/header-shell' as *;
+@use 'tokens/header-shell' as tokens;
 @use 'tokens/scroll-area';
 @use 'tokens/social-media-button';
 
@@ -13,20 +13,20 @@
     (
       text-container-height: 3rem,
       text-icon-spacing: 1rem,
-      text-label-text-color: token-utils.slot(menu-button-text-color, $config),
-      text-state-layer-color: token-utils.slot(menu-state-layer-color, $config),
+      text-label-text-color: token-utils.slot(menu-button-text-color, tokens.$config),
+      text-state-layer-color: token-utils.slot(menu-state-layer-color, tokens.$config),
     )
   );
 
   @include mat.icon-overrides(
     (
-      color: token-utils.slot(icon-color, $config),
+      color: token-utils.slot(icon-color, tokens.$config),
     )
   );
 
   @include mat.divider-overrides(
     (
-      color: token-utils.slot(menu-divider-color, $config),
+      color: token-utils.slot(menu-divider-color, tokens.$config),
     )
   );
 
@@ -62,14 +62,14 @@
     &:active {
       @include mat.button-overrides(
         (
-          text-state-layer-color: token-utils.slot(menu-state-layer-color-active, $config),
+          text-state-layer-color: token-utils.slot(menu-state-layer-color-active, tokens.$config),
           text-pressed-state-layer-opacity: 1,
         )
       );
     }
 
     &.ang-navigation-menu--link-active {
-      background-color: token-utils.slot(menu-state-layer-color-active, $config);
+      background-color: token-utils.slot(menu-state-layer-color-active, tokens.$config);
     }
   }
 
@@ -84,7 +84,7 @@
   .ang-navigation-menu--social {
     @include social-media-button.overrides(
       (
-        color: token-utils.slot(icon-color, $config),
+        color: token-utils.slot(icon-color, tokens.$config),
       )
     );
 
@@ -95,7 +95,7 @@
     gap: 0.5rem;
     height: 3rem;
     padding: 0.5rem 0;
-    border-top: 1px solid token-utils.slot(menu-divider-color, $config);
+    border-top: 1px solid token-utils.slot(menu-divider-color, tokens.$config);
     flex: none;
     overflow: hidden;
     background-color: inherit;

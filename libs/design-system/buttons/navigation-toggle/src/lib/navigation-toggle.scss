@@ -3,28 +3,28 @@
 @use 'internal/layout';
 @use 'internal/nav-text-button';
 @use 'internal/token-utils';
-@use 'tokens/navigation-toggle' as *;
+@use 'tokens/navigation-toggle' as tokens;
 
 :host {
   display: block;
   width: fit-content;
 
-  @include nav-text-button.button-overrides($config);
+  @include nav-text-button.button-overrides(tokens.$config);
 
   @include mat.icon-overrides(
     (
-      color: token-utils.slot(icon-color, $config),
+      color: token-utils.slot(icon-color, tokens.$config),
     )
   );
 
   .ang-navigation-toggle--button:focus-visible {
-    @include focus.focus-ring(token-utils.slot(focus-outline-color, $config));
+    @include focus.focus-ring(token-utils.slot(focus-outline-color, tokens.$config));
   }
 
   :is(&.ang-navigation-toggle--expanded, &:hover, &:active),
   .ang-navigation-toggle--button:focus-visible {
     .ang-navigation-toggle--text {
-      @include nav-text-button.underline($config);
+      @include nav-text-button.underline(tokens.$config);
     }
   }
 

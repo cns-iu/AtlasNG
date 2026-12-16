@@ -1,6 +1,7 @@
-// Mixins (and variables) for applying AtlasNG defaults to Angular Material components
+// Mixins for applying AtlasNG defaults to Angular Material components
 // in cases where we use different tokens than the Material defaults.
-@forward './mat-defaults' as mat-*;
+@forward './mat-defaults' as mat-* show mat-button-defaults, mat-form-field-defaults, mat-progress-bar-defaults,
+  mat-slider-defaults, mat-snack-bar-defaults, mat-tree-defaults, mat-all-defaults;
 
 // Applies all AtlasNG defaults, optionally filtered by feature
 @forward './defaults' show defaults;

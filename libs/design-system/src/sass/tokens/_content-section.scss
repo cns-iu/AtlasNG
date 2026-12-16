@@ -2,17 +2,15 @@
 
 $config: (
   namespace: 'content-section',
-  tokens: (
-    font: token-utils.sys-token(body-large-font),
-    line-height: token-utils.sys-token(body-large-line-height),
-    size: token-utils.sys-token(body-large-size),
-    tracking: token-utils.sys-token(body-large-tracking),
-    weight: token-utils.sys-token(body-large-weight),
-    color: token-utils.sys-token(on-surface-variant),
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        color: token-utils.sys-token(on-surface-variant),
+      ),
+      token-utils.typescale(null, body-large)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
