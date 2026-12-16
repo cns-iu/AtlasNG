@@ -32,6 +32,12 @@ describe('IdGenerator', () => {
     expect(secondId).toMatch(/^field-[0-9a-f]+-1$/);
   });
 
+  it('appends the suffix after the counter value', () => {
+    const generator = setup({ generatorConfig: { infix: false } });
+
+    expect(generator.getId('field', 'label')).toBe('field-0-label');
+  });
+
   it('includes non-default app id in generated ids', () => {
     const generator = setup({ appId: 'atlas', randomValue: 0.5 });
     const id = generator.getId('field');

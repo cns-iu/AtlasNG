@@ -80,10 +80,11 @@ export class IdGenerator {
    * Builds a unique ID using the provided prefix and generator configuration.
    *
    * @param prefix Prefix for the ID.
+   * @param suffix Optional suffix appended after the counter value.
    * @returns A hyphen-delimited identifier.
    */
-  getId(prefix: string): string {
-    return this.#composeId(prefix, this.#counter++);
+  getId(prefix: string, suffix?: string): string {
+    return this.#composeId(prefix, suffix, this.#counter++);
   }
 
   /**
@@ -125,22 +126,23 @@ export class IdGenerator {
    * @returns The IDs keyed by camelCased suffix or record key.
    */
   getIds(prefix: string, suffixes: readonly string[] | Record<string, string>): Record<string, string> {
-    const base = this.#composeId(prefix, this.#counter++);
+    const counter = this.#counter++;
     const entries = Array.isArray(suffixes)
       ? suffixes.map((suffix) => [camelCase(suffix), suffix])
       : Object.entries(suffixes);
 
-    return Object.fromEntries(entries.map(([key, suffix]) => [key, `${base}-${suffix}`]));
+    return Object.fromEntries(entries.map(([key, suffix]) => [key, this.#composeId(prefix, suffix, counter)]));
   }
 
   /**
-   * Joins the prefix, non-default application ID, infix, and counter value into an ID.
+   * Joins the prefix, non-default application ID, infix, counter value, and suffix into an ID.
    *
    * @param prefix Prefix for the ID.
+   * @param suffix Suffix appended after the counter value, if any.
    * @param counter Counter value for the ID.
    * @returns A hyphen-delimited identifier.
    */
-  #composeId(prefix: string, counter: number): string {
+  #composeId(prefix: string, suffix: string | undefined, counter: number): string {
     const parts = [prefix];
 
     if (this.#appId !== 'ng') {
@@ -151,6 +153,10 @@ export class IdGenerator {
     }
 
     parts.push(`${counter}`);
+    if (suffix) {
+      parts.push(suffix);
+    }
+
     return parts.join('-');
   }
 
