@@ -1,0 +1,59 @@
+@let variant = this.variant();
+@let image = this.image();
+@let icon = this.icon();
+@let link = this.link();
+
+@if (link !== undefined) {
+  <a
+    class="ang-card--link"
+    angTrackClick
+    angNewTabHint
+    [angAnyLink]="link"
+    [target]="external() ? '_blank' : undefined"
+    [attr.aria-labelledby]="ids.label"
+    [aria-describedby]="ids.description"
+  >
+    <ng-container [ngTemplateOutlet]="body" />
+  </a>
+} @else {
+  <ng-container [ngTemplateOutlet]="body" />
+}
+
+<ng-template #body>
+  @if (!icon && image) {
+    <div class="ang-card--image-container">
+      <img class="ang-card--image" fill alt="" [ngSrc]="image" />
+    </div>
+
+    @if (variant === 'outlined') {
+      <mat-divider class="ang-card--divider" />
+    }
+  }
+
+  <div class="ang-card--content">
+    @if (eyebrow()) {
+      <div angOverline class="ang-card--eyebrow">{{ eyebrow() }}</div>
+    }
+
+    <div class="ang-card--label">
+      @if (icon) {
+        <mat-icon class="ang-card--icon" [svgIcon]="icon" />
+      }
+      <span [id]="ids.label">{{ label() }}</span>
+    </div>
+
+    <div class="ang-card--description" [id]="ids.description">
+      <ng-content />
+    </div>
+
+    @if (link === undefined) {
+      <div class="ang-card--actions">
+        <ng-content select="ang-card-action:not([alignment='end']), [angCardAction]:not([alignment='end'])" />
+        <div class="ang-card--spacer"></div>
+        <ng-content select="ang-card-action[alignment='end'], [angCardAction][alignment='end']" />
+      </div>
+    }
+
+    <div class="ang-card--free-content"><ng-content select="ang-card-free-content, [angCardFreeContent]" /></div>
+  </div>
+</ng-template>

@@ -23,6 +23,7 @@
   basic-profile-card-slot;
 @forward './tokens/brand-profile-card' as brand-profile-card-* show brand-profile-card-overrides,
   brand-profile-card-slot;
+@forward './tokens/card' as card-* show card-overrides, card-slot;
 @forward './tokens/content-header' as content-header-* show content-header-overrides, content-header-slot;
 @forward './tokens/content-paragraph' as content-paragraph-* show content-paragraph-overrides, content-paragraph-slot;
 @forward './tokens/content-section' as content-section-* show content-section-overrides, content-section-slot;

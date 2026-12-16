@@ -47,6 +47,7 @@
       "@atlasng/design-system/cards": ["./libs/design-system/cards/src/index.ts"],
       "@atlasng/design-system/cards/basic-profile-card": ["./libs/design-system/cards/basic-profile-card/src/index.ts"],
       "@atlasng/design-system/cards/brand-profile-card": ["./libs/design-system/cards/brand-profile-card/src/index.ts"],
+      "@atlasng/design-system/cards/card": ["./libs/design-system/cards/card/src/index.ts"],
       "@atlasng/design-system/content": ["./libs/design-system/content/src/index.ts"],
       "@atlasng/design-system/content/content-header": ["./libs/design-system/content/content-header/src/index.ts"],
       "@atlasng/design-system/content/content-paragraph": [
