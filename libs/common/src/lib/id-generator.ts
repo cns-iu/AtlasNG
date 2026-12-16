@@ -1,5 +1,6 @@
 import { APP_ID, inject, isDevMode, makeStateKey, Service, TransferState } from '@angular/core';
 import { createConfigurationToken, type } from '@atlasng/core';
+import type { CamelCase } from 'type-fest';
 
 /**
  * Configures how IDs are composed by {@link IdGenerator}.
@@ -26,6 +27,26 @@ export const ID_GENERATOR_CONFIG = createConfigurationToken({
 
 /** Transfer state key of the random infix generated on the server. */
 const RANDOM_INFIX_KEY = makeStateKey<string>('atlasng-id-generator-infix');
+
+/** Matches the words of a kebab-case, snake_case, or camelCase string, splitting uppercase runs like `XMLHttp`. */
+const WORD_PATTERN = /[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+/g;
+
+/**
+ * Converts a string to camelCase at runtime, matching type-fest's {@link CamelCase} with default options.
+ * Supports kebab-case, snake_case, and camelCase input.
+ *
+ * @param value String to convert.
+ * @returns The camelCased string.
+ */
+function camelCase<S extends string>(value: S): CamelCase<S> {
+  const words = value.match(WORD_PATTERN) ?? [];
+  return words
+    .map((word, index) => {
+      const lower = word.toLowerCase();
+      return index === 0 ? lower : lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join('') as CamelCase<S>;
+}
 
 /**
  * Provides the {@link IdGeneratorConfig} for the application.
@@ -62,6 +83,64 @@ export class IdGenerator {
    * @returns A hyphen-delimited identifier.
    */
   getId(prefix: string): string {
+    return this.#composeId(prefix, this.#counter++);
+  }
+
+  /**
+   * Builds a set of related IDs that share one counter value, keyed by the camelCased suffix.
+   * Suffixes may be kebab-case, snake_case, or camelCase; use the record overload for other forms.
+   *
+   * @example
+   * ```ts
+   * inject(IdGenerator).getIds('ang-card', ['label', 'help-text']);
+   * // { label: 'ang-card-0-label', helpText: 'ang-card-0-help-text' }
+   * ```
+   *
+   * @param prefix Prefix for the IDs.
+   * @param suffixes Suffixes appended to each ID.
+   * @returns The IDs keyed by camelCased suffix.
+   */
+  getIds<const S extends string>(prefix: string, suffixes: readonly S[]): Record<CamelCase<S>, string>;
+
+  /**
+   * Builds a set of related IDs that share one counter value, keyed like the given record.
+   *
+   * @example
+   * ```ts
+   * inject(IdGenerator).getIds('ang-card', { title: 'heading' });
+   * // { title: 'ang-card-0-heading' }
+   * ```
+   *
+   * @param prefix Prefix for the IDs.
+   * @param suffixes Suffix appended to the ID for each key.
+   * @returns The IDs keyed like `suffixes`.
+   */
+  getIds<K extends string>(prefix: string, suffixes: Record<K, string>): Record<K, string>;
+
+  /**
+   * Implements the {@link IdGenerator.getIds} overloads.
+   *
+   * @param prefix Prefix for the IDs.
+   * @param suffixes Suffix list or record of suffixes by key.
+   * @returns The IDs keyed by camelCased suffix or record key.
+   */
+  getIds(prefix: string, suffixes: readonly string[] | Record<string, string>): Record<string, string> {
+    const base = this.#composeId(prefix, this.#counter++);
+    const entries = Array.isArray(suffixes)
+      ? suffixes.map((suffix) => [camelCase(suffix), suffix])
+      : Object.entries(suffixes);
+
+    return Object.fromEntries(entries.map(([key, suffix]) => [key, `${base}-${suffix}`]));
+  }
+
+  /**
+   * Joins the prefix, non-default application ID, infix, and counter value into an ID.
+   *
+   * @param prefix Prefix for the ID.
+   * @param counter Counter value for the ID.
+   * @returns A hyphen-delimited identifier.
+   */
+  #composeId(prefix: string, counter: number): string {
     const parts = [prefix];
 
     if (this.#appId !== 'ng') {
@@ -71,7 +150,7 @@ export class IdGenerator {
       parts.push(this.#infix);
     }
 
-    parts.push(`${this.#counter++}`);
+    parts.push(`${counter}`);
     return parts.join('-');
   }
 
