@@ -1,0 +1,177 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use './internal/sass-utils';
+@use './internal/token-utils';
+
+/// Data visualization colors shared by every brand, keyed by the name after
+/// `--ang-ext-viz-`. `focal` has no default because each brand picks its own.
+///
+/// @type Map
+$_defaults: (
+  focal: null,
+  categorical-red: (
+    light: #b64c46,
+    dark: #f28d82,
+  ),
+  categorical-orange: (
+    light: #a56224,
+    dark: #e6a773,
+  ),
+  categorical-gold: (
+    light: #8b681d,
+    dark: #f0c275,
+  ),
+  categorical-green: (
+    light: #4d8052,
+    dark: #97c99e,
+  ),
+  categorical-teal: (
+    light: #297e82,
+    dark: #80c5c7,
+  ),
+  categorical-blue: (
+    light: #3e678f,
+    dark: #98bae0,
+  ),
+  categorical-violet: (
+    light: #73579f,
+    dark: #bba8e1,
+  ),
+  categorical-magenta: (
+    light: #97527c,
+    dark: #dda6cc,
+  ),
+  sequential-01: (
+    light: #e2ecf8,
+    dark: #0b334d,
+  ),
+  sequential-02: (
+    light: #b1c9e3,
+    dark: #1e4d6e,
+  ),
+  sequential-03: (
+    light: #7aa2c8,
+    dark: #406c91,
+  ),
+  sequential-04: (
+    light: #43749c,
+    dark: #7699bc,
+  ),
+  sequential-05: (
+    light: #185277,
+    dark: #abc4de,
+  ),
+  sequential-06: (
+    light: #00304e,
+    dark: #dfe9f5,
+  ),
+  on-sequential-01: (
+    light: #000000,
+    dark: #ffffff,
+  ),
+  on-sequential-02: (
+    light: #000000,
+    dark: #ffffff,
+  ),
+  on-sequential-03: (
+    light: #000000,
+    dark: #ffffff,
+  ),
+  on-sequential-04: (
+    light: #ffffff,
+    dark: #000000,
+  ),
+  on-sequential-05: (
+    light: #ffffff,
+    dark: #000000,
+  ),
+  on-sequential-06: (
+    light: #ffffff,
+    dark: #000000,
+  ),
+  diverging-negative-3: (
+    light: #245978,
+    dark: #93d0ee,
+  ),
+  diverging-negative-2: (
+    light: #346c89,
+    dark: #75bddf,
+  ),
+  diverging-negative-1: (
+    light: #507d91,
+    dark: #7caabc,
+  ),
+  diverging-0: (
+    light: #747a7b,
+    dark: #aab0b4,
+  ),
+  diverging-positive-1: (
+    light: #a5685b,
+    dark: #c49a8e,
+  ),
+  diverging-positive-2: (
+    light: #b65e4a,
+    dark: #e9907f,
+  ),
+  diverging-positive-3: (
+    light: #af3f30,
+    dark: #ff806a,
+  ),
+);
+
+/// Theme types accepted by {@link viz-colors}, matching Angular Material.
+///
+/// @type List
+$_theme-types: (light, dark, color-scheme);
+
+/// Emits the data visualization colors as `--ang-ext-viz-*` CSS variables on the
+/// current selector, or on `html` when used at the root.
+///
+/// The emitted variables are `--ang-ext-viz-focal` (only when set in
+/// `$overrides`), `--ang-ext-viz-categorical-<hue>` for `red`, `orange`, `gold`,
+/// `green`, `teal`, `blue`, `violet`, and `magenta`,
+/// `--ang-ext-viz-sequential-01` to `-06` with `--ang-ext-viz-on-sequential-01`
+/// to `-06`, and `--ang-ext-viz-diverging-negative-3` to `-positive-3` around
+/// `--ang-ext-viz-diverging-0`.
+///
+/// @param {String} $theme-type [light] - `light`, `dark`, or `color-scheme`.
+///   `color-scheme` emits `light-dark()` values.
+/// @param {Map} $overrides [()] - Colors to set, keyed by the name after
+///   `--ang-ext-viz-`, each a map with `light` and `dark` colors.
+/// @throws When the theme type or a color name is unknown, or a color is missing
+///   its light or dark value.
+/// @example scss
+///   .light-theme {
+///     @include ds.viz-colors(light, (focal: (light: #006b9b, dark: #58c8f2)));
+///   }
+@mixin viz-colors($theme-type: light, $overrides: ()) {
+  @if not list.index($_theme-types, $theme-type) {
+    @error "Unknown theme-type '#{$theme-type}'. Valid theme types are: #{$_theme-types}";
+  }
+
+  @each $name, $modes in $overrides {
+    @if not map.has-key($_defaults, $name) {
+      @error "Unknown viz color '#{$name}'. Valid names are: #{map.keys($_defaults)}";
+    }
+
+    @if meta.type-of($modes) != 'map' or not map.get($modes, light) or not map.get($modes, dark) {
+      @error "Viz color '#{$name}' needs a map with light and dark values.";
+    }
+  }
+
+  @include sass-utils.current-selector-or-root() {
+    @each $name, $modes in map.merge($_defaults, $overrides) {
+      @if $modes {
+        $value: null;
+        @if $theme-type == color-scheme {
+          $value: light-dark(map.get($modes, light), map.get($modes, dark));
+        } @else {
+          $value: map.get($modes, $theme-type);
+        }
+
+        #{token-utils.ext-token(viz-#{$name})}: #{$value};
+      }
+    }
+  }
+}

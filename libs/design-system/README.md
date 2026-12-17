@@ -320,3 +320,29 @@ Palettes need tones `10`, `20`, `30`, `40`, `80`, `90`, and `100`. The variant r
 You don't have to define every level. A component that uses a level you haven't emitted falls back to a related Material role. For example, the `critical` notice uses `var(--ang-ext-critical, var(--mat-sys-error))`, so it follows the theme's error colors unless you emit a `critical` level.
 
 Product and organ icons use the `product` and `organ` levels (`--ang-ext-product`, `--ang-ext-on-product`, `--ang-ext-organ`, and `--ang-ext-on-organ`). Emit them like any other level. Their palettes hold the colors designers pick for each brand and color mode at the tones those roles read (`40` and `100` in light mode, `80` and `20` in dark mode). Set the tones they don't use to black or white.
+
+### Data visualization colors
+
+`viz-colors($theme-type, $overrides)` emits colors for charts and other data visualizations as `--ang-ext-viz-*` CSS variables. Include it next to `mat.theme`:
+
+```scss
+.light-theme {
+  @include mat.theme($theme);
+  @include ds.viz-colors(
+    light,
+    (
+      focal: (
+        light: #006b9b,
+        dark: #58c8f2,
+      ),
+    )
+  );
+}
+```
+
+- `focal` colors a chart with a single series. Each brand sets its own, so it has no default; read it with `ds.ext-sys-slot(viz-focal, primary)`.
+- `categorical-red`, `-orange`, `-gold`, `-green`, `-teal`, `-blue`, `-violet`, and `-magenta` color unordered series and their legend. They don't show order or amount.
+- `sequential-01` to `-06` run from fewest to most. Put text and icons on a step in its `on-sequential-01` to `-06` color. Give steps below 3:1 against the surface an outline or show their values as text.
+- `diverging-negative-3` to `diverging-positive-3` color values below and above the `diverging-0` midpoint.
+
+The categorical, sequential, and diverging colors are the same in every brand and need no overrides. Each override is a map with `light` and `dark` colors. `$theme-type` accepts `light`, `dark`, or `color-scheme` (which emits `light-dark()` values).
