@@ -90,6 +90,7 @@
       "@atlasng/design-system/search-list": ["./libs/design-system/search-list/src/index.ts"],
       "@atlasng/design-system/separator-wrap": ["./libs/design-system/separator-wrap/src/index.ts"],
       "@atlasng/design-system/snackbar": ["./libs/design-system/snackbar/src/index.ts"],
+      "@atlasng/design-system/surface": ["./libs/design-system/surface/src/index.ts"],
       "@atlasng/design-system/table": ["./libs/design-system/table/src/index.ts"],
       "@atlasng/design-system/table-of-contents": ["./libs/design-system/table-of-contents/src/index.ts"],
       "@atlasng/design-system/table/columns": ["./libs/design-system/table/columns/src/index.ts"],

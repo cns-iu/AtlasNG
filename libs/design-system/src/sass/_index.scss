@@ -53,6 +53,7 @@
 @forward './tokens/skip-link' as skip-link-* show skip-link-overrides, skip-link-slot;
 @forward './tokens/skeleton' as skeleton-* show skeleton-overrides, skeleton-slot;
 @forward './tokens/snackbar' as snackbar-* show snackbar-overrides, snackbar-slot;
+@forward './tokens/surface' as surface-* show surface-overrides, surface-slot;
 @forward './tokens/table' as table-* show table-overrides, table-slot;
 @forward './tokens/table-of-contents' as table-of-contents-* show table-of-contents-overrides, table-of-contents-slot;
 @forward './tokens/text-selection' as text-selection-* show text-selection-overrides, text-selection-slot,

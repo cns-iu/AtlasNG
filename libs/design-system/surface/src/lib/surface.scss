@@ -1,0 +1,12 @@
+@use 'internal/token-utils';
+@use 'tokens/surface' as *;
+
+:host {
+  display: block;
+  padding: token-utils.slot(padding, $config);
+  border: token-utils.slot(outline-width, $config) solid token-utils.slot(outline-color, $config);
+  border-radius: token-utils.slot(container-shape, $config);
+  background-color: token-utils.slot(container-color, $config);
+  box-shadow: token-utils.slot(container-elevation, $config);
+  color: token-utils.slot(content-color, $config);
+}
