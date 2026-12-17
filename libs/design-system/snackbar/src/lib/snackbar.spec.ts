@@ -84,6 +84,16 @@ describe('SnackbarComponent', () => {
     matSnackBar.dismiss();
   });
 
+  it('loads the top panel styles with the snackbar', async () => {
+    matSnackBar.openFromComponent(Snackbar, createSnackbarConfig(MESSAGE, { verticalPosition: 'top' }));
+
+    await screen.findByText(MESSAGE);
+    const styles = Array.from(document.head.querySelectorAll('style')).filter((style) =>
+      style.textContent?.includes('.ang-snackbar--top-panel'),
+    );
+    expect(styles).toHaveLength(1);
+  });
+
   it('should show the message and action on the same line by default', async () => {
     matSnackBar.openFromComponent(Snackbar, createSnackbarConfig(MESSAGE, { action: 'Action' }));
 
