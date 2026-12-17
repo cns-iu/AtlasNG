@@ -1,8 +1,9 @@
-import { argsToTemplate, Meta, StoryObj } from '@storybook/angular';
+import { argsToTemplate } from '@storybook/angular';
 import { expect } from 'storybook/test';
+import preview from '@atlasng/dashboard/storybook/preview';
 import { DashboardView } from './dashboard-view';
 
-const meta: Meta<DashboardView> = {
+const meta = preview.meta({
   title: 'Applications/Dashboard/Dashboard View',
   component: DashboardView,
   args: {
@@ -12,13 +13,10 @@ const meta: Meta<DashboardView> = {
     props: args,
     template: `<ang-dashboard-view ${argsToTemplate(args)}><p>Dashboard content</p></ang-dashboard-view>`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<DashboardView>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
   },
-};
+});

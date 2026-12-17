@@ -46,6 +46,8 @@ Override the dashboard view's tokens with the `dashboard-view-overrides` mixin:
 | `heading-color`  | `on-surface`                      |
 | `heading-weight` | `headline-small-weight-prominent` |
 
+Read a token in your own styles with `dashboard.dashboard-view-slot($name)`, for example `color: dashboard.dashboard-view-slot(heading-color)`.
+
 ## Development
 
 ```sh
