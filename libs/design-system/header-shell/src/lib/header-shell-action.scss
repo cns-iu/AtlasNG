@@ -1,0 +1,8 @@
+@use 'internal/focus';
+@use 'internal/token-utils';
+@use 'tokens/header-shell' as tokens;
+
+.ang-header-shell--action:focus-visible,
+.ang-header-shell--action :focus-visible {
+  @include focus.focus-ring(token-utils.slot(focus-outline-color, tokens.$config));
+}

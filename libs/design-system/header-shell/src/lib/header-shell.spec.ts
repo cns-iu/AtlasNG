@@ -1,6 +1,6 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { MatMenuModule } from '@angular/material/menu';
-import { provideBreakpoints } from '@atlasng/cdk';
+import { provideBreakpoints, StyleLoader } from '@atlasng/cdk';
 import { LOCATION } from '@atlasng/core';
 import { provideSkipLinkMessages, SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
@@ -8,7 +8,7 @@ import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
 import { provideHeaderShellMessages } from './config';
-import { HeaderShell, HeaderShellAction } from './header-shell';
+import { HeaderShell, HeaderShellAction, HeaderShellActionStyles } from './header-shell';
 
 describe('HeaderShell', () => {
   // The menu button is display: none from the medium breakpoint up, and jsdom's viewport is fixed at 1024px, above
@@ -192,6 +192,38 @@ describe('HeaderShell', () => {
 
     expect(action).toHaveClass('ang-header-shell--action');
     expect(action.compareDocumentPosition(apps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('loads the action focus styles once for several actions', async () => {
+    const styleLoader = { load: vi.fn() };
+    await render(
+      `
+        <ang-header-shell>
+          <button angHeaderShellAction type="button" aria-label="Change theme">Theme</button>
+          <button angHeaderShellAction type="button" aria-label="Share">Share</button>
+        </ang-header-shell>
+      `,
+      {
+        imports: [HeaderShell, HeaderShellAction],
+        providers: [
+          {
+            provide: StyleLoader,
+            useFactory: () => {
+              const loader = new StyleLoader();
+              styleLoader.load.mockImplementation((component) => loader.load(component));
+              return styleLoader;
+            },
+          },
+        ],
+      },
+    );
+
+    expect(styleLoader.load).toHaveBeenCalledTimes(2);
+    expect(styleLoader.load).toHaveBeenCalledWith(HeaderShellActionStyles);
+    const styles = Array.from(document.head.querySelectorAll('style')).filter((style) =>
+      style.textContent?.includes('.ang-header-shell--action:focus-visible'),
+    );
+    expect(styles).toHaveLength(1);
   });
 
   it('does not project content without the action attribute', async () => {
