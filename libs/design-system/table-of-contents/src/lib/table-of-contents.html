@@ -11,7 +11,7 @@
         [fragment]="item.anchor"
         [class.mdc-list-item--activated]="isActive(item)"
         [angTableOfContentsCurrent]="isActive(item)"
-        [style.--ang-table-of-contents--level]="item.level"
+        [style.--_ang-table-of-contents-level]="item.level"
         (click)="activeItem.set(item)"
       >
         <span class="ang-table-of-contents--title" matListItemTitle>{{ item.tagline }}</span>

@@ -11,8 +11,8 @@ $action-basis: 11.75rem;
 
 body.ang-cookie-banner--container {
   overflow-y: auto;
-  padding-bottom: var(--ang-cookie-banner-spacing, 0px);
-  scroll-padding-bottom: var(--ang-cookie-banner-spacing, 0px);
+  padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+  scroll-padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
 
   .ang-cookie-banner {
     position: fixed;
@@ -22,10 +22,10 @@ body.ang-cookie-banner--container {
 .ang-cookie-banner--container:not(body) {
   position: relative;
   overflow-y: hidden;
-  padding-bottom: var(--ang-cookie-banner-spacing, 0px);
-  scroll-padding-bottom: var(--ang-cookie-banner-spacing, 0px);
+  padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+  scroll-padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
 
-  --ang-cookie-banner-opened-offset: 175%;
+  --_ang-cookie-banner-opened-offset: 175%;
 
   .ang-cookie-banner {
     position: absolute;
@@ -135,7 +135,7 @@ body.ang-cookie-banner--container {
 @keyframes ang-cookie-banner-opened {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--ang-cookie-banner-opened-offset, 100%) + env(safe-area-inset-bottom)));
+    transform: translateY(calc(var(--_ang-cookie-banner-opened-offset, 100%) + env(safe-area-inset-bottom)));
   }
 
   to {
@@ -151,7 +151,7 @@ body.ang-cookie-banner--container {
   }
 
   to {
-    padding-bottom: var(--ang-cookie-banner-spacing, 0px);
-    scroll-padding-bottom: var(--ang-cookie-banner-spacing, 0px);
+    padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+    scroll-padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
   }
 }

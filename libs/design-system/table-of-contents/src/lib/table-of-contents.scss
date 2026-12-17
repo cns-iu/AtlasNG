@@ -32,7 +32,7 @@
 
   .ang-table-of-contents--item {
     // Top-level entries (level 1 and 2) sit flush; deeper levels indent by 1rem each.
-    $indent: calc(max(var(--ang-table-of-contents--level, 2) - 2, 0) * 1rem);
+    $indent: calc(max(var(--_ang-table-of-contents-level, 2) - 2, 0) * 1rem);
     margin-inline-start: $indent;
     width: calc(100% - $indent);
     margin-top: 0.25rem;
