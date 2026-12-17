@@ -23,6 +23,7 @@
   basic-profile-card-slot;
 @forward './tokens/brand-profile-card' as brand-profile-card-* show brand-profile-card-overrides,
   brand-profile-card-slot;
+@forward './tokens/card' as card-* show card-overrides, card-slot;
 @forward './tokens/content-header' as content-header-* show content-header-overrides, content-header-slot;
 @forward './tokens/content-paragraph' as content-paragraph-* show content-paragraph-overrides, content-paragraph-slot;
 @forward './tokens/content-section' as content-section-* show content-section-overrides, content-section-slot;
@@ -39,6 +40,7 @@
 @forward './tokens/notice' as notice-* show notice-overrides, notice-slot;
 @forward './tokens/last-modified' as last-modified-* show last-modified-overrides, last-modified-slot;
 @forward './tokens/results-indicator' as results-indicator-* show results-indicator-overrides, results-indicator-slot;
+@forward './tokens/animated-arrow' as animated-arrow-* show animated-arrow-overrides, animated-arrow-slot;
 @forward './tokens/link-snippet' as link-snippet-* show link-snippet-overrides, link-snippet-slot;
 @forward './tokens/text-link' as text-link-* show text-link-overrides, text-link-slot;
 @forward './tokens/multi-select-filter' as multi-select-filter-* show multi-select-filter-overrides,

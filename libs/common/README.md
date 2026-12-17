@@ -79,6 +79,13 @@ import { IdGenerator } from '@atlasng/common';
 const id = inject(IdGenerator).getId('ang-tooltip'); // "ang-tooltip-0", "ang-tooltip-1", ...
 ```
 
+`getIds` creates related IDs that share one counter value. Keys are the camelCased suffixes (kebab-case, snake_case, or camelCase); pass a record to choose the keys yourself.
+
+```ts
+const ids = inject(IdGenerator).getIds('ang-card', ['label', 'help-text']);
+// { label: "ang-card-0-label", helpText: "ang-card-0-help-text" }
+```
+
 IDs include the application's `APP_ID` when it is not the default `ng`. Production builds also add a random infix so that IDs from multiple Angular applications on the same page do not collide. Use `provideIdGeneratorConfig({ infix })` to set a fixed infix (`string`), always use a random one (`true`), or turn it off (`false`).
 
 ### Error codes

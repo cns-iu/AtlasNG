@@ -1,7 +1,8 @@
 import { MatProgressSpinner, MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
-const meta: Meta<MatProgressSpinner> = {
+const meta = preview.meta({
   title: 'Material/Progress Spinner',
   component: MatProgressSpinner,
   parameters: {
@@ -39,15 +40,12 @@ const meta: Meta<MatProgressSpinner> = {
     props: args,
     template: `<mat-progress-spinner aria-label="Loading" ${argsToTemplate(args)} />`,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatProgressSpinner>;
+export const Indeterminate = meta.story();
 
-export const Indeterminate: Story = {};
-
-export const Determinate: Story = {
+export const Determinate = meta.story({
   args: {
     mode: 'determinate',
   },
-};
+});

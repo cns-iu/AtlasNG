@@ -1,5 +1,6 @@
 import { MatTabGroup, MatTabsModule } from '@angular/material/tabs';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   firstTabLabel: string;
@@ -16,7 +17,7 @@ const customControls: (keyof (MatTabGroup & CustomizationControls))[] = [
   'thirdTabLabel',
 ];
 
-const meta: Meta<MatTabGroup & CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Tabs',
   component: MatTabGroup,
   args: {
@@ -104,39 +105,36 @@ const meta: Meta<MatTabGroup & CustomizationControls> = {
       </mat-tab-group>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatTabGroup & CustomizationControls>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const SelectedTab: Story = {
+export const SelectedTab = meta.story({
   args: {
     selectedIndex: 1,
   },
-};
+});
 
-export const DisabledTab: Story = {
+export const DisabledTab = meta.story({
   args: {
     secondTabDisabled: true,
   },
-};
+});
 
-export const HeaderBelow: Story = {
+export const HeaderBelow = meta.story({
   args: {
     headerPosition: 'below',
   },
-};
+});
 
-export const ContentSizedIndicator: Story = {
+export const ContentSizedIndicator = meta.story({
   args: {
     fitInkBarToContent: true,
     stretchTabs: false,
   },
-};
+});
 
-export const DynamicHeight: Story = {
+export const DynamicHeight = meta.story({
   args: {
     dynamicHeight: true,
   },
@@ -162,4 +160,4 @@ export const DynamicHeight: Story = {
       </mat-tab-group>
     `,
   }),
-};
+});

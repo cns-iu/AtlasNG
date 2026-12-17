@@ -31,6 +31,7 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/buttons/social-media-button`         | `SocialMediaButton`, `DEFAULT_SOCIAL_MEDIA_IDS`, `provideSocialMediaButtons`, `provideSocialMediaButtonMessages`                           |
 | `@atlasng/design-system/cards/basic-profile-card`            | `BasicProfileCard`                                                                                                                         |
 | `@atlasng/design-system/cards/brand-profile-card`            | `BrandProfileCard`, `BrandProfileCardAction`                                                                                               |
+| `@atlasng/design-system/cards/card`                          | `Card`, `CardAction`, `CardFreeContent`                                                                                                    |
 | `@atlasng/design-system/content/content-header`              | `ContentHeader`                                                                                                                            |
 | `@atlasng/design-system/content/content-paragraph`           | `ContentParagraph`                                                                                                                         |
 | `@atlasng/design-system/content/content-section`             | `ContentSection`                                                                                                                           |
@@ -42,12 +43,13 @@ Every component has its own secondary entry point, so you only bundle what you i
 | `@atlasng/design-system/error-page`                          | `ErrorPage` and its content directives, `NotFoundPage`, `ServerErrorPage`, `provideNotFoundPageMessages`, `provideServerErrorPageMessages` |
 | `@atlasng/design-system/footer`                              | `Footer`, `FooterLogo`, `FooterAction`, `provideFooterMessages`                                                                            |
 | `@atlasng/design-system/header-shell`                        | `HeaderShell`, `HeaderShellAction`, `NavigationMenu`, `NavigationContainer`, and their `provide<Component>Messages` functions              |
-| `@atlasng/design-system/icons`                               | `provideAngIcons`, `AngIconsOptions`                                                                                                       |
+| `@atlasng/design-system/icons`                               | `provideIcons`, `IconsOptions`, `Icon`, `AnyIcon`, `SvgIcon`, `FontIcon`, `iconAttribute`, `resolveIcon`                                   |
 | `@atlasng/design-system/indicators/end-of-results-indicator` | `EndOfResultsIndicator`, `provideEndOfResultsIndicatorMessages`                                                                            |
 | `@atlasng/design-system/indicators/no-results-indicator`     | `NoResultsIndicator`, `provideNoResultsIndicatorMessages`                                                                                  |
 | `@atlasng/design-system/indicators/notice`                   | `Notice`, `provideNoticeMessages`                                                                                                          |
 | `@atlasng/design-system/indicators/results-indicator`        | `ResultsIndicator`, `provideResultsIndicatorMessages`                                                                                      |
 | `@atlasng/design-system/indicators/skeleton`                 | `Skeleton`                                                                                                                                 |
+| `@atlasng/design-system/links/animated-arrow`                | `AnimatedArrow`                                                                                                                            |
 | `@atlasng/design-system/links/link-snippet`                  | `LinkSnippet`, `provideLinkSnippetMessages`                                                                                                |
 | `@atlasng/design-system/links/skip-link`                     | `SkipLink`, `SkipLinkTarget`, `provideSkipLinkMessages`                                                                                    |
 | `@atlasng/design-system/links/text-link`                     | `TextLink`                                                                                                                                 |
@@ -82,6 +84,8 @@ export class Maintenance {}
 A few components with notable options:
 
 - **Table:** `Table` wraps `@swimlane/ngx-datatable`. `@atlasng/design-system/table/columns` provides text and checkbox headers (`TextHeaderCellDefinition`, `CheckboxHeaderCellDefinition`); text, number, checkbox, link, code, and chip cells (`TextCellDefinition`, `NumberCellDefinition`, `CheckboxCellDefinition`, `LinkCellDefinition`, `CodeCellDefinition`, `ChipCellDefinition`); and a number summary cell (`NumberSummaryCellDefinition`). Name row checkboxes with the checkbox cell's `labelFn` or `labelProp` config; otherwise they are named by row number. Tables default to the `striped` appearance and also support `grid`, `vertical-rules`, and `none`.
+- **Animated arrow:** put `<ang-animated-arrow />` inside a link, such as an `angTextLink`, to end it with an `arrow_right_alt` icon that slides toward the inline end when the link is hovered or has keyboard focus. Inside a `matButton`, add `matButtonIcon iconPositionEnd` to place it in the end icon slot. The arrow stays in place under `prefers-reduced-motion: reduce`. Customize the distance and duration with `ds.animated-arrow-overrides((offset: ..., duration: ...))`.
+- **Card:** `<ang-card>` shows an image, a label, and projected content, with actions marked `angCardAction` placed at the start of the action row or at its end with a static `alignment="end"` attribute, and content marked `angCardFreeContent` shown after the action row. Set an `icon` (an SVG icon name, or `{ fontIcon }` for a font icon) to show it before the label instead of the image, and an `eyebrow` to show short text above the label. The `elevated`, `flat`, and `outlined` variants differ only in their decoration. Set `link` to make the whole card a link named by its label (and `external` to open it in a new tab); linked cards show no actions, so don't project links or other controls into them.
 - **Description list:** add `angDescriptionList` to a `<dl>` to show label and value pairs in two columns, such as dataset metadata. Wrap each `<dt>` and `<dd>` pair in a `<div>` so screen readers keep the label with its value. The label column fits its longest label, up to half the width by default, and values take the rest, and both wrap anywhere. Customize it with `ds.description-list-overrides(...)`.
 - **Header shell:** `<ang-header-shell>` is the sticky page header with responsive navigation, app-wide actions marked `angHeaderShellAction`, and help and apps buttons. It starts with a skip link to the element marked `angSkipLinkTarget`. Pair it with `<ang-navigation-container>` for the local navigation and apps drawers, passing their `leftMenuId` and `rightMenuId` to `localNavigationControls` and `appsMenuControls`. The drawers are registered with `DrawerCoordinator` from `@atlasng/cdk`, so opening them closes other registered drawers and vice versa. The navigation container fills the visible window below a 3.5rem header shell; when the header is taller, put both in a full-height flex column (for example `display: flex; flex-direction: column; height: 100dvh`) and the container fills the space left below the header. Customize it with `ds.header-shell-overrides(...)`.
 - **Notice:** highlights static page content in the `info` (default), `success`, `warning`, `critical`, or `unavailable` variant. The non-default variants use the extended level colors described below.
@@ -124,15 +128,15 @@ Text that is specific to one usage (content), such as the search field's `label`
 
 ## Icons
 
-`provideAngIcons` from `@atlasng/design-system/icons` registers the [`@atlasng/icons`](../resources/icons/README.md) icon font, SVG sprite, and SVG literals with `MatIconRegistry`. Install `@atlasng/icons` separately; the design system does not depend on it.
+`provideIcons` from `@atlasng/design-system/icons` registers the [`@atlasng/icons`](../resources/icons/README.md) icon font, SVG sprite, and SVG literals with `MatIconRegistry`. Install `@atlasng/icons` separately; the design system does not depend on it.
 
 ```ts
-import { provideAngIcons } from '@atlasng/design-system/icons';
+import { provideIcons } from '@atlasng/design-system/icons';
 import * as literals from '@atlasng/icons/literals';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideAngIcons({ spriteUrl: 'assets/ang-icons/sprite.svg' }), // or { literals }
+    provideIcons({ spriteUrl: 'assets/ang-icons/sprite.svg' }), // or { literals }
   ],
 };
 ```
@@ -143,9 +147,29 @@ export const appConfig: ApplicationConfig = {
 <mat-icon svgIcon="ang:heart" />
 ```
 
-The font set alias `ang-icons` is always registered. `spriteUrl` and `literals` register SVG icons in the `ang` namespace (change it with `namespace`). `literals` accepts icon names (`{ heart: angIconHeart }`) or the `@atlasng/icons/literals` module namespace; export names are converted to icon names with `toAngIconName`.
+The font set alias `ang-icons` is always registered. `spriteUrl` and `literals` register SVG icons in the `ang` namespace (change it with `namespace`). `literals` accepts icon names (`{ heart: angIconHeart }`) or the `@atlasng/icons/literals` module namespace; export names are converted to icon names with `toIconName`.
 
 With server-side rendering, the server requests `spriteUrl` too. Angular resolves a relative URL against the request URL, so the sprite must be reachable from the server at that address; otherwise pass an absolute URL. `literals` need no request.
+
+### Icon inputs
+
+Components that accept an icon, such as `HeaderShellNavigationItem.icon` and `SocialMediaButtonDefinition.icon`, take an `AnyIcon`. A string is an SVG icon name, and an object picks the kind explicitly:
+
+```ts
+const svg: AnyIcon = 'ang:heart'; // same as { svgIcon: 'ang:heart' }
+const font: AnyIcon = { fontIcon: 'home' }; // default font set
+const angFont: AnyIcon = { fontIcon: 'heart', fontSet: 'ang-icons' };
+```
+
+To accept an icon in your own component, resolve the input with `iconAttribute` and render it with `Icon`:
+
+```ts
+readonly icon = input(undefined, { transform: iconAttribute });
+```
+
+```html
+<mat-icon [angIcon]="icon()" />
+```
 
 ## Sass API
 

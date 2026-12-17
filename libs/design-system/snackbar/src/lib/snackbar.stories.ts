@@ -2,7 +2,7 @@ import { omitUndefined } from '@atlasng/core';
 import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Meta, StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { createSnackbarConfig, Snackbar } from './snackbar';
 
 @Component({
@@ -31,7 +31,7 @@ class SnackbarDemoComponent {
   }
 }
 
-const meta: Meta<SnackbarDemoComponent> = {
+const meta = preview.meta({
   component: SnackbarDemoComponent,
   title: 'Design System/Snackbar',
   parameters: {
@@ -57,82 +57,75 @@ const meta: Meta<SnackbarDemoComponent> = {
     actionRow: false,
     duration: 5000,
   },
-};
-export default meta;
-type Story = StoryObj;
+});
 
-export const SingleLineSnackbar: Story = {
+export const SingleLineSnackbar = meta.story({
   args: {
     message: 'Single-line snackbar',
     action: undefined,
-    showClose: false,
   },
-};
+});
 
-export const SingleLineSnackbarWithAction: Story = {
+export const SingleLineSnackbarWithAction = meta.story({
   args: {
     message: 'Single-line snackbar with action',
-    showClose: false,
   },
-};
+});
 
-export const TwoLineSnackbarWithoutAction: Story = {
+export const TwoLineSnackbarWithoutAction = meta.story({
   args: {
     message: 'Two-line snackbar without action. This is a longer message that will wrap.',
     action: undefined,
-    showClose: false,
   },
-};
+});
 
-export const TwoLineSnackbarWithAction: Story = {
+export const TwoLineSnackbarWithAction = meta.story({
   args: {
     message: 'Two-line snackbar with action. This is a longer message that will wrap.',
-    showClose: false,
   },
-};
+});
 
-export const TwoLineSnackbarWithLongerAction: Story = {
+export const TwoLineSnackbarWithLongerAction = meta.story({
   args: {
     message: 'Two-line snackbar with longer action. This is a longer message that will wrap.',
-    showClose: false,
     actionRow: true,
   },
-};
+});
 
-export const SingleLineSnackbarWithClose: Story = {
+export const SingleLineSnackbarWithClose = meta.story({
   args: {
     message: 'Single-line snackbar with close affordance',
     action: undefined,
     showClose: true,
   },
-};
+});
 
-export const SingleLineSnackbarWithActionAndClose: Story = {
+export const SingleLineSnackbarWithActionAndClose = meta.story({
   args: {
     message: 'Single-line snackbar with action',
     showClose: true,
   },
-};
+});
 
-export const TwoLineSnackbarWithClose: Story = {
+export const TwoLineSnackbarWithClose = meta.story({
   args: {
     message: 'Two-line snackbar with close affordance. This is a longer message that will wrap.',
     action: undefined,
     showClose: true,
   },
-};
+});
 
-export const TwoLineSnackbarWithActionAndClose: Story = {
+export const TwoLineSnackbarWithActionAndClose = meta.story({
   args: {
     message: 'Two-line snackbar with action and close affordance.',
     showClose: true,
   },
-};
+});
 
-export const TwoLineSnackbarWithLongerActionAndClose: Story = {
+export const TwoLineSnackbarWithLongerActionAndClose = meta.story({
   args: {
     message: 'Two-line snackbar with longer action and close affordance.',
     showClose: true,
     actionRow: true,
   },
-};
+});

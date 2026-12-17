@@ -3,8 +3,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldAppearance, MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   disabled: boolean;
@@ -14,10 +15,9 @@ interface CustomizationControls {
   showPlaceholder: boolean;
   supportingText: string;
   appearance: MatFormFieldAppearance;
-  autocompleteOptions?: string[];
 }
 
-const meta: Meta<CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Form Field/Input',
   decorators: [
     moduleMetadata({
@@ -46,11 +46,9 @@ const meta: Meta<CustomizationControls> = {
       options: ['fill', 'outline'],
     },
   },
-};
-export default meta;
-type Story = StoryObj<CustomizationControls>;
+});
 
-export const Input: Story = {
+export const Input = meta.story({
   render: (args) => ({
     props: {
       ...args,
@@ -75,18 +73,17 @@ export const Input: Story = {
     `,
     styles: [`mat-form-field { width: 13.125rem; }`],
   }),
-};
+});
 
 function doSearch(formControl: FormControl, values: string[]): string[] {
   const searchTerm = formControl.value.toLowerCase();
   return values.filter((option) => option.toLowerCase().includes(searchTerm));
 }
 
-export const Autocomplete: Story = {
+export const Autocomplete = meta.story({
   render: (args) => ({
     props: {
       ...args,
-      placeholder: undefined,
       formControl: new FormControl({ value: '', disabled: args.disabled }),
       autocompleteOptions: ['Heart', 'Lungs', 'Kidney', 'Liver', 'Spleen', 'Pancreas'],
       doSearch: doSearch,
@@ -94,11 +91,14 @@ export const Autocomplete: Story = {
     template: `
       <mat-form-field [appearance]="appearance" subscriptSizing="dynamic">
         <mat-label>Search organs</mat-label>
+        @if (showPrefixIcon) {
+          <mat-icon matPrefix>search</mat-icon>
+        }
         <input type="text"
           matInput
           [formControl]="formControl"
           [matAutocomplete]="auto"
-          [placeholder]="placeholder"
+          [placeholder]="showPlaceholder ? 'Placeholder' : null"
         >
         <mat-autocomplete #auto="matAutocomplete">
           @for (option of doSearch(formControl, autocompleteOptions); track option) {
@@ -117,9 +117,9 @@ export const Autocomplete: Story = {
     `,
     styles: [`mat-form-field { width: 13.125rem; }`],
   }),
-};
+});
 
-export const RequiredInputWithValidation: Story = {
+export const RequiredInputWithValidation = meta.story({
   render: (args) => ({
     props: {
       ...args,
@@ -155,4 +155,4 @@ export const RequiredInputWithValidation: Story = {
     `,
     styles: [`mat-form-field { width: 13.125rem; }`],
   }),
-};
+});

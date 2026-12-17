@@ -1,5 +1,6 @@
 import { MatButton } from '@angular/material/button';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { Footer, FooterAction, FooterLogo } from './footer';
 import { SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 
@@ -11,10 +12,10 @@ const SOCIALS: (string | SocialMediaButtonDefinition)[] = [
   'github',
   'bluesky',
   'x',
-  { id: 'mail', label: 'Email', url: 'mailto:example@gmail.com', fontIcon: 'mail' },
+  { id: 'mail', label: 'Email', url: 'mailto:example@gmail.com', icon: { fontIcon: 'mail' } },
 ];
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Design System/Footer',
   component: Footer,
   subcomponents: {
@@ -37,20 +38,17 @@ const meta: Meta = {
     logoSrc: 'assets/logo-placeholder.svg',
     organization: 'Cyberinfrastructure for Network Science Center',
   },
-};
+});
 
-export default meta;
-type Story = StoryObj;
+export const Basic = meta.story();
 
-export const Basic: Story = {};
-
-export const BasicWithoutSocials: Story = {
+export const BasicWithoutSocials = meta.story({
   args: {
     socials: [],
   },
-};
+});
 
-export const BasicWithCustomLogo: Story = {
+export const BasicWithCustomLogo = meta.story({
   render: (args) => ({
     props: args,
     template: `
@@ -61,9 +59,9 @@ export const BasicWithCustomLogo: Story = {
       </ang-footer>
     `,
   }),
-};
+});
 
-export const BasicWithCustomActions: Story = {
+export const BasicWithCustomActions = meta.story({
   parameters: {
     docs: {
       description: {
@@ -84,4 +82,4 @@ export const BasicWithCustomActions: Story = {
       </ang-footer>
     `,
   }),
-};
+});

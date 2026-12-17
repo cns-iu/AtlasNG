@@ -65,7 +65,7 @@
     "@nx/angular:application": {
       "cache": true,
       "ultracache": {
-        "ignoreReads": [".angular/**", "node_modules/.cache/**"],
+        "ignoreReads": [".angular/**", "node_modules/.cache/**", "tsconfig.base.json"],
         "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
       },
       "dependsOn": ["^build"],
@@ -111,7 +111,7 @@
     "@nx/angular:package": {
       "cache": true,
       "ultracache": {
-        "ignoreReads": [".angular/**", "node_modules/.cache/**"],
+        "ignoreReads": [".angular/**", "node_modules/.cache/**", "tsconfig.base.json"],
         "ignoreWrites": [".angular/**", "node_modules/.cache/**"]
       },
       "dependsOn": ["^build"],
@@ -130,6 +130,7 @@
       }
     },
     "build-storybook": {
+      "defaultConfiguration": "ci",
       "dependsOn": ["build-storybook-compodoc"],
       "inputs": [
         "storybook",
@@ -161,7 +162,7 @@
       "cache": true,
       "inputs": [
         "default",
-        "^default",
+        "^production",
         "{workspaceRoot}/eslint.config.mjs",
         "{workspaceRoot}/libs/tooling/eslint-plugin/**/*.js",
         "!{workspaceRoot}/libs/tooling/eslint-plugin/**/*.spec.js",
@@ -176,7 +177,7 @@
         }
       },
       "ultracache": {
-        "ignoreReads": ["package.json"]
+        "ignoreReads": ["package.json", "tsconfig.base.json"]
       }
     },
     "nx-release-publish": {
@@ -235,7 +236,7 @@
       "cache": true,
       "ultracache": {
         "ignoreWrites": ["coverage/**"],
-        "ignoreReads": ["package.json", "libs/tooling/*/package.json"]
+        "ignoreReads": ["package.json", "libs/tooling/*/package.json", "tsconfig.base.json"]
       },
       "inputs": ["default", "^production", "{workspaceRoot}/libs/internal/storybook/tsconfig.storybook.json"],
       "options": {
@@ -277,12 +278,30 @@
       "options": {
         "command": "tsc -p tsconfig.json",
         "cwd": "{projectRoot}"
+      },
+      "ultracache": {
+        "ignoreReads": ["tsconfig.base.json"]
       }
     },
     "build-compodoc": {
       "ultracache": {
-        "ignoreReads": ["package.json", "libs/tooling/*/package.json"]
+        "ignoreReads": ["package.json", "libs/tooling/*/package.json", "tsconfig.base.json"]
       }
+    },
+    "check-sass": {
+      "cache": true,
+      "inputs": [
+        "{workspaceRoot}/tools/sass-smoke/*.scss",
+        "sharedGlobals",
+        {
+          "dependentTasksOutputFiles": "**/*.scss",
+          "transitive": true
+        },
+        {
+          "externalDependencies": ["sass", "@angular/material"]
+        }
+      ],
+      "outputs": []
     }
   },
   "generators": {

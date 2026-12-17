@@ -1,7 +1,7 @@
-import { argsToTemplate, type Meta, type StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { BasicProfileCard } from './basic-profile-card';
 
-const meta: Meta<BasicProfileCard> = {
+const meta = preview.meta({
   component: BasicProfileCard,
   title: 'Design System/Cards/Basic Profile Card',
   parameters: {
@@ -20,15 +20,6 @@ const meta: Meta<BasicProfileCard> = {
     ],
     link: 'https://www.example.com',
   },
-};
-export default meta;
-type Story = StoryObj<BasicProfileCard>;
+});
 
-export const Default: Story = {
-  render: (args) => ({
-    props: args,
-    template: `
-      <ang-basic-profile-card ${argsToTemplate(args)} />
-    `,
-  }),
-};
+export const Default = meta.story();

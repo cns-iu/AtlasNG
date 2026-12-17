@@ -72,19 +72,14 @@ export class CookiePermissionItem {
   readonly providers = input<CookiePermissionProvider[]>([]);
 
   /**
-   * Unique id for the header toggle control.
+   * Ids of the header toggle control and of the expandable body region it controls and labels.
    */
-  protected readonly toggleId = inject(IdGenerator).getId('ang-cookie-permission-item--header-toggle');
-
-  /**
-   * Unique id for the expandable body region.
-   */
-  protected readonly bodyId = inject(IdGenerator).getId('ang-cookie-permission-item--body');
+  protected readonly ids = inject(IdGenerator).getIds('ang-cookie-permission-item', ['header-toggle', 'body']);
 
   /**
    * Resolved cookie modal messages used by the item.
    */
-  protected readonly resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
+  readonly #resolvedMessages = injectMessages(COOKIE_MODAL_MESSAGES, {
     params: {
       allowCategoryLabel: () => ({ title: this.info().title }),
       disallowCategoryLabel: () => ({ title: this.info().title }),
@@ -95,7 +90,7 @@ export class CookiePermissionItem {
    * Accessible label for the current toggle action.
    */
   protected readonly stateLabel = computed(() =>
-    this.enabled() ? this.resolvedMessages().disallowCategoryLabel : this.resolvedMessages().allowCategoryLabel,
+    this.enabled() ? this.#resolvedMessages().disallowCategoryLabel : this.#resolvedMessages().allowCategoryLabel,
   );
 
   /**

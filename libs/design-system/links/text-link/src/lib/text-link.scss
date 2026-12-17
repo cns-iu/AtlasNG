@@ -7,7 +7,9 @@
   text-decoration: underline;
   font-weight: inherit;
 
-  &:focus-visible {
+  // Follow the CDK focus origin, not :focus-visible, so focus(origin) controls the ring.
+  &.cdk-keyboard-focused,
+  &.cdk-program-focused {
     outline: solid 2px token-utils.slot(color, tokens.$config);
     outline-offset: 1px;
   }

@@ -8,12 +8,12 @@
     [attr.aria-describedby]="describedby()"
   >
     @if (hasTagline()) {
-      <div class="ang-rich-tooltip--tagline-container" [id]="taglineId">
+      <div class="ang-rich-tooltip--tagline-container" [id]="ids.tagline">
         <ng-content select="ang-rich-tooltip-tagline, [angRichTooltipTagline]">{{ tagline() }}</ng-content>
       </div>
     }
     @if (hasContent()) {
-      <div class="ang-rich-tooltip--content-container" [id]="contentId">
+      <div class="ang-rich-tooltip--content-container" [id]="ids.content">
         <ng-content select="ang-rich-tooltip-content, [angRichTooltipContent]">{{ description() }}</ng-content>
       </div>
     }

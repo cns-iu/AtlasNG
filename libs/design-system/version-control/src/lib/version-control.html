@@ -1,8 +1,8 @@
 @let version = activeVersion();
 @let text = resolvedMessages();
 
-<div class="ang-version-control--top" role="group" [attr.aria-labelledby]="taglineId">
-  <ang-heading class="ang-version-control--heading" [level]="headingLevel()" [id]="taglineId" [tagline]="tagline()" />
+<div class="ang-version-control--top" role="group" [attr.aria-labelledby]="ids.tagline">
+  <ang-heading class="ang-version-control--heading" [level]="headingLevel()" [id]="ids.tagline" [tagline]="tagline()" />
 
   <mat-form-field class="ang-version-control--version" subscriptSizing="dynamic">
     <mat-label>{{ text.versionLabel }}</mat-label>
@@ -30,7 +30,7 @@
     <ang-heading
       class="ang-version-control--heading"
       [level]="headingLevel()"
-      [id]="downloadHeadingId"
+      [id]="ids.downloadHeading"
       [tagline]="text.downloadTagline"
     />
   </div>
@@ -38,7 +38,7 @@
     <ang-version-control-download-options
       [groups]="formatGroups()"
       [disableDescriptions]="disableDescriptions()"
-      [aria-labelledby]="downloadHeadingId"
+      [aria-labelledby]="ids.downloadHeading"
       (download)="download.emit({ item: version, format: $event })"
     />
   </ang-scroll-area>

@@ -11,6 +11,7 @@ import {
   SocialMediaButton,
   SocialMediaButtonDefinition,
 } from '@atlasng/design-system/buttons/social-media-button';
+import { Icon } from '@atlasng/design-system/icons';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { HeaderShellNavigationItem } from '../header-shell';
 import { navigationItemActiveOptions } from '../navigation-item-active';
@@ -26,6 +27,7 @@ import { NAVIGATION_MENU_MESSAGES, type NavigationMenuMessages } from './config'
 @Component({
   selector: 'ang-navigation-menu',
   imports: [
+    Icon,
     MatDividerModule,
     MatIconModule,
     MatButtonModule,

@@ -4,8 +4,9 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissions } from '@atlasng/analytics/permissions';
 import { provideLabsMessages } from '@atlasng/labs/i18n';
-import { applicationConfig, Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig } from '@storybook/angular';
 import 'storybook/test';
+import preview from '@atlasng/labs/storybook/preview';
 import { CookieModal, CookieModalData } from './cookie-modal';
 import { CookiePermissionProvidersByCategory } from './provider-list/provider-list';
 
@@ -40,21 +41,18 @@ class CookieModalStoryComponent {
   }
 }
 
-const meta: Meta<CookieModalStoryComponent> = {
+const meta = preview.meta({
   title: 'Labs/CookieModal',
   component: CookieModalStoryComponent,
   subcomponents: [CookieModal],
-};
+});
 
-export default meta;
-type Story = StoryObj<CookieModalStoryComponent>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas, userEvent }) => {
     const openButton = canvas.getByRole('button', { name: 'Open Cookie Modal' });
     await userEvent.click(openButton);
   },
-};
+});
 
 /** Twelve providers per category, so the details tab overflows the dialog once a category is expanded. */
 const MANY_PROVIDERS: CookiePermissionProvidersByCategory = Object.fromEntries(
@@ -69,14 +67,14 @@ const MANY_PROVIDERS: CookiePermissionProvidersByCategory = Object.fromEntries(
   ),
 );
 
-export const ScrollingDetails: Story = {
+export const ScrollingDetails = meta.story({
   args: { activeTab: 1, providers: MANY_PROVIDERS },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open Cookie Modal' }));
   },
-};
+});
 
-export const Localized: Story = {
+export const Localized = meta.story({
   decorators: [
     applicationConfig({
       providers: [
@@ -109,4 +107,4 @@ export const Localized: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open Cookie Modal' }));
   },
-};
+});

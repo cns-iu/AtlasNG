@@ -1,8 +1,8 @@
-import { Meta, StoryObj } from '@storybook/angular';
 import { fn } from 'storybook/test';
+import preview from '@atlasng/design-system/storybook/preview';
 import { NoResultsIndicator } from './no-results-indicator';
 
-const meta: Meta<NoResultsIndicator> = {
+const meta = preview.meta({
   component: NoResultsIndicator,
   title: 'Design System/Indicators/No Results Indicator',
   parameters: {
@@ -14,15 +14,12 @@ const meta: Meta<NoResultsIndicator> = {
   args: {
     clearClick: fn(),
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<NoResultsIndicator>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithCustomLabels: Story = {
+export const WithCustomLabels = meta.story({
   args: {
     messages: { description: 'Custom no results message', clearLabel: 'Custom label' },
   },
-};
+});

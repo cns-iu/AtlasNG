@@ -1,9 +1,9 @@
-import { AngError, formatAngErrorCode } from './errors';
+import { AngError, formatErrorCode } from './errors';
 
-describe('formatAngErrorCode', () => {
+describe('formatErrorCode', () => {
   it('prefixes and zero-pads the code', () => {
-    expect(formatAngErrorCode(42)).toBe('ANG0042');
-    expect(formatAngErrorCode(3001)).toBe('ANG3001');
+    expect(formatErrorCode(42)).toBe('ANG0042');
+    expect(formatErrorCode(3001)).toBe('ANG3001');
   });
 });
 
