@@ -1,0 +1,162 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Motion" />
+
+# Motion
+
+AtlasNG uses the motion built into Angular Material, which follows Material Design 3 (M3). Material components animate with M3 durations and easings, and AtlasNG adds a few animations of its own. Motion should help people follow what changed on the page, never make them wait.
+
+## Reduced motion
+
+Some people turn on a reduce motion setting on their device because movement on screen distracts them or makes them feel sick.
+
+- Material skips its animations when the `prefers-reduced-motion` media query matches. It checks once, when the app starts.
+- Every AtlasNG animation needs a reduced-motion fallback. Put the animation inside a `no-preference` media query, so it only runs for people who haven't asked for less motion:
+
+```scss
+@media (prefers-reduced-motion: no-preference) {
+  .ang-example--panel {
+    animation: ang-example--panel-in 250ms cubic-bezier(0.05, 0.7, 0.1, 1);
+  }
+}
+```
+
+- Code that waits for `animationend` or `transitionend` must still finish when no animation runs.
+
+## Turning animations off
+
+Provide `MATERIAL_ANIMATIONS` to turn off Material's animations, for example in tests or screenshot runs:
+
+```ts
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
+
+bootstrapApplication(App, {
+  providers: [{ provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }],
+});
+```
+
+This turns off Material components only. AtlasNG's own animations follow the reduced motion setting.
+
+## Durations and easings
+
+New animations use M3's [durations and easings](https://m3.material.io/styles/motion/easing-and-duration/tokens-specs). Material keeps these values in Sass and doesn't emit them as CSS variables, so write them directly.
+
+<table>
+  <thead>
+    <tr>
+      <th>Duration</th>
+      <th>Values</th>
+      <th>Use for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Short</td>
+      <td>50, 100, 150, 200ms</td>
+      <td>Fades, icons, and selection controls</td>
+    </tr>
+    <tr>
+      <td>Medium</td>
+      <td>250, 300, 350, 400ms</td>
+      <td>Elements that expand, collapse, or move across part of the screen</td>
+    </tr>
+    <tr>
+      <td>Long</td>
+      <td>450, 500, 550, 600ms</td>
+      <td>Large elements and full-screen transitions</td>
+    </tr>
+    <tr>
+      <td>Extra long</td>
+      <td>700, 800, 900, 1000ms</td>
+      <td>Rarely; slow background motion</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Easing</th>
+      <th>Value</th>
+      <th>Use for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Standard</td>
+      <td>
+        <code>cubic-bezier(0.2, 0, 0, 1)</code>
+      </td>
+      <td>Elements that move or resize on screen</td>
+    </tr>
+    <tr>
+      <td>Emphasized decelerate</td>
+      <td>
+        <code>cubic-bezier(0.05, 0.7, 0.1, 1)</code>
+      </td>
+      <td>Elements entering the screen</td>
+    </tr>
+    <tr>
+      <td>Emphasized accelerate</td>
+      <td>
+        <code>cubic-bezier(0.3, 0, 0.8, 0.15)</code>
+      </td>
+      <td>Elements leaving the screen</td>
+    </tr>
+    <tr>
+      <td>Linear</td>
+      <td>
+        <code>linear</code>
+      </td>
+      <td>Fades and color changes</td>
+    </tr>
+  </tbody>
+</table>
+
+## Opening and closing overlays
+
+Overlays animate in, so people can see where they came from. Once people close one, they've already decided to move on, so overlays close instantly or with a short fade.
+
+<table>
+  <thead>
+    <tr>
+      <th>Overlay</th>
+      <th>Opens</th>
+      <th>Closes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Drawers</td>
+      <td>Slide in, 400ms</td>
+      <td>Instantly</td>
+    </tr>
+    <tr>
+      <td>Bottom sheets</td>
+      <td>Slide up, 195ms</td>
+      <td>Instantly</td>
+    </tr>
+    <tr>
+      <td>Cookie banner</td>
+      <td>Slide up, 1s</td>
+      <td>Instantly</td>
+    </tr>
+    <tr>
+      <td>Dialogs</td>
+      <td>Fade in and grow, 150ms</td>
+      <td>Fade out, 75ms</td>
+    </tr>
+    <tr>
+      <td>Menus and selects</td>
+      <td>Fade in and grow, 120ms</td>
+      <td>Fade out, 100ms</td>
+    </tr>
+    <tr>
+      <td>Multi-select filter panel</td>
+      <td>Fade in and grow, 120ms, or fade in, 200ms, at full screen</td>
+      <td>Fade out, 100ms</td>
+    </tr>
+  </tbody>
+</table>
+
+When people switch between the header shell's left and right menus, the drawers keep their slide so the switch stays visible. People who prefer reduced motion see no slide.
