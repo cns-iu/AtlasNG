@@ -7,6 +7,10 @@ const HEADING_STYLE = 'margin: 0 0 0.5rem; font: var(--mat-sys-title-medium); co
 /** Shared typography and color styles for demo text. */
 const TEXT_STYLE = 'margin: 0; font: var(--mat-sys-body-medium); color: var(--mat-sys-on-surface-variant);';
 
+/** Divider above each reference after the first, with space on both sides. */
+const DIVIDED_ITEM_STYLE =
+  'margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--mat-sys-outline-variant);';
+
 const meta = preview.meta({
   component: Surface,
   title: 'Design System/Surface',
@@ -63,7 +67,7 @@ export const OnSection = meta.story({
 
 /**
  * Change the space around the content with the `padding` token, which takes any CSS `padding` value. Dashboard chart
- * panels use `1.5rem`, and reference lists use `1rem 0`, so their dividers run from edge to edge.
+ * panels use `1.5rem`. Reference lists keep the default `1rem`, so their dividers are inset from the outline.
  */
 export const CustomPadding = meta.story({
   render: () => ({
@@ -73,11 +77,12 @@ export const CustomPadding = meta.story({
           <h2 id="surface-chart-heading" style="${HEADING_STYLE}">Chart panel</h2>
           <p style="${TEXT_STYLE}">1.5rem padding on every side.</p>
         </section>
-        <section angSurface aria-labelledby="surface-references-heading" style="--ang-surface-padding: 1rem 0;">
-          <h2 id="surface-references-heading" style="${HEADING_STYLE} padding-inline: 1rem;">References</h2>
-          <ul style="${TEXT_STYLE} padding: 0; list-style: none;">
-            <li style="padding: 0.75rem 1rem; border-top: 1px solid var(--mat-sys-outline-variant);">First reference</li>
-            <li style="padding: 0.75rem 1rem; border-top: 1px solid var(--mat-sys-outline-variant);">Second reference</li>
+        <section aria-labelledby="surface-references-heading">
+          <h2 id="surface-references-heading" style="${HEADING_STYLE} margin-bottom: 1rem;">References</h2>
+          <ul angSurface style="${TEXT_STYLE} list-style: none;">
+            <li>First reference</li>
+            <li style="${DIVIDED_ITEM_STYLE}">Second reference</li>
+            <li style="${DIVIDED_ITEM_STYLE}">Third reference</li>
           </ul>
         </section>
       </div>
