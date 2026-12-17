@@ -1,5 +1,5 @@
 import { FocusMonitor, FocusOrigin } from '@angular/cdk/a11y';
-import { Component, ElementRef, inject, ViewEncapsulation } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, ViewEncapsulation } from '@angular/core';
 import { TrackClick } from '@atlasng/analytics';
 
 /**
@@ -22,11 +22,20 @@ import { TrackClick } from '@atlasng/analytics';
   ],
 })
 export class TextLink {
-  /** Focus manager. */
+  /** Focus manager that moves focus and applies focus-origin classes to the host. */
   readonly #focusMonitor = inject(FocusMonitor);
 
   /** Native host anchor element. */
   readonly #element = inject(ElementRef).nativeElement as HTMLElement;
+
+  /** Stops focus monitoring when the link is destroyed. */
+  readonly #destroyRef = inject(DestroyRef);
+
+  /** Monitors the host so its `cdk-*-focused` classes follow the focus origin. */
+  constructor() {
+    this.#focusMonitor.monitor(this.#element);
+    this.#destroyRef.onDestroy(() => this.#focusMonitor.stopMonitoring(this.#element));
+  }
 
   /**
    * Moves focus to the host anchor using the Angular CDK focus monitor.
