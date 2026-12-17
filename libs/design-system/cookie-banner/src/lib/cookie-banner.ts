@@ -21,7 +21,7 @@ import {
 import { MatButton } from '@angular/material/button';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { IdGenerator } from '@atlasng/common';
-import { injectMessages, RESIZE_OBSERVER } from '@atlasng/core';
+import { injectMessages, RESIZE_OBSERVER, type PartialMessages } from '@atlasng/core';
 import { COOKIE_BANNER_MESSAGES, type CookieBannerMessages } from './config';
 
 /** Prefix used when generating a custom title id if one is not provided by the consumer. */
@@ -190,7 +190,7 @@ export class CookieBanner {
   readonly closeOnClick = input(true, { transform: booleanAttribute });
 
   /** Text of this banner's default content. Takes precedence over provided messages. */
-  readonly messages = input<Partial<CookieBannerMessages>>({});
+  readonly messages = input<PartialMessages<CookieBannerMessages>>({});
 
   /** Emits when the user accepts all cookies. */
   readonly allowAll = output<void>();
@@ -207,16 +207,12 @@ export class CookieBanner {
   /**
    * Id used by aria-labelledby. Falls back to a generated id if no title directive is projected.
    */
-  protected readonly titleId = computed(
-    () => this.titleDir()?.id() ?? this.#idGenerator.getId(DEFAULT_TITLE_ID_PREFIX),
-  );
+  protected readonly titleId = computed(() => this.titleDir()?.id() ?? this.#fallbackIds.title);
 
   /**
    * Id used by aria-describedby. Falls back to a generated id if no description directive is projected.
    */
-  protected readonly descriptionId = computed(
-    () => this.descriptionDir()?.id() ?? this.#idGenerator.getId(DEFAULT_DESCRIPTION_ID_PREFIX),
-  );
+  protected readonly descriptionId = computed(() => this.descriptionDir()?.id() ?? this.#fallbackIds.description);
 
   /** Reference to the projected description directive. */
   protected readonly descriptionDir = contentChild(CookieBannerDescription, { descendants: true });
@@ -224,8 +220,8 @@ export class CookieBanner {
   /** Reference to the projected title directive. */
   protected readonly titleDir = contentChild(CookieBannerTitle, { descendants: true });
 
-  /** Reference to the id generator. */
-  readonly #idGenerator = inject(IdGenerator);
+  /** Fallback title and description ids, generated once so they stay stable across recomputes. */
+  readonly #fallbackIds = inject(IdGenerator).getIds('ang-cookie-banner', ['title', 'description']);
 
   /** Renderer used to update host/container classes and inline CSS variables. */
   readonly #renderer = inject(Renderer2);

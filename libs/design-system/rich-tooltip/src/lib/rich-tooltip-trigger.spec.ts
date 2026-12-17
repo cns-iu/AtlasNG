@@ -4,6 +4,7 @@ import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { RichTooltip, RichTooltipAction, RichTooltipContent } from './rich-tooltip';
@@ -37,6 +38,7 @@ async function setup() {
   const result = await render(TEMPLATE, {
     imports: IMPORTS,
     componentProperties: { opened, closed },
+    routes: [{ path: '**', children: [] }],
     providers: [
       { provide: Location, useClass: SpyLocation },
       // jsdom has no layout, so the default checker treats every element as invisible and unfocusable.
@@ -277,6 +279,18 @@ describe('RichTooltipTrigger', () => {
     await user.click(trigger);
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('closes when the router navigates in the app', async () => {
+    const { user, fixture, closed, trigger } = await setup();
+
+    await user.click(trigger);
+    await TestBed.inject(Router).navigateByUrl('/next');
+    await fixture.whenStable();
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(closed).toHaveBeenCalledOnce();
   });
 
   it('closes when the overlay is detached externally', async () => {

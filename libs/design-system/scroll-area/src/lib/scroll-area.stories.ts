@@ -1,4 +1,5 @@
-import { argsToTemplate, type Meta, type StoryObj } from '@storybook/angular';
+import { argsToTemplate } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { ScrollArea, type ScrollbarOrientation, type ScrollbarPosition, type ScrollbarVisibility } from './scroll-area';
 
 /** Paragraphs of filler text long enough to overflow the demo containers. */
@@ -32,7 +33,7 @@ const SURFACE_STYLE =
   'display: block; --ang-scroll-area-container-color: var(--mat-sys-surface-container-low); ' +
   'border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-medium);';
 
-const meta: Meta<ScrollArea> = {
+const meta = preview.meta({
   component: ScrollArea,
   title: 'Design System/Scroll Area',
   parameters: {
@@ -51,21 +52,14 @@ const meta: Meta<ScrollArea> = {
     orientation: {
       control: 'select',
       options: ['auto', 'vertical', 'horizontal'] satisfies ScrollbarOrientation[],
-      description: 'Directions the content can scroll in.',
     },
     visibility: {
       control: 'select',
       options: ['hover', 'visible', 'native'] satisfies ScrollbarVisibility[],
-      description: 'When the scrollbar is shown.',
     },
     position: {
       control: 'select',
       options: ['native', 'invertY', 'invertX', 'invertAll'] satisfies ScrollbarPosition[],
-      description: 'Side of the container each scrollbar is placed on.',
-    },
-    disableFade: {
-      control: 'boolean',
-      description: 'Whether to disable fade effects.',
     },
   },
   render: (args) => ({
@@ -80,19 +74,16 @@ const meta: Meta<ScrollArea> = {
       </ang-scroll-area>
     `,
   }),
-};
-
-export default meta;
-type Story = StoryObj<ScrollArea>;
+});
 
 /**
  * Vertically scrolling text. The scrollbar stays hidden until the container is hovered or scrolled, and the
  * top and bottom edges fade while there is more content to scroll to in that direction.
  */
-export const Default: Story = {};
+export const Default = meta.story();
 
 /** A row of cards that only scrolls horizontally, with the start and end edges fading while there is more to scroll to. */
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { orientation: 'horizontal' },
   render: (args) => ({
     props: { ...args, cards: Array.from({ length: 12 }, (_, index) => index + 1) },
@@ -109,13 +100,13 @@ export const Horizontal: Story = {
       </ang-scroll-area>
     `,
   }),
-};
+});
 
 /**
  * A wide table that overflows in both directions, with a sticky header row. The edge fades are turned off
  * because the top fade would cover the sticky header.
  */
-export const Table: Story = {
+export const Table = meta.story({
   args: { disableFade: true },
   render: (args) => ({
     props: { ...args, rows: ROWS },
@@ -146,10 +137,10 @@ export const Table: Story = {
       </ang-scroll-area>
     `,
   }),
-};
+});
 
 /** A dialog-style surface whose header and actions stay fixed while the body scrolls. */
-export const InModal: Story = {
+export const InModal = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => ({
     props: { ...args, paragraphs: PARAGRAPHS },
@@ -176,10 +167,10 @@ export const InModal: Story = {
       </div>
     `,
   }),
-};
+});
 
 /** A menu-style list with more options than fit in its maximum height. */
-export const InMenu: Story = {
+export const InMenu = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => ({
     props: { ...args, items: MENU_ITEMS },
@@ -195,4 +186,4 @@ export const InMenu: Story = {
       </ang-scroll-area>
     `,
   }),
-};
+});

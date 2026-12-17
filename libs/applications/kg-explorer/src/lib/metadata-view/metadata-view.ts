@@ -5,7 +5,7 @@ import { ContentBlock } from '@atlasng/content-blocks';
 import { provideDefinitions } from '@atlasng/content-blocks/definitions';
 import { provideDesignSystemDefinitions } from '@atlasng/content-blocks/definitions/design-system';
 import { CONTENT_DOCUMENT_VERSION, ContentDocument } from '@atlasng/content-blocks/types';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { BreadcrumbItem, Breadcrumbs } from '@atlasng/design-system/buttons/breadcrumbs';
 import { ContentHeader } from '@atlasng/design-system/content/content-header';
 import { ContentSection } from '@atlasng/design-system/content/content-section';
@@ -50,7 +50,7 @@ interface KgExplorerMetadataSectionView {
  * An `@atlasng/icons` icon displayed above the page title, for example a product or organ icon.
  *
  * Icons are rendered with the `@atlasng/icons` icon font as `<mat-icon fontSet="ang-icons" fontIcon="<name>">`, so the
- * application must load the `@atlasng/icons` CSS and include `provideAngIcons()` from `@atlasng/design-system/icons`.
+ * application must load the `@atlasng/icons` CSS and include `provideIcons()` from `@atlasng/design-system/icons`.
  */
 export interface KgExplorerMetadataIcon {
   /** Name of the `@atlasng/icons` icon, e.g. `'heart'` or `'kg-explorer'`. */
@@ -126,7 +126,7 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
   readonly config = input<KgExplorerMetadataViewConfig>({});
 
   /** Text of this metadata view. Takes precedence over provided messages. */
-  readonly messages = input<Partial<KgExplorerMetadataViewMessages>>({});
+  readonly messages = input<PartialMessages<KgExplorerMetadataViewMessages>>({});
 
   /** Selected version. No download options are shown until a version is selected. */
   readonly selectedVersion = model<VersionControlItem<T> | undefined>();
@@ -148,14 +148,14 @@ export class KgExplorerMetadataView<T extends VersionControlFileFormat = Version
   protected readonly versions = computed(() => this.metadata().versions ?? NO_VERSIONS);
 
   /** Sections with their content wrapped in content documents, created once per metadata change. */
-  protected readonly sectionViews = computed(() =>
+  readonly #sectionViews = computed(() =>
     this.metadata().sections.map((section): KgExplorerMetadataSectionView => ({
       title: section.title,
       document: { version: CONTENT_DOCUMENT_VERSION, content: section.content },
     })),
   );
   /** First section, displayed before the version control panel on narrow screens. */
-  protected readonly firstSection = computed(() => this.sectionViews()[0]);
+  protected readonly firstSection = computed(() => this.#sectionViews()[0]);
   /** Sections displayed after the version control panel on narrow screens. */
-  protected readonly remainingSections = computed(() => this.sectionViews().slice(1));
+  protected readonly remainingSections = computed(() => this.#sectionViews().slice(1));
 }

@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { IdGenerator } from '@atlasng/common';
 import { MatIconModule } from '@angular/material/icon';
 import { VisuallyHidden } from '@atlasng/cdk/a11y';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { NOTICE_MESSAGES, type NoticeMessages } from './config';
 
 /** Visual and semantic tone of a notice. */
@@ -56,10 +56,10 @@ export class Notice {
   readonly tagline = input<string>();
 
   /** Text of this notice. Takes precedence over provided messages. */
-  readonly messages = input<Partial<NoticeMessages>>({});
+  readonly messages = input<PartialMessages<NoticeMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(NOTICE_MESSAGES, { overrides: this.messages });
+  readonly #resolvedMessages = injectMessages(NOTICE_MESSAGES, { overrides: this.messages });
 
   /** Id of the tagline, referenced by the host's `aria-labelledby`. */
   protected readonly taglineId = inject(IdGenerator).getId('ang-notice--tagline');
@@ -67,7 +67,7 @@ export class Notice {
   /** Icon and screen-reader label for the current variant. */
   protected readonly config = computed(() => {
     const { icon, label } = VARIANT_CONFIGS[this.variant()];
-    const messages = this.resolvedMessages();
+    const messages = this.#resolvedMessages();
     return { icon, label: messages[label] + messages.labelSeparator };
   });
 }

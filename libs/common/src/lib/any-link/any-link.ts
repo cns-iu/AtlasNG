@@ -11,9 +11,9 @@ import {
   input,
   type Signal,
 } from '@angular/core';
-import type { ActivatedRoute, Params, QueryParamsHandling, UrlTree } from '@angular/router';
+import type { ActivatedRoute, NavigationBehaviorOptions, Params, QueryParamsHandling, UrlTree } from '@angular/router';
 import { CommonErrorCode } from '@atlasng/common/errors';
-import { AngError, CUSTOM_ELEMENT_REGISTRY } from '@atlasng/core';
+import { AngError, CUSTOM_ELEMENT_REGISTRY, omitUndefined } from '@atlasng/core';
 import { LinkAttributes, LinkCommand, LinkHandler, PreparedLink } from '../link-handler/handler';
 import { isAnchorLikeElement } from '../link-handler/utils/anchor-element';
 import { isUrlTree } from '../link-handler/utils/url';
@@ -112,6 +112,13 @@ export class AnyLink implements AnyLinkRef {
 
   /** Optional router navigation extras info payload. */
   readonly info = input<unknown>();
+
+  /**
+   * Router scroll behavior for this navigation when scroll restoration is enabled. `'manual'` skips the router's
+   * scrolling, `'after-transition'` scrolls after `NavigationEnd`. Ignored by the routerless handler, whose
+   * navigations load a new document.
+   */
+  readonly scroll = input<NavigationBehaviorOptions['scroll']>();
 
   /** Prepared link model derived from command inputs and current directive state. */
   readonly preparedLink = computed(() => {
@@ -229,10 +236,9 @@ export class AnyLink implements AnyLinkRef {
 
     const result = this.#handler.navigateTo(link, event, {
       skipLocationChange: this.skipLocationChange(),
-      browserUrl: this.browserUrl(),
       replaceUrl: this.replaceUrl(),
-      state: this.state(),
       info: this.info(),
+      ...omitUndefined({ browserUrl: this.browserUrl(), state: this.state(), scroll: this.scroll() }),
     });
 
     return result ?? !this.#isAnchorLikeElement;

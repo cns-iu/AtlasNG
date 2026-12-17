@@ -141,7 +141,11 @@ export class DefaultSearchIndex<T> implements SearchIndex<T> {
 }
 
 /** A search result with the data used to order it. */
-type RankedResult<T> = SearchResult<T> & { readonly score: number; readonly index: number };
+type RankedResult<T> = SearchResult<T> & {
+  readonly score: number;
+  readonly matches: readonly SearchMatch[];
+  readonly index: number;
+};
 
 /** Accumulates the matches of a search term across the field values of one item. */
 class SearchMatchState<T> {

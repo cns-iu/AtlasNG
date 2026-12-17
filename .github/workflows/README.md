@@ -64,6 +64,14 @@ The caller's repository must provide:
 - for `nx-ci.yml` task distribution, `.nx/workflows/distribution-config.yaml`, or a `distribute-on` value; without the default file every task runs on the CI runner
 - for `nx-release-publish.yml`, an [Nx Release](https://nx.dev/docs/guides/nx-release) configuration in `nx.json`
 
+## Ultracache
+
+[Ultracache](https://nx.dev/docs/features/ci-features/remote-cache#ultracache) needs Nx 24 or later and Nx Cloud agents. By default `nx-ci.yml` follows the **Ultracache** setting of the Nx Cloud workspace. Set `ultracache-mode` to override it for the caller's pipeline: `warn` records the files each task reads and reports reads and writes outside its declared `inputs` and `outputs` without changing task hashes, which suits a trial. The workflow exports the value as `NX_CLOUD_ULTRACACHE_MODE`, which `start-ci-run` forwards to the agents.
+
+## Running without Nx Cloud
+
+During an Nx Cloud outage, set the `DISABLE_NX_CLOUD` repository or organization variable to `true` (**Settings → Secrets and variables → Actions → Variables**) in the caller's repository. Every reusable workflow then sets `NX_NO_CLOUD=true` and leaves `NX_CLOUD_ACCESS_TOKEN` empty, and `nx-ci.yml` skips `nx start-ci-run`, so all tasks run on the GitHub runner without the remote cache. Expect much slower runs; the `nx affected` step's timeout rises to at least 60 minutes. Delete the variable to use Nx Cloud again.
+
 ## Preview deploys
 
 `nx-ci.yml` deploys Netlify previews for pull requests when `deploy-preview` is `true`. Previews are skipped for pull requests from forks and when `NETLIFY_AUTH_TOKEN` is empty. Set `netlify-filter` when the Netlify site belongs to one package in a monorepo.

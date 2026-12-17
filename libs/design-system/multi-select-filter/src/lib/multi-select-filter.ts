@@ -20,7 +20,7 @@ import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { watchBreakpoint } from '@atlasng/cdk';
 import { Announce } from '@atlasng/cdk/a11y';
 import { IdGenerator } from '@atlasng/common';
-import { injectMessages, injectUnresolvedMessages } from '@atlasng/core';
+import { injectMessages, injectUnresolvedMessages, type PartialMessages } from '@atlasng/core';
 import { RichTooltip, RichTooltipTrigger } from '@atlasng/design-system/rich-tooltip';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { SearchList, SearchListOption, SearchListSort } from '@atlasng/design-system/search-list';
@@ -43,16 +43,6 @@ const FULL_SCREEN_ORIGIN = { x: 0, y: 0 };
 const FULL_SCREEN_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'top' },
 ];
-
-/**
- * Turns a text set by an input into a message that ignores its parameters.
- *
- * @param text Text of the input, or `undefined` while it is not set.
- * @returns Message returning the text, or `undefined` while the text is not set.
- */
-function fixedMessage(text: string | undefined): (() => string) | undefined {
-  return text === undefined ? undefined : () => text;
-}
 
 /**
  * Multi-select filter: a label button that opens a {@link SearchList} flyout, a unique item
@@ -144,7 +134,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
   readonly dialogTitle = input<string>();
 
   /** Text of this filter. Takes precedence over provided messages. */
-  readonly messages = input<Partial<MultiSelectFilterMessages>>({});
+  readonly messages = input<PartialMessages<MultiSelectFilterMessages>>({});
 
   /**
    * Horizontal distance, in pixels, from the end of the filter row to the search list panel.
@@ -155,8 +145,15 @@ export class MultiSelectFilter<T extends SearchListOption> {
   /** Origin of the full-screen search list. */
   protected readonly fullScreenOrigin = FULL_SCREEN_ORIGIN;
 
-  /** Unique id of the search list panel, referenced by the label button's `aria-controls`. */
-  protected readonly panelId = inject(IdGenerator).getId('ang-multi-select-filter--panel');
+  /**
+   * Ids of the search list panel, referenced by the label button's `aria-controls`, and of the unique
+   * item counter and its hidden tooltip text, which form the label button's accessible description.
+   */
+  protected readonly ids = inject(IdGenerator).getIds('ang-multi-select-filter', [
+    'panel',
+    'counter',
+    'counter-description',
+  ]);
 
   /**
    * Positions of the search list panel. It opens to the right of the filter row with its search
@@ -196,14 +193,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * messages.
    */
   protected readonly resolvedMessages = injectMessages(MULTI_SELECT_FILTER_MESSAGES, {
-    overrides: () => {
-      const messages = this.messages();
-      return {
-        ...messages,
-        infoButtonLabel: fixedMessage(this.infoButtonLabel()) ?? messages.infoButtonLabel,
-        dialogTitle: fixedMessage(this.dialogTitle()) ?? messages.dialogTitle,
-      };
-    },
+    overrides: [this.messages, this],
     params: {
       infoButtonLabel: () => ({ label: this.label() }),
       selectedCount: () => ({ count: this.selected().length }),

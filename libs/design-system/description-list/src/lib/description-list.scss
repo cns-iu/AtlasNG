@@ -1,0 +1,47 @@
+@use 'internal/token-utils';
+@use 'tokens/description-list' as tokens;
+
+// The 1px gaps show the outline-colored background through as dividers between cells.
+// Each row is a subgrid, so it inherits the columns and the gap.
+.ang-description-list {
+  display: grid;
+  grid-template-columns:
+    fit-content(token-utils.slot(label-column-max-width, tokens.$config))
+    minmax(0, 1fr);
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid token-utils.slot(outline-color, tokens.$config);
+  border-radius: token-utils.slot(container-shape, tokens.$config);
+  background-color: token-utils.slot(outline-color, tokens.$config);
+  @include token-utils.typography(text, tokens.$config);
+
+  > div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+
+    > dt,
+    > dd {
+      min-width: 0;
+      margin: 0;
+      padding: token-utils.slot(cell-padding, tokens.$config);
+      overflow-wrap: anywhere;
+    }
+
+    > dt {
+      background-color: token-utils.slot(label-background-color, tokens.$config);
+      color: token-utils.slot(label-text-color, tokens.$config);
+    }
+
+    > dd {
+      background-color: token-utils.slot(value-background-color, tokens.$config);
+      color: token-utils.slot(value-text-color, tokens.$config);
+    }
+
+    &:nth-child(odd) > dt,
+    &:nth-child(odd) > dd {
+      background-color: token-utils.slot(stripe-color, tokens.$config);
+    }
+  }
+}

@@ -13,13 +13,18 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build"],
       "options": {
-        "command": "sass --no-source-map --load-path=dist/libs --load-path=node_modules tools/sass-smoke/labs.scss > /dev/null"
+        "command": "sass --no-source-map --load-path=dist/libs --load-path=node_modules --load-path=tools/sass-packages tools/sass-smoke/labs.scss > /dev/null"
       }
     },
     "build-storybook": {
       "options": {
         "stylePreprocessorOptions": {
-          "includePaths": ["libs/labs/src/sass", "libs/design-system/src/sass", "libs/internal/storybook/src/themes"]
+          "includePaths": [
+            "libs/labs/src/sass",
+            "libs/design-system/src/sass",
+            "libs/internal/storybook/src/themes",
+            "tools/sass-packages"
+          ]
         }
       }
     },
@@ -28,7 +33,12 @@
       "options": {
         "port": 4402,
         "stylePreprocessorOptions": {
-          "includePaths": ["libs/labs/src/sass", "libs/design-system/src/sass", "libs/internal/storybook/src/themes"]
+          "includePaths": [
+            "libs/labs/src/sass",
+            "libs/design-system/src/sass",
+            "libs/internal/storybook/src/themes",
+            "tools/sass-packages"
+          ]
         }
       }
     },

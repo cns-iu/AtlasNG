@@ -7,7 +7,8 @@ import {
   provideAnalyticsPermissionsManagerConfig,
   provideInitialAnalyticsPermissions,
 } from '@atlasng/analytics/permissions';
-import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { applicationConfig, type Args, argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { YouTubePlayer } from './youtube-player';
 
 @Component({
@@ -55,67 +56,43 @@ class YouTubePlayerPermissionStoryComponent {
   }
 }
 
-const meta: Meta<YouTubePlayer> = {
+const meta = preview.meta({
   component: YouTubePlayer,
   title: 'Design System/YouTube Player',
   args: {
     videoId: 'pzUFmDhQEO8',
     width: 640,
     height: 390,
-    startSeconds: undefined,
-    endSeconds: undefined,
     suggestedQuality: 'default',
     playerVars: {},
     disablePlaceholder: false,
     placeholderImageQuality: 'standard',
   },
   argTypes: {
-    videoId: {
-      control: 'text',
-      description: 'YouTube video ID to load or link to.',
-      table: { category: 'Inputs' },
-    },
     width: {
       control: { type: 'number', min: 1 },
       description: 'Largest player and placeholder width in pixels. Also sets the aspect ratio with height.',
-      table: { category: 'Inputs' },
     },
     height: {
       control: { type: 'number', min: 1 },
       description: 'Largest player and placeholder height in pixels. Also sets the aspect ratio with width.',
-      table: { category: 'Inputs' },
     },
     startSeconds: {
       control: { type: 'number', min: 0 },
-      description: 'Time, in seconds, at which playback begins.',
-      table: { category: 'Inputs' },
     },
     endSeconds: {
       control: { type: 'number', min: 0 },
-      description: 'Time, in seconds, at which playback stops.',
-      table: { category: 'Inputs' },
     },
     suggestedQuality: {
       control: 'select',
-      description: 'Suggested playback quality passed to the YouTube player.',
       options: ['default', 'small', 'medium', 'large', 'hd720', 'hd1080', 'highres'],
-      table: { category: 'Inputs' },
-    },
-    playerVars: {
-      control: 'object',
-      description: 'YouTube IFrame Player API parameters merged over the component defaults.',
-      table: { category: 'Inputs' },
     },
     disablePlaceholder: {
       control: 'boolean',
-      description: "Whether Angular's built-in placeholder is disabled after the player is enabled.",
-      table: { category: 'Inputs' },
     },
     placeholderImageQuality: {
       control: 'select',
-      description: 'Thumbnail quality used by the disabled and enabled player placeholders.',
       options: ['low', 'standard', 'high'],
-      table: { category: 'Inputs' },
     },
     ready: {
       control: false,
@@ -151,11 +128,12 @@ const meta: Meta<YouTubePlayer> = {
       table: { disable: true },
     },
   },
+  // Explicit type arguments work around a CSF Next inference failure with args and several meta decorators.
   decorators: [
-    moduleMetadata({
+    moduleMetadata<Args>({
       imports: [YouTubePlayerPermissionStoryComponent],
     }),
-    applicationConfig({
+    applicationConfig<Args>({
       providers: [
         provideInitialAnalyticsPermissions(AnalyticsPermissions.FULL),
         provideAnalyticsPermissionsManagerConfig({
@@ -166,22 +144,19 @@ const meta: Meta<YouTubePlayer> = {
       ],
     }),
   ],
-};
+});
 
-export default meta;
-type Story = StoryObj<YouTubePlayer>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const PermissionRequired: Story = {
+export const PermissionRequired = meta.story({
   decorators: [
     applicationConfig({
       providers: [provideInitialAnalyticsPermissions(AnalyticsPermissions.DEFAULT)],
     }),
   ],
-};
+});
 
-export const PermissionToggle: Story = {
+export const PermissionToggle = meta.story({
   decorators: [
     applicationConfig({
       providers: [provideInitialAnalyticsPermissions(AnalyticsPermissions.DEFAULT)],
@@ -191,9 +166,9 @@ export const PermissionToggle: Story = {
     props: args,
     template: `<ang-youtube-player-permission-story ${argsToTemplate(args)} />`,
   }),
-};
+});
 
-export const NarrowViewport: Story = {
+export const NarrowViewport = meta.story({
   globals: {
     viewport: { value: 'mobile1', isRotated: false },
   },
@@ -202,4 +177,4 @@ export const NarrowViewport: Story = {
       providers: [provideInitialAnalyticsPermissions(AnalyticsPermissions.DEFAULT)],
     }),
   ],
-};
+});

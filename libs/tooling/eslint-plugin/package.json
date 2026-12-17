@@ -39,12 +39,12 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@nx/eslint-plugin": "^23.0.0",
+    "@nx/eslint-plugin": "^23.0.0 || ^24.0.0",
     "angular-eslint": "^22.0.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.0.0",
     "eslint-plugin-jsonc": "^3.0.0",
-    "eslint-plugin-storybook": "^10.0.0",
+    "eslint-plugin-storybook": "^10.0.0 || ^11.0.0",
     "typescript-eslint": "^8.0.0"
   },
   "peerDependenciesMeta": {

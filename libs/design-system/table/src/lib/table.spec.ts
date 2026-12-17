@@ -69,10 +69,10 @@ describe('Table', () => {
     columns: TableColumn<TestRow>[],
     options: {
       appearance?: WritableSignal<TableAppearance>;
-      selectionType?: SelectionType;
+      selectionType?: SelectionType | undefined;
       sorts?: SortPropDir[];
       summaryRow?: boolean;
-      summaryHeight?: number;
+      summaryHeight?: number | undefined;
       summaryPosition?: TableSummaryPosition;
     } = {},
   ) {
@@ -380,7 +380,7 @@ describe('Table', () => {
       class Host {
         readonly rows = ROWS;
 
-        columns(total: TableColumn<TestRow>['summaryTemplate']): TableColumn<TestRow>[] {
+        columns(total: NonNullable<TableColumn<TestRow>['summaryTemplate']>): TableColumn<TestRow>[] {
           return [
             { name: 'Score', prop: 'score', summaryTemplate: total },
             {
@@ -407,9 +407,10 @@ describe('Table', () => {
       const table = fixture.nativeElement.querySelector('ang-table') as HTMLElement;
       const row = summaryRowElement(container)?.querySelector('.datatable-body-row');
 
-      expect(table).toHaveClass('ang-table--summary-bottom');
+      expect(table).toHaveClass('ang-table--summary-bottom', 'ang-table--auto-summary-height');
       expect(table).not.toHaveClass('ang-table--summary-top');
-      expect(row).toHaveStyle({ height: '44px' });
+      // Rows default to 'auto', so the summary row overrides ngx-datatable's fixed height and fits its content.
+      expect(row).toHaveStyle({ height: 'auto' });
     });
 
     it('uses an explicit summary height', async () => {
@@ -470,7 +471,19 @@ describe('Table', () => {
       expect(datatable).not.toHaveClass('fixed-row');
       expect(datatable).not.toHaveClass('scroll-vertical');
       expect(screen.getByText('Ada')).toBeInTheDocument();
-      expect(summary).toHaveStyle({ height: '44px' });
+      expect(summary).toHaveStyle({ height: 'auto' });
+    });
+
+    it('gives the summary row a fixed row height', async () => {
+      const { table } = await renderRowHeight('64', { summaryRow: true });
+
+      expect(table.querySelector('datatable-summary-row .datatable-body-row')).toHaveStyle({ height: '64px' });
+    });
+
+    it('gives the summary row a 44px height with per-row heights', async () => {
+      const { table } = await renderRowHeight((row: TestRow) => row.name.length * 20, { summaryRow: true });
+
+      expect(table.querySelector('datatable-summary-row .datatable-body-row')).toHaveStyle({ height: '44px' });
     });
 
     it('parses numeric row heights', async () => {

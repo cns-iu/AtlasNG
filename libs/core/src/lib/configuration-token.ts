@@ -12,6 +12,14 @@ export type ConfigurationWithDefaults<TConfig extends object, TDefaults extends 
 >;
 
 /**
+ * A configuration as passed to {@link ConfigurationToken.provide}. Optional properties may be `undefined`, which keeps
+ * the default or, for an inheriting token, the parent's value.
+ */
+export type ProvidedConfiguration<TConfig extends object> = {
+  [K in keyof TConfig]: TConfig[K] | (object extends Pick<TConfig, K> ? undefined : never);
+};
+
+/**
  * Options used to create a {@link ConfigurationToken}.
  */
 export interface ConfigurationTokenOptions<TConfig extends object, TDefaults extends Partial<TConfig>> {
@@ -34,7 +42,7 @@ export interface ConfigurationTokenOptions<TConfig extends object, TDefaults ext
  * that runs in an injection context, so it can `inject()` other services.
  */
 export type ConfigurationToken<TConfig extends object, TDefaults extends Partial<TConfig>> = ProvidableToken<
-  TConfig,
+  ProvidedConfiguration<TConfig>,
   ConfigurationWithDefaults<TConfig, TDefaults>
 >;
 
@@ -80,7 +88,7 @@ class ConfigurationTokenImpl<TConfig extends object, TDefaults extends Partial<T
   TDefaults
 > {
   /** Underlying Angular injection token. */
-  readonly token: InjectionToken<TConfig>;
+  readonly token: InjectionToken<ProvidedConfiguration<TConfig>>;
   /** Options the token was created with. */
   readonly #options: ConfigurationTokenOptions<TConfig, TDefaults>;
 
@@ -90,7 +98,7 @@ class ConfigurationTokenImpl<TConfig extends object, TDefaults extends Partial<T
    * @param options Token name, complete configuration type witness, and defaults factory.
    */
   constructor(options: ConfigurationTokenOptions<TConfig, TDefaults>) {
-    this.token = new InjectionToken<TConfig>(options.name);
+    this.token = new InjectionToken<ProvidedConfiguration<TConfig>>(options.name);
     this.#options = options;
   }
 
@@ -113,7 +121,7 @@ class ConfigurationTokenImpl<TConfig extends object, TDefaults extends Partial<T
    * @param config Configuration, or a factory run in an injection context that returns it.
    * @returns Provider for the token.
    */
-  readonly provide = (config: TConfig | (() => TConfig)): Provider => {
+  readonly provide = (config: ProvidedConfiguration<TConfig> | (() => ProvidedConfiguration<TConfig>)): Provider => {
     const { token } = this;
     let resolveConfig = typeof config === 'function' ? config : () => config;
 
@@ -130,8 +138,11 @@ class ConfigurationTokenImpl<TConfig extends object, TDefaults extends Partial<T
    * @param config Factory that returns the configuration to merge with the parent.
    * @returns The merged configuration.
    */
-  #resolveWithParentConfig(config: () => TConfig): TConfig {
+  #resolveWithParentConfig(config: () => ProvidedConfiguration<TConfig>): ProvidedConfiguration<TConfig> {
     const parentConfig = inject(this.token, { optional: true, skipSelf: true });
-    return mergeDefined(parentConfig ?? {}, config()) as TConfig;
+    return mergeDefined<Partial<ProvidedConfiguration<TConfig>>>(
+      parentConfig ?? {},
+      config(),
+    ) as ProvidedConfiguration<TConfig>;
   }
 }

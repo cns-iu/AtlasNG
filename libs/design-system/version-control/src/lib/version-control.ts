@@ -5,7 +5,7 @@ import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange } from '@atlasng/analytics';
 import { type Comparator, injectSortedGroups, toComparator } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { Heading } from '@atlasng/design-system/content/heading';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import type { ConditionalKeys } from 'type-fest';
@@ -94,9 +94,6 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   /** Versions and their available file formats. */
   readonly versions = input.required<readonly VersionControlItem<T>[]>();
 
-  /** File formats of the active version; empty when there are no versions. */
-  readonly formats = computed(() => this.activeVersion()?.formats ?? []);
-
   /** Heading level of the tagline. Defaults to 2. */
   readonly headingLevel = input(2);
 
@@ -113,16 +110,16 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   readonly disableDescriptions = input(false, { transform: booleanAttribute });
 
   /** Text of this version control. Takes precedence over provided messages. */
-  readonly messages = input<Partial<VersionControlMessages>>({});
+  readonly messages = input<PartialMessages<VersionControlMessages>>({});
 
   /** Emits the version and file format whenever a download option is chosen. */
   readonly download = output<VersionDownload<T>>();
 
-  /** Id of the tagline, labelling the version selector group. */
-  protected readonly taglineId = inject(IdGenerator).getId('ang-version-control--tagline');
-
-  /** Id of the download options heading, labelling the download list. */
-  protected readonly downloadHeadingId = inject(IdGenerator).getId('ang-version-control--download-heading');
+  /**
+   * Ids of the tagline, labelling the version selector group, and of the download options heading,
+   * labelling the download list.
+   */
+  protected readonly ids = inject(IdGenerator).getIds('ang-version-control', ['tagline', 'download-heading']);
 
   /**
    * Version shown and used for downloads: {@link selectedVersion} while it is one of {@link versions}, otherwise the
@@ -134,9 +131,12 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
     return selected && versions.includes(selected) ? selected : versions[0];
   });
 
+  /** File formats of the active version; empty when there are no versions. */
+  readonly #formats = computed(() => this.activeVersion()?.formats ?? []);
+
   /** Non-empty format groups of the selected version in their given order; one list of formats is a single group. */
   readonly #groupedFormats = computed(() => {
-    const formats = this.formats();
+    const formats = this.#formats();
     const groups = (Array.isArray(formats[0]) ? formats : [formats]) as readonly (readonly T[])[];
     return groups.filter((group) => group.length > 0);
   });

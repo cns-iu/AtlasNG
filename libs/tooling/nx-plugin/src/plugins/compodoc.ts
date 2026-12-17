@@ -7,7 +7,8 @@ import {
   type TargetConfiguration,
 } from '@nx/devkit';
 import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Options accepted by the compodoc inference plugin in `nx.json`. */
 export interface CompodocPluginOptions {
@@ -46,13 +47,26 @@ function compodocCommand(projectRoot: string): string {
   return `npx compodoc -p tsconfig.lib.json -d ${offsetFromRoot(projectRoot)}dist/compodoc/{projectName} -n {projectName}`;
 }
 
+/** Script that sorts and renumbers a Compodoc `documentation.json`, so it is the same on every run. */
+const NORMALIZE_SCRIPT = fileURLToPath(new URL('./compodoc-normalize.js', import.meta.url));
+
 /**
- * Compodoc command that writes the JSON documentation Storybook reads to `{projectRoot}/.storybook/compodoc`.
- * Private, protected and internal members are left out.
+ * Creates the commands that write the JSON documentation Storybook reads to `{projectRoot}/.storybook/compodoc`, then
+ * normalize it. Private, protected and internal members are left out. The script path is relative to the project
+ * root, where the commands run, so the target configuration is the same on every machine.
+ *
+ * @param projectRoot The project root, relative to the workspace root.
+ * @param workspaceRoot Absolute path of the workspace root.
+ * @returns The commands, in the order they run.
  */
-const STORYBOOK_COMPODOC_COMMAND =
-  'npx compodoc -p tsconfig.lib.json -d .storybook/compodoc -n {projectName} -e json ' +
-  '--disablePrivate --disableProtected --disableInternal';
+function storybookCompodocCommands(projectRoot: string, workspaceRoot: string): string[] {
+  const script = `${offsetFromRoot(projectRoot)}${relative(workspaceRoot, NORMALIZE_SCRIPT).split(sep).join('/')}`;
+  return [
+    'npx compodoc -p tsconfig.lib.json -d .storybook/compodoc -n {projectName} -e json ' +
+      '--disablePrivate --disableProtected --disableInternal',
+    `node ${script} .storybook/compodoc/documentation.json`,
+  ];
+}
 
 /**
  * Infers Compodoc targets for every Angular library that has an `ng-package.json`, a `tsconfig.lib.json` and a
@@ -94,7 +108,7 @@ function createNodesInternal(
     [compodocTargetName]: compodocTarget(projectRoot),
   };
   if (existsSync(join(absoluteRoot, STORYBOOK_DIR))) {
-    targets[buildStorybookCompodocTargetName] = buildStorybookCompodocTarget();
+    targets[buildStorybookCompodocTargetName] = buildStorybookCompodocTarget(projectRoot, context.workspaceRoot);
   }
 
   return { projects: { [projectRoot]: { targets } } };
@@ -158,17 +172,20 @@ function compodocTarget(projectRoot: string): TargetConfiguration {
 /**
  * Creates the cached target that builds the Compodoc JSON used by Storybook's docs pages.
  *
+ * @param projectRoot The project root, relative to the workspace root.
+ * @param workspaceRoot Absolute path of the workspace root.
  * @returns The target configuration.
  */
-function buildStorybookCompodocTarget(): TargetConfiguration {
+function buildStorybookCompodocTarget(projectRoot: string, workspaceRoot: string): TargetConfiguration {
   return {
     executor: 'nx:run-commands',
     cache: true,
     inputs: ['production', { externalDependencies: ['@compodoc/compodoc'] }],
     outputs: ['{projectRoot}/.storybook/compodoc/documentation.json'],
     options: {
-      commands: [STORYBOOK_COMPODOC_COMMAND],
+      commands: storybookCompodocCommands(projectRoot, workspaceRoot),
       cwd: '{projectRoot}',
+      parallel: false,
     },
     metadata: { technologies: ['compodoc'], description: 'Builds the Compodoc JSON that Storybook reads' },
   };

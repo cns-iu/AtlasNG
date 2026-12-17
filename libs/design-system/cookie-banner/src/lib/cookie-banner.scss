@@ -59,31 +59,19 @@ body.ang-cookie-banner--container {
   .ang-cookie-banner--title {
     margin: 0;
     color: token-utils.slot(title-color, $config);
-    font-family: token-utils.slot(title-font, $config);
-    font-size: token-utils.slot(title-size, $config);
-    font-weight: token-utils.slot(title-weight, $config);
-    line-height: token-utils.slot(title-line-height, $config);
-    letter-spacing: token-utils.slot(title-tracking, $config);
+    @include token-utils.typography(title, $config);
   }
 
   .ang-cookie-banner--description {
     margin: 0;
     flex: auto;
     color: token-utils.slot(description-color, $config);
-    font-family: token-utils.slot(description-font, $config);
-    font-size: token-utils.slot(description-size, $config);
-    font-weight: token-utils.slot(description-weight, $config);
-    line-height: token-utils.slot(description-line-height, $config);
-    letter-spacing: token-utils.slot(description-tracking, $config);
+    @include token-utils.typography(description, $config);
   }
 
   .ang-cookie-banner--privacy-policy {
     color: token-utils.slot(privacy-policy-color, $config);
-    font-family: token-utils.slot(privacy-policy-font, $config);
-    font-size: token-utils.slot(privacy-policy-size, $config);
-    font-weight: token-utils.slot(privacy-policy-weight, $config);
-    line-height: token-utils.slot(privacy-policy-line-height, $config);
-    letter-spacing: token-utils.slot(privacy-policy-tracking, $config);
+    @include token-utils.typography(privacy-policy, $config);
   }
 
   .ang-cookie-banner--actions {
@@ -102,7 +90,7 @@ body.ang-cookie-banner--container {
   @include breakpoints.breakpoint(medium) {
     $content-margin: 24px;
     $actions-width: 320px;
-    $actions-margin-left: 16px;
+    $actions-margin-start: 16px;
 
     .ang-cookie-banner--section {
       flex-direction: row;
@@ -117,8 +105,8 @@ body.ang-cookie-banner--container {
     .ang-cookie-banner--actions {
       flex-direction: column;
       flex-wrap: nowrap;
-      width: $actions-width - $actions-margin-left;
-      margin-left: $actions-margin-left;
+      width: $actions-width - $actions-margin-start;
+      margin-inline-start: $actions-margin-start;
     }
 
     .ang-cookie-banner--action {

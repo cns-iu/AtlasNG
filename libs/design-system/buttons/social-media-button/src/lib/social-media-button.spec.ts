@@ -1,6 +1,6 @@
 import { MatIconRegistry } from '@angular/material/icon';
 import { FakeMatIconRegistry } from '@angular/material/icon/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { provideSocialMediaButtonMessages } from './config';
 import { SocialMediaButton } from './social-media-button';
 import { provideSocialMediaButtons, type SocialMediaButtonDefinition } from './social-media-button-definitions';
@@ -39,13 +39,14 @@ describe('SocialMediaButton', () => {
   it('opens email links in the same tab without a new-tab hint', async () => {
     await setup({
       inputs: {
-        social: { id: 'mail', label: 'Email', url: 'mailto:team@example.com', fontIcon: 'mail' },
+        social: { id: 'mail', label: 'Email', url: 'mailto:team@example.com', icon: { fontIcon: 'mail' } },
       },
     });
 
     const link = screen.getByRole('link', { name: 'Email' });
     expect(link).not.toHaveAttribute('target');
     expect(link).not.toHaveAccessibleDescription();
+    expect(within(link).getByRole('img', { hidden: true })).toHaveAttribute('data-mat-icon-type', 'font');
   });
 
   it('renders a link when an explicit definition with an icon is provided', async () => {
@@ -63,6 +64,7 @@ describe('SocialMediaButton', () => {
 
     const link = screen.getByRole('link', { name: 'Custom' });
     expect(link).toHaveAttribute('href', 'https://example.com/custom');
+    expect(within(link).getByRole('img', { hidden: true })).toHaveAttribute('data-mat-icon-type', 'svg');
   });
 
   it('uses injected definitions before built-in defaults', async () => {
@@ -93,10 +95,10 @@ describe('SocialMediaButton', () => {
       },
       definitions: [
         [
-          { id: 'mastodon', label: 'First Mastodon', url: 'https://example.com/first', fontIcon: 'public' },
-          { id: 'threads', label: 'Threads', url: 'https://example.com/threads', fontIcon: 'forum' },
+          { id: 'mastodon', label: 'First Mastodon', url: 'https://example.com/first', icon: { fontIcon: 'public' } },
+          { id: 'threads', label: 'Threads', url: 'https://example.com/threads', icon: { fontIcon: 'forum' } },
         ],
-        [{ id: 'mastodon', label: 'Second Mastodon', url: 'https://example.com/second', fontIcon: 'public' }],
+        [{ id: 'mastodon', label: 'Second Mastodon', url: 'https://example.com/second', icon: { fontIcon: 'public' } }],
       ],
     });
 

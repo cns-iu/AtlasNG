@@ -27,6 +27,9 @@
       outline-width: token-utils.slot(chip-cell-outline-width, $config),
       hover-state-layer-opacity: 0,
       focus-state-layer-opacity: 0,
+      // Display-only chips need no 48px touch target. Only the cells' `overflow: clip` keeps it out
+      // of neighbouring rows.
+      touch-target-display: none,
     )
   );
 

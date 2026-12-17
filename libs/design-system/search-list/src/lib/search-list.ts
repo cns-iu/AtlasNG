@@ -7,7 +7,7 @@ import { injectSorted, SortDirection } from '@atlasng/cdk';
 import { Announce } from '@atlasng/cdk/a11y';
 import { injectSearch, SearchRange, SearchResult } from '@atlasng/cdk/search';
 import { SearchHighlight } from '@atlasng/design-system/search-highlight';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { ScrollArea } from '@atlasng/design-system/scroll-area';
 import { SearchField } from '@atlasng/design-system/search-field';
 import { SEARCH_LIST_MESSAGES, type SearchListMessages } from './config';
@@ -101,7 +101,7 @@ export class SearchList<T extends SearchListOption> {
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
 
   /** Text of this search list. Takes precedence over provided messages */
-  readonly messages = input<Partial<SearchListMessages>>({});
+  readonly messages = input<PartialMessages<SearchListMessages>>({});
 
   /** Options in display order */
   readonly #sorted = injectSorted({
@@ -135,7 +135,7 @@ export class SearchList<T extends SearchListOption> {
 
   /** Resolved text. The `searchLabel` input takes precedence over all messages while set. */
   protected readonly resolvedMessages = injectMessages(SEARCH_LIST_MESSAGES, {
-    overrides: () => ({ ...this.messages(), searchLabel: this.searchLabel() ?? this.messages().searchLabel }),
+    overrides: [this.messages, { searchLabel: this.searchLabel }],
     params: { noResults: () => ({ term: this.#term() }) },
   });
 

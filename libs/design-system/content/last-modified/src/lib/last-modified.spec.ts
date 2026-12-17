@@ -6,7 +6,7 @@ import { LastModified } from './last-modified';
 
 describe('LastModified', () => {
   async function setup(
-    inputs: ComponentInput<LastModified> & { date?: Date | string | number | null },
+    inputs: ComponentInput<LastModified> & { date?: Date | string | number | null | undefined },
     providers: Provider[] = [],
   ) {
     return render(LastModified, { inputs, providers });

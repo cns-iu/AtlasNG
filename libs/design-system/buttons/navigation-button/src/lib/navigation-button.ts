@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkCommand } from '@atlasng/common';
 import { NewTabHint } from '@atlasng/cdk/a11y';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { NAVIGATION_BUTTON_MESSAGES, type NavigationButtonMessages } from './config';
 
 /**
@@ -35,7 +35,7 @@ export class NavigationButton {
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
   /** Text of this navigation button. Takes precedence over provided messages. */
-  readonly messages = input<Partial<NavigationButtonMessages>>({});
+  readonly messages = input<PartialMessages<NavigationButtonMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(NAVIGATION_BUTTON_MESSAGES, {

@@ -100,7 +100,7 @@ Projects that also have a `.storybook` directory get a third target:
 | -------------------------- | ------------------------------------------------------------------------------- |
 | `build-storybook-compodoc` | Builds the Compodoc JSON that Storybook reads to `.storybook/compodoc` (cached) |
 
-ng-packagr secondary entry points are skipped. The targets run `npx compodoc`, so the workspace needs `@compodoc/compodoc` installed. The target names are options:
+ng-packagr secondary entry points are skipped. The targets run `npx compodoc`, so the workspace needs `@compodoc/compodoc` installed. `build-storybook-compodoc` then sorts and renumbers the JSON, so it is the same on every run. The target names are options:
 
 ```json
 {
@@ -330,7 +330,7 @@ Load the file in the app with `inject(LastModifiedDates).loadFromUrl('last-modif
 
 `presets/nx.json` holds the shared `namedInputs`, `targetDefaults` and `generators` defaults (without a selector prefix). It is **not** meant to be used through `nx.json` `"extends"`.
 
-Nx merges an extended `nx.json` with a shallow, top-level spread (`{ ...preset, ...nxJson }`), which was confirmed with Nx 23.2:
+Nx merges an extended `nx.json` with a shallow, top-level spread (`{ ...preset, ...nxJson }`), which was confirmed with Nx 23.2 and 24.1:
 
 - a top-level key present in both files, such as `targetDefaults`, `namedInputs`, `generators` or `plugins`, is taken entirely from the local `nx.json`; nothing from the preset's copy survives, not even entries the local file does not mention
 - a key only in the preset is used as is

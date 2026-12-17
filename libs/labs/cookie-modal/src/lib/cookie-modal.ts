@@ -21,7 +21,7 @@ export interface CookieModalData {
   /**
    * Tab index that should be active when the modal opens.
    */
-  activeTab?: number;
+  activeTab?: number | undefined;
 
   /**
    * Initial analytics permissions.
@@ -31,28 +31,28 @@ export interface CookieModalData {
   /**
    * Optional logo image source.
    */
-  logoSrc?: string;
+  logoSrc?: string | undefined;
 
   /**
    * Accessible label for the optional logo, such as the site name. Takes precedence over the `logoAlt` message, which
    * defaults to "Logo".
    */
-  logoLabel?: string;
+  logoLabel?: string | undefined;
 
   /**
    * Text of this modal, including its category list. Takes precedence over provided messages.
    */
-  messages?: Partial<CookieModalMessages>;
+  messages?: Partial<CookieModalMessages> | undefined;
 
   /**
    * Optional providers grouped by category for display in the details tab.
    */
-  providers?: CookiePermissionProvidersByCategory;
+  providers?: CookiePermissionProvidersByCategory | undefined;
 
   /**
    * Category scrolled into view when the details tab opens, for example the category the user is asked to allow.
    */
-  scrollToCategory?: AnalyticsEventCategory;
+  scrollToCategory?: AnalyticsEventCategory | undefined;
 }
 
 /**

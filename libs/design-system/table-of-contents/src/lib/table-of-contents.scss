@@ -17,11 +17,7 @@
   .ang-table-of-contents--tagline {
     padding: 0.75rem 1rem;
     color: token-utils.slot(tagline-color, $config);
-    font-family: token-utils.slot(tagline-font, $config);
-    font-size: token-utils.slot(tagline-size, $config);
-    font-weight: token-utils.slot(tagline-weight, $config);
-    line-height: token-utils.slot(tagline-line-height, $config);
-    letter-spacing: token-utils.slot(tagline-tracking, $config);
+    @include token-utils.typography(tagline, $config);
     background: token-utils.slot(tagline-background-color, $config);
     border-bottom: 1px solid token-utils.slot(border-color, $config);
   }

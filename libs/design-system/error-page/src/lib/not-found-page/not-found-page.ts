@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { ErrorPage, ErrorPageAction, ErrorPageDescription, ErrorPageTitle } from '../error-page';
 import { NOT_FOUND_PAGE_MESSAGES, type NotFoundPageMessages } from './config';
 
@@ -20,7 +20,7 @@ import { NOT_FOUND_PAGE_MESSAGES, type NotFoundPageMessages } from './config';
 })
 export class NotFoundPage {
   /** Text of this page. Takes precedence over provided messages. */
-  readonly messages = input<Partial<NotFoundPageMessages>>({});
+  readonly messages = input<PartialMessages<NotFoundPageMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(NOT_FOUND_PAGE_MESSAGES, { overrides: this.messages });

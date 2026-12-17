@@ -1,4 +1,4 @@
-// Compiles the published entry point the way a consuming app would, with no AtlasNG load paths.
+// Compiles the published entry point the way a consuming app would, resolving only its @atlasng/design-system dependency.
 @use 'labs/sass' as labs;
 
 .smoke {
@@ -7,4 +7,5 @@
       container-color: red,
     )
   );
+  color: labs.cookie-modal-slot(title-color);
 }

@@ -2,7 +2,7 @@ import { Component, effect, inject, input, model, untracked, ViewEncapsulation }
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { DrawerCoordinator } from '@atlasng/cdk';
 import { IdGenerator, LinkHandler } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { SocialMediaButtonDefinition } from '@atlasng/design-system/buttons/social-media-button';
 import { HeaderShellNavigationItem } from '../header-shell';
 import { NavigationMenu } from '../navigation-menu/navigation-menu';
@@ -41,12 +41,15 @@ export class NavigationContainer {
   readonly socials = input<(string | SocialMediaButtonDefinition)[]>([]);
 
   /** Text of this navigation container. Takes precedence over provided messages. */
-  readonly messages = input<Partial<NavigationContainerMessages>>({});
+  readonly messages = input<PartialMessages<NavigationContainerMessages>>({});
+
+  /** Ids of the left and right navigation drawers. */
+  readonly #ids = inject(IdGenerator).getIds('ang-navigation-container', ['left-menu', 'right-menu']);
 
   /** Id of the left navigation drawer. */
-  readonly leftMenuId = inject(IdGenerator).getId('ang-navigation-container--left-menu');
+  readonly leftMenuId = this.#ids.leftMenu;
   /** Id of the right navigation drawer. */
-  readonly rightMenuId = inject(IdGenerator).getId('ang-navigation-container--right-menu');
+  readonly rightMenuId = this.#ids.rightMenu;
 
   /** Opened state of the left navigation menu. */
   readonly leftMenuOpen = model(false);

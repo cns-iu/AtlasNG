@@ -8,7 +8,7 @@ import {
   Router,
   UrlTree,
 } from '@angular/router';
-import { CUSTOM_ELEMENT_REGISTRY } from '@atlasng/core';
+import { CUSTOM_ELEMENT_REGISTRY, omitUndefined } from '@atlasng/core';
 import { LinkAttributes, LinkCommand, LinkHandler, UrlChangeMatchOptions } from './handler';
 import { RouterlessLinkHandler, RouterlessPreparedLink } from './routerless-handler';
 import { isAnchorLikeElement } from './utils/anchor-element';
@@ -209,6 +209,6 @@ export class RouterLinkHandler implements LinkHandler<RouterPreparedLink> {
       relativeTo = injector?.get(ActivatedRoute, null);
     }
 
-    return this.#router.createUrlTree(commandValue, { ...command, relativeTo });
+    return this.#router.createUrlTree(commandValue, { ...command, ...omitUndefined({ relativeTo }) });
   }
 }

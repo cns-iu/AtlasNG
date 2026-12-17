@@ -5,7 +5,7 @@ import { MatMenuModule, MatMenuPanel } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnyLink, AnyLinkCommand } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { HELP_BUTTON_MESSAGES, type HelpButtonMessages } from './config';
 
 /**
@@ -42,7 +42,7 @@ export class HelpButton {
   readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' });
 
   /** Text of this help button. Takes precedence over provided messages. */
-  readonly messages = input<Partial<HelpButtonMessages>>({});
+  readonly messages = input<PartialMessages<HelpButtonMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(HELP_BUTTON_MESSAGES, {

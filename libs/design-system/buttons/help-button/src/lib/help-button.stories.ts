@@ -1,9 +1,9 @@
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { Meta, StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { HelpButton } from './help-button';
 
-const meta: Meta<HelpButton> = {
+const meta = preview.meta({
   title: 'Design System/Buttons/Help Button',
   component: HelpButton,
   parameters: {
@@ -13,22 +13,17 @@ const meta: Meta<HelpButton> = {
     },
   },
   argTypes: {
-    link: {
-      control: 'text',
-      description: 'The URL to navigate to when the button is clicked.',
-    },
+    link: { control: 'text' },
   },
-};
-export default meta;
-type Story = StoryObj<HelpButton>;
+});
 
-export const HelpLink: Story = {
+export const HelpLink = meta.story({
   args: {
     link: 'https://example.com',
   },
-};
+});
 
-export const HelpMenu: Story = {
+export const HelpMenu = meta.story({
   render: () => ({
     template: `
     <ang-help-button [menu]="menu"/>
@@ -48,4 +43,4 @@ export const HelpMenu: Story = {
       imports: [MatMenuModule, MatIconModule],
     },
   }),
-};
+});

@@ -1,6 +1,6 @@
 import { booleanAttribute, Component, input } from '@angular/core';
 import { Announce } from '@atlasng/cdk/a11y';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { RESULTS_INDICATOR_MESSAGES, type ResultsIndicatorMessages } from './config';
 
 /**
@@ -32,7 +32,7 @@ export class ResultsIndicator {
   readonly total = input.required<number>();
 
   /** Text of this indicator. Takes precedence over provided messages. */
-  readonly messages = input<Partial<ResultsIndicatorMessages>>({});
+  readonly messages = input<PartialMessages<ResultsIndicatorMessages>>({});
 
   /** Stops announcing changes to screen readers, for consumers that announce them another way. */
   readonly disableAnnouncements = input(false, { transform: booleanAttribute });

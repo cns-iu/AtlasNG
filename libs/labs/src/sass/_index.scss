@@ -1,1 +1,1 @@
-@forward './tokens/cookie-modal' as cookie-modal-* show cookie-modal-overrides;
+@forward './tokens/cookie-modal' as cookie-modal-* show cookie-modal-overrides, cookie-modal-slot;

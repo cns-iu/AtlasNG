@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { NO_RESULTS_INDICATOR_MESSAGES, type NoResultsIndicatorMessages } from './config';
 
 /**
@@ -21,7 +21,7 @@ import { NO_RESULTS_INDICATOR_MESSAGES, type NoResultsIndicatorMessages } from '
 })
 export class NoResultsIndicator {
   /** Text of this indicator. Takes precedence over provided messages. */
-  readonly messages = input<Partial<NoResultsIndicatorMessages>>({});
+  readonly messages = input<PartialMessages<NoResultsIndicatorMessages>>({});
 
   /** Emitted when the action button is clicked. */
   readonly clearClick = output<void>();

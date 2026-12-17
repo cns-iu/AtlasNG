@@ -6,8 +6,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { watchBreakpoint } from '@atlasng/cdk';
 import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, AnyLinkCommand } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { HelpButton } from '@atlasng/design-system/buttons/help-button';
+import { type AnyIcon } from '@atlasng/design-system/icons';
 import { NavigationButton } from '@atlasng/design-system/buttons/navigation-button';
 import { SkipLink } from '@atlasng/design-system/links/skip-link';
 import { HEADER_SHELL_MESSAGES, type HeaderShellMessages } from './config';
@@ -23,8 +24,8 @@ export interface HeaderShellNavigationItem {
   link?: AnyLinkCommand;
   /** Optional tooltip for navigation toggle items. */
   tooltip?: string;
-  /** Optional icon for the navigation item. */
-  icon?: string;
+  /** Optional icon for the navigation item. A string is an SVG icon name; pass `{ fontIcon }` for a font icon. */
+  icon?: AnyIcon;
   /** Whether the link is external. */
   external?: boolean;
   /** Whether to render a divider above this item, separating it from the preceding items. */
@@ -108,7 +109,7 @@ export class HeaderShell {
   readonly appsMenuControls = input<string>();
 
   /** Text of this header shell. Takes precedence over provided messages. */
-  readonly messages = input<Partial<HeaderShellMessages>>({});
+  readonly messages = input<PartialMessages<HeaderShellMessages>>({});
 
   /**
    * Id of the element the skip link goes to. Prefer marking the page's main content with

@@ -16,7 +16,7 @@ describe('changelog renderer', () => {
     scope: '',
     description,
     affectedProjects: '*',
-    authors,
+    ...(authors !== undefined && { authors }),
   });
 
   beforeEach(() => {

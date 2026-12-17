@@ -1,4 +1,6 @@
 {
+  // Ultracache ignores reads of this file so new path mappings keep caches warm. After changing
+  // anything but `paths`, run CI once with --skip-nx-cache.
   "extends": "@atlasng/tsconfig/angular.json",
   "compileOnSave": false,
   "compilerOptions": {
@@ -16,6 +18,7 @@
       "@atlasng/cdk/search": ["./libs/cdk/search/src/index.ts"],
       "@atlasng/common": ["./libs/common/src/index.ts"],
       "@atlasng/common/errors": ["./libs/common/errors/src/index.ts"],
+      "@atlasng/content-blocks/storybook/preview": ["./libs/content-blocks/.storybook/preview.ts"],
       "@atlasng/content-blocks": ["./libs/content-blocks/src/index.ts"],
       "@atlasng/content-blocks/definitions": ["./libs/content-blocks/definitions/src/index.ts"],
       "@atlasng/content-blocks/definitions/design-system": [
@@ -27,6 +30,7 @@
       "@atlasng/content-blocks/types": ["./libs/content-blocks/types/src/index.ts"],
       "@atlasng/content-blocks/utils": ["./libs/content-blocks/utils/src/index.ts"],
       "@atlasng/core": ["./libs/core/src/index.ts"],
+      "@atlasng/design-system/storybook/preview": ["./libs/design-system/.storybook/preview.ts"],
       "@atlasng/design-system": ["./libs/design-system/src/index.ts"],
       "@atlasng/design-system/buttons": ["./libs/design-system/buttons/src/index.ts"],
       "@atlasng/design-system/buttons/breadcrumbs": ["./libs/design-system/buttons/breadcrumbs/src/index.ts"],
@@ -43,6 +47,7 @@
       "@atlasng/design-system/cards": ["./libs/design-system/cards/src/index.ts"],
       "@atlasng/design-system/cards/basic-profile-card": ["./libs/design-system/cards/basic-profile-card/src/index.ts"],
       "@atlasng/design-system/cards/brand-profile-card": ["./libs/design-system/cards/brand-profile-card/src/index.ts"],
+      "@atlasng/design-system/cards/card": ["./libs/design-system/cards/card/src/index.ts"],
       "@atlasng/design-system/content": ["./libs/design-system/content/src/index.ts"],
       "@atlasng/design-system/content/content-header": ["./libs/design-system/content/content-header/src/index.ts"],
       "@atlasng/design-system/content/content-paragraph": [
@@ -53,6 +58,7 @@
       "@atlasng/design-system/content/last-modified": ["./libs/design-system/content/last-modified/src/index.ts"],
       "@atlasng/design-system/content/overline": ["./libs/design-system/content/overline/src/index.ts"],
       "@atlasng/design-system/cookie-banner": ["./libs/design-system/cookie-banner/src/index.ts"],
+      "@atlasng/design-system/description-list": ["./libs/design-system/description-list/src/index.ts"],
       "@atlasng/design-system/error-page": ["./libs/design-system/error-page/src/index.ts"],
       "@atlasng/design-system/errors": ["./libs/design-system/errors/src/index.ts"],
       "@atlasng/design-system/footer": ["./libs/design-system/footer/src/index.ts"],
@@ -72,6 +78,7 @@
       ],
       "@atlasng/design-system/indicators/skeleton": ["./libs/design-system/indicators/skeleton/src/index.ts"],
       "@atlasng/design-system/links": ["./libs/design-system/links/src/index.ts"],
+      "@atlasng/design-system/links/animated-arrow": ["./libs/design-system/links/animated-arrow/src/index.ts"],
       "@atlasng/design-system/links/link-snippet": ["./libs/design-system/links/link-snippet/src/index.ts"],
       "@atlasng/design-system/links/skip-link": ["./libs/design-system/links/skip-link/src/index.ts"],
       "@atlasng/design-system/links/text-link": ["./libs/design-system/links/text-link/src/index.ts"],
@@ -89,7 +96,9 @@
       "@atlasng/design-system/version-control": ["./libs/design-system/version-control/src/index.ts"],
       "@atlasng/design-system/youtube-player": ["./libs/design-system/youtube-player/src/index.ts"],
       "@atlasng/internal/storybook": ["./libs/internal/storybook/src/index.ts"],
+      "@atlasng/kg-explorer/storybook/preview": ["./libs/applications/kg-explorer/.storybook/preview.ts"],
       "@atlasng/kg-explorer": ["./libs/applications/kg-explorer/src/index.ts"],
+      "@atlasng/labs/storybook/preview": ["./libs/labs/.storybook/preview.ts"],
       "@atlasng/labs": ["./libs/labs/src/index.ts"],
       "@atlasng/labs/cookie-modal": ["./libs/labs/cookie-modal/src/index.ts"],
       "@atlasng/labs/grid-container": ["./libs/labs/grid-container/src/index.ts"],

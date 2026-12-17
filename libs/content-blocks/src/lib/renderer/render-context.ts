@@ -54,7 +54,7 @@ export interface RenderContext extends PipelineContext {
    */
   loadTextComponent: () => Promise<Type<unknown>> | undefined;
   /** Called when a boundary fails, including after rendering, and when its error component fails to load. */
-  onFailure?: (failure: ContentRenderFailure) => void;
+  onFailure?: ((failure: ContentRenderFailure) => void) | undefined;
 }
 
 /**

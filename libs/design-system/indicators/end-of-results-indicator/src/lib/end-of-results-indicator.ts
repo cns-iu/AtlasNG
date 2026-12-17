@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { END_OF_RESULTS_INDICATOR_MESSAGES, type EndOfResultsIndicatorMessages } from './config';
 
 /**
@@ -20,7 +20,7 @@ export class EndOfResultsIndicator {
   readonly count = input.required<number>();
 
   /** Text of this indicator. Takes precedence over provided messages. */
-  readonly messages = input<Partial<EndOfResultsIndicatorMessages>>({});
+  readonly messages = input<PartialMessages<EndOfResultsIndicatorMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(END_OF_RESULTS_INDICATOR_MESSAGES, {

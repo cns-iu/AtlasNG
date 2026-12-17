@@ -1,17 +1,18 @@
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
-import { applicationConfig, argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { applicationConfig, Args, argsToTemplate, type IStory, moduleMetadata } from '@storybook/angular';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideSkipLinkMessages, SkipLinkTarget } from '@atlasng/design-system/links/skip-link';
+import preview from '@atlasng/design-system/storybook/preview';
 import { HeaderShell, HeaderShellAction, HeaderShellNavigationItem } from './header-shell';
 import { NavigationContainer } from './navigation-container/navigation-container';
 
 const NAVIGATION_ITEMS: HeaderShellNavigationItem[] = [
-  { id: 'link-1', label: 'Link 1', link: '/link-1', icon: 'home' },
-  { id: 'link-2', label: 'Link 2', link: '/link-2', icon: 'info' },
-  { id: 'link-3', label: 'Link 3', link: '/link-3', icon: 'settings' },
-  { id: 'link-4', label: 'External Link', link: 'http://www.example.com', icon: 'help', external: true },
+  { id: 'link-1', label: 'Link 1', link: '/link-1', icon: { fontIcon: 'home' } },
+  { id: 'link-2', label: 'Link 2', link: '/link-2', icon: { fontIcon: 'info' } },
+  { id: 'link-3', label: 'Link 3', link: '/link-3', icon: { fontIcon: 'settings' } },
+  { id: 'link-4', label: 'External Link', link: 'http://www.example.com', icon: { fontIcon: 'help' }, external: true },
 ];
 
 const APP_MENU_ITEMS: HeaderShellNavigationItem[] = [
@@ -22,9 +23,10 @@ const APP_MENU_ITEMS: HeaderShellNavigationItem[] = [
 
 const SOCIAL_MEDIA_IDS = ['linkedin', 'youtube', 'github', 'bluesky', 'instagram', 'facebook', 'x'];
 
+/** Story-only args. */
 interface WithMenuItems {
+  /** Items for the navigation container's apps menu. */
   rightNavigationItems?: HeaderShellNavigationItem[];
-  email?: string;
 }
 
 /** Example app-wide actions projected into the header shell. */
@@ -57,7 +59,7 @@ const CUSTOM_BAR_COLORS = [
  * @param style Inline style for the header shell, such as token values.
  * @returns The story render function.
  */
-function renderHeaderShell(actions = '', style = ''): Meta<HeaderShell & WithMenuItems>['render'] {
+function renderHeaderShell(actions = '', style = ''): (args: Args) => IStory {
   return (args) => ({
     props: {
       ...args,
@@ -96,7 +98,7 @@ function renderHeaderShell(actions = '', style = ''): Meta<HeaderShell & WithMen
   });
 }
 
-const meta: Meta<HeaderShell & WithMenuItems> = {
+const meta = preview.type<{ args: WithMenuItems }>().meta({
   title: 'Design System/Header Shell',
   component: HeaderShell,
   parameters: {
@@ -121,7 +123,6 @@ const meta: Meta<HeaderShell & WithMenuItems> = {
     }),
   ],
   args: {
-    logoLink: '/',
     logoSrc: 'assets/logo-placeholder.svg',
     localNavigation: true,
     localNavigationIcon: 'menu',
@@ -129,38 +130,35 @@ const meta: Meta<HeaderShell & WithMenuItems> = {
     rightNavigationItems: APP_MENU_ITEMS,
   },
   render: renderHeaderShell(),
-};
+});
 
-export default meta;
-type Story = StoryObj<HeaderShell & WithMenuItems>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithHelp: Story = {
+export const WithHelp = meta.story({
   args: {
     helpLink: '/docs/header-shell',
   },
-};
+});
 
-export const WithHelpAndCustomHeaderActions: Story = {
+export const WithHelpAndCustomHeaderActions = meta.story({
   args: {
     helpLink: '/docs/header-shell',
   },
   render: renderHeaderShell(HEADER_ACTIONS),
-};
+});
 
 /**
  * Below 960px, the header hides its navigation links and shows a menu button that opens them in the local navigation
  * drawer.
  */
-export const SmallScreen: Story = {
+export const SmallScreen = meta.story({
   globals: {
     viewport: { value: 'mobile1', isRotated: false },
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Local navigation' }));
   },
-};
+});
 
 /**
  * Recolor the bar with header shell tokens, for example
@@ -170,14 +168,14 @@ export const SmallScreen: Story = {
  * (`focus-outline-color`). `icon-color` and the `menu-*` tokens color the drawers. Switch themes to check that the
  * bar looks the same in light and dark.
  */
-export const CustomColors: Story = {
+export const CustomColors = meta.story({
   args: {
     helpLink: '/docs/header-shell',
   },
   render: renderHeaderShell(HEADER_ACTIONS, CUSTOM_BAR_COLORS),
-};
+});
 
-export const Localized: Story = {
+export const Localized = meta.story({
   decorators: [
     applicationConfig({
       providers: [
@@ -199,4 +197,4 @@ export const Localized: Story = {
       ],
     }),
   ],
-};
+});

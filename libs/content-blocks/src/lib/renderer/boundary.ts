@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { ContentDefinition, ContentBlockNode, ContentNode, TypeRef } from '@atlasng/content-blocks/types';
 import { ContentBlocksErrorCode } from '@atlasng/content-blocks/errors';
-import { AngError } from '@atlasng/core';
+import { AngError, omitUndefined } from '@atlasng/core';
 import { StandardSchemaV1 } from '@standard-schema/spec';
 import { Arrayable } from 'type-fest';
 import {
@@ -54,13 +54,13 @@ interface ContentSlot {
 /** Optional settings for {@link BoundaryScope.createComponent}. */
 interface CreateComponentOptions {
   /** Tag name of the host element to create, if not derived from the selector. */
-  host?: string;
+  host?: string | undefined;
   /** Classes added to the host element. */
-  classes?: ContentBlockNode['classes'];
+  classes?: ContentBlockNode['classes'] | undefined;
   /** Styles set on the host element. */
-  styles?: ContentBlockNode['styles'];
+  styles?: ContentBlockNode['styles'] | undefined;
   /** Nodes projected into the component's `ng-content` slots. */
-  projectableNodes?: Node[][];
+  projectableNodes?: Node[][] | undefined;
 }
 
 /** Owns the component refs and nested boundaries created for one rendering of a boundary. */
@@ -88,9 +88,11 @@ class BoundaryScope {
     const ref = createComponent(type, {
       environmentInjector: context.environmentInjector,
       elementInjector: context.elementInjector,
-      hostElement: host === undefined ? undefined : (context.renderer.createElement(host) as Element),
       bindings,
-      projectableNodes,
+      ...omitUndefined({
+        hostElement: host === undefined ? undefined : (context.renderer.createElement(host) as Element),
+        projectableNodes,
+      }),
     });
 
     const element: Element = ref.location.nativeElement;

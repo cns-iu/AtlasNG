@@ -1,3 +1,4 @@
+import { omitUndefined } from '@atlasng/core';
 import type { Type } from '@angular/core';
 import { MatButton, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -21,8 +22,9 @@ import {
   type HeaderShellNavigationItem,
   NavigationContainer,
 } from '@atlasng/design-system/header-shell';
-import { type Args, argsToTemplate, type Meta, moduleMetadata, type StoryObj } from '@storybook/angular';
+import { type Args, argsToTemplate, moduleMetadata } from '@storybook/angular';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import preview from '@atlasng/kg-explorer/storybook/preview';
 import type { KgExplorerFilter } from '../models';
 import {
   kgExplorerChipColumn,
@@ -186,11 +188,17 @@ function spacingStyle(density: Density | undefined, cellSpacing: CellSpacing | u
  * @returns Sample columns with the controlled minimum and maximum widths.
  */
 function sampleColumnsFor(args: ColumnWidthArgs): TableColumn<SampleItem>[] {
-  return SAMPLE_COLUMN_ENTRIES.map(([key, column]) => ({
-    ...column,
-    minWidth: args[`${key}MinWidth`],
-    maxWidth: args[`${key}MaxWidth`],
-  }));
+  return SAMPLE_COLUMN_ENTRIES.map(([key, column]) => {
+    const minWidth = args[`${key}MinWidth`];
+    const maxWidth = args[`${key}MaxWidth`];
+    const sized = { ...column };
+    delete sized.minWidth;
+    delete sized.maxWidth;
+    return {
+      ...sized,
+      ...omitUndefined({ minWidth, maxWidth }),
+    };
+  });
 }
 
 /** Type and Organ filters for the sample rows, with options derived from the rows. */
@@ -209,10 +217,9 @@ function sampleFormatsFor(item: SampleItem): readonly VersionControlFileFormat[]
   return item.formats;
 }
 
-/** Full filter drawer configuration shared by every story: breadcrumbs, heading, view options, and view settings. */
-const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
+/** {@link SAMPLE_CONFIG} without downloads. */
+const SAMPLE_CONFIG_WITHOUT_DOWNLOAD: KgExplorerTableViewConfig<SampleItem> = {
   pageHeading: 'Knowledge Graph Explorer',
-  downloadFormats: sampleFormatsFor,
   filterOptions: {
     breadcrumbs: [{ name: 'Home', command: '/' }, { name: 'Page', command: '/page' }, { name: 'App' }],
     filtersHeading: 'Product Label',
@@ -249,6 +256,12 @@ const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
       },
     ],
   },
+};
+
+/** Full filter drawer configuration shared by every story: breadcrumbs, heading, view options, and view settings. */
+const SAMPLE_CONFIG: KgExplorerTableViewConfig<SampleItem> = {
+  ...SAMPLE_CONFIG_WITHOUT_DOWNLOAD,
+  downloadFormats: sampleFormatsFor,
 };
 
 /** Primary navigation of the sample application header. */
@@ -311,8 +324,8 @@ const EXPLORER_STYLES = [
   `.ang-footer {z-index: 3;}`,
 ];
 
-/** Story args: the table view's inputs plus the column width, density, and cell spacing controls. */
-type StoryArgs = KgExplorerTableView<SampleItem> & ColumnWidthArgs & SpacingArgs;
+/** Story-only args: the column width, density, and cell spacing controls. The component supplies the rest. */
+type StoryArgs = ColumnWidthArgs & SpacingArgs;
 
 /**
  * Renders the table view with the sample columns sized by the width controls.
@@ -329,7 +342,7 @@ function renderExplorer(args: Args, content = '') {
   };
 }
 
-const meta: Meta<StoryArgs> = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
   component: KgExplorerTableView as Type<KgExplorerTableView<SampleItem>>,
   title: 'Applications/KG Explorer/Table View',
   decorators: [
@@ -361,7 +374,7 @@ const meta: Meta<StoryArgs> = {
     columns: Object.values(SAMPLE_COLUMNS_BY_KEY),
     filters: SAMPLE_FILTERS,
     filtersOpen: false,
-    config: { ...SAMPLE_CONFIG, downloadFormats: sampleFormatsFor },
+    config: SAMPLE_CONFIG,
     viewSettingValues: { view: 'table' },
     density: 'default',
     cellSpacing: '8px',
@@ -378,8 +391,6 @@ const meta: Meta<StoryArgs> = {
       options: ['16px', '12px', '8px'],
       description: 'Padding on each side of every cell. KG Explorer uses 8px.',
     },
-    download: { action: 'download' },
-    resetView: { action: 'resetView' },
     columns: { control: false },
     ...Object.fromEntries(
       COLUMN_WIDTH_ARGS.map((name) => [
@@ -389,100 +400,91 @@ const meta: Meta<StoryArgs> = {
     ),
   },
   render: (args) => renderExplorer(args),
-};
+});
 
-export default meta;
+export const Default = meta.story();
 
-type Story = StoryObj<StoryArgs>;
-
-export const Default: Story = {};
-
-export const Demo: Story = {
+export const Demo = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Viewing 15 of 15', { ignore: '.cdk-visually-hidden' })).toBeVisible();
 
     await userEvent.type(canvas.getByRole('combobox', { name: 'Search' }), 'consectetur');
-    // Give viewers time to see the filtered results and suggestions.
-    waitFor(
-      () =>
-        expect(canvas.getByText(/^Viewing \d+ of 15$/, { ignore: '.cdk-visually-hidden' })).not.toHaveTextContent(
-          'Viewing 15 of 15',
-        ),
-      {
-        timeout: 2000,
-      },
+    await waitFor(() =>
+      expect(canvas.getByText(/^Viewing \d+ of 15$/, { ignore: '.cdk-visually-hidden' })).not.toHaveTextContent(
+        'Viewing 15 of 15',
+      ),
     );
 
     const [downloadButton] = canvas.getAllByRole('button', { name: /^Choose download format for / });
     await userEvent.click(downloadButton);
-    const menu = within(document.body).getByRole('menu');
-    await expect(within(menu).getByRole('menuitem', { name: /CSV/ })).toBeVisible();
+    const menu = await within(document.body).findByRole('menu');
+    // The menu panel fades in from opacity 0, so wait for its enter animation.
+    await waitFor(() => expect(within(menu).getByRole('menuitem', { name: /CSV/ })).toBeVisible());
     await userEvent.keyboard('{Escape}');
   },
-};
+});
 
-export const Dark: Story = {
+export const Dark = meta.story({
   globals: {
     theme: 'WPP Dark',
   },
-};
+});
 
-export const ExtraLargeFilterBreakpoint: Story = {
+export const ExtraLargeFilterBreakpoint = meta.story({
   args: {
     config: {
       ...SAMPLE_CONFIG,
       filtersDockBreakpoint: 'x-large',
     },
   },
-};
+});
 
-export const NoResults: Story = {
+export const NoResults = meta.story({
   args: {
     search: 'no matching digital object',
     filterSelections: { organ: [{ label: 'Kidney' }] },
   },
-};
+});
 
-export const FewResults: Story = {
+export const FewResults = meta.story({
   args: {
     items: SAMPLE_ITEMS.slice(0, 3),
   },
-};
+});
 
 /** Organ tag longer than the filter menu's width. */
 const LONG_TAG = 'Cardiac muscle tissue of interatrial septum';
 
-export const LongFilterSelection: Story = {
+export const LongFilterSelection = meta.story({
   args: {
     items: SAMPLE_ITEMS.map((item, index) => (index % 3 === 0 ? { ...item, tags: [...item.tags, LONG_TAG] } : item)),
     filtersOpen: true,
     filterSelections: { organ: [{ label: LONG_TAG }] },
   },
-};
+});
 
-export const WithoutDownload: Story = {
+export const WithoutDownload = meta.story({
   args: {
-    config: { ...SAMPLE_CONFIG, downloadFormats: undefined },
+    config: SAMPLE_CONFIG_WITHOUT_DOWNLOAD,
   },
-};
+});
 
-export const ReverseDownloadFormatsSort: Story = {
+export const ReverseDownloadFormatsSort = meta.story({
   args: {
     config: {
       ...SAMPLE_CONFIG,
-      downloadFormats: sampleFormatsFor,
       downloadFormatsSort: (a, b) => b.label.localeCompare(a.label),
     },
   },
-};
+});
 
-export const WithoutDownloadDescriptions: Story = {
+export const WithoutDownloadDescriptions = meta.story({
   args: {
-    config: { ...SAMPLE_CONFIG, downloadFormats: sampleFormatsFor, disableDownloadDescriptions: true },
+    config: { ...SAMPLE_CONFIG, disableDownloadDescriptions: true },
   },
-};
+});
 
-export const GroupedDownloadFormats: Story = {
+export const GroupedDownloadFormats = meta.story({
   args: {
     config: {
       ...SAMPLE_CONFIG,
@@ -492,12 +494,9 @@ export const GroupedDownloadFormats: Story = {
       ],
     },
   },
-};
+});
 
-export const WithFooter: Story = {
-  args: {
-    items: SAMPLE_ITEMS,
-  },
+export const WithFooter = meta.story({
   render: (args) =>
     renderExplorer(
       args,
@@ -514,4 +513,4 @@ export const WithFooter: Story = {
     footer.scrollIntoView({ behavior: 'smooth', block: 'end' });
     await expect(footer).toBeVisible();
   },
-};
+});

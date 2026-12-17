@@ -1,4 +1,4 @@
-import { type Meta, type StoryObj } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 import { SearchList, SearchListOption } from './search-list';
 
 const FILTER_OPTIONS = [
@@ -92,7 +92,7 @@ function preselect(options: SearchListOption[]): SearchListOption[] {
   return [options[0], options[2], options[4]];
 }
 
-const meta: Meta<SearchList<SearchListOption>> = {
+const meta = preview.meta({
   component: SearchList,
   title: 'Design System/Search List',
   parameters: {
@@ -106,20 +106,14 @@ const meta: Meta<SearchList<SearchListOption>> = {
     sort: 'asc',
   },
   argTypes: {
-    disableSearch: {
-      control: 'boolean',
-    },
     sort: {
       control: 'inline-radio',
       options: ['asc', 'desc', 'none'],
     },
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<SearchList<SearchListOption>>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     options: FILTER_OPTIONS,
     selected: preselect(FILTER_OPTIONS),
@@ -128,9 +122,9 @@ export const Default: Story = {
     props: args,
     styles: ['ang-search-list { max-height: 22.25rem; }'],
   }),
-};
+});
 
-export const MultiLine: Story = {
+export const MultiLine = meta.story({
   args: {
     options: FILTER_OPTIONS_MULTI,
     selected: preselect(FILTER_OPTIONS_MULTI),
@@ -139,9 +133,9 @@ export const MultiLine: Story = {
     props: args,
     styles: ['ang-search-list { max-height: 22.25rem; width: 22.5rem; }'],
   }),
-};
+});
 
-export const ThreeLine: Story = {
+export const ThreeLine = meta.story({
   args: {
     options: FILTER_OPTIONS_THREE_LINE,
     selected: preselect(FILTER_OPTIONS_THREE_LINE),
@@ -150,9 +144,9 @@ export const ThreeLine: Story = {
     props: args,
     styles: ['ang-search-list { max-height: 22.25rem; width: 22.5rem; }'],
   }),
-};
+});
 
-export const WithSearchTerm: Story = {
+export const WithSearchTerm = meta.story({
   args: {
     options: FILTER_OPTIONS_MULTI,
     selected: preselect(FILTER_OPTIONS_MULTI),
@@ -162,9 +156,9 @@ export const WithSearchTerm: Story = {
     props: args,
     styles: ['ang-search-list { max-height: 22.25rem; width: 22.5rem; }'],
   }),
-};
+});
 
-export const NoResults: Story = {
+export const NoResults = meta.story({
   args: {
     options: FILTER_OPTIONS_MULTI,
     selected: preselect(FILTER_OPTIONS_MULTI),
@@ -174,4 +168,4 @@ export const NoResults: Story = {
     props: args,
     styles: ['ang-search-list { max-height: 22.25rem; width: 22.5rem; }'],
   }),
-};
+});

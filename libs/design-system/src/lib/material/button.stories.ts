@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { MatButtonAppearance, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationArgs {
   appearance: MatButtonAppearance;
@@ -9,7 +10,7 @@ interface CustomizationArgs {
   disabled: boolean;
 }
 
-const meta: Meta<CustomizationArgs> = {
+const meta = preview.type<{ args: CustomizationArgs }>().meta({
   title: 'Material/Buttons',
   parameters: {
     design: {
@@ -50,33 +51,30 @@ const meta: Meta<CustomizationArgs> = {
       </button>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<CustomizationArgs>;
+export const Text = meta.story();
 
-export const Text: Story = {};
-
-export const TextWithIcon: Story = {
+export const TextWithIcon = meta.story({
   args: {
     icon: 'download',
   },
-};
+});
 
-export const Filled: Story = {
+export const Filled = meta.story({
   args: {
     appearance: 'filled',
   },
-};
+});
 
-export const Outlined: Story = {
+export const Outlined = meta.story({
   args: {
     appearance: 'outlined',
   },
-};
+});
 
-export const Tonal: Story = {
+export const Tonal = meta.story({
   args: {
     appearance: 'tonal',
   },
-};
+});

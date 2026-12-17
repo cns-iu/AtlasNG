@@ -5,7 +5,7 @@ import {
   VersionControlItem,
 } from '@atlasng/design-system/version-control';
 import type { EnvironmentProviders, Provider } from '@angular/core';
-import { provideAngIcons } from '@atlasng/design-system/icons';
+import { provideIcons } from '@atlasng/design-system/icons';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideKgExplorerMessages } from '../i18n';
@@ -62,7 +62,7 @@ describe('KgExplorerMetadataView', () => {
         ...inputs,
       },
       on: { download },
-      providers: [provideAngIcons(), ...providers],
+      providers: [provideIcons(), ...providers],
     });
 
     return { ...result, download, user };

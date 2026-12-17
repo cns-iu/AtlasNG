@@ -20,6 +20,8 @@ describe('@atlasng/commitlint-config', () => {
   let workspace;
 
   beforeEach(() => {
+    // Nx resolves projects from this variable before `cwd`, so a value set by the shell would leak in.
+    vi.stubEnv('NX_WORKSPACE_ROOT_PATH', undefined);
     workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'commitlint-config-'));
     fs.writeFileSync(path.join(workspace, 'nx.json'), '{}');
     fs.writeFileSync(path.join(workspace, 'package.json'), JSON.stringify({ name: 'root' }));
@@ -31,6 +33,7 @@ describe('@atlasng/commitlint-config', () => {
   afterEach(() => {
     fs.rmSync(workspace, { recursive: true, force: true });
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('extends the conventional configuration', () => {

@@ -21,15 +21,15 @@ export interface LinkAttributes {
   /**
    * Browser target for link navigation.
    */
-  target?: string;
+  target?: string | undefined;
   /**
    * Relationship hint used for link security and semantics.
    */
-  rel?: string;
+  rel?: string | undefined;
   /**
    * Optional filename used for download behavior.
    */
-  download?: string;
+  download?: string | undefined;
 }
 
 /**
@@ -55,7 +55,7 @@ export interface PreparedLink {
   /**
    * Optional attributes to apply to the host element.
    */
-  attributes?: NullableLinkAttributes;
+  attributes?: NullableLinkAttributes | undefined;
 }
 
 /**

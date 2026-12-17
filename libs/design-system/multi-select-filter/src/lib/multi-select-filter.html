@@ -29,7 +29,8 @@
     angTrackClick
     aria-haspopup="dialog"
     [attr.aria-expanded]="expanded()"
-    [attr.aria-controls]="expanded() ? panelId : null"
+    [attr.aria-controls]="expanded() ? ids.panel : null"
+    [attr.aria-describedby]="`${ids.counter} ${ids.counterDescription}`"
     (click)="toggle()"
     #labelButton
   >
@@ -38,12 +39,14 @@
 
   <span
     class="ang-multi-select-filter--counter"
-    tabindex="0"
+    aria-hidden="true"
     matTooltipPosition="after"
+    [id]="ids.counter"
     [matTooltip]="text.countTooltip"
   >
     {{ displayedCount() | number }}
   </span>
+  <span hidden [id]="ids.counterDescription">{{ text.countTooltip }}</span>
 </div>
 
 @if (selected().length > 0) {
@@ -78,7 +81,7 @@
     cdkTrapFocus
     cdkTrapFocusAutoCapture
     [class.ang-multi-select-filter--full-screen]="!wide()"
-    [id]="panelId"
+    [id]="ids.panel"
     [attr.aria-label]="wide() ? label() : text.dialogTitle"
     [attr.aria-modal]="!wide() || null"
   >

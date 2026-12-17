@@ -9,7 +9,9 @@ import storybook from 'eslint-plugin-storybook';
  * @type {import('eslint').Linter.Config[]}
  */
 const config = [
-  .../** @type {import('eslint').Linter.Config[]} */ (storybook.configs['flat/recommended']),
+  // eslint-plugin-storybook's inferred types declare `rules?: undefined` and similar keys, which
+  // `exactOptionalPropertyTypes` rejects, so the config is widened through `unknown`.
+  .../** @type {import('eslint').Linter.Config[]} */ (/** @type {unknown} */ (storybook.configs['flat/recommended'])),
   {
     name: '@atlasng/storybook-unignore',
     ignores: ['!.storybook'],

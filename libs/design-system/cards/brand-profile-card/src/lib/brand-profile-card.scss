@@ -11,9 +11,9 @@
     position: relative;
     align-self: stretch;
     margin-bottom: 2rem;
-    border-left-style: solid;
-    border-left-color: token-utils.slot(image-accent-color, $config);
-    border-left-width: token-utils.slot(image-accent-width, $config);
+    border-inline-start-style: solid;
+    border-inline-start-color: token-utils.slot(image-accent-color, $config);
+    border-inline-start-width: token-utils.slot(image-accent-width, $config);
     aspect-ratio: token-utils.slot(image-aspect-ratio, $config);
     clip-path: polygon(0% 0%, 100% 0%, 100% 90%, 90% 100%, 0% 100%);
 
@@ -28,32 +28,20 @@
     .ang-brand-profile-card--title {
       margin-bottom: 0.5rem;
       color: token-utils.slot(title-color, $config);
-      font-family: token-utils.slot(title-font, $config);
-      font-size: token-utils.slot(title-size, $config);
-      font-weight: token-utils.slot(title-weight, $config);
-      line-height: token-utils.slot(title-line-height, $config);
-      letter-spacing: token-utils.slot(title-tracking, $config);
+      @include token-utils.typography(title, $config);
     }
 
     .ang-brand-profile-card--description {
       margin: 0;
       color: token-utils.slot(description-color, $config);
-      font-family: token-utils.slot(description-font, $config);
-      font-size: token-utils.slot(description-size, $config);
-      font-weight: token-utils.slot(description-weight, $config);
-      line-height: token-utils.slot(description-line-height, $config);
-      letter-spacing: token-utils.slot(description-tracking, $config);
+      @include token-utils.typography(description, $config);
     }
   }
 
   .ang-brand-profile-card--actions {
     display: flex;
     gap: 0.25rem;
-    font-family: token-utils.slot(actions-font, $config);
-    font-size: token-utils.slot(actions-size, $config);
-    font-weight: token-utils.slot(actions-weight, $config);
-    line-height: token-utils.slot(actions-line-height, $config);
-    letter-spacing: token-utils.slot(actions-tracking, $config);
+    @include token-utils.typography(actions, $config);
 
     &:not(:empty) {
       margin-top: 1rem;

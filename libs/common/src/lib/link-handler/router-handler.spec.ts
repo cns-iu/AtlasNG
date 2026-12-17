@@ -101,11 +101,9 @@ describe('RouterLinkHandler', () => {
 
   function defaultOptions(overrides?: Partial<NavigationBehaviorOptions>): NavigationBehaviorOptions {
     return {
-      browserUrl: undefined,
       info: undefined,
       replaceUrl: false,
       skipLocationChange: false,
-      state: undefined,
       ...overrides,
     };
   }
@@ -117,6 +115,10 @@ describe('RouterLinkHandler', () => {
       urlTree: new UrlTree(),
       ...overrides,
     };
+  }
+
+  function externalLink(): RouterPreparedLink {
+    return { href: '/base/route', isAnchorLikeElement: false };
   }
 
   afterEach(() => {
@@ -180,7 +182,7 @@ describe('RouterLinkHandler', () => {
 
       expect(router.createUrlTree).toHaveBeenCalledWith(
         ['team', '42'],
-        expect.objectContaining({ relativeTo: undefined }),
+        expect.not.objectContaining({ relativeTo: expect.anything() }),
       );
     });
 
@@ -255,11 +257,7 @@ describe('RouterLinkHandler', () => {
     it('delegates links without UrlTrees to the routerless handler', () => {
       const { browserLocation, handler, router } = setup();
 
-      const shouldContinueNativeNavigation = handler.navigateTo(
-        preparedLink({ urlTree: undefined }),
-        new Event('click'),
-        defaultOptions(),
-      );
+      const shouldContinueNativeNavigation = handler.navigateTo(externalLink(), new Event('click'), defaultOptions());
 
       expect(shouldContinueNativeNavigation).toBe(false);
       expect(browserLocation.assign).toHaveBeenCalledWith('/base/route');
@@ -343,6 +341,19 @@ describe('RouterLinkHandler', () => {
 
       expect(router.navigateByUrl).toHaveBeenCalledWith(urlTree, expect.objectContaining({ replaceUrl: true }));
       expect(shouldContinueNativeNavigation).toBe(false);
+    });
+
+    it('passes the scroll option to the router', () => {
+      const { handler, router, urlSerializer } = setup();
+      const urlTree = urlSerializer.parse('/route/123');
+
+      handler.navigateTo(
+        preparedLink({ isAnchorLikeElement: true, urlTree }),
+        new MouseEvent('click'),
+        defaultOptions({ scroll: 'manual' }),
+      );
+
+      expect(router.navigateByUrl).toHaveBeenCalledWith(urlTree, expect.objectContaining({ scroll: 'manual' }));
     });
 
     it('navigates with the router and returns true for non-anchor hosts', () => {
@@ -450,7 +461,7 @@ describe('RouterLinkHandler', () => {
       const matchOptions: Partial<IsActiveMatchOptions> = { paths: 'exact' };
       const delegatedSignal = signal(true);
       const isActiveSpy = vi.spyOn(routerlessHandler, 'isActive').mockReturnValue(delegatedSignal);
-      const link = preparedLink({ urlTree: undefined });
+      const link = externalLink();
 
       const active = handler.isActive(link, matchOptions);
 

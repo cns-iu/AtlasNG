@@ -184,7 +184,7 @@ export class AnalyticsPermissionsManager {
   readonly #requestHandler = inject(ANALYTICS_PERMISSIONS_REQUEST_HANDLER);
 
   /** Subscription to the request started by {@link requestCategories}, cleared once it settles. */
-  #pendingRequest?: Subscription;
+  #pendingRequest?: Subscription | undefined;
 
   /** Current permissions. */
   readonly permissions = this.#permissions.asReadonly();

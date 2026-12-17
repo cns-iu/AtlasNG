@@ -2,8 +2,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { moduleMetadata } from '@storybook/angular';
 import { fn } from 'storybook/test';
+import preview from '@atlasng/design-system/storybook/preview';
 
 interface CustomizationControls {
   icon?: string;
@@ -23,7 +24,7 @@ function buttonTemplate(menuVar = 'null'): string {
   `;
 }
 
-const meta: Meta<CustomizationControls> = {
+const meta = preview.type<{ args: CustomizationControls }>().meta({
   title: 'Material/Icon Button',
   parameters: {
     design: {
@@ -54,24 +55,25 @@ const meta: Meta<CustomizationControls> = {
     },
     template: buttonTemplate(),
   }),
-};
-export default meta;
-type Story = StoryObj<CustomizationControls>;
+});
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     icon: 'mail',
     tooltip: 'Icon button tooltip',
   },
-};
+});
 
-export const WithMenu: Story = {
+export const WithMenu = meta.story({
   args: {
     icon: 'menu',
     tooltip: 'Menu',
   },
   render: (args) => ({
-    props: args,
+    props: {
+      ...args,
+      onClick: fn().mockName('buttonClick'),
+    },
     template: `
       ${buttonTemplate('menu')}
 
@@ -91,4 +93,4 @@ export const WithMenu: Story = {
       </mat-menu>
     `,
   }),
-};
+});

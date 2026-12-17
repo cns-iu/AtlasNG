@@ -2,7 +2,7 @@ import { booleanAttribute, Component, computed, DOCUMENT, inject, input } from '
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { provideEventScope, TrackClick } from '@atlasng/analytics';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { SKIP_LINK_MESSAGES, type SkipLinkMessages } from './config';
 import { SkipLinkTargetRegistry } from './skip-link-target';
 
@@ -46,7 +46,7 @@ export class SkipLink {
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Text of this skip link. Takes precedence over provided messages. */
-  readonly messages = input<Partial<SkipLinkMessages>>({});
+  readonly messages = input<PartialMessages<SkipLinkMessages>>({});
 
   /** Resolved text. */
   protected readonly resolvedMessages = injectMessages(SKIP_LINK_MESSAGES, {
@@ -54,13 +54,13 @@ export class SkipLink {
   });
 
   /** Id of the element the link goes to, or `undefined` when there is none. */
-  protected readonly targetId = computed(() => this.anchorId() || this.#targets.first()?.id);
+  readonly #targetId = computed(() => this.anchorId() || this.#targets.first()?.id);
 
   /** Whether the link is disabled, either by {@link SkipLink.disabled} or because it has no target. */
-  protected readonly resolvedDisabled = computed(() => this.disabled() || !this.targetId());
+  protected readonly resolvedDisabled = computed(() => this.disabled() || !this.#targetId());
 
   /** Fragment link to the target, shown on hover and used when the link is copied, or `null` while disabled. */
-  protected readonly href = computed(() => (this.resolvedDisabled() ? null : `#${this.targetId()}`));
+  protected readonly href = computed(() => (this.resolvedDisabled() ? null : `#${this.#targetId()}`));
 
   /** Targets marked with {@link SkipLinkTarget}. */
   readonly #targets = inject(SkipLinkTargetRegistry);
@@ -79,7 +79,7 @@ export class SkipLink {
    */
   protected skip(event: Event): void {
     event.preventDefault();
-    const id = this.targetId();
+    const id = this.#targetId();
     const target = id ? this.#document.getElementById(id) : null;
     if (this.disabled() || !target) {
       return;

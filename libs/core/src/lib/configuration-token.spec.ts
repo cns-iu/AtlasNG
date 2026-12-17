@@ -1,6 +1,6 @@
 import { inject, InjectionToken, Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { createConfigurationToken, type } from './configuration-token';
+import { createConfigurationToken, type, type ProvidedConfiguration } from './configuration-token';
 
 interface TestConfig {
   foo?: string;
@@ -33,7 +33,7 @@ describe('type', () => {
 });
 
 describe('createConfigurationToken', () => {
-  function setup(config?: TestConfig) {
+  function setup(config?: ProvidedConfiguration<TestConfig>) {
     TestBed.configureTestingModule({
       providers: config ? [TEST_CONFIG.provide(config)] : [],
     });
@@ -114,7 +114,7 @@ describe('createConfigurationToken', () => {
   });
 
   describe('with inherit', () => {
-    function createChild(config: TestConfig, parent: Injector = TestBed.inject(Injector)) {
+    function createChild(config: ProvidedConfiguration<TestConfig>, parent: Injector = TestBed.inject(Injector)) {
       return Injector.create({ providers: [INHERITED_CONFIG.provide(config)], parent });
     }
 

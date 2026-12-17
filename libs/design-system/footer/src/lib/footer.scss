@@ -85,11 +85,7 @@ $_logo-height: 3rem;
 
   .ang-footer--copyright {
     color: token-utils.slot(copyright-color, $config);
-    font-family: token-utils.slot(copyright-font, $config);
-    font-size: token-utils.slot(copyright-size, $config);
-    font-weight: token-utils.slot(copyright-weight, $config);
-    letter-spacing: token-utils.slot(copyright-tracking, $config);
-    line-height: token-utils.slot(copyright-line-height, $config);
+    @include token-utils.typography(copyright, $config);
     align-content: center;
     text-align: center;
     text-wrap: wrap;

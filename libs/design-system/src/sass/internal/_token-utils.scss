@@ -128,6 +128,25 @@
   @return sass-utils.create-var(token($token, $tokens-config), $sys-fallback);
 }
 
+/// Applies a component's typography tokens: `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking`.
+/// A null `$prefix` reads the unprefixed `font`, `size`, `weight`, `line-height`, and `tracking` tokens.
+/// @param {String | Null} $prefix Token name prefix.
+/// @param {Map} $tokens-config Component token config with `namespace` and `tokens`.
+/// @example scss
+///   @include typography(title, $config); // font-family: var(--ang-footer-title-font, ...), ...
+@mixin typography($prefix, $tokens-config) {
+  $token-prefix: '';
+  @if $prefix != null {
+    $token-prefix: '#{$prefix}-';
+  }
+
+  font-family: slot(#{$token-prefix}font, $tokens-config);
+  font-size: slot(#{$token-prefix}size, $tokens-config);
+  font-weight: slot(#{$token-prefix}weight, $tokens-config);
+  line-height: slot(#{$token-prefix}line-height, $tokens-config);
+  letter-spacing: slot(#{$token-prefix}tracking, $tokens-config);
+}
+
 /// Sets component tokens as CSS variables on the current selector, or on `:root` at the top level. Each token file
 /// wraps this as its own `overrides($overrides)`, forwarded as `<component>-overrides`. Unknown tokens are a
 /// compile-time error, and null values are skipped.

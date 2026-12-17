@@ -1,0 +1,31 @@
+@use '../internal/token-utils';
+
+$config: (
+  namespace: 'description-list',
+  tokens: (
+    container-shape: token-utils.sys-token(corner-extra-small),
+    outline-color: token-utils.sys-token(outline-variant),
+    label-column-max-width: 50%,
+    label-background-color: token-utils.sys-token(surface-container-lowest),
+    label-text-color: token-utils.sys-token(on-surface),
+    value-background-color: token-utils.sys-token(surface-container-lowest),
+    stripe-color: token-utils.sys-token(surface-container-low),
+    value-text-color: token-utils.sys-token(on-surface-variant),
+    text-font: token-utils.sys-token(body-large-font),
+    text-line-height: token-utils.sys-token(body-large-line-height),
+    text-size: token-utils.sys-token(body-large-size),
+    text-tracking: token-utils.sys-token(body-large-tracking),
+    text-weight: token-utils.sys-token(body-large-weight),
+    cell-padding: 12px,
+  ),
+);
+
+/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+@mixin overrides($overrides) {
+  @include token-utils.apply-overrides($overrides, $config);
+}
+
+/// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
+@function slot($token, $fallback: null) {
+  @return token-utils.slot($token, $config, $fallback);
+}

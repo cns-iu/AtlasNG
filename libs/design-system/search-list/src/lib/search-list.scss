@@ -56,11 +56,7 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
     margin: 0 0 0.25rem;
     overflow-wrap: anywhere;
     color: token-utils.slot(no-results-color, $config);
-    font-family: token-utils.slot(no-results-font, $config);
-    font-size: token-utils.slot(no-results-size, $config);
-    line-height: token-utils.slot(no-results-line-height, $config);
-    font-weight: token-utils.slot(no-results-weight, $config);
-    letter-spacing: token-utils.slot(no-results-tracking, $config);
+    @include token-utils.typography(no-results, $config);
   }
 
   .ang-search-list--list {
@@ -124,11 +120,7 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
 
     .ang-search-list--count {
       color: token-utils.slot(count-color, $config);
-      font-family: token-utils.slot(count-font, $config);
-      font-size: token-utils.slot(count-size, $config);
-      line-height: token-utils.slot(count-line-height, $config);
-      font-weight: token-utils.slot(count-weight, $config);
-      letter-spacing: token-utils.slot(count-tracking, $config);
+      @include token-utils.typography(count, $config);
     }
 
     @include mat.list-overrides(

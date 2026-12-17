@@ -27,7 +27,7 @@
     }
 
     &:not(:empty) {
-      margin-left: token-utils.slot(icon-offset, tokens.$config);
+      margin-inline-start: token-utils.slot(icon-offset, tokens.$config);
     }
 
     .material-icons,

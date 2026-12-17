@@ -1,7 +1,8 @@
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
 import { setCompodocJson } from '@storybook/addon-docs/angular';
-import { DecoratorHelpers } from '@storybook/addon-themes';
-import type { Decorator, Preview, StorybookConfig } from '@storybook/angular';
-import type { Configuration, RuleSetRule } from 'webpack';
+import addonThemes, { withThemeByClassName } from '@storybook/addon-themes';
+import type { ArgTypesEnhancer, SBScalarType } from 'storybook/internal/types';
 
 /** Theme names shown in the toolbar theme picker, mapped to the class each one sets on `<html>`. */
 const THEMES: Record<string, string> = {
@@ -39,100 +40,52 @@ export interface StorybookPreviewOptions {
   docJson?: unknown;
 }
 
+/** Matches a Compodoc type of one primitive joined with `null` or `undefined`, such as `string | null`. */
+const NULLABLE_PRIMITIVE_TYPE = /^(string|number|boolean)(?:\s*\|\s*(?:null|undefined))+$/;
+
 /**
- * Creates a decorator that sets the selected theme's class on `<html>` while the story renders.
- * Replaces `withThemeByClassName`, which sets the class in an effect that Storybook runs only after it marks
- * the story rendered. Stories with a scroll-driven animation, such as `ang-scroll-area`, are marked rendered
- * only after a 5-second timeout, so they stayed unstyled until then (storybookjs/storybook#36873).
- * The toolbar theme picker and a story's `themes.themeOverride` parameter work as before.
+ * Types nullable primitive inputs, such as the `string | null` ARIA inputs, as their primitive, so they get a text,
+ * number, or boolean control. Storybook can't parse these Compodoc types and falls back to a JSON control.
  *
- * @param themes - Theme names mapped to the class each one sets on `<html>`.
- * @param defaultTheme - Theme used when neither the toolbar nor the story selects one.
- * @returns A decorator that applies the selected theme's class.
+ * @param context - The story context, with the argTypes extracted from Compodoc.
+ * @returns The argTypes, with nullable primitives typed as their primitive.
  */
-function withThemeClass(themes: Record<string, string>, defaultTheme: string): Decorator {
-  DecoratorHelpers.initializeThemeState(Object.keys(themes), defaultTheme);
-
-  return (storyFn, context) => {
-    const { themeOverride } = context.parameters['themes'] ?? {};
-    const selected = themeOverride || DecoratorHelpers.pluckThemeFromContext(context) || defaultTheme;
-    const { classList } = document.documentElement;
-    classList.remove(...Object.values(themes));
-    classList.add(themes[selected] ?? themes[defaultTheme]);
-    return storyFn();
-  };
-}
+const typeNullablePrimitives: ArgTypesEnhancer = ({ argTypes }) =>
+  Object.fromEntries(
+    Object.entries(argTypes).map(([name, argType]) => {
+      const summary = argType.type?.name === 'other' ? argType.table?.type?.summary : undefined;
+      const primitive = NULLABLE_PRIMITIVE_TYPE.exec(summary ?? '')?.[1] as SBScalarType['name'] | undefined;
+      return [name, primitive ? { ...argType, type: { name: primitive } } : argType];
+    }),
+  );
 
 /**
- * Removes `resolve-url-loader` from the webpack style rules. It rewrites each relative-looking `url()` against the
- * Sass file that declares it, so the Fontsource package paths that `ds.fonts` emits by default would point
- * inside the design system's Sass folder. Without it, webpack resolves them from `node_modules`.
- *
- * @param config - Webpack configuration built by Storybook.
- * @returns The same configuration, changed in place.
+ * Addons whose preview annotations each Storybook loads. A CSF Next preview only applies the annotations of addons
+ * listed here, not those of the addons in `main.ts`.
  */
-function withoutResolveUrlLoader(config: Configuration): Configuration {
-  const strip = (rule: RuleSetRule | false | '' | 0 | '...' | null | undefined): void => {
-    if (!rule || rule === '...') {
-      return;
-    }
-
-    if (Array.isArray(rule.use)) {
-      rule.use = rule.use.filter((entry) => {
-        const loader = typeof entry === 'object' && entry ? entry.loader : entry;
-        return typeof loader !== 'string' || !loader.includes('resolve-url-loader');
-      });
-    }
-
-    rule.rules?.forEach(strip);
-    rule.oneOf?.forEach(strip);
-  };
-
-  config.module?.rules?.forEach(strip);
-  return config;
-}
+const PREVIEW_ADDONS = [addonA11y(), addonDocs(), addonThemes()];
 
 /**
- * Creates the standard Storybook main configuration with optional project-specific overrides.
- *
- * @param overrides - Configuration values that replace or extend the shared defaults.
- * @returns The complete Storybook main configuration.
- */
-export function createStorybookMainConfig(overrides: Partial<StorybookConfig> = {}): StorybookConfig {
-  return {
-    stories: ['../**/*.mdx', '../**/*.@(mdx|stories.@(js|jsx|ts|tsx))'],
-    addons: ['@storybook/addon-a11y', '@storybook/addon-designs', '@storybook/addon-docs', '@storybook/addon-themes'],
-    framework: {
-      name: '@storybook/angular',
-      options: {},
-    },
-    core: {
-      disableTelemetry: true,
-    },
-    docs: {
-      defaultName: 'Documentation',
-    },
-    webpackFinal: (config) => withoutResolveUrlLoader(config),
-    ...overrides,
-  };
-}
-
-/**
- * Creates the standard Storybook preview and registers project-specific Compodoc data.
+ * Creates the standard preview annotations, to spread into `definePreview` in each `preview.ts`, and registers
+ * project-specific Compodoc data.
  *
  * @param options - Generated Compodoc JSON for the project.
- * @returns The complete Storybook preview configuration.
+ * @returns The shared preview annotations, including the addons to load.
  */
-export function createStorybookPreview({ docJson }: StorybookPreviewOptions): Preview {
+export function createStorybookPreview({ docJson }: StorybookPreviewOptions) {
   if (docJson) {
     setCompodocJson(docJson);
   }
 
   return {
+    addons: PREVIEW_ADDONS,
+    argTypesEnhancers: [typeNullablePrimitives],
     // NOTE: Do not define `tags` here! They must be defined inline in `preview.ts`
-    decorators: [withThemeClass(THEMES, DEFAULT_THEME)],
+    decorators: [withThemeByClassName({ themes: THEMES, defaultTheme: DEFAULT_THEME })],
     parameters: {
       backgrounds: { options: SURFACE_BACKGROUNDS },
+      // Storybook 11 shows the Code panel by default; keep it hidden.
+      docs: { codePanel: false },
     },
     initialGlobals: {
       backgrounds: { value: 'surface' },

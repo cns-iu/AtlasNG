@@ -18,13 +18,13 @@ export interface SnackbarData {
   /** Message in the snackbar */
   message: string;
   /** Action button text */
-  action?: string;
+  action?: string | undefined;
   /** Whether to put snackbar actions on a separate bottom row */
-  actionRow?: boolean;
+  actionRow?: boolean | undefined;
   /** Flag to show/hide the close button */
-  showClose?: boolean;
+  showClose?: boolean | undefined;
   /** Accessible name of the close button. Takes precedence over the `closeLabel` message ("Close snack bar"). */
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   /**
    * Duration in milliseconds before the snackbar closes
    * @deprecated Never read. Set `duration` on the {@link SnackbarConfig} passed to {@link createSnackbarConfig} instead.
@@ -53,7 +53,8 @@ export function createSnackbarConfig(message: string, config: SnackbarConfig = {
   const { action, actionRow = false, showClose = false, closeLabel, panelClass = [], verticalPosition } = config;
   const positionClasses = verticalPosition === 'top' ? ['ang-snackbar--top-panel'] : [];
 
-  const duration = action || showClose ? undefined : config.duration;
+  // A duration of 0 never dismisses the snackbar, and unlike `undefined` it is a valid `MatSnackBarConfig` value.
+  const duration = action || showClose ? 0 : (config.duration ?? 0);
 
   return {
     ...config,

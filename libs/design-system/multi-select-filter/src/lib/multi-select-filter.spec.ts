@@ -57,16 +57,11 @@ describe('MultiSelectFilter', () => {
     expect(screen.getByText('1,000')).toBeInTheDocument();
   });
 
-  it('makes the counter reachable by keyboard and describes it with its tooltip text', async () => {
-    const user = userEvent.setup();
+  it('describes the label button with the count and its tooltip text instead of a counter tab stop', async () => {
     await setup({ count: 1000, messages: { countTooltip: 'Unique organs' } });
 
-    await user.tab();
-    await user.tab();
-
-    const counter = screen.getByText('1,000');
-    expect(counter).toHaveFocus();
-    expect(counter).toHaveAccessibleDescription('Unique organs');
+    expect(screen.getByRole('button', { name: 'Organ' })).toHaveAccessibleDescription('1,000 Unique organs');
+    expect(screen.getByText('1,000')).not.toHaveAttribute('tabindex');
   });
 
   it('hides the info button without an info tooltip', async () => {

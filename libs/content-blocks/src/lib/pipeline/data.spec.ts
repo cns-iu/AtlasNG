@@ -25,7 +25,7 @@ function createContext(): PipelineContext {
   }));
 }
 
-function element(data: ContentBlockNode['data'], signal?: AbortSignal): RenderElementNode {
+function element(data: NonNullable<ContentBlockNode['data']>, signal?: AbortSignal): RenderElementNode {
   return buildRenderTree({ version: 1, content: { component: 'table', data } }, signal)[0] as RenderElementNode;
 }
 

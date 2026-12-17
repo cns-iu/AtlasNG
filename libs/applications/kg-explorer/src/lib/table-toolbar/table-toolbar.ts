@@ -1,6 +1,6 @@
 import { Component, computed, input, model, viewChild, ViewEncapsulation } from '@angular/core';
 import type { SearchSuggestion } from '@atlasng/cdk/search';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { ResultsIndicator, type ResultsIndicatorMessages } from '@atlasng/design-system/indicators/results-indicator';
 import { SearchField } from '@atlasng/design-system/search-field';
 import {
@@ -48,17 +48,17 @@ export class KgExplorerTableToolbar {
   );
 
   /** Text of the table view this toolbar belongs to. Takes precedence over provided messages. */
-  readonly messages = input<Partial<KgExplorerTableViewMessages>>({});
+  readonly messages = input<PartialMessages<KgExplorerTableViewMessages>>({});
 
   /** Resolved text. */
-  protected readonly resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
+  readonly #resolvedMessages = injectMessages(KG_EXPLORER_TABLE_VIEW_MESSAGES, {
     overrides: this.messages,
     params: { resultsCounter: () => ({ value: this.count(), total: this.total() }) },
   });
 
   /** Messages of the results indicator, which shows the resolved counter text. */
   protected readonly counterMessages = computed((): Partial<ResultsIndicatorMessages> => {
-    const counter = this.resolvedMessages().resultsCounter;
+    const counter = this.#resolvedMessages().resultsCounter;
     return { summary: () => counter };
   });
 

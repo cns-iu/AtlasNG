@@ -27,8 +27,13 @@
   }
 }
 
-// Creates a color with opacity,
-// e.g. color-with-opacity(--mat-sys-primary, 50%) => color-mix(in srgb, var(--mat-sys-primary) 50%, transparent)
+/// Mixes a color with `transparent` to apply an opacity.
+/// @param {String | Color} $color - A color, CSS variable name (`--mat-sys-primary`), or `var()` expression
+/// @param {Number | String} $opacity - A percentage, or the name of a CSS variable that holds a 0–1 opacity
+/// @return {String} A `color-mix()` expression
+/// @example scss
+///   color: ds.color-with-opacity(--mat-sys-primary, 50%);
+///   // => color-mix(in srgb, var(--mat-sys-primary) 50%, transparent)
 @function color-with-opacity($color, $opacity) {
   @if (is-css-var-name($color)) {
     $color: var($color);

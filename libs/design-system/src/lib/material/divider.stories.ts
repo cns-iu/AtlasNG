@@ -1,7 +1,8 @@
 import { MatDivider, MatDividerModule } from '@angular/material/divider';
-import { argsToTemplate, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { argsToTemplate, moduleMetadata } from '@storybook/angular';
+import preview from '@atlasng/design-system/storybook/preview';
 
-const meta: Meta<MatDivider> = {
+const meta = preview.meta({
   title: 'Material/Divider',
   component: MatDivider,
   args: {
@@ -41,15 +42,12 @@ const meta: Meta<MatDivider> = {
       </div>
     `,
   }),
-};
+});
 
-export default meta;
-type Story = StoryObj<MatDivider>;
+export const Horizontal = meta.story();
 
-export const Horizontal: Story = {};
-
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: {
     vertical: true,
   },
-};
+});

@@ -1,4 +1,4 @@
-import { mapObject, mergeDefined, mergeDefinedIf, shallowEqual } from './objects';
+import { mapObject, mergeDefined, mergeDefinedIf, omitUndefined, shallowEqual } from './objects';
 
 describe('mergeDefined', () => {
   it('replaces base values with defined overrides', () => {
@@ -64,5 +64,53 @@ describe('mergeDefinedIf', () => {
 
   it('passes values to the predicate', () => {
     expect(mergeDefinedIf<Record<string, number>>([{ a: 1, b: 2 }], (value) => value > 1)).toEqual({ b: 2 });
+  });
+});
+
+describe('omitUndefined', () => {
+  it('returns the same object when no value is undefined', () => {
+    const obj = { a: 1, b: null, c: false, d: '' };
+
+    expect(omitUndefined(obj)).toBe(obj);
+  });
+
+  it('removes undefined values from a copy', () => {
+    const obj = { a: 1, b: undefined, c: 'x', d: undefined };
+    const result = omitUndefined(obj);
+
+    expect(result).toEqual({ a: 1, c: 'x' });
+    expect(Object.keys(result)).toEqual(['a', 'c']);
+    expect(obj).toEqual({ a: 1, b: undefined, c: 'x', d: undefined });
+  });
+
+  it('keeps falsy values other than undefined', () => {
+    expect(omitUndefined({ a: 0, b: '', c: null, d: false, e: Number.NaN, f: undefined })).toEqual({
+      a: 0,
+      b: '',
+      c: null,
+      d: false,
+      e: Number.NaN,
+    });
+  });
+
+  it('returns an empty object when every value is undefined', () => {
+    expect(omitUndefined({ a: undefined })).toEqual({});
+  });
+
+  it('ignores inherited properties', () => {
+    const obj = Object.create({ inherited: undefined }) as { own?: number; inherited?: number };
+    obj.own = 1;
+
+    expect(omitUndefined(obj)).toBe(obj);
+  });
+
+  it('makes keys that may be undefined optional', () => {
+    const value = undefined as string | undefined;
+    expectTypeOf(omitUndefined({ a: 1, b: value })).toEqualTypeOf<{ a: number; b?: string }>();
+  });
+
+  it('maps each union member separately', () => {
+    const value = { kind: 'a', a: undefined } as { kind: 'a'; a: number | undefined } | { kind: 'b'; b: string };
+    expectTypeOf(omitUndefined(value)).toEqualTypeOf<{ kind: 'a'; a?: number } | { kind: 'b'; b: string }>();
   });
 });

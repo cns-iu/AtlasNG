@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { provideEventScope } from '@atlasng/analytics';
 import { AnyLink, AnyLinkActive, AnyLinkCommand } from '@atlasng/common';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { TextLink } from '@atlasng/design-system/links/text-link';
 import { BREADCRUMBS_MESSAGES, type BreadcrumbsMessages } from './config';
 
@@ -40,10 +40,10 @@ export class Breadcrumbs {
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 
   /** Text of these breadcrumbs. Takes precedence over provided messages. */
-  readonly messages = input<Partial<BreadcrumbsMessages>>({});
+  readonly messages = input<PartialMessages<BreadcrumbsMessages>>({});
 
   /** Resolved text, with the `aria-label` input taking precedence over the `label` message. */
   protected readonly resolvedMessages = injectMessages(BREADCRUMBS_MESSAGES, {
-    overrides: () => ({ ...this.messages(), label: this.ariaLabel() ?? this.messages().label }),
+    overrides: [this.messages, { label: this.ariaLabel }],
   });
 }

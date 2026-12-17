@@ -7,7 +7,7 @@ import { MatInput } from '@angular/material/input';
 import { EventScope, provideEventScope, TrackChange, TrackClick } from '@atlasng/analytics';
 import { injectSearch, type SearchFieldSpec, type SearchSuggestion } from '@atlasng/cdk/search';
 import { SearchHighlight } from '@atlasng/design-system/search-highlight';
-import { injectMessages } from '@atlasng/core';
+import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { SEARCH_FIELD_MESSAGES, type SearchFieldMessages } from './config';
 
 /**
@@ -71,7 +71,7 @@ export class SearchField<T = string> {
   readonly label = input<string>();
 
   /** Text of this search field. Takes precedence over provided messages. */
-  readonly messages = input<Partial<SearchFieldMessages>>({});
+  readonly messages = input<PartialMessages<SearchFieldMessages>>({});
 
   /** Space-separated ids of elements labelling the search input. Replaces `label` as the accessible name. */
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' });
@@ -102,7 +102,7 @@ export class SearchField<T = string> {
 
   /** Resolved text, with the `label` input taking precedence over the `label` message. */
   protected readonly resolvedMessages = injectMessages(SEARCH_FIELD_MESSAGES, {
-    overrides: () => ({ ...this.messages(), label: this.label() ?? this.messages().label }),
+    overrides: [this.messages, this],
   });
 
   /** Whether suggestions can be shown: `items` or `suggestions` is set. */
