@@ -9,15 +9,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 48px;
+    height: 3rem;
     margin: 0;
   }
 
   .ang-cookie-permission-item--toggle {
     @include mat.button-overrides(
       (
-        text-container-height: 48px,
-        text-icon-spacing: 20px,
+        text-container-height: 3rem,
+        text-icon-spacing: 1.25rem,
         text-label-text-color: slot(title-color),
         text-state-layer-color: slot(title-color),
         text-ripple-color: ds.state-color(slot(title-color), pressed),
@@ -36,7 +36,7 @@
   }
 
   .ang-cookie-permission-item--description {
-    margin: 8px 0 16px;
+    margin: 0.5rem 0 1rem;
     @include ds.text-style(description, $config);
   }
 
