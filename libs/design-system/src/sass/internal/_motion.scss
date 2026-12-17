@@ -19,3 +19,9 @@
     @content;
   }
 }
+
+// Material 3's `short4` duration.
+$duration-short-4: 200ms;
+
+// Material's deceleration curve, which its menu and select panels open with.
+$easing-decelerate: cubic-bezier(0, 0, 0.2, 1);

@@ -3,7 +3,7 @@
 @use 'tokens/table' as tokens;
 
 .ang-table--code-cell {
-  $vertical-padding: 2px;
+  $vertical-padding: 0.125rem;
   $line-height: token-utils.slot(cell-text-line-height, tokens.$config);
   $code-line-height: token-utils.slot(code-cell-text-line-height, tokens.$config);
 
@@ -14,7 +14,7 @@
   // Baseline alignment would add a fraction of a pixel.
   vertical-align: top;
   margin-block: layout.center-offset($line-height, $code-line-height, $vertical-padding);
-  padding: $vertical-padding 6px;
+  padding: $vertical-padding 0.375rem;
   overflow-wrap: break-word;
   background-color: token-utils.slot(code-cell-background-color, tokens.$config);
   border-radius: token-utils.slot(code-cell-border-radius, tokens.$config);

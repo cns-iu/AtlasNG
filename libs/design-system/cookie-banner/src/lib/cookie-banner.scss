@@ -3,11 +3,11 @@
 @use 'breakpoints';
 @use 'tokens/cookie-banner' as tokens;
 
-$container-padding: 24px;
-$container-gap: 32px;
-$subcontainer-gap: 16px;
-$content-max-width: 716px;
-$action-basis: 188px;
+$container-padding: 1.5rem;
+$container-gap: 2rem;
+$subcontainer-gap: 1rem;
+$content-max-width: 44.75rem;
+$action-basis: 11.75rem;
 
 body.ang-cookie-banner--container {
   overflow-y: auto;
@@ -86,9 +86,9 @@ body.ang-cookie-banner--container {
   }
 
   @include breakpoints.breakpoint(medium) {
-    $content-margin: 24px;
-    $actions-width: 320px;
-    $actions-margin-start: 16px;
+    $content-margin: 1.5rem;
+    $actions-width: 20rem;
+    $actions-margin-start: 1rem;
 
     .ang-cookie-banner--section {
       flex-direction: row;
@@ -115,11 +115,11 @@ body.ang-cookie-banner--container {
 
 @include motion.motion-safe {
   .ang-cookie-banner.ang-cookie-banner--opened {
-    animation: ang-cookie-banner-opened 1s ease-in forwards;
+    animation: ang-cookie-banner-opened 1000ms ease-in forwards;
   }
 
   .ang-cookie-banner--container.ang-cookie-banner--opened {
-    animation: ang-cookie-banner-container-opened 1s ease-in forwards;
+    animation: ang-cookie-banner-container-opened 1000ms ease-in forwards;
   }
 }
 

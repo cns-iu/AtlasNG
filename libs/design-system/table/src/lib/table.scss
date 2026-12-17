@@ -116,7 +116,7 @@
     min-height: token-utils.slot(
       'auto-row-min-height',
       tokens.$config,
-      $fallback: calc(#{$top-padding} + #{$line-height} + #{$bottom-padding})
+      $fallback: calc($top-padding + $line-height + $bottom-padding)
     );
 
     .datatable-body-cell {

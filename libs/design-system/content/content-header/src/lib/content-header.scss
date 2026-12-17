@@ -8,12 +8,13 @@
 // Applies the typography, icon offset, and underline offset tokens for a heading level.
 @mixin heading-level($level) {
   $line-height: token-utils.slot(level-#{$level}-line-height, tokens.$config);
+  $icon-size: token-utils.slot(icon-size, tokens.$config);
 
   @include token-utils.typography(level-#{$level}, tokens.$config);
 
   .ang-content-header--link .ang-content-header--icon {
     margin-inline-start: token-utils.slot(level-#{$level}-icon-offset, tokens.$config);
-    transform: translateY(layout.center-offset($line-height, 24px));
+    transform: translateY(layout.center-offset($line-height, $icon-size));
   }
 
   & + .ang-content-header--underline {
@@ -44,6 +45,7 @@
       text-decoration: none;
 
       .ang-content-header--icon {
+        @include layout.icon-size(token-utils.slot(icon-size, tokens.$config));
         vertical-align: top;
         visibility: hidden;
       }

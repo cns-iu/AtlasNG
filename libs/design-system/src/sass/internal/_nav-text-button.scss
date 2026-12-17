@@ -25,7 +25,7 @@
 @mixin underline($config) {
   text-decoration: underline;
   text-underline-offset: 0.25rem;
-  text-decoration-thickness: 0.125rem;
+  text-decoration-thickness: 2px;
   text-decoration-color: token-utils.slot(underline-color, $config);
 }
 

@@ -10,7 +10,7 @@
     $line-height-multiplier: token-utils.slot(line-height-multiplier, tokens.$config, $fallback: $size-multiplier);
 
     margin: 0;
-    font-size: calc(#{$size-multiplier} * #{token-utils.slot(size, tokens.$config)});
-    line-height: calc(#{$line-height-multiplier} * #{token-utils.slot(line-height, tokens.$config)});
+    font-size: calc($size-multiplier * token-utils.slot(size, tokens.$config));
+    line-height: calc($line-height-multiplier * token-utils.slot(line-height, tokens.$config));
   }
 }

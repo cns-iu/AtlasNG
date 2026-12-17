@@ -113,9 +113,12 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
         line-height: $description-line-height;
       }
 
-      // Centers the 2.5rem checkbox on the label's line.
+      // Centers the checkbox on the label's line, whose middle is half a description line above the item's.
       .mdc-list-item__start {
-        margin-top: layout.center-offset($two-line-height, $description-line-height, 1.25rem);
+        margin-top: layout.center-offset(
+          calc($two-line-height - $description-line-height),
+          var(--mat-checkbox-state-layer-size, 40px)
+        );
       }
     }
 

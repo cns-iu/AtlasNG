@@ -18,7 +18,7 @@
       inset: 0;
       background: linear-gradient(90deg, transparent, token-utils.slot(shimmer-color, tokens.$config), transparent);
       transform: translateX(-100%);
-      animation: ang-skeleton-shimmer 1.5s ease-in-out infinite;
+      animation: ang-skeleton-shimmer 1500ms ease-in-out infinite;
     }
 
     @include motion.reduced-motion {
