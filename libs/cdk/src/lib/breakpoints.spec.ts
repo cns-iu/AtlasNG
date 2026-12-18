@@ -11,6 +11,10 @@ import {
   watchBreakpoint,
 } from './breakpoints';
 
+function toPx([, value, unit]: RegExpExecArray): number {
+  return Number(value) * (unit === 'em' ? 16 : 1);
+}
+
 class FakeMediaQueryList {
   readonly listeners = new Set<(event: { matches: boolean }) => void>();
 
@@ -20,10 +24,10 @@ class FakeMediaQueryList {
   ) {}
 
   get matches(): boolean {
-    const min = /min-width: ([\d.]+)px/.exec(this.media);
-    const max = /max-width: ([\d.]+)px/.exec(this.media);
+    const min = /min-width: ([\d.]+)(px|em)/.exec(this.media);
+    const max = /max-width: ([\d.]+)(px|em)/.exec(this.media);
     const width = this.viewport.width;
-    return (!min || width >= Number(min[1])) && (!max || width <= Number(max[1]));
+    return (!min || width >= toPx(min)) && (!max || width <= toPx(max));
   }
 
   addListener(listener: (event: { matches: boolean }) => void): void {
@@ -57,13 +61,13 @@ class FakeMediaMatcher {
 describe('breakpointQuery', () => {
   it.each([
     ['x-small', ''],
-    ['x-small only', '(max-width: 599.98px)'],
-    ['x-small down', '(max-width: 599.98px)'],
-    ['medium', '(min-width: 960px)'],
-    ['medium up', '(min-width: 960px)'],
-    ['medium only', '(min-width: 960px) and (max-width: 1279.98px)'],
-    ['medium down', '(max-width: 1279.98px)'],
-    ['x-large only', '(min-width: 1920px)'],
+    ['x-small only', '(max-width: 37.49875em)'],
+    ['x-small down', '(max-width: 37.49875em)'],
+    ['medium', '(min-width: 60em)'],
+    ['medium up', '(min-width: 60em)'],
+    ['medium only', '(min-width: 60em) and (max-width: 79.99875em)'],
+    ['medium down', '(max-width: 79.99875em)'],
+    ['x-large only', '(min-width: 120em)'],
     ['x-large down', ''],
     [700, '(min-width: 700px)'],
     ['700px down', '(max-width: 700px)'],
