@@ -145,7 +145,7 @@
 
   &.ang-table--appearance-grid,
   &.ang-table--appearance-striped {
-    @include layout.outlined(border-color, border-radius, tokens.$config);
+    @include layout.outlined(border-color, container-shape, tokens.$config);
 
     .datatable-header-cell,
     .datatable-row-wrapper:not(:last-child) .datatable-body-cell {

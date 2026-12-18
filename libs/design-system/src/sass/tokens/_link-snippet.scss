@@ -11,7 +11,7 @@ $config: (
         link-tracking: 0rem,
         link-color: token-utils.sys-token(on-surface-variant),
         link-background: token-utils.sys-token(surface-variant),
-        border-radius: token-utils.sys-token(corner-full),
+        link-shape: token-utils.sys-token(corner-full),
       ),
       token-utils.typescale(copy-notification, body-medium)
     ),

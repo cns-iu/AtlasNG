@@ -16,7 +16,7 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
   display: flex;
   flex-direction: column;
   min-width: 19.5rem;
-  border-radius: token-utils.slot(radius, tokens.$config);
+  border-radius: token-utils.slot(container-shape, tokens.$config);
   background: token-utils.slot(background, tokens.$config);
   box-shadow: token-utils.slot(container-elevation, tokens.$config);
   // Keeps the scroll area's square background inside the rounded corners.
@@ -77,7 +77,7 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
       (
         background: token-utils.slot(highlight-background, tokens.$config),
         color: token-utils.slot(highlight-color, tokens.$config),
-        radius: token-utils.slot(highlight-radius, tokens.$config),
+        container-shape: token-utils.slot(highlight-shape, tokens.$config),
       )
     );
 
