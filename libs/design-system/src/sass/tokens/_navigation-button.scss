@@ -1,18 +1,19 @@
+@use 'sass:map';
 @use '../internal/token-utils';
 
 $config: (
   namespace: 'navigation-button',
-  tokens: (
-    label-color: token-utils.sys-token(on-surface),
-    // Deprecated: unused, because the navigation button renders no icon. Will be removed.
-    icon-color: token-utils.sys-token(on-surface-variant),
-    underline-color: token-utils.sys-token(primary),
-    focus-outline-color: token-utils.sys-token(on-surface),
-    label-font: token-utils.sys-token(title-medium-font),
-    label-font-size: token-utils.sys-token(title-medium-size),
-    label-letter-spacing: token-utils.sys-token(title-medium-tracking),
-    label-font-weight: token-utils.sys-token(title-medium-weight),
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        label-color: token-utils.sys-token(on-surface),
+        // Deprecated: unused, because the navigation button renders no icon. Will be removed.
+        icon-color: token-utils.sys-token(on-surface-variant),
+        underline-color: token-utils.sys-token(primary),
+        focus-outline-color: token-utils.sys-token(on-surface),
+      ),
+      // Material buttons have no line-height token, so there is no label-line-height.
+      map.remove(token-utils.typescale(label, title-medium), label-line-height)
+    ),
 );
 
 /// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.

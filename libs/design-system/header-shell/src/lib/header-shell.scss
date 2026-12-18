@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use '@angular/material' as mat;
 @use 'breakpoints';
 @use 'internal/focus';
@@ -70,14 +71,13 @@
   .ang-header-shell--desktop-nav {
     // External items render as navigation buttons, so they take the header's label tokens too.
     @include navigation-button.overrides(
-      (
-        label-color: token-utils.slot(label-color, tokens.$config),
-        underline-color: token-utils.slot(underline-color, tokens.$config),
-        focus-outline-color: token-utils.slot(focus-outline-color, tokens.$config),
-        label-font: token-utils.slot(label-font, tokens.$config),
-        label-font-size: token-utils.slot(label-font-size, tokens.$config),
-        label-letter-spacing: token-utils.slot(label-letter-spacing, tokens.$config),
-        label-font-weight: token-utils.slot(label-font-weight, tokens.$config),
+      map.merge(
+        (
+          label-color: token-utils.slot(label-color, tokens.$config),
+          underline-color: token-utils.slot(underline-color, tokens.$config),
+          focus-outline-color: token-utils.slot(focus-outline-color, tokens.$config),
+        ),
+        token-utils.typography-map(label, label, tokens.$config, $exclude: (line-height))
       )
     );
 
