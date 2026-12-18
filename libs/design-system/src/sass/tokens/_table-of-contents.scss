@@ -4,7 +4,7 @@ $config: (
   namespace: 'table-of-contents',
   tokens: token-utils.merge-tokens(
       (
-        list-border-radius: token-utils.sys-token(corner-small),
+        container-shape: token-utils.sys-token(corner-small),
         border-color: token-utils.sys-token(outline-variant),
         tagline-background-color: token-utils.sys-token(surface-container-low),
         tagline-color: token-utils.sys-token(on-surface),
