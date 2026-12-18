@@ -69,6 +69,13 @@ const LIBRARIES = [
     port: 4404,
     expanded: false,
   },
+  {
+    id: 'dashboard',
+    title: 'Dashboard',
+    sourceUrl: 'https://github.com/cns-iu/AtlasNG/tree/main/libs/applications/dashboard',
+    port: 4405,
+    expanded: false,
+  },
 ];
 
 const config = createStorybookMainConfig({
