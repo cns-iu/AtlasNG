@@ -3,8 +3,7 @@
 
 :host {
   display: block;
-  color: token-utils.slot(color, $config);
-  @include token-utils.typography(null, $config);
+  @include token-utils.text-style(null, $config);
 
   .ang-last-modified--text {
     margin: 0;

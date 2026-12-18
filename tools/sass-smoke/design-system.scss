@@ -21,4 +21,16 @@
   );
 }
 
+$smoke-config: (
+  namespace: 'smoke',
+  tokens: (
+    color: ds.sys-token(primary),
+  ),
+);
+
+.smoke-slot {
+  color: ds.slot(color, $smoke-config);
+  background-color: ds.slot(color, $smoke-config, $fallback: red);
+}
+
 @include ds.defaults($exclude: text-selection);

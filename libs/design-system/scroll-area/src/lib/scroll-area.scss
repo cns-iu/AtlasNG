@@ -1,3 +1,4 @@
+@use 'internal/motion';
 @use 'internal/token-utils';
 @use 'tokens/scroll-area' as *;
 
@@ -92,7 +93,7 @@
     opacity: 1;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @include motion.reduced-motion {
     > .ang-scroll-area--fade {
       transition: none;
     }

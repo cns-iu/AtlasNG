@@ -3,12 +3,11 @@
 
 :host {
   display: block;
-  color: token-utils.slot(color, $config);
-  @include token-utils.typography(null, $config);
+  @include token-utils.text-style(null, $config);
 
   .ang-content-paragraph--paragraph {
     $size-multiplier: token-utils.slot(size-multiplier, $config);
-    $line-height-multiplier: token-utils.slot(line-height-multiplier, $config, $size-multiplier);
+    $line-height-multiplier: token-utils.slot(line-height-multiplier, $config, $fallback: $size-multiplier);
 
     margin: 0;
     font-size: calc(#{$size-multiplier} * #{token-utils.slot(size, $config)});

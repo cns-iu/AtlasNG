@@ -4,7 +4,6 @@
 :host {
   display: block;
   margin: 0;
-  color: token-utils.slot(color, $config);
-  @include token-utils.typography(null, $config);
+  @include token-utils.text-style(null, $config);
   text-transform: uppercase;
 }

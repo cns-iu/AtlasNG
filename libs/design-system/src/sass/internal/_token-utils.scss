@@ -107,6 +107,8 @@
 /// @return {String} `var()` expression.
 /// @example scss
 ///   slot(background-color, $config) // var(--ang-footer-background-color, var(--mat-sys-surface-variant))
+///   // var(--ang-footer-background-color, var(--mat-sys-surface-variant, white))
+///   slot(background-color, $config, $fallback: white)
 @function slot($token, $tokens-config, $fallback: null) {
   $tokens: map.get($tokens-config, tokens);
   @if not map.has-key($tokens, $token) {
@@ -145,6 +147,30 @@
   font-weight: slot(#{$token-prefix}weight, $tokens-config);
   line-height: slot(#{$token-prefix}line-height, $tokens-config);
   letter-spacing: slot(#{$token-prefix}tracking, $tokens-config);
+}
+
+// The color token defaults to `<prefix>-color`, or `color` for a null `$prefix`.
+@mixin text-style($prefix, $tokens-config, $color-token: null) {
+  @if $color-token == null and $prefix == null {
+    $color-token: color;
+  } @else if $color-token == null {
+    $color-token: #{$prefix}-color;
+  }
+
+  color: slot($color-token, $tokens-config);
+  @include typography($prefix, $tokens-config);
+}
+
+// `$exclude` drops the properties a Material component has no override token for, e.g. buttons' line-height.
+@function typography-map($mat-prefix, $prefix, $tokens-config, $exclude: ()) {
+  $map: ();
+  @each $property in (font, size, weight, line-height, tracking) {
+    @if not list.index($exclude, $property) {
+      $map: map.set($map, #{$mat-prefix}-#{$property}, slot(#{$prefix}-#{$property}, $tokens-config));
+    }
+  }
+
+  @return $map;
 }
 
 /// Sets component tokens as CSS variables on the current selector, or on `:root` at the top level. Each token file

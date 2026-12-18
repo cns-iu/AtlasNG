@@ -1,3 +1,4 @@
+@use 'internal/layout';
 @use 'internal/token-utils';
 @use 'tokens/table' as *;
 
@@ -10,7 +11,7 @@
 
   // Centers the checkbox on the 24px line of a sortable header's arrow, without making the header taller.
   .mat-mdc-checkbox {
-    margin-block: calc((1.5rem - var(--mat-checkbox-state-layer-size, 40px)) / 2);
+    margin-block: layout.center-offset(1.5rem, var(--mat-checkbox-state-layer-size, 40px));
   }
 }
 

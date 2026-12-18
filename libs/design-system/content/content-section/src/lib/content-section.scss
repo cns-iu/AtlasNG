@@ -20,7 +20,6 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    @include token-utils.typography(null, $config);
-    color: token-utils.slot(color, $config);
+    @include token-utils.text-style(null, $config);
   }
 }

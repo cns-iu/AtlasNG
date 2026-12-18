@@ -1,3 +1,5 @@
+@use 'internal/layout';
+@use 'internal/motion';
 @use 'internal/token-utils';
 @use 'tokens/skeleton' as *;
 
@@ -19,7 +21,7 @@
       animation: ang-skeleton-shimmer 1.5s ease-in-out infinite;
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    @include motion.reduced-motion {
       &::after {
         display: none;
       }
@@ -29,7 +31,7 @@
   // Each bar is centered in one line of the surrounding type, so it takes the same height as the text it stands in for
   &.ang-skeleton--shape-text .ang-skeleton--placeholder {
     height: 0.75em;
-    margin-block: calc((1lh - 0.75em) / 2);
+    margin-block: layout.center-offset(1lh, 0.75em);
     border-radius: token-utils.slot(text-shape, $config);
 
     &:last-child:not(:first-child) {

@@ -1,0 +1,16 @@
+@use 'sass-utils';
+@use 'token-utils';
+
+// `$state` is a Material state layer: hover, focus, pressed, or dragged.
+@function state-color($color, $state) {
+  @return sass-utils.color-with-opacity($color, token-utils.sys-token(#{$state}-state-layer-opacity));
+}
+
+// Touch devices emulate `:hover` on tap and leave it applied.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}

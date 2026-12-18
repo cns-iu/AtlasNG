@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'internal/layout';
 @use 'internal/token-utils';
 @use 'tokens/link-snippet' as tokens;
 @use 'tokens/scroll-area' as scroll;
@@ -12,8 +13,7 @@
   width: 100%;
 
   .ang-link-snippet--link {
-    @include token-utils.typography(link, tokens.$config);
-    color: token-utils.slot(link-color, tokens.$config);
+    @include token-utils.text-style(link, tokens.$config);
     background-color: token-utils.slot(link-background, tokens.$config);
     border-radius: token-utils.slot(border-radius, tokens.$config);
 
@@ -51,23 +51,17 @@
     );
 
     mat-icon {
-      height: 1.5rem;
-      width: 1.5rem;
-      font-size: 1.5rem;
+      @include layout.icon-size(1.5rem);
     }
   }
 }
 
 .ang-link-snippet--copy-notification-panel {
   @include mat.snack-bar-overrides(
-    (
-      supporting-text-font: token-utils.slot(copy-notification-font, tokens.$config),
-      supporting-text-size: token-utils.slot(copy-notification-size, tokens.$config),
-      supporting-text-weight: token-utils.slot(copy-notification-weight, tokens.$config),
-      supporting-text-line-height: token-utils.slot(copy-notification-line-height, tokens.$config),
-    )
+    token-utils.typography-map(supporting-text, copy-notification, tokens.$config, $exclude: (tracking))
   );
 
+  // The snackbar has no tracking token.
   letter-spacing: token-utils.slot(copy-notification-tracking, tokens.$config);
 
   // Fits the panel to the message on one line instead of the full-width snackbar panel. The panel's max-width still

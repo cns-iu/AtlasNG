@@ -1,7 +1,8 @@
 @use '@angular/material' as mat;
 @use 'breakpoints';
-@use 'internal/sass-utils';
+@use 'internal/focus';
 @use 'internal/nav-text-button';
+@use 'internal/states';
 @use 'internal/token-utils';
 @use 'tokens/header-shell' as *;
 @use 'tokens/navigation-button';
@@ -18,10 +19,7 @@
     (
       icon-color: token-utils.slot(icon-button-color, $config),
       state-layer-color: token-utils.slot(icon-button-color, $config),
-      ripple-color: sass-utils.color-with-opacity(
-          token-utils.slot(icon-button-color, $config),
-          token-utils.sys-token(pressed-state-layer-opacity)
-        ),
+      ripple-color: states.state-color(token-utils.slot(icon-button-color, $config), pressed),
     )
   );
 
@@ -99,25 +97,16 @@
 
   .ang-header-shell--icon-button:focus-visible,
   .ang-header-shell--logo:focus-visible {
-    outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
+    @include focus.focus-ring(token-utils.slot(focus-outline-color, $config));
   }
 
   .ang-header-shell--actions ::ng-deep .ang-header-shell--action :focus-visible {
-    outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
+    @include focus.focus-ring(token-utils.slot(focus-outline-color, $config));
   }
 
   .ang-header-shell--navigation-button {
     @include nav-text-button.button-overrides($config);
-
-    &:focus-visible {
-      outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
-    }
-
-    :is(&:hover, &:active, &:focus-visible) {
-      .ang-header-shell--navigation-text {
-        @include nav-text-button.underline($config);
-      }
-    }
+    @include nav-text-button.interactive('.ang-header-shell--navigation-text', $config);
   }
 
   @include breakpoints.breakpoint(medium) {

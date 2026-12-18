@@ -1,3 +1,4 @@
+@use 'internal/motion';
 @use 'internal/token-utils';
 @use 'tokens/multi-select-filter' as *;
 @use 'tokens/scroll-area';
@@ -26,8 +27,7 @@
     min-width: 3rem;
     min-height: 3rem;
 
-    @include token-utils.typography(counter-text, $config);
-    color: token-utils.slot(counter-text-color, $config);
+    @include token-utils.text-style(counter-text, $config);
     border-radius: token-utils.slot(counter-shape, $config);
   }
 }
@@ -59,8 +59,7 @@
   .ang-multi-select-filter--dialog-title {
     margin: 0;
     padding: 1rem;
-    color: token-utils.slot(dialog-title-text-color, $config);
-    @include token-utils.typography(dialog-title-text, $config);
+    @include token-utils.text-style(dialog-title-text, $config);
   }
 
   // The full-screen surface replaces the search list's own card.
@@ -115,7 +114,7 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@include motion.motion-safe {
   // Plays when the search list opens and when it switches layouts. The panel matches Material's menu
   // and select panels, and the overlay sets its transform origin to the corner next to the filter.
   .ang-multi-select-filter--panel {

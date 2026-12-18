@@ -8,8 +8,7 @@
     list-style-type: none;
     margin: 0;
     padding: 0.125rem 0;
-    color: token-utils.slot(crumb-color, $config);
-    @include token-utils.typography(text, $config);
+    @include token-utils.text-style(text, $config, $color-token: crumb-color);
 
     .ang-breadcrumbs--crumb {
       display: contents;
