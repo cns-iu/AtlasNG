@@ -1,0 +1,14 @@
+/// Height of the app header, for sticky offsets and areas that fill the window below the header.
+///
+/// Reads `--ang-header-shell-height`, which `ang-app-layout` sets from its `header-height` token, and falls back to
+/// the header shell's 3.5rem minimum height outside an app layout.
+///
+/// @returns {String} A CSS `var()` expression.
+/// @example scss
+///   .toc {
+///     position: sticky;
+///     top: header-height();
+///   }
+@function header-height() {
+  @return var(--ang-header-shell-height, 3.5rem);
+}

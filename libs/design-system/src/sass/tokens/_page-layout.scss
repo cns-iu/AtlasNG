@@ -1,0 +1,26 @@
+@use '../internal/token-utils';
+
+$config: (
+  namespace: 'page-layout',
+  tokens: (
+    max-width: 100rem,
+    padding-block: 2.5rem,
+    padding-inline: 2.5rem,
+    compact-padding-block: 2rem,
+    compact-padding-inline: 1.25rem,
+    row-gap: 2.5rem,
+    column-gap: 3rem,
+    side-panel-width: 20.75rem,
+    wide-side-panel-width: 25rem,
+  ),
+);
+
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
+@mixin overrides($overrides) {
+  @include token-utils.apply-overrides($overrides, $config);
+}
+
+/// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
+@function slot($token, $fallback: null) {
+  @return token-utils.slot($token, $config, $fallback: $fallback);
+}
