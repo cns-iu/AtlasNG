@@ -1,0 +1,11 @@
+@use '@atlasng/design-system' as ds;
+@use './../../sass/tokens/dashboard-view' as *;
+
+.ang-dashboard-view {
+  display: block;
+
+  .ang-dashboard-view--heading {
+    margin: 0 0 1.5rem;
+    @include ds.text-style(heading, $config);
+  }
+}

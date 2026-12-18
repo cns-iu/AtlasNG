@@ -10,13 +10,19 @@ import {
   provideAnalyticsPermissionsRequestHandler,
   provideInitialAnalyticsPermissions,
 } from '@atlasng/analytics/permissions';
+import { StyleLoader } from '@atlasng/cdk';
 import { RESIZE_OBSERVER } from '@atlasng/core';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { ComponentInput, render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { Subject } from 'rxjs';
 import { provideYouTubePlayerMessages } from './config';
-import { provideYouTubePlayerConfig, YouTubePlayer, YouTubePlayerEnableRequest } from './youtube-player';
+import {
+  provideYouTubePlayerConfig,
+  YouTubePlayer,
+  YouTubePlayerEnableRequest,
+  YouTubePlayerEnableRequestStyles,
+} from './youtube-player';
 
 describe('YouTubePlayer', () => {
   const permissionsConfig = provideAnalyticsPermissionsManagerConfig({
@@ -154,6 +160,61 @@ describe('YouTubePlayer', () => {
       'ang-youtube-player--enable-request',
     );
     expect(screen.queryByRole('button', { name: 'Enable cookies' })).not.toBeInTheDocument();
+  });
+
+  it('styles custom enable-request content projected into the player', async () => {
+    await render(
+      `<ang-youtube-player videoId="pzUFmDhQEO8">
+        <p angYouTubePlayerEnableRequest>Review privacy settings</p>
+      </ang-youtube-player>`,
+      {
+        imports: [YouTubePlayer, YouTubePlayerEnableRequest],
+        providers: [provideInitialAnalyticsPermissions(AnalyticsPermissions.DEFAULT), permissionsConfig],
+      },
+    );
+
+    expect(screen.getByText('Review privacy settings')).toHaveStyle({ marginTop: '8px' });
+  });
+
+  it('styles the default enable-request message', async () => {
+    await setup();
+
+    expect(screen.getByRole('button', { name: 'Enable cookies' }).parentElement).toHaveStyle({ marginTop: '8px' });
+  });
+
+  it('loads the enable-request styles once for several requests', async () => {
+    const styleLoader = { load: vi.fn() };
+    await render(
+      `<ang-youtube-player videoId="pzUFmDhQEO8">
+        <p angYouTubePlayerEnableRequest>First request</p>
+      </ang-youtube-player>
+      <ang-youtube-player videoId="pzUFmDhQEO8">
+        <p angYouTubePlayerEnableRequest>Second request</p>
+      </ang-youtube-player>
+      <ang-youtube-player videoId="pzUFmDhQEO8" />`,
+      {
+        imports: [YouTubePlayer, YouTubePlayerEnableRequest],
+        providers: [
+          provideInitialAnalyticsPermissions(AnalyticsPermissions.DEFAULT),
+          permissionsConfig,
+          {
+            provide: StyleLoader,
+            useFactory: () => {
+              const loader = new StyleLoader();
+              styleLoader.load.mockImplementation((component) => loader.load(component));
+              return styleLoader;
+            },
+          },
+        ],
+      },
+    );
+
+    expect(styleLoader.load).toHaveBeenCalledTimes(3);
+    expect(styleLoader.load).toHaveBeenCalledWith(YouTubePlayerEnableRequestStyles);
+    const styles = Array.from(document.head.querySelectorAll('style')).filter((style) =>
+      style.textContent?.includes('.ang-youtube-player--enable-request'),
+    );
+    expect(styles).toHaveLength(1);
   });
 
   it('uses global placeholder configuration when inputs are not provided', async () => {

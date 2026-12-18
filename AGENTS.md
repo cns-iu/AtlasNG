@@ -28,7 +28,7 @@
 - Use `npx nx` for local commands in this repo (matches existing README examples and avoids global CLI drift).
 - Primary projects:
   - `AtlasNG` (application)
-  - `analytics`, `cdk`, `common`, `content-blocks`, `core`, `design-system`, `labs`, `kg-explorer` (publishable libraries)
+  - `analytics`, `cdk`, `common`, `content-blocks`, `core`, `design-system`, `labs`, `kg-explorer`, `dashboard` (publishable libraries)
   - `internal-storybook` (internal Storybook configuration and composition)
   - `nx-plugin`, `eslint-plugin`, `commitlint-config`, `prettier-config`, `tsconfig` (publishable tooling packages in `libs/tooling/`)
   - `icons` (publishable resource packages in `libs/resources/`)
@@ -109,6 +109,21 @@ These rules apply to every library's SCSS.
 4. Use `///` SassDoc only for mixins and functions forwarded from a library's `src/sass/_index.scss`. Private helpers get at most one `//` line.
 5. Write a `TODO` only with an issue link. No commented-out code and no banner comments.
 
+## CSS Units
+
+These rules apply to SCSS, token defaults, `[style.*]` bindings, and story token overrides.
+
+- Use `px` for strokes: border and outline widths, `outline-offset`, divider and text-decoration thickness. WCAG focus minimums are in CSS px.
+- Use `rem` for spacing, sizing, type, radii, and offsets, so they follow the user's font size.
+- Use `em` or `lh` only for values that follow the element's own text, such as `skeleton.scss`'s text bars.
+- Keep `line-height` (when not a token) and opacity unitless.
+- Write media-query widths in `em`, through the design-system `breakpoint` mixin when a named breakpoint fits.
+- Use `dvh`, not `vh`. Prefer `%` or container units (`cqi`) over `100vw`; comment a `100vw` you keep.
+- Write durations in `ms`.
+- Keep Material's values as they are, for example `var(--mat-checkbox-state-layer-size, 40px)`.
+- In `calc()`, derive a mixed-unit magic number from a token or comment it, and use bare Sass variables, not `#{}`.
+- Name runtime CSS variables set from templates or TypeScript `--_ang-<component>-<name>`, so they can't be mistaken for `--ang-<component>-<token>` tokens.
+
 ## Member Visibility
 
 - Declare members that the template or host bindings read as `protected`, not `private`. Angular 22.2 and later lets templates read `private` members, but TypeScript then reports them as unused.
@@ -141,6 +156,7 @@ These rules apply to every library's SCSS.
   - [libs/design-system/README.md](libs/design-system/README.md)
   - [libs/labs/README.md](libs/labs/README.md)
   - [libs/applications/kg-explorer/README.md](libs/applications/kg-explorer/README.md)
+  - [libs/applications/dashboard/README.md](libs/applications/dashboard/README.md)
   - [libs/internal/storybook/README.md](libs/internal/storybook/README.md)
 - Tooling docs:
   - [libs/tooling/nx-plugin/README.md](libs/tooling/nx-plugin/README.md)

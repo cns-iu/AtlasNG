@@ -1,6 +1,6 @@
 @use '@angular/material' as mat;
 @use 'internal/token-utils';
-@use 'tokens/social-media-button' as *;
+@use 'tokens/social-media-button' as tokens;
 
 // Sass can't read TypeScript: keep in sync with `DEFAULT_SOCIAL_MEDIA_IDS` in social-media-button-definitions.ts.
 $builtin-icons: (instagram facebook linkedin github bluesky x youtube);
@@ -10,9 +10,9 @@ $builtin-icons: (instagram facebook linkedin github bluesky x youtube);
 
   @include mat.icon-button-overrides(
     (
-      icon-color: token-utils.slot(color, $config),
-      state-layer-color: token-utils.slot(color, $config),
-      disabled-state-layer-color: token-utils.slot(color, $config),
+      icon-color: token-utils.slot(color, tokens.$config),
+      state-layer-color: token-utils.slot(color, tokens.$config),
+      disabled-state-layer-color: token-utils.slot(color, tokens.$config),
     )
   );
 

@@ -1,43 +1,40 @@
+@use 'sass:map';
 @use '@angular/material' as mat;
 @use 'internal/chip-set';
+@use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/table' as *;
+@use 'tokens/table' as tokens;
 
 // Stateless chips are display-only: no hover/focus state layer and selectable text.
 .ang-table--chip-cell {
-  $line-height: token-utils.slot(cell-text-line-height, $config);
-  $chip-height: token-utils.slot(chip-cell-container-height, $config);
+  $line-height: token-utils.slot(cell-text-line-height, tokens.$config);
+  $chip-height: token-utils.slot(chip-cell-container-height, tokens.$config);
 
   display: block;
   // Centers the first line of chips on the first line of text in the row, without making the row taller.
-  margin-block: calc((#{$line-height} - #{$chip-height}) / 2);
+  margin-block: layout.center-offset($line-height, $chip-height);
 
   @include mat.chips-overrides(
-    (
-      container-height: token-utils.slot(chip-cell-container-height, $config),
-      container-shape-radius: token-utils.slot(chip-cell-container-shape, $config),
-      elevated-container-color: token-utils.slot(chip-cell-container-color, $config),
-      label-text-color: token-utils.slot(chip-cell-text-color, $config),
-      label-text-font: token-utils.slot(chip-cell-text-font, $config),
-      label-text-line-height: token-utils.slot(chip-cell-text-line-height, $config),
-      label-text-size: token-utils.slot(chip-cell-text-size, $config),
-      label-text-tracking: token-utils.slot(chip-cell-text-tracking, $config),
-      label-text-weight: token-utils.slot(chip-cell-text-weight, $config),
-      outline-color: token-utils.slot(chip-cell-outline-color, $config),
-      outline-width: token-utils.slot(chip-cell-outline-width, $config),
-      hover-state-layer-opacity: 0,
-      focus-state-layer-opacity: 0,
-      // Display-only chips need no 48px touch target. Only the cells' `overflow: clip` keeps it out
-      // of neighbouring rows.
-      touch-target-display: none,
+    map.merge(
+      (
+        container-height: token-utils.slot(chip-cell-container-height, tokens.$config),
+        container-shape-radius: token-utils.slot(chip-cell-container-shape, tokens.$config),
+        elevated-container-color: token-utils.slot(chip-cell-container-color, tokens.$config),
+        label-text-color: token-utils.slot(chip-cell-text-color, tokens.$config),
+        outline-color: token-utils.slot(chip-cell-outline-color, tokens.$config),
+        outline-width: token-utils.slot(chip-cell-outline-width, tokens.$config),
+        hover-state-layer-opacity: 0,
+        focus-state-layer-opacity: 0,
+      ),
+      token-utils.typography-map(label-text, chip-cell-text, tokens.$config)
     )
   );
 
   &.mat-mdc-chip-set {
-    @include chip-set.reset(token-utils.slot(chip-cell-gap, $config));
+    @include chip-set.reset(token-utils.slot(chip-cell-gap, tokens.$config));
 
     .mdc-evolution-chip__action--primary {
-      padding-inline: token-utils.slot(chip-cell-horizontal-padding, $config);
+      padding-inline: token-utils.slot(chip-cell-horizontal-padding, tokens.$config);
     }
   }
 

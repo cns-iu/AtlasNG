@@ -38,10 +38,10 @@ export type WatchBreakpointOptions = InjectorOptions;
 /** Default breakpoints. Kept in sync with `$breakpoints` in the design-system Sass. */
 export const DEFAULT_BREAKPOINTS = {
   'x-small': 0,
-  small: 600,
-  medium: 960,
-  large: 1280,
-  'x-large': 1920,
+  small: '37.5em',
+  medium: '60em',
+  large: '80em',
+  'x-large': '120em',
 } as const satisfies Breakpoints;
 
 /** Breakpoints used by {@link watchBreakpoint} and {@link watchActiveBreakpoint}. */

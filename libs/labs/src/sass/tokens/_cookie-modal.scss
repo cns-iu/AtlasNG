@@ -2,35 +2,29 @@
 
 $config: (
   namespace: 'cookie-modal',
-  tokens: (
-    container-color: ds.sys-token(surface-bright),
-    container-elevation-shadow: 0px 12px 32px 24px ds.color-with-opacity(ds.sys-token(shadow), 16%),
-    container-shape: ds.sys-token(corner-small),
-    logo-height: 40px,
-    divider-color: ds.sys-token(outline-variant),
-    border-color: ds.sys-token(outline-variant),
-    border-radius: ds.sys-token(corner-medium),
-    title-color: ds.sys-token(on-surface),
-    title-font: ds.sys-token(title-small-font),
-    title-line-height: ds.sys-token(title-small-line-height),
-    title-size: ds.sys-token(title-small-size),
-    title-tracking: ds.sys-token(title-small-tracking),
-    title-weight: ds.sys-token(title-small-weight),
-    description-color: ds.sys-token(on-surface-variant),
-    description-font: ds.sys-token(body-medium-font),
-    description-line-height: ds.sys-token(body-medium-line-height),
-    description-size: ds.sys-token(body-medium-size),
-    description-tracking: ds.sys-token(body-medium-tracking),
-    description-weight: ds.sys-token(body-medium-weight),
-  ),
+  tokens: ds.merge-tokens(
+      (
+        container-color: ds.sys-token(surface-bright),
+        container-elevation-shadow: 0px 12px 32px 24px ds.color-with-opacity(ds.sys-token(shadow), 16%),
+        container-shape: ds.sys-token(corner-small),
+        logo-height: 2.5rem,
+        divider-color: ds.sys-token(outline-variant),
+        border-color: ds.sys-token(outline-variant),
+        border-radius: ds.sys-token(corner-medium),
+        title-color: ds.sys-token(on-surface),
+        description-color: ds.sys-token(on-surface-variant),
+      ),
+      ds.typescale(title, title-small),
+      ds.typescale(description, body-medium)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include ds.apply-overrides($overrides, $config);
 }
 
 /// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
 @function slot($token, $fallback: null) {
-  @return ds.slot($token, $config, $fallback);
+  @return ds.slot($token, $config, $fallback: $fallback);
 }

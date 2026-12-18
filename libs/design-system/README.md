@@ -199,7 +199,7 @@ Each component exposes an `<component>-overrides` mixin that sets its `--ang-<co
 }
 ```
 
-The available tokens for each component are listed in its [token file](src/sass/tokens).
+The available tokens for each component are listed in its [token file](src/sass/tokens). A `typescale(<prefix>, <style>)` entry there stands for the `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens.
 
 ### Token functions
 
@@ -239,11 +239,50 @@ $config: (
 }
 
 @function slot($token, $fallback: null) {
-  @return ds.slot($token, $config, $fallback); // var(--ang-my-panel-heading-color, var(--mat-sys-on-surface))
+  // var(--ang-my-panel-heading-color, var(--mat-sys-on-surface))
+  @return ds.slot($token, $config, $fallback: $fallback);
 }
 ```
 
-`ds.typography($prefix, $config)` sets `font-family`, `font-size`, `font-weight`, `line-height`, and `letter-spacing` from the `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens, for example `@include ds.typography(heading, $config)`.
+Helpers that take a token config, such as `ds.slot`, `ds.typography`, and `ds.apply-overrides`, take it after their required arguments. Pass any optional arguments after the config by keyword, for example `ds.slot($token, $config, $fallback: $fallback)`.
+
+`ds.typescale($prefix, $style)` returns the `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens of a Material type style, and `ds.merge-tokens($maps...)` merges token maps, with later maps winning:
+
+```scss
+$config: (
+  namespace: 'my-panel',
+  tokens: ds.merge-tokens(
+      (
+        heading-color: ds.sys-token(on-surface),
+      ),
+      ds.typescale(heading, title-medium)
+    ),
+);
+```
+
+`ds.typography($prefix, $config)` sets `font-family`, `font-size`, `font-weight`, `line-height`, and `letter-spacing` from those tokens, and `ds.text-style($prefix, $config)` also sets `color` from `<prefix>-color`, for example `@include ds.text-style(heading, $config)`. Pass `$color-token` by keyword to read a different one, as in `ds.text-style(heading, $config, $color-token: link-color)`.
+
+### Style helpers
+
+- `ds.focus-ring($color, $width: 2px, $offset: null)` sets a solid `outline` and `outline-offset`.
+- `ds.state-color($color, $state)` returns `$color` at the opacity of a Material state layer (`hover`, `focus`, `pressed`, or `dragged`).
+- `ds.motion-safe` and `ds.reduced-motion` wrap their content in a `prefers-reduced-motion: no-preference` or `reduce` media query.
+
+```scss
+.my-button {
+  &:hover {
+    background: ds.state-color(--mat-sys-primary, hover);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring(ds.sys-slot(primary), $offset: 2px);
+  }
+
+  @include ds.motion-safe {
+    transition: background 200ms;
+  }
+}
+```
 
 ### Defaults
 
@@ -255,7 +294,7 @@ Include `ds.defaults()` once at your app root to apply every AtlasNG default sty
 | `mat-form-field`   | AtlasNG tokens for Angular Material form fields (`ds.mat-form-field-defaults()`)               |
 | `mat-progress-bar` | AtlasNG tokens for Angular Material progress bars (`ds.mat-progress-bar-defaults()`)           |
 | `mat-slider`       | AtlasNG tokens for Angular Material sliders (`ds.mat-slider-defaults()`)                       |
-| `mat-snack-bar`    | Snackbars with `ang-snackbar--top-panel` below the app header (`ds.mat-snack-bar-defaults()`)  |
+| `mat-snack-bar`    | Nothing; deprecated, see below (`ds.mat-snack-bar-defaults()`)                                 |
 | `mat-tree`         | Transparent background for Angular Material trees (`ds.mat-tree-defaults()`)                   |
 | `text-selection`   | Theme colors for selected text (`ds.text-selection-styles()`)                                  |
 
@@ -265,20 +304,20 @@ Include `ds.defaults()` once at your app root to apply every AtlasNG default sty
 
 Each feature's mixin can also be included on its own. `ds.mat-all-defaults()` applies every Material feature.
 
-`mat-snack-bar` moves any snackbar with the `ang-snackbar--top-panel` panel class below the app header, so add that class whenever you open a snackbar with `verticalPosition: 'top'`; `createSnackbarConfig` adds it for you. It keeps clear the header height from `--ang-header-shell-height`, falling back to 3.5rem, plus a 1rem gap. Change them with `ds.snackbar-overrides((top-offset: ..., top-gap: ...))`; set `top-offset: 0rem` in apps without a header.
+`mat-snack-bar` and `ds.mat-snack-bar-defaults()` are deprecated no-ops; remove them. The `Snackbar` component now loads the rule that moves a snackbar with the `ang-snackbar--top-panel` panel class below the app header. `createSnackbarConfig` adds that class when `verticalPosition` is `'top'`. The rule keeps clear the header height from `--ang-header-shell-height`, falling back to 3.5rem, plus a 1rem gap. Change them with `ds.snackbar-overrides((top-offset: ..., top-gap: ...))`; set `top-offset: 0rem` in apps without a header.
 
 Text selection defaults to the `tertiary-container` and `on-tertiary-container` pair; override both together with `ds.text-selection-overrides((background-color: ..., text-color: ...))`. Forced colors mode keeps the system highlight colors.
 
 ### Breakpoints
 
-The `breakpoint` mixin and function generate media queries from named widths (`x-small` 0, `small` 600px, `medium` 960px, `large` 1280px, `x-large` 1920px). Add `only` or `down` to change the range; the default range is that width and up.
+The `breakpoint` mixin and function generate media queries from named widths (`x-small` 0, `small` 37.5em, `medium` 60em, `large` 80em, `x-large` 120em). The widths are in `em`, so they follow the user's font size; at the default 16px they are 600, 960, 1280, and 1920px. Add `only` or `down` to change the range; the default range is that width and up.
 
 ```scss
 @include ds.breakpoint(medium) {
-  /* 960px and wider */
+  /* 60em and wider */
 }
 @include ds.breakpoint(small only) {
-  /* 600px to 959px */
+  /* 37.5em up to 60em */
 }
 
 @media screen and #{ds.breakpoint(medium down)} {

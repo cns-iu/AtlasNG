@@ -4,41 +4,31 @@
 
 $config: (
   namespace: 'cookie-banner',
-  tokens: (
-    container-color: token-utils.sys-token(surface-bright),
-    container-elevation: 0px -16px 64px 32px sass-utils.color-with-opacity(token-utils.sys-token(shadow), 16%),
-    container-shape: token-utils.sys-token(corner-large),
-    title-color: token-utils.sys-token(on-surface),
-    title-font: token-utils.sys-token(title-medium-font),
-    title-line-height: token-utils.sys-token(title-medium-line-height),
-    title-size: token-utils.sys-token(title-medium-size),
-    title-tracking: token-utils.sys-token(title-medium-tracking),
-    title-weight: token-utils.sys-token(title-medium-weight),
-    description-color: token-utils.sys-token(on-surface-variant),
-    description-font: token-utils.sys-token(body-large-font),
-    description-line-height: token-utils.sys-token(body-large-line-height),
-    description-size: token-utils.sys-token(body-large-size),
-    description-tracking: token-utils.sys-token(body-large-tracking),
-    description-weight: token-utils.sys-token(body-large-weight),
-    // Follows the app's text link color, but falls back to primary instead of the text link's on-surface
-    privacy-policy-color: sass-utils.create-var(
-        token-utils.token(color, text-link.$config),
-        token-utils.sys-slot(primary)
+  tokens: token-utils.merge-tokens(
+      (
+        container-color: token-utils.sys-token(surface-bright),
+        container-elevation: 0px -16px 64px 32px sass-utils.color-with-opacity(token-utils.sys-token(shadow), 16%),
+        container-shape: token-utils.sys-token(corner-large),
+        title-color: token-utils.sys-token(on-surface),
+        description-color: token-utils.sys-token(on-surface-variant),
+        // Follows the app's text link color, but falls back to primary instead of the text link's on-surface
+        privacy-policy-color: sass-utils.create-var(
+            token-utils.token(color, text-link.$config),
+            token-utils.sys-slot(primary)
+          ),
       ),
-    privacy-policy-font: token-utils.sys-token(body-large-font),
-    privacy-policy-line-height: token-utils.sys-token(body-large-line-height),
-    privacy-policy-size: token-utils.sys-token(body-large-size),
-    privacy-policy-tracking: token-utils.sys-token(body-large-tracking),
-    privacy-policy-weight: token-utils.sys-token(body-large-weight),
-  ),
+      token-utils.typescale(title, title-medium),
+      token-utils.typescale(description, body-large),
+      token-utils.typescale(privacy-policy, body-large)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
 
 /// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
 @function slot($token, $fallback: null) {
-  @return token-utils.slot($token, $config, $fallback);
+  @return token-utils.slot($token, $config, $fallback: $fallback);
 }

@@ -1,0 +1,27 @@
+/// Applies styles only when the user has no reduced-motion preference. Use it for decorative animations.
+/// @example scss
+///   @include motion-safe {
+///     transition: transform 200ms;
+///   }
+@mixin motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+/// Applies styles only when the user prefers reduced motion.
+/// @example scss
+///   @include reduced-motion {
+///     animation: none;
+///   }
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Material 3's `short4` duration.
+$duration-short-4: 200ms;
+
+// Material's deceleration curve, which its menu and select panels open with.
+$easing-decelerate: cubic-bezier(0, 0, 0.2, 1);

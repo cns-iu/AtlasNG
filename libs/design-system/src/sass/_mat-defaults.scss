@@ -1,21 +1,14 @@
 @use 'sass:map';
 @use '@angular/material' as mat;
-@use './internal/sass-utils';
+@use './internal/states';
 @use './internal/token-utils';
-@use './tokens/snackbar';
 
 $button-defaults: (
   outlined-label-text-color: token-utils.sys-slot(on-surface-variant),
-  outlined-ripple-color: sass-utils.color-with-opacity(
-      token-utils.sys-token(on-surface-variant),
-      token-utils.sys-token(pressed-state-layer-opacity)
-    ),
+  outlined-ripple-color: states.state-color(token-utils.sys-token(on-surface-variant), pressed),
   outlined-state-layer-color: token-utils.sys-slot(on-surface-variant),
   text-label-text-color: token-utils.sys-slot(on-primary-container),
-  text-ripple-color: sass-utils.color-with-opacity(
-      token-utils.sys-token(on-primary-container),
-      token-utils.sys-token(pressed-state-layer-opacity)
-    ),
+  text-ripple-color: states.state-color(token-utils.sys-token(on-primary-container), pressed),
   text-state-layer-color: token-utils.sys-slot(on-primary-container),
 );
 
@@ -64,11 +57,9 @@ $tree-defaults: (
   @include mat.tree-overrides($tree-defaults);
 }
 
-/// Places snackbars with the `ang-snackbar--top-panel` panel class below the app header.
+/// Does nothing. The snackbar now loads its `ang-snackbar--top-panel` styles itself.
+/// @deprecated Remove the include; it is kept only so existing stylesheets still compile.
 @mixin snack-bar-defaults {
-  .ang-snackbar--top-panel {
-    margin-top: calc(#{snackbar.slot(top-offset)} + #{snackbar.slot(top-gap)});
-  }
 }
 
 /// Applies every Material default above.
@@ -77,6 +68,5 @@ $tree-defaults: (
   @include form-field-defaults;
   @include progress-bar-defaults;
   @include slider-defaults;
-  @include snack-bar-defaults;
   @include tree-defaults;
 }

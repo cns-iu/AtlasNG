@@ -1,4 +1,3 @@
-@use '../internal/sass-utils';
 @use '../internal/token-utils';
 
 $config: (
@@ -11,12 +10,12 @@ $config: (
   ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
 
 /// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
 @function slot($token, $fallback: null) {
-  @return token-utils.slot($token, $config, $fallback);
+  @return token-utils.slot($token, $config, $fallback: $fallback);
 }

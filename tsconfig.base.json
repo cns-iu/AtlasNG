@@ -30,6 +30,8 @@
       "@atlasng/content-blocks/types": ["./libs/content-blocks/types/src/index.ts"],
       "@atlasng/content-blocks/utils": ["./libs/content-blocks/utils/src/index.ts"],
       "@atlasng/core": ["./libs/core/src/index.ts"],
+      "@atlasng/dashboard": ["./libs/applications/dashboard/src/index.ts"],
+      "@atlasng/dashboard/storybook/preview": ["./libs/applications/dashboard/.storybook/preview.ts"],
       "@atlasng/design-system/storybook/preview": ["./libs/design-system/.storybook/preview.ts"],
       "@atlasng/design-system": ["./libs/design-system/src/index.ts"],
       "@atlasng/design-system/buttons": ["./libs/design-system/buttons/src/index.ts"],
@@ -98,12 +100,12 @@
       "@atlasng/internal/storybook": ["./libs/internal/storybook/src/index.ts"],
       "@atlasng/kg-explorer/storybook/preview": ["./libs/applications/kg-explorer/.storybook/preview.ts"],
       "@atlasng/kg-explorer": ["./libs/applications/kg-explorer/src/index.ts"],
-      "@atlasng/labs/storybook/preview": ["./libs/labs/.storybook/preview.ts"],
       "@atlasng/labs": ["./libs/labs/src/index.ts"],
       "@atlasng/labs/cookie-modal": ["./libs/labs/cookie-modal/src/index.ts"],
       "@atlasng/labs/grid-container": ["./libs/labs/grid-container/src/index.ts"],
       "@atlasng/labs/header-shell": ["./libs/labs/header-shell/src/index.ts"],
       "@atlasng/labs/i18n": ["./libs/labs/i18n/src/index.ts"],
+      "@atlasng/labs/storybook/preview": ["./libs/labs/.storybook/preview.ts"],
       "@atlasng/nx-plugin": ["./libs/tooling/nx-plugin/src/index.ts"]
     },
     "types": ["*"]

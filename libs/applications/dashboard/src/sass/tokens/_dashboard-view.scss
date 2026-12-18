@@ -1,0 +1,22 @@
+@use '@atlasng/design-system' as ds;
+
+$config: (
+  namespace: 'dashboard-view',
+  tokens: ds.merge-tokens(
+      (
+        heading-color: ds.sys-token(on-surface),
+      ),
+      ds.typescale(heading, headline-small),
+      (
+        heading-weight: ds.sys-token(headline-small-weight-prominent),
+      )
+    ),
+);
+
+@mixin overrides($overrides) {
+  @include ds.apply-overrides($overrides, $config);
+}
+
+@function slot($token, $fallback: null) {
+  @return ds.slot($token, $config, $fallback: $fallback);
+}

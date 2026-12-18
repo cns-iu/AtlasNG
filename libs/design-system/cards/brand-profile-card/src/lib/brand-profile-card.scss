@@ -1,5 +1,6 @@
+@use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/brand-profile-card' as *;
+@use 'tokens/brand-profile-card' as tokens;
 
 :host {
   display: flex;
@@ -8,18 +9,13 @@
   max-width: 17rem;
 
   .ang-brand-profile-card--image-container {
-    position: relative;
     align-self: stretch;
     margin-bottom: 2rem;
     border-inline-start-style: solid;
-    border-inline-start-color: token-utils.slot(image-accent-color, $config);
-    border-inline-start-width: token-utils.slot(image-accent-width, $config);
-    aspect-ratio: token-utils.slot(image-aspect-ratio, $config);
+    border-inline-start-color: token-utils.slot(image-accent-color, tokens.$config);
+    border-inline-start-width: token-utils.slot(image-accent-width, tokens.$config);
     clip-path: polygon(0% 0%, 100% 0%, 100% 90%, 90% 100%, 0% 100%);
-
-    .ang-brand-profile-card--image {
-      object-fit: cover;
-    }
+    @include layout.image-container('.ang-brand-profile-card--image', tokens.$config);
   }
 
   .ang-brand-profile-card--content {
@@ -27,21 +23,19 @@
 
     .ang-brand-profile-card--title {
       margin-bottom: 0.5rem;
-      color: token-utils.slot(title-color, $config);
-      @include token-utils.typography(title, $config);
+      @include token-utils.text-style(title, tokens.$config);
     }
 
     .ang-brand-profile-card--description {
       margin: 0;
-      color: token-utils.slot(description-color, $config);
-      @include token-utils.typography(description, $config);
+      @include token-utils.text-style(description, tokens.$config);
     }
   }
 
   .ang-brand-profile-card--actions {
     display: flex;
     gap: 0.25rem;
-    @include token-utils.typography(actions, $config);
+    @include token-utils.typography(actions, tokens.$config);
 
     &:not(:empty) {
       margin-top: 1rem;

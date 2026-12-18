@@ -115,7 +115,7 @@ describe('Footer', () => {
   it('exposes the social icon count to the styles', async () => {
     await setup();
 
-    expect(screen.getByRole('group', { name: 'Social media' })).toHaveStyle({ '--ang-footer--social-icon-count': '3' });
+    expect(screen.getByRole('group', { name: 'Social media' })).toHaveStyle({ '--_ang-footer-social-icon-count': '3' });
   });
 
   it.each([undefined, []])('omits the social media group when socials is %j', async (socials) => {

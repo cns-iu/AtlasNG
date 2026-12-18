@@ -16,5 +16,5 @@ $config: (
 }
 
 @function slot($token, $fallback: null) {
-  @return ds.slot($token, $config, $fallback);
+  @return ds.slot($token, $config, $fallback: $fallback);
 }

@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -10,12 +11,14 @@ import {
   Provider,
   signal,
   viewChild,
+  ViewEncapsulation,
 } from '@angular/core';
 import { outputFromObservable, toObservable } from '@angular/core/rxjs-interop';
 import { YouTubePlayer as NgYouTubePlayer, YOUTUBE_PLAYER_CONFIG, YouTubePlayerConfig } from '@angular/youtube-player';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
 import { AnalyticsEventCategory } from '@atlasng/analytics/events';
 import { AnalyticsPermissionsManager } from '@atlasng/analytics/permissions';
+import { StyleLoader } from '@atlasng/cdk';
 import { injectMessages, RESIZE_OBSERVER, type PartialMessages } from '@atlasng/core';
 import { EMPTY, Observable, switchMap } from 'rxjs';
 import { ConditionalKeys } from 'type-fest';
@@ -50,6 +53,20 @@ export function provideYouTubePlayerConfig(config: YouTubePlayerConfig): Provide
 }
 
 /**
+ * Style-only component that adds the global enable-request rules once per application, so they also apply to
+ * content projected into {@link YouTubePlayer}. Loaded by {@link YouTubePlayerEnableRequest} through the
+ * {@link StyleLoader}.
+ */
+@Component({
+  selector: 'ang-youtube-player-enable-request-styles',
+  template: '',
+  styleUrl: './youtube-player-enable-request.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+})
+export class YouTubePlayerEnableRequestStyles {}
+
+/**
  * Marks custom content to display beneath the disabled YouTube player placeholder.
  *
  * Project marked content into {@link YouTubePlayer} to replace its default enable-request
@@ -60,7 +77,12 @@ export function provideYouTubePlayerConfig(config: YouTubePlayerConfig): Provide
   selector: '[angYouTubePlayerEnableRequest]',
   host: { class: 'ang-youtube-player--enable-request' },
 })
-export class YouTubePlayerEnableRequest {}
+export class YouTubePlayerEnableRequest {
+  /** Loads the enable-request styles. */
+  constructor() {
+    inject(StyleLoader).load(YouTubePlayerEnableRequestStyles);
+  }
+}
 
 /**
  * Displays a permission-aware wrapper around Angular's YouTube player.
@@ -84,7 +106,7 @@ export class YouTubePlayerEnableRequest {}
  */
 @Component({
   selector: 'ang-youtube-player',
-  imports: [NgYouTubePlayer, YouTubePlayerPlaceholder, EventScope, TrackClick],
+  imports: [NgYouTubePlayer, YouTubePlayerPlaceholder, YouTubePlayerEnableRequest, EventScope, TrackClick],
   templateUrl: './youtube-player.html',
   styleUrl: './youtube-player.scss',
   providers: [provideEventScope('youtube-player')],

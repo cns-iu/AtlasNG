@@ -1,13 +1,7 @@
 .ang-table--text-cell {
-  &.ang-table--text-cell-align-start {
-    text-align: start;
-  }
-
-  &.ang-table--text-cell-align-center {
-    text-align: center;
-  }
-
-  &.ang-table--text-cell-align-end {
-    text-align: end;
+  @each $align in (start, center, end) {
+    &.ang-table--text-cell-align-#{$align} {
+      text-align: $align;
+    }
   }
 }

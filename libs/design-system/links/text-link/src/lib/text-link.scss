@@ -1,3 +1,5 @@
+@use 'internal/focus';
+@use 'internal/layout';
 @use 'internal/token-utils';
 @use 'tokens/text-link' as tokens;
 
@@ -7,9 +9,10 @@
   text-decoration: underline;
   font-weight: inherit;
 
-  &:focus-visible {
-    outline: solid 2px token-utils.slot(color, tokens.$config);
-    outline-offset: 1px;
+  // Follow the CDK focus origin, not :focus-visible, so focus(origin) controls the ring.
+  &.cdk-keyboard-focused,
+  &.cdk-program-focused {
+    @include focus.focus-ring(token-utils.slot(color, tokens.$config), $offset: 1px);
   }
 
   .ang-text-link--icons {
@@ -33,9 +36,7 @@
     .material-icons,
     mat-icon,
     [matButtonIcon] {
-      width: token-utils.slot(icon-size, tokens.$config);
-      height: token-utils.slot(icon-size, tokens.$config);
-      font-size: token-utils.slot(icon-size, tokens.$config);
+      @include layout.icon-size(token-utils.slot(icon-size, tokens.$config));
     }
   }
 }

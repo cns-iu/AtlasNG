@@ -1,5 +1,6 @@
 import {
   booleanAttribute,
+  ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
@@ -20,6 +21,7 @@ import {
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
+import { StyleLoader } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages, RESIZE_OBSERVER, type PartialMessages } from '@atlasng/core';
 import { COOKIE_BANNER_MESSAGES, type CookieBannerMessages } from './config';
@@ -37,7 +39,7 @@ const OPENED_CLASS = 'ang-cookie-banner--opened';
 /** Class toggled when the banner closes to hide it immediately. */
 const CLOSED_CLASS = 'ang-cookie-banner--closed';
 /** CSS custom property used to reserve layout spacing for the banner height. */
-const SPACING_VARIABLE = '--ang-cookie-banner-spacing';
+const SPACING_VARIABLE = '--_ang-cookie-banner-spacing';
 
 /**
  * Marks projected logo content inside the cookie banner.
@@ -122,6 +124,20 @@ export class CookieBannerAction {
     }
   }
 }
+
+/**
+ * Style-only component that adds the global container rules once per application, so they apply to the
+ * {@link CookieBannerContainer} or `<body>` that hosts {@link CookieBanner}. Loaded by {@link CookieBanner} through
+ * the {@link StyleLoader}.
+ */
+@Component({
+  selector: 'ang-cookie-banner-container-styles',
+  template: '',
+  styleUrl: './cookie-banner-container.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+})
+export class CookieBannerContainerStyles {}
 
 /**
  * Marks the container for the cookie banner, which is used to apply spacing and animation classes.
@@ -246,6 +262,7 @@ export class CookieBanner {
 
   /** Initializes the cookie banner. */
   constructor() {
+    inject(StyleLoader).load(CookieBannerContainerStyles);
     this.#initializeContainer();
     this.#monitorHeight();
 

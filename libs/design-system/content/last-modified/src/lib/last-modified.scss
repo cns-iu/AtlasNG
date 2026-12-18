@@ -1,10 +1,9 @@
 @use 'internal/token-utils';
-@use 'tokens/last-modified' as *;
+@use 'tokens/last-modified' as tokens;
 
 :host {
   display: block;
-  color: token-utils.slot(color, $config);
-  @include token-utils.typography(null, $config);
+  @include token-utils.text-style(null, tokens.$config);
 
   .ang-last-modified--text {
     margin: 0;

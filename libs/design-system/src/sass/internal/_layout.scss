@@ -1,0 +1,39 @@
+@use 'token-utils';
+
+// Font icons need `font-size` as well as the box size.
+@mixin icon-size($size) {
+  width: $size;
+  height: $size;
+  font-size: $size;
+}
+
+@mixin outlined($color-token, $shape-token, $tokens-config) {
+  border: 1px solid token-utils.slot($color-token, $tokens-config);
+  border-radius: token-utils.slot($shape-token, $tokens-config);
+}
+
+// Wraps an `ngSrc` image with `fill`, which needs a positioned parent.
+@mixin image-container($image-selector, $tokens-config) {
+  position: relative;
+  aspect-ratio: token-utils.slot(image-aspect-ratio, $tokens-config);
+
+  #{$image-selector} {
+    object-fit: cover;
+  }
+}
+
+/// Returns the offset that centers a `$box`-tall box on a `$line-height`-tall line, for example as a negative margin
+/// that aligns an icon button with the first line of text without making the row taller.
+/// @param {Number | String} $line-height Line height to center on.
+/// @param {Number | String} $box Height of the box.
+/// @param {Number | String} $adjust [0] Amount to subtract from the offset, such as the box's own padding.
+/// @return {Calculation} The offset.
+/// @example scss
+///   margin-block: center-offset(1.5rem, 2.5rem); // calc((1.5rem - 2.5rem) / 2)
+@function center-offset($line-height, $box, $adjust: 0) {
+  @if $adjust == 0 {
+    @return calc(($line-height - $box) / 2);
+  }
+
+  @return calc(($line-height - $box) / 2 - $adjust);
+}

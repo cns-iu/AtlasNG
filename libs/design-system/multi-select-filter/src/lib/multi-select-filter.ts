@@ -3,6 +3,7 @@ import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angul
 import { DecimalPipe } from '@angular/common';
 import {
   booleanAttribute,
+  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -17,7 +18,7 @@ import { MatButton, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
-import { watchBreakpoint } from '@atlasng/cdk';
+import { StyleLoader, watchBreakpoint } from '@atlasng/cdk';
 import { Announce } from '@atlasng/cdk/a11y';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages, injectUnresolvedMessages, type PartialMessages } from '@atlasng/core';
@@ -45,10 +46,23 @@ const FULL_SCREEN_POSITIONS: ConnectedPosition[] = [
 ];
 
 /**
+ * Style-only component that adds the global search list panel rules once per application. The panel renders in an
+ * overlay pane outside {@link MultiSelectFilter}. Loaded by {@link MultiSelectFilter} through the {@link StyleLoader}.
+ */
+@Component({
+  selector: 'ang-multi-select-filter-panel-styles',
+  template: '',
+  styleUrl: './multi-select-filter-panel.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+})
+export class MultiSelectFilterPanelStyles {}
+
+/**
  * Multi-select filter: a label button that opens a {@link SearchList} flyout, a unique item
  * counter, a removable chip for every selected option, and an optional info button.
  *
- * From the `medium` breakpoint (960px), the search list opens in a panel beside the filter. The
+ * From the `medium` breakpoint (60em), the search list opens in a panel beside the filter. The
  * panel is as tall as its options and only scrolls when they don't fit in the viewport. In short
  * viewports, it stops shrinking at 15rem.
  * On smaller screens, the same overlay fills the screen with a title, such as `Organ filters`, the
@@ -84,7 +98,6 @@ const FULL_SCREEN_POSITIONS: ConnectedPosition[] = [
   templateUrl: './multi-select-filter.html',
   styleUrl: './multi-select-filter.scss',
   providers: [provideEventScope('multi-select-filter')],
-  encapsulation: ViewEncapsulation.None,
   host: { class: 'ang-multi-select-filter' },
 })
 export class MultiSelectFilter<T extends SearchListOption> {
@@ -177,7 +190,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
   });
 
   /**
-   * Whether the viewport is at least as wide as the `medium` breakpoint (960px). The search list
+   * Whether the viewport is at least as wide as the `medium` breakpoint (60em). The search list
    * opens in a panel beside the filter when it is, and fills the screen when it isn't.
    */
   protected readonly wide = watchBreakpoint('medium');
@@ -228,6 +241,11 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * selected shows at the start of the row without scrolling it into view.
    */
   protected readonly selectedNewestFirst = computed(() => [...this.selected()].reverse());
+
+  /** Loads the search list panel styles. */
+  constructor() {
+    inject(StyleLoader).load(MultiSelectFilterPanelStyles);
+  }
 
   /**
    * Moves focus to the button that opens the search list, for example after an action outside the filter removes the

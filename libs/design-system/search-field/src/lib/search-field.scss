@@ -1,5 +1,5 @@
 @use 'internal/token-utils';
-@use 'tokens/search-field' as *;
+@use 'tokens/search-field' as tokens;
 @use 'tokens/search-highlight';
 
 :host {
@@ -18,10 +18,10 @@
 .ang-search-field--option {
   @include search-highlight.overrides(
     (
-      background: token-utils.slot(highlight-background, $config),
-      color: token-utils.slot(highlight-color, $config),
-      weight: token-utils.slot(highlight-weight, $config),
-      radius: 0,
+      background: token-utils.slot(highlight-background, tokens.$config),
+      color: token-utils.slot(highlight-color, tokens.$config),
+      weight: token-utils.slot(highlight-weight, tokens.$config),
+      container-shape: 0,
     )
   );
 }

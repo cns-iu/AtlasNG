@@ -1,0 +1,19 @@
+@use 'internal/token-utils';
+@use 'tokens/youtube-player' as tokens;
+
+.ang-youtube-player--enable-request {
+  margin-top: 0.5rem;
+
+  @include token-utils.text-style(enable-request, tokens.$config);
+
+  .ang-youtube-player--enable-request-button {
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+}

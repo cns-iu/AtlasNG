@@ -1,9 +1,10 @@
 @use '@angular/material' as mat;
 @use 'breakpoints';
-@use 'internal/sass-utils';
+@use 'internal/focus';
 @use 'internal/nav-text-button';
+@use 'internal/states';
 @use 'internal/token-utils';
-@use 'tokens/header-shell' as *;
+@use 'tokens/header-shell' as tokens;
 @use 'tokens/navigation-button';
 
 :host {
@@ -11,17 +12,14 @@
   top: 0;
   z-index: 1000;
   display: block;
-  background-color: token-utils.slot(container-color, $config);
+  background-color: token-utils.slot(container-color, tokens.$config);
   backdrop-filter: blur(10rem);
 
   @include mat.icon-button-overrides(
     (
-      icon-color: token-utils.slot(icon-button-color, $config),
-      state-layer-color: token-utils.slot(icon-button-color, $config),
-      ripple-color: sass-utils.color-with-opacity(
-          token-utils.slot(icon-button-color, $config),
-          token-utils.sys-token(pressed-state-layer-opacity)
-        ),
+      icon-color: token-utils.slot(icon-button-color, tokens.$config),
+      state-layer-color: token-utils.slot(icon-button-color, tokens.$config),
+      ripple-color: states.state-color(token-utils.slot(icon-button-color, tokens.$config), pressed),
     )
   );
 
@@ -48,9 +46,9 @@
   .ang-header-shell--logo {
     min-width: 3.5rem;
     height: 3rem;
-    border-radius: token-utils.slot(outline-radius, $config);
-    background-color: token-utils.slot(logo-background-color, $config);
-    color: token-utils.slot(logo-color, $config);
+    border-radius: token-utils.slot(logo-shape, tokens.$config);
+    background-color: token-utils.slot(logo-background-color, tokens.$config);
+    color: token-utils.slot(logo-color, tokens.$config);
 
     img {
       height: 100%;
@@ -60,7 +58,7 @@
   .ang-header-shell--divider {
     @include mat.divider-overrides(
       (
-        color: token-utils.slot(divider-color, $config),
+        color: token-utils.slot(divider-color, tokens.$config),
       )
     );
 
@@ -73,13 +71,13 @@
     // External items render as navigation buttons, so they take the header's label tokens too.
     @include navigation-button.overrides(
       (
-        label-color: token-utils.slot(label-color, $config),
-        underline-color: token-utils.slot(underline-color, $config),
-        focus-outline-color: token-utils.slot(focus-outline-color, $config),
-        label-font: token-utils.slot(label-font, $config),
-        label-font-size: token-utils.slot(label-font-size, $config),
-        label-letter-spacing: token-utils.slot(label-letter-spacing, $config),
-        label-font-weight: token-utils.slot(label-font-weight, $config),
+        label-color: token-utils.slot(label-color, tokens.$config),
+        underline-color: token-utils.slot(underline-color, tokens.$config),
+        focus-outline-color: token-utils.slot(focus-outline-color, tokens.$config),
+        label-font: token-utils.slot(label-font, tokens.$config),
+        label-font-size: token-utils.slot(label-font-size, tokens.$config),
+        label-letter-spacing: token-utils.slot(label-letter-spacing, tokens.$config),
+        label-font-weight: token-utils.slot(label-font-weight, tokens.$config),
       )
     );
 
@@ -99,25 +97,12 @@
 
   .ang-header-shell--icon-button:focus-visible,
   .ang-header-shell--logo:focus-visible {
-    outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
-  }
-
-  .ang-header-shell--actions ::ng-deep .ang-header-shell--action :focus-visible {
-    outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
+    @include focus.focus-ring(token-utils.slot(focus-outline-color, tokens.$config));
   }
 
   .ang-header-shell--navigation-button {
-    @include nav-text-button.button-overrides($config);
-
-    &:focus-visible {
-      outline: solid 0.125rem token-utils.slot(focus-outline-color, $config);
-    }
-
-    :is(&:hover, &:active, &:focus-visible) {
-      .ang-header-shell--navigation-text {
-        @include nav-text-button.underline($config);
-      }
-    }
+    @include nav-text-button.button-overrides(tokens.$config);
+    @include nav-text-button.interactive('.ang-header-shell--navigation-text', tokens.$config);
   }
 
   @include breakpoints.breakpoint(medium) {

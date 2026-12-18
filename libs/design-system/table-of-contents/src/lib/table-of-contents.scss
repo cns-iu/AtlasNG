@@ -1,7 +1,9 @@
+@use 'sass:map';
 @use '@angular/material' as mat;
 @use 'breakpoints';
+@use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/table-of-contents' as *;
+@use 'tokens/table-of-contents' as tokens;
 
 :host {
   display: block;
@@ -9,17 +11,15 @@
 
   .ang-table-of-contents--nav {
     width: 100%;
-    border: 1px solid token-utils.slot(border-color, $config);
-    border-radius: token-utils.slot(list-border-radius, $config);
+    @include layout.outlined(border-color, container-shape, tokens.$config);
     overflow: hidden;
   }
 
   .ang-table-of-contents--tagline {
     padding: 0.75rem 1rem;
-    color: token-utils.slot(tagline-color, $config);
-    @include token-utils.typography(tagline, $config);
-    background: token-utils.slot(tagline-background-color, $config);
-    border-bottom: 1px solid token-utils.slot(border-color, $config);
+    @include token-utils.text-style(tagline, tokens.$config);
+    background: token-utils.slot(tagline-background-color, tokens.$config);
+    border-bottom: 1px solid token-utils.slot(border-color, tokens.$config);
   }
 
   .ang-table-of-contents--nav-list {
@@ -32,27 +32,26 @@
 
   .ang-table-of-contents--item {
     // Top-level entries (level 1 and 2) sit flush; deeper levels indent by 1rem each.
-    $indent: calc(max(var(--ang-table-of-contents--level, 2) - 2, 0) * 1rem);
+    $indent: calc(max(var(--_ang-table-of-contents-level, 2) - 2, 0) * 1rem);
     margin-inline-start: $indent;
-    width: calc(100% - #{$indent});
+    width: calc(100% - $indent);
     margin-top: 0.25rem;
     margin-bottom: 0.25rem;
-    min-height: token-utils.slot(item-height, $config);
+    min-height: token-utils.slot(item-height, tokens.$config);
     // A single line stays at item-height; long entries wrap and grow.
-    padding-block: calc(
-      (#{token-utils.slot(item-height, $config)} - #{token-utils.slot(item-line-height, $config)}) / 2
+    padding-block: layout.center-offset(
+      token-utils.slot(item-height, tokens.$config),
+      token-utils.slot(item-line-height, tokens.$config)
     );
 
     @include mat.list-overrides(
-      (
-        active-indicator-color: transparent,
-        list-item-one-line-container-height: auto,
-        list-item-label-text-color: token-utils.slot(item-color, $config),
-        list-item-label-text-font: token-utils.slot(item-font, $config),
-        list-item-label-text-size: token-utils.slot(item-size, $config),
-        list-item-label-text-weight: token-utils.slot(item-weight, $config),
-        list-item-label-text-line-height: token-utils.slot(item-line-height, $config),
-        list-item-label-text-tracking: token-utils.slot(item-tracking, $config),
+      map.merge(
+        (
+          active-indicator-color: transparent,
+          list-item-one-line-container-height: auto,
+          list-item-label-text-color: token-utils.slot(item-color, tokens.$config),
+        ),
+        token-utils.typography-map(list-item-label-text, item, tokens.$config)
       )
     );
   }
@@ -67,7 +66,7 @@
     .ang-table-of-contents--item {
       @include mat.list-overrides(
         (
-          active-indicator-color: token-utils.slot(active-item-background-color, $config),
+          active-indicator-color: token-utils.slot(active-item-background-color, tokens.$config),
         )
       );
     }

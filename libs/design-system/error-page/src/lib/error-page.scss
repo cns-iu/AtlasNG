@@ -1,11 +1,11 @@
 @use 'internal/token-utils';
-@use 'tokens/error-page' as *;
+@use 'tokens/error-page' as tokens;
 @use 'breakpoints';
 
 .ang-error-page {
-  background: token-utils.slot(background, $config);
+  background: token-utils.slot(background, tokens.$config);
   display: flex;
-  min-height: token-utils.slot(min-height, $config);
+  min-height: token-utils.slot(min-height, tokens.$config);
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -17,9 +17,9 @@
     text-align: center;
 
     .ang-error-page--title-content {
-      font: token-utils.slot(title-font, $config);
-      letter-spacing: token-utils.slot(title-letter-spacing, $config);
-      color: token-utils.slot(title-color, $config);
+      font: token-utils.slot(title-font, tokens.$config);
+      letter-spacing: token-utils.slot(title-letter-spacing, tokens.$config);
+      color: token-utils.slot(title-color, tokens.$config);
     }
   }
 
@@ -28,9 +28,9 @@
     text-align: center;
 
     .ang-error-page--description-content {
-      font: token-utils.slot(description-font, $config);
-      letter-spacing: token-utils.slot(description-letter-spacing, $config);
-      color: token-utils.slot(description-color, $config);
+      font: token-utils.slot(description-font, tokens.$config);
+      letter-spacing: token-utils.slot(description-letter-spacing, tokens.$config);
+      color: token-utils.slot(description-color, tokens.$config);
     }
   }
 

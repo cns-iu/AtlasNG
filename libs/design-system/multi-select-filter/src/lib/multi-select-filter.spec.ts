@@ -1,3 +1,4 @@
+import { StyleLoader } from '@atlasng/cdk';
 import { provideAnnounceConfig } from '@atlasng/cdk/a11y';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { BreakpointObserver, type BreakpointState } from '@angular/cdk/layout';
@@ -9,7 +10,7 @@ import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BehaviorSubject } from 'rxjs';
 import { provideMultiSelectFilterMessages } from './config';
-import { MultiSelectFilter } from './multi-select-filter';
+import { MultiSelectFilter, MultiSelectFilterPanelStyles } from './multi-select-filter';
 
 describe('MultiSelectFilter', () => {
   const liver: SearchListOption = { label: 'Liver', count: 10 };
@@ -116,6 +117,51 @@ describe('MultiSelectFilter', () => {
     expect(labelButton).toHaveAttribute('aria-controls', panel.id);
     expect(screen.getByRole('option', { name: /Liver/ })).toBeInTheDocument();
     expect(expandedChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it('styles the search list panel rendered in the overlay', async () => {
+    const user = userEvent.setup();
+    await setup();
+
+    await user.click(screen.getByRole('button', { name: 'Organ' }));
+
+    const panel = screen.getByRole('dialog', { name: 'Organ' });
+    expect(panel).toHaveClass('ang-multi-select-filter--panel');
+    expect(panel).toHaveStyle({ display: 'flex' });
+  });
+
+  it('loads the panel styles once for several filters', async () => {
+    const styleLoader = { load: vi.fn() };
+    await render(
+      `
+        <ang-multi-select-filter label="Organ" [options]="options" />
+        <ang-multi-select-filter label="Tissue" [options]="options" />
+      `,
+      {
+        imports: [MultiSelectFilter],
+        componentProperties: { options },
+        providers: [
+          ...provideBreakpoint(true).providers,
+          {
+            provide: StyleLoader,
+            useFactory: () => {
+              const loader = new StyleLoader();
+              styleLoader.load.mockImplementation((component) => loader.load(component));
+              return styleLoader;
+            },
+          },
+        ],
+      },
+    );
+
+    // Other parts of the filter load their own styles too.
+    expect(
+      styleLoader.load.mock.calls.filter(([component]) => component === MultiSelectFilterPanelStyles),
+    ).toHaveLength(2);
+    const styles = Array.from(document.head.querySelectorAll('style')).filter((style) =>
+      style.textContent?.includes('.ang-multi-select-filter--panel-pane'),
+    );
+    expect(styles).toHaveLength(1);
   });
 
   it('names the search list options with the filter label', async () => {

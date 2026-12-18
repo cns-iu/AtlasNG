@@ -1,33 +1,26 @@
 @use 'sass:list';
-@use '../internal/sass-utils';
 @use '../internal/token-utils';
 
 $config: (
   namespace: 'basic-profile-card',
-  tokens: (
-    image-aspect-ratio: list.slash(4, 5),
-    card-color: token-utils.sys-token(on-surface-variant),
-    title-color: token-utils.sys-token(on-surface),
-    title-font: token-utils.sys-token(title-medium-font),
-    title-size: token-utils.sys-token(title-medium-size),
-    title-weight: token-utils.sys-token(title-medium-weight),
-    title-line-height: token-utils.sys-token(title-medium-line-height),
-    title-tracking: token-utils.sys-token(title-medium-tracking),
-    description-color: token-utils.sys-token(on-surface-variant),
-    description-font: token-utils.sys-token(body-medium-font),
-    description-size: token-utils.sys-token(body-medium-size),
-    description-weight: token-utils.sys-token(body-medium-weight),
-    description-line-height: token-utils.sys-token(body-medium-line-height),
-    description-tracking: token-utils.sys-token(body-medium-tracking),
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        image-aspect-ratio: list.slash(4, 5),
+        card-color: token-utils.sys-token(on-surface-variant),
+        title-color: token-utils.sys-token(on-surface),
+        description-color: token-utils.sys-token(on-surface-variant),
+      ),
+      token-utils.typescale(title, title-medium),
+      token-utils.typescale(description, body-medium)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
 
 /// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
 @function slot($token, $fallback: null) {
-  @return token-utils.slot($token, $config, $fallback);
+  @return token-utils.slot($token, $config, $fallback: $fallback);
 }

@@ -59,11 +59,11 @@ Give the table view a height (for example, fill the page below your header) and 
 
 ### Layout
 
-| Area          | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Filter menu   | Shows, each only when set, the breadcrumbs, heading, and description of `filterOptions`, a "Customize view" section built from its `viewToggleOptions` and `viewSettings`, and an `ang-multi-select-filter` for each entry of `filters`. Docked on the left from `filtersDockBreakpoint` (the large breakpoint, 1280px, by default) up; below that it is a drawer opened and closed through `[(filtersOpen)]` and the [filter toggle](#filter-toggle). |
-| Results table | Search bar with autocomplete, "Viewing X of Y" counter, and sortable `ang-table`, all inside an `ang-scroll-area` together with the end-of-results indicator and any table end content. The no-results indicator replaces empty rows.                                                                                                                                                                                                                  |
-| Padding       | Around the search bar and the table: 20px below 960px, and 32px from there up.                                                                                                                                                                                                                                                                                                                                                                         |
+| Area          | Behavior                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Filter menu   | Shows, each only when set, the breadcrumbs, heading, and description of `filterOptions`, a "Customize view" section built from its `viewToggleOptions` and `viewSettings`, and an `ang-multi-select-filter` for each entry of `filters`. Docked on the left from `filtersDockBreakpoint` (the large breakpoint, 80em, by default) up; below that it is a drawer opened and closed through `[(filtersOpen)]` and the [filter toggle](#filter-toggle). |
+| Results table | Search bar with autocomplete, "Viewing X of Y" counter, and sortable `ang-table`, all inside an `ang-scroll-area` together with the end-of-results indicator and any table end content. The no-results indicator replaces empty rows.                                                                                                                                                                                                                |
+| Padding       | Around the search bar and the table: 20px below the medium breakpoint (60em), and 32px from there up.                                                                                                                                                                                                                                                                                                                                                |
 
 Text links, such as the cells of `kgExplorerLinkColumn` columns, use the theme's `primary` color. Set `--ang-kg-explorer-table-view-link-color` to change it.
 
@@ -71,7 +71,7 @@ Filter labels in the filter menu also use `primary`. Set `--ang-kg-explorer-filt
 
 The filter menu is 320px wide, or the full width on narrower screens, and long filter chips are truncated to fit. Set `--ang-kg-explorer-table-view-drawer-width` to change its width.
 
-Table rows have 12px of padding above and below their text, the Default density, and cells have 8px on each side. Set `--ang-kg-explorer-table-view-cell-top-padding` and `--ang-kg-explorer-table-view-cell-bottom-padding` to change the row density, for example to 16px for Comfortable or 8px for Compact. Set `--ang-kg-explorer-table-view-cell-horizontal-padding` to change the cell spacing.
+Table rows have 0.75rem of padding above and below their text, the Default density, and cells have 0.5rem on each side. Set `--ang-kg-explorer-table-view-cell-top-padding` and `--ang-kg-explorer-table-view-cell-bottom-padding` to change the row density, for example to 1rem for Comfortable or 0.5rem for Compact. Set `--ang-kg-explorer-table-view-cell-horizontal-padding` to change the cell spacing.
 
 ### Data and columns
 
@@ -89,16 +89,16 @@ filters: KgExplorerFilter<Dataset>[] = [
 ];
 ```
 
-| Property        | Description                                                                                                                 |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                                        |
-| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option.           |
-| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                                       |
-| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.               |
-| `disableSearch` | Hides the search field of the filter's list.                                                                                |
-| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to the search list's message.             |
-| `dialogTitle`   | Title of the filter's full-screen list below 960px, such as "Organ filters". Defaults to the multi-select filter's message. |
-| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                                    |
+| Property        | Description                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `label`   | Key of the filter in `filterSelections`, and the name on its button.                                                                               |
+| `field`         | Row key, or function returning a row's value or values. A row matches when it has the label of a selected option.                                  |
+| `matches`       | `(row, selected) => boolean`, used instead of the `field` comparison.                                                                              |
+| `options`       | Options of the filter. When omitted, the distinct `field` values of `items` are listed with their row counts.                                      |
+| `disableSearch` | Hides the search field of the filter's list.                                                                                                       |
+| `searchLabel`   | Label of the search field of the filter's list, such as "Search organs". Defaults to the search list's message.                                    |
+| `dialogTitle`   | Title of the filter's full-screen list below the medium breakpoint (60em), such as "Organ filters". Defaults to the multi-select filter's message. |
+| `count`         | Number shown by the filter's counter. Defaults to the number of options.                                                                           |
 
 - A row is shown when it matches every filter that has a selection; within one filter, any selected option is enough.
 - Filtering is applied by the search after the index is built, so changing a selection does not rebuild the index, and suggestions only come from rows that pass the filters. "Viewing X of Y" counts against all `items`.
@@ -369,7 +369,7 @@ The page does not download files. Choosing a download option emits `download` wi
 
 ### Responsive layout
 
-- Below the `medium` breakpoint (960px), the page is a single column with 20px side padding, and the version control panel follows the first section.
+- Below the `medium` breakpoint (60em), the page is a single column with 20px side padding, and the version control panel follows the first section.
 - From `medium` up, the version control panel sits beside the sections, 48px away, with 40px padding. The panel takes 30% of the layout width, from 300px to 400px, so both columns grow as the window widens. The layout is centered and at most 1600px wide.
 
 Spacing, the link color, the icon colors, and the `MetadataChips` chips can be customized with these CSS variables:
