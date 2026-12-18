@@ -41,8 +41,8 @@ export interface SnackbarConfig extends MatSnackBarConfig<never>, Omit<SnackbarD
 /**
  * Creates a `MatSnackBar` configuration for opening the {@link Snackbar} component.
  * Snackbars with an action or close button stay open until dismissed.
- * Snackbars with `verticalPosition: 'top'` get the `ang-snackbar--top-panel` panel class, which
- * `ds.mat-snack-bar-defaults()` uses to place them below the app header.
+ * Snackbars with `verticalPosition: 'top'` get the `ang-snackbar--top-panel` panel class, which the
+ * {@link Snackbar} styles use to place them below the app header.
  * Use Material's `politeness` and `announcementMessage` options to control the screen-reader announcement.
  *
  * @param message Message to show in the snackbar

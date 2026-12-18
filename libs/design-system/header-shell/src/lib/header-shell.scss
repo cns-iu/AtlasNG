@@ -100,10 +100,6 @@
     @include focus.focus-ring(token-utils.slot(focus-outline-color, tokens.$config));
   }
 
-  .ang-header-shell--actions ::ng-deep .ang-header-shell--action :focus-visible {
-    @include focus.focus-ring(token-utils.slot(focus-outline-color, tokens.$config));
-  }
-
   .ang-header-shell--navigation-button {
     @include nav-text-button.button-overrides(tokens.$config);
     @include nav-text-button.interactive('.ang-header-shell--navigation-text', tokens.$config);

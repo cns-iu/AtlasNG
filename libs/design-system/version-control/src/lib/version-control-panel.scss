@@ -1,0 +1,7 @@
+@use 'tokens/scroll-area' as scroll;
+
+// The select panel renders in an overlay, outside the component.
+.ang-version-control--version-panel {
+  scrollbar-width: thin;
+  scrollbar-color: scroll.slot(thumb-color) transparent;
+}

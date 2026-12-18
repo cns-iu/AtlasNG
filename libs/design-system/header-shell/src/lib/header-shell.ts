@@ -1,10 +1,22 @@
-import { booleanAttribute, Component, Directive, effect, input, model, output, untracked } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  untracked,
+  ViewEncapsulation,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
-import { watchBreakpoint } from '@atlasng/cdk';
+import { StyleLoader, watchBreakpoint } from '@atlasng/cdk';
 import { AnyLink, AnyLinkActive, type AnyLinkActiveOptions, AnyLinkCommand } from '@atlasng/common';
 import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { HelpButton } from '@atlasng/design-system/buttons/help-button';
@@ -33,6 +45,19 @@ export interface HeaderShellNavigationItem {
 }
 
 /**
+ * Style-only component that adds the global header action focus rules once per application, so they reach content
+ * projected into {@link HeaderShell}. Loaded by {@link HeaderShellAction} through the {@link StyleLoader}.
+ */
+@Component({
+  selector: 'ang-header-shell-action-styles',
+  template: '',
+  styleUrl: './header-shell-action.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+})
+export class HeaderShellActionStyles {}
+
+/**
  * Marks a projected element, typically a `matIconButton` or a component wrapping one, as an app-wide
  * header action. Actions render before the help and apps buttons, and the action or its focused
  * descendant gets the header's focus outline.
@@ -43,7 +68,12 @@ export interface HeaderShellNavigationItem {
   selector: '[angHeaderShellAction]',
   host: { class: 'ang-header-shell--action' },
 })
-export class HeaderShellAction {}
+export class HeaderShellAction {
+  /** Loads the header action styles. */
+  constructor() {
+    inject(StyleLoader).load(HeaderShellActionStyles);
+  }
+}
 
 /**
  * Sticky page header with desktop navigation links from the `medium` breakpoint up, app-wide actions, and help and

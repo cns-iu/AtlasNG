@@ -8,6 +8,11 @@
   margin: 0.5rem auto;
 }
 
+// Follows `.ang-snackbar--panel` so its `margin-top` wins over the `margin` shorthand.
+.ang-snackbar--top-panel {
+  margin-top: calc(#{token-utils.slot(top-offset, tokens.$config)} + #{token-utils.slot(top-gap, tokens.$config)});
+}
+
 .ang-snackbar {
   display: flex;
   gap: 0.25rem;
