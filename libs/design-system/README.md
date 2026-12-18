@@ -310,14 +310,14 @@ Text selection defaults to the `tertiary-container` and `on-tertiary-container` 
 
 ### Breakpoints
 
-The `breakpoint` mixin and function generate media queries from named widths (`x-small` 0, `small` 600px, `medium` 960px, `large` 1280px, `x-large` 1920px). Add `only` or `down` to change the range; the default range is that width and up.
+The `breakpoint` mixin and function generate media queries from named widths (`x-small` 0, `small` 37.5em, `medium` 60em, `large` 80em, `x-large` 120em). The widths are in `em`, so they follow the user's font size; at the default 16px they are 600, 960, 1280, and 1920px. Add `only` or `down` to change the range; the default range is that width and up.
 
 ```scss
 @include ds.breakpoint(medium) {
-  /* 960px and wider */
+  /* 60em and wider */
 }
 @include ds.breakpoint(small only) {
-  /* 600px to 959px */
+  /* 37.5em up to 60em */
 }
 
 @media screen and #{ds.breakpoint(medium down)} {
