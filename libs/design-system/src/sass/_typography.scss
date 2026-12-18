@@ -1,20 +1,47 @@
+@use 'sass:list';
 @use 'sass:map';
+@use 'sass:meta';
+@use 'sass:string';
 @use './internal/sass-utils';
 @use './internal/sys-tokens';
 @use './internal/token-utils';
+
+// CSS generic font family keywords. Without one, text falls back to the browser's default font,
+// a serif font in desktop browsers, while web fonts load.
+$_generic-families: (
+  serif,
+  sans-serif,
+  monospace,
+  cursive,
+  fantasy,
+  system-ui,
+  ui-serif,
+  ui-sans-serif,
+  ui-monospace,
+  ui-rounded,
+  math,
+  emoji,
+  fangsong
+);
 
 /// Emits the `--mat-sys-<style>-weight-prominent` system tokens that Angular Material leaves out.
 /// Material only defines prominent weights for label large and label medium, and `mat.theme`
 /// ignores override keys it doesn't define, so include this next to `mat.theme` with the same
 /// overrides. Styles without a `<style>-weight-prominent` entry are skipped.
 ///
+/// It also checks that every font stack in the overrides includes a generic family.
+///
 /// @param {Map} $overrides - Typescale overrides, such as a generated `$typography-overrides` map.
+/// @throws When a `<style>-font` value or `<style>` font shorthand has no generic font family,
+///   such as `sans-serif`.
 /// @example scss
 ///   .light-theme {
 ///     @include mat.theme($theme, $typography-overrides);
 ///     @include ds.prominent-weights($typography-overrides);
 ///   }
 @mixin prominent-weights($overrides) {
+  @include _check-font-stacks($overrides);
+
   @include sass-utils.current-selector-or-root() {
     @each $name in sys-tokens.$prominent-weight-names {
       $value: map.get($overrides, $name);
@@ -23,4 +50,45 @@
       }
     }
   }
+}
+
+// Throws when a font or font shorthand override has no generic font family
+@mixin _check-font-stacks($overrides) {
+  @each $name, $value in $overrides {
+    $font: string.slice('#{$name}', -5) == '-font';
+    $shorthand: map.has-key($overrides, '#{$name}-font');
+    @if ($font or $shorthand) and not _has-generic-family($value) {
+      @error 'The "#{$name}" typography override has no generic font family, such as sans-serif: '
+        + '#{meta.inspect($value)}. Add one to the end of the font stack, or regenerate the map with '
+        + 'the generate-typography-scss executor from @atlasng/nx-plugin.';
+    }
+  }
+}
+
+// Checks whether a font stack or font shorthand names a generic family. CSS variables pass, since
+// their value isn't known at build time.
+@function _has-generic-family($value) {
+  @if string.index(meta.inspect($value), 'var(') {
+    @return true;
+  }
+
+  // A font shorthand ends with the font stack
+  @if list.separator($value) == space {
+    $value: list.nth($value, -1);
+  }
+
+  @each $family in $value {
+    // In a shorthand written as one comma list, the first family ends the space-separated part
+    @if list.separator($family) == space {
+      $family: list.nth($family, -1);
+    }
+
+    // A quoted name such as 'sans-serif' is a font named sans-serif, not the generic family
+    $name: string.to-lower-case(meta.inspect($family));
+    @if meta.type-of($family) == string and list.index($_generic-families, $name) {
+      @return true;
+    }
+  }
+
+  @return false;
 }

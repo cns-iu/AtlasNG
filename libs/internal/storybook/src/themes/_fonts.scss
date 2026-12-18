@@ -1,10 +1,31 @@
-@use '@fontsource/metropolis/500.css' as metropolis-500;
-@use '@fontsource-variable/material-symbols-rounded/fill' as material-symbols-rounded;
-@use '@fontsource-variable/montserrat' as montserrat;
-@use '@fontsource-variable/nunito-sans' as nunito-sans;
-@use '@fontsource-variable/open-sans' as open-sans;
-@use '@fontsource-variable/roboto' as roboto;
-@use '@fontsource-variable/roboto-mono' as roboto-mono;
+@use '@fontsource/metropolis/scss' as metropolis;
+@use '@fontsource-variable/material-symbols-rounded/scss' as material-symbols-rounded;
+@use '@fontsource-variable/montserrat/scss' as montserrat;
+@use '@fontsource-variable/nunito-sans/scss' as nunito-sans;
+@use '@fontsource-variable/open-sans/scss' as open-sans;
+@use '@fontsource-variable/roboto/scss' as roboto;
+@use '@fontsource-variable/roboto-mono/scss' as roboto-mono;
+@use '../../../../design-system/src/sass/index' as ds;
+
+@include ds.fonts(
+  (
+    metropolis.$metadata,
+    montserrat.$metadata,
+    nunito-sans.$metadata,
+    open-sans.$metadata,
+    roboto.$metadata,
+    roboto-mono.$metadata,
+    material-symbols-rounded.$metadata
+  ),
+  $options: (
+    metropolis: (
+      weights: 500,
+    ),
+    material-symbols-rounded: (
+      axis: fill,
+    )
+  )
+);
 
 mat-icon,
 .material-symbols-rounded,

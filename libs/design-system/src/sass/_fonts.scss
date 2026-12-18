@@ -1,0 +1,232 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'sass:string';
+
+// Settings `fonts` accepts per font in `$options`.
+$_setting-names: (subsets, weights, styles, axis, display, url);
+
+/// Declares `@font-face` rules for fonts installed from Fontsource (https://fontsource.org).
+/// Pass the `$metadata` map from each package's `scss` module. Text fonts use
+/// `font-display: swap`. Icon fonts use `font-display: block`, so icon names such as "menu"
+/// don't show as text while the font loads.
+///
+/// By default the font files are bundled from the Fontsource packages. Angular writes them to
+/// `media/` under their own names when the build sets `outputHashing: bundles`, so `index.html`
+/// can preload them. Pass `$path` to load every file from another URL path instead, or a font's
+/// `url` setting to load that font from one file, such as an icon subset.
+///
+/// @param {List | Map} $fonts - Fontsource `$metadata` maps.
+/// @param {String | Null} $path [null] - URL path of the font files, or `null` to bundle them from the packages.
+/// @param {Map} $options [()] - Settings per font, keyed by Fontsource id: `subsets` (default: all),
+///   `styles` (default: `normal`), `display`, `axis` for variable fonts (default: the package's
+///   default file, such as `wght`) or `weights` for static fonts (default: the package's default weight),
+///   and `url`, a `url()` of one file that replaces the font's subset files.
+/// @throws When a font isn't a Fontsource `$metadata` map, or `$options` names an unknown font,
+///   setting, subset, or axis.
+/// @example scss
+///   @use '@atlasng/design-system' as ds;
+///   @use '@fontsource-variable/material-symbols-rounded/scss' as material-symbols-rounded;
+///   @use '@fontsource-variable/montserrat/scss' as montserrat;
+///
+///   @include ds.fonts(
+///     (montserrat.$metadata, material-symbols-rounded.$metadata),
+///     $options: (material-symbols-rounded: (axis: fill))
+///   );
+@mixin fonts($fonts, $path: null, $options: ()) {
+  @if meta.type-of($fonts) == map {
+    $fonts: list.append((), $fonts, comma);
+  }
+
+  $ids: ();
+  @each $metadata in $fonts {
+    @if meta.type-of($metadata) != map or not map.has-key($metadata, id) or not map.has-key($metadata, family) {
+      @error 'Expected a Fontsource $metadata map, such as montserrat.$metadata from '
+        + '"@fontsource-variable/montserrat/scss". Got: #{meta.inspect($metadata)}.';
+    }
+
+    $ids: list.append($ids, map.get($metadata, id));
+  }
+
+  @each $id, $settings in $options {
+    @if not list.index($ids, $id) {
+      @error 'Unknown font "#{$id}" in $options. Expected one of: #{$ids}.';
+    }
+
+    @each $name, $value in $settings {
+      @if not list.index($_setting-names, $name) {
+        @error 'Unknown setting "#{$name}" for font "#{$id}". Expected one of: #{$_setting-names}.';
+      }
+    }
+  }
+
+  @if $path != null and $path != '' and string.slice($path, -1) != '/' {
+    $path: $path + '/';
+  }
+
+  @each $metadata in $fonts {
+    @include _font-faces($metadata, $path, map.get($options, map.get($metadata, id)) or ());
+  }
+}
+
+// Declares the faces of one font, one per subset, file axis or weight, and style
+@mixin _font-faces($metadata, $path, $settings) {
+  $id: map.get($metadata, id);
+  $axes: map.get($metadata, axes);
+  $variable: $axes != null;
+  $all-subsets: map.get($metadata, subsets);
+  $subsets: map.get($settings, subsets) or $all-subsets;
+  $styles: map.get($settings, styles) or map.get($metadata, defaults, style);
+  $family: map.get($metadata, family);
+  $display: swap;
+  @if map.get($metadata, category) == icons {
+    $display: block;
+  }
+  $display: map.get($settings, display) or $display;
+
+  @each $subset in $subsets {
+    @if not list.index($all-subsets, $subset) {
+      @error 'Unknown subset "#{$subset}" for font "#{$id}". Expected one of: #{$all-subsets}.';
+    }
+  }
+
+  // A variable package has one file per axis, which covers the whole weight range.
+  // A static package has one file per weight.
+  $files: ();
+  $weight-range: null;
+  $stretch-range: null;
+  @if $variable {
+    @if map.has-key($settings, weights) {
+      @error 'Font "#{$id}" is a variable font: set its "axis" instead of "weights".';
+    }
+
+    $family: $family + ' Variable';
+    $axis: map.get($settings, axis) or map.get($metadata, defaults, axis);
+    @include _check-axis($id, $axis, $axes);
+    $files: ($axis);
+
+    @if map.has-key($axes, wght) {
+      $weight-range: map.get($axes, wght, min) map.get($axes, wght, max);
+    }
+
+    @if map.has-key($axes, wdth) and list.index((full, standard, wdth), $axis) {
+      $stretch-range: (map.get($axes, wdth, min) * 1%) (map.get($axes, wdth, max) * 1%);
+    }
+  } @else {
+    @if map.has-key($settings, axis) {
+      @error 'Font "#{$id}" is a static font: set its "weights" instead of "axis".';
+    }
+
+    $files: map.get($settings, weights) or map.get($metadata, defaults, weight);
+  }
+
+  $url: map.get($settings, url);
+  @if $url != null {
+    $weight: $weight-range;
+    @if not $variable {
+      $weight: list.nth($files, 1);
+    }
+
+    @each $style in $styles {
+      @font-face {
+        font-family: string.quote($family);
+        font-style: $style;
+        font-display: $display;
+        font-weight: $weight;
+        font-stretch: $stretch-range;
+        src: $url format('woff2');
+      }
+    }
+  } @else {
+    @each $subset in $subsets {
+      @each $unicode-subset, $unicode-range in _unicode-ranges($metadata, $subset) {
+        @each $file in $files {
+          $weight: $weight-range;
+          @if not $variable {
+            $weight: $file;
+          }
+
+          @each $style in $styles {
+            @font-face {
+              font-family: string.quote($family);
+              font-style: $style;
+              font-display: $display;
+              font-weight: $weight;
+              font-stretch: $stretch-range;
+              unicode-range: $unicode-range;
+              src: _url($metadata, $path, '#{$id}-#{$unicode-subset}-#{$file}-#{$style}') format('woff2');
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Throws when a variable font package has no file for the axis. Fontsource ships a file per axis
+// except ital, `standard` with all registered (lowercase) axes when there are several, and `full`
+// with every axis when there are custom (uppercase) ones.
+@mixin _check-axis($id, $axis, $axes) {
+  $names: ();
+  $registered: 0;
+  $custom: false;
+  @each $name, $axis-range in $axes {
+    @if $name != ital {
+      $lower: string.to-lower-case($name);
+      $names: list.append($names, $lower, comma);
+      @if $lower == $name {
+        $registered: $registered + 1;
+      } @else {
+        $custom: true;
+      }
+    }
+  }
+
+  @if $registered > 1 {
+    $names: list.append($names, standard);
+  }
+
+  @if $custom {
+    $names: list.append($names, full);
+  }
+
+  @if not list.index($names, $axis) {
+    @error 'Unknown axis "#{$axis}" for font "#{$id}". Expected one of: #{$names}.';
+  }
+}
+
+// Returns the unicode ranges that make up a subset, keyed by the name used in the file names.
+// Mirrors Fontsource's own mixin: a font without ranges has one file per subset, and a large
+// subset, such as Japanese, is split into numbered parts.
+@function _unicode-ranges($metadata, $subset) {
+  $unicode: map.get($metadata, unicode);
+  @if $unicode == null {
+    @return ($subset: null);
+  }
+
+  $all-subsets: map.get($metadata, subsets);
+  $ranges: ();
+  @each $unicode-subset, $range in $unicode {
+    // A numbered part belongs to the requested subset when that subset has no range of its own
+    $part: not map.has-key($unicode, $subset) and not list.index($all-subsets, $unicode-subset);
+    @if $unicode-subset == $subset or $part {
+      $ranges: map.set($ranges, $unicode-subset, $range);
+    }
+  }
+
+  @return $ranges;
+}
+
+// Returns the url() of a font file, under $path or in the font's Fontsource package when $path is null
+@function _url($metadata, $path, $variant) {
+  @if $path == null {
+    $package: '@fontsource';
+    @if map.get($metadata, axes) != null {
+      $package: '@fontsource-variable';
+    }
+
+    @return url('#{$package}/#{map.get($metadata, id)}/files/#{$variant}.woff2');
+  }
+
+  @return url('#{$path}#{$variant}.woff2');
+}
