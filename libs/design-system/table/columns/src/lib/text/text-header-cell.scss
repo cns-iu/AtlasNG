@@ -1,3 +1,4 @@
+@use 'internal/a11y';
 @use 'internal/motion';
 @use 'internal/states';
 @use 'internal/token-utils';
@@ -72,6 +73,12 @@
   &.cdk-program-focused,
   &.cdk-keyboard-focused {
     background-color: states.state-color(token-utils.slot(header-state-layer-color, tokens.$config), focus);
+
+    // Forced colors drop the focus tint, so an inset outline marks the focused header instead.
+    @include a11y.forced-colors {
+      outline: solid 2px Highlight;
+      outline-offset: -2px;
+    }
   }
 
   .ang-table--sort-indicator {

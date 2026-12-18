@@ -1,3 +1,4 @@
+@use 'internal/a11y';
 @use 'internal/token-utils';
 @use 'tokens/rich-tooltip' as tokens;
 
@@ -11,6 +12,11 @@
   background-color: token-utils.slot(container-color, tokens.$config);
   box-shadow: token-utils.slot(container-elevation, tokens.$config);
   overflow-wrap: anywhere;
+
+  // Forced colors drop the shadow, which is the tooltip's only edge against the page.
+  @include a11y.forced-colors {
+    outline: solid 1px CanvasText;
+  }
 
   .ang-rich-tooltip--tagline-container {
     margin-bottom: 0.25rem;
