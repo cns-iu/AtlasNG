@@ -1,3 +1,4 @@
+@use 'internal/a11y';
 @use 'internal/motion';
 @use 'internal/token-utils';
 @use 'tokens/scroll-area' as tokens;
@@ -24,6 +25,11 @@
   --scrollbar-track-shape: #{token-utils.slot(thumb-shape, tokens.$config)};
   --scrollbar-track-thickness: #{token-utils.slot(thickness, tokens.$config)};
   --scrollbar-container-offset: #{token-utils.slot(offset, tokens.$config)};
+
+  // ngx-scrollbar draws the thumb as a background, which forced colors turn into the page background.
+  @include a11y.forced-colors {
+    --scrollbar-thumb-color: CanvasText;
+  }
 
   > .ang-scroll-area--viewport {
     flex: 1 1 auto;

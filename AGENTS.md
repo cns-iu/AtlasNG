@@ -117,6 +117,7 @@ These rules apply to SCSS, token defaults, `[style.*]` bindings, and story token
 - Use `rem` for spacing, sizing, type, radii, and offsets, so they follow the user's font size.
 - Use `em` or `lh` only for values that follow the element's own text, such as `skeleton.scss`'s text bars.
 - Keep `line-height` (when not a token) and opacity unitless.
+- Write media-query widths in `em`, through the design-system `breakpoint` mixin when a named breakpoint fits.
 - Use `dvh`, not `vh`. Prefer `%` or container units (`cqi`) over `100vw`; comment a `100vw` you keep.
 - Write durations in `ms`.
 - Keep Material's values as they are, for example `var(--mat-checkbox-state-layer-size, 40px)`.

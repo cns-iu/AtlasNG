@@ -55,7 +55,7 @@ export class Gallery {
 }
 ```
 
-The defaults match the design-system `$breakpoints` map. If an application reconfigures that map, provide the same values with `provideBreakpoints({ ... })`. Use `breakpointQuery` to get the media condition for an expression directly.
+The defaults match the design-system `$breakpoints` map, in `em`, so the queries follow the user's font size. If an application reconfigures that map, provide the same values with `provideBreakpoints({ ... })`. Use `breakpointQuery` to get the media condition for an expression directly.
 
 ### Sorting
 

@@ -6,7 +6,7 @@ $config: (
       (
         auto-row-min-height: null,
         border-color: token-utils.sys-token(outline),
-        border-radius: token-utils.sys-token(corner-small),
+        container-shape: token-utils.sys-token(corner-small),
         header-background-color: token-utils.sys-token(surface-variant),
         header-bottom-padding: 0.625rem,
         header-text-color: token-utils.sys-token(on-surface),
@@ -29,7 +29,7 @@ $config: (
         chip-cell-outline-color: token-utils.sys-token(outline-variant),
         chip-cell-outline-width: 1px,
         code-cell-background-color: token-utils.sys-token(surface-variant),
-        code-cell-border-radius: token-utils.sys-token(corner-extra-small),
+        code-cell-shape: token-utils.sys-token(corner-extra-small),
         code-cell-text-color: token-utils.sys-token(on-surface-variant),
         code-cell-text-font: 'Roboto Mono Variable',
         code-cell-text-line-height: 1.25rem,

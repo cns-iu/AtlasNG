@@ -23,7 +23,7 @@
 - `table-panel/` and `table-toolbar/` must not import from `table-view/table-view.ts` (type-only imports from `table-view/config.ts` are fine): `table-view.ts` imports the table panel, so the reverse import is circular and fails at startup ("can't access lexical declaration before initialization").
 - Column arrays must keep a stable identity (`computed` or module constants), because `ang-table` caches cell definitions per column object.
 - Name CSS classes `ang-<component>--<class>` with the component's own root, for example `ang-kg-explorer-download-menu--option` and `ang-kg-explorer-table-toolbar--search`.
-- The SCSS reads theme values with `token-utils.sys-slot(...)` rather than hard-coded `var(--mat-sys-*)`, and uses plain media queries at the Angular Material breakpoints (600, 960, and 1280px).
+- The SCSS reads theme values with `token-utils.sys-slot(...)` rather than hard-coded `var(--mat-sys-*)`, and uses the design-system `breakpoint` mixin for media queries.
 - `ng-package.json` includes only the design-system Sass path, for the `breakpoints` mixin and `internal/token-utils`. Do not add the labs path: labs has an older `internal/token-utils` that would shadow the design-system copy.
 - Figma: `https://www.figma.com/design/BCEJn9KCIbBJ5MzqnojKQp/AtlasNG-Components?node-id=8695-21`.
 

@@ -13,6 +13,8 @@ import {
   type TokensObject,
 } from '../../utils/tokens.ts';
 import {
+  DEFAULT_FONT_FALLBACK,
+  GENERIC_FONT_FAMILIES,
   REM_DECIMALS,
   SCSS_IDENTIFIER_REGEX,
   TYPESCALE_STYLES,
@@ -32,6 +34,8 @@ export interface GenerateTypographyScssExecutorOptions {
   plainVariable?: boolean;
   /** Whether to append ` Variable` to the brand font family name. */
   brandVariable?: boolean;
+  /** Font stack appended to every font family. Must include a generic family such as `sans-serif`. */
+  fallback?: string;
 }
 
 /** Options that control variable font naming. */
@@ -78,15 +82,33 @@ export default async function generateTypographyScssExecutor(
 ): Promise<ExecutorResult> {
   return runExecutorTask(async () => {
     const outputPath = resolveOutputPath(context.root, options.input, options.output, '.typography.scss');
+    const fallback = parseFallback(options.fallback);
     const typography = parseTypography(await readTokensFile(resolve(context.root, options.input)), options);
     const styles = parseTypescale(await readTokensFile(resolve(context.root, options.typescale)), typography, options);
 
     await writeFile(
       outputPath,
-      buildScss(options.input, options.typescale, createScssBanner(context), typography, styles),
+      buildScss(options.input, options.typescale, createScssBanner(context), typography, styles, fallback),
     );
     logger.info(`Wrote ${relative(context.root, outputPath)}`);
   });
+}
+
+/**
+ * Checks a fallback font stack and trims it.
+ *
+ * @param fallback The comma-separated font stack.
+ * @returns The trimmed stack.
+ * @throws If the stack has no unquoted generic font family, such as `sans-serif`.
+ */
+export function parseFallback(fallback: string = DEFAULT_FONT_FALLBACK): string {
+  const stack = fallback.trim();
+  const families = stack.split(',').map((family) => family.trim().toLowerCase());
+  if (!families.some((family) => GENERIC_FONT_FAMILIES.has(family))) {
+    throw new Error(`The fallback "${fallback}" needs a generic font family, such as sans-serif.`);
+  }
+
+  return stack;
 }
 
 /**
@@ -336,6 +358,37 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 /**
+ * Formats a font family and its fallback as a parenthesized SCSS list, so it can be a map value.
+ *
+ * @param font The font family name.
+ * @param fallback The fallback font stack.
+ * @returns The SCSS font stack.
+ */
+function toFontStack(font: string, fallback: string): string {
+  return `(${toScssString(font)}, ${fallback})`;
+}
+
+/**
+ * Formats a typescale font as SCSS, referring to the plain or brand font stack variable when it matches one.
+ *
+ * @param font The typescale font family.
+ * @param typography The parsed typography.
+ * @param fallback The fallback font stack.
+ * @returns The SCSS font stack or variable reference.
+ */
+function toFontReference(font: string, typography: Typography, fallback: string): string {
+  if (font === typography.plainFamily) {
+    return '$-plain-family';
+  }
+
+  if (font === typography.brandFamily) {
+    return '$-brand-family';
+  }
+
+  return toFontStack(font, fallback);
+}
+
+/**
  * Formats the `$typography` map entries.
  *
  * @param typography The parsed typography.
@@ -343,8 +396,8 @@ function isFiniteNumber(value: unknown): value is number {
  */
 function typographyEntries(typography: Typography): OutputData {
   return [
-    `plain-family: ${toScssString(typography.plainFamily)},`,
-    `brand-family: ${toScssString(typography.brandFamily)},`,
+    'plain-family: $-plain-family,',
+    'brand-family: $-brand-family,',
     ...Object.entries(typography.weights).map(([name, value]) => `${name}-weight: ${value},`),
   ];
 }
@@ -353,11 +406,13 @@ function typographyEntries(typography: Typography): OutputData {
  * Formats the `$typography-overrides` map entries.
  *
  * @param styles The parsed typescale styles.
+ * @param typography The parsed typography.
+ * @param fallback The fallback font stack.
  * @returns The map entries.
  */
-function typescaleEntries(styles: TypescaleStyle[]): OutputData {
+function typescaleEntries(styles: TypescaleStyle[], typography: Typography, fallback: string): OutputData {
   return styles.map((style) => {
-    const font = toScssString(style.font);
+    const font = toFontReference(style.font, typography, fallback);
     return [
       `${style.name}: ${style.weight} ${style.size} #{'/'} ${style.lineHeight} ${font},`,
       `${style.name}-font: ${font},`,
@@ -378,6 +433,7 @@ function typescaleEntries(styles: TypescaleStyle[]): OutputData {
  * @param banner The generated-file banner.
  * @param typography The parsed typography.
  * @param styles The parsed typescale styles.
+ * @param fallback The fallback font stack appended to every font family.
  * @returns The SCSS source.
  */
 export function buildScss(
@@ -386,9 +442,14 @@ export function buildScss(
   banner: OutputData,
   typography: Typography,
   styles: TypescaleStyle[],
+  fallback: string = DEFAULT_FONT_FALLBACK,
 ): string {
   return formatOutputData([
     banner,
+    '',
+    '// Note: Font families end with fallback fonts, which browsers use while web fonts load',
+    `$-plain-family: ${toFontStack(typography.plainFamily, fallback)};`,
+    `$-brand-family: ${toFontStack(typography.brandFamily, fallback)};`,
     '',
     `// Note: Typography tokens are generated from '${inputPath}'`,
     '$typography: (',
@@ -397,7 +458,7 @@ export function buildScss(
     '',
     `// Note: Typography overrides are generated from '${typescalePath}'`,
     '$typography-overrides: (',
-    indent(typescaleEntries(styles)),
+    indent(typescaleEntries(styles, typography, fallback)),
     ');',
     '',
   ]);

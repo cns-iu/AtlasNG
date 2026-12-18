@@ -110,7 +110,7 @@ export interface KgExplorerTableViewConfig<
   /**
    * Breakpoint expression, as accepted by `watchBreakpoint` from `@atlasng/cdk`,
    * from which the filter menu is docked beside the table instead of opening as
-   * a drawer. Defaults to `'large'` (1280px).
+   * a drawer. Defaults to `'large'` (80em).
    */
   filtersDockBreakpoint?: BreakpointExpression;
   /** Content of the filter drawer. Merged over the provided `filterOptions`. */

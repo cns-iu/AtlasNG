@@ -1,3 +1,4 @@
+@use '../internal/a11y';
 @use '../internal/token-utils';
 
 $config: (
@@ -43,7 +44,7 @@ $config: (
   color: slot(text-color);
   background-color: slot(background-color);
 
-  @media (forced-colors: active) {
+  @include a11y.forced-colors {
     color: HighlightText;
     background-color: Highlight;
   }

@@ -10,12 +10,15 @@
 @forward './breakpoints' show $breakpoints, $print-breakpoint, breakpoint;
 @forward './ext-colors' show ext-level-colors;
 @forward './typography' show prominent-weights;
+@forward './viz-colors' show viz-colors;
 @forward './internal/sass-utils' show color-with-opacity;
 @forward './internal/token-utils' show sys-token, sys-slot, ext-token, ext-slot, ext-sys-slot, slot, typography,
   text-style, typescale, merge-tokens, apply-overrides;
 @forward './internal/focus' show focus-ring;
 @forward './internal/states' show state-color;
 @forward './internal/motion' show motion-safe, reduced-motion;
+@forward './internal/a11y' show forced-colors;
+@forward './internal/layout' show center-offset;
 
 // Component token overrides and slots
 @forward './tokens/breadcrumbs' as breadcrumbs-* show breadcrumbs-overrides, breadcrumbs-slot;

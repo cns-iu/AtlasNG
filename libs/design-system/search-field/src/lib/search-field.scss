@@ -21,7 +21,7 @@
       background: token-utils.slot(highlight-background, tokens.$config),
       color: token-utils.slot(highlight-color, tokens.$config),
       weight: token-utils.slot(highlight-weight, tokens.$config),
-      radius: 0,
+      container-shape: 0,
     )
   );
 }

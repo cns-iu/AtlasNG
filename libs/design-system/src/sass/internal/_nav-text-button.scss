@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use '@angular/material' as mat;
 @use 'focus';
 @use 'token-utils';
@@ -8,16 +9,15 @@
 
 @mixin button-overrides($config) {
   @include mat.button-overrides(
-    (
-      text-container-height: 3rem,
-      text-label-text-color: token-utils.slot(label-color, $config),
-      text-icon-spacing: 0.125rem,
-      text-label-text-font: token-utils.slot(label-font, $config),
-      text-label-text-size: token-utils.slot(label-font-size, $config),
-      text-label-text-tracking: token-utils.slot(label-letter-spacing, $config),
-      text-label-text-weight: token-utils.slot(label-font-weight, $config),
-      text-with-icon-horizontal-padding: 0.75rem,
-      text-state-layer-color: transparent,
+    map.merge(
+      (
+        text-container-height: 3rem,
+        text-label-text-color: token-utils.slot(label-color, $config),
+        text-icon-spacing: 0.125rem,
+        text-with-icon-horizontal-padding: 0.75rem,
+        text-state-layer-color: transparent,
+      ),
+      token-utils.typography-map(text-label-text, label, $config, $exclude: (line-height))
     )
   );
 }

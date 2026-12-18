@@ -22,7 +22,14 @@
   }
 }
 
-// Offset that centers a `$box`-tall box on a `$line-height` line, less `$adjust` (e.g. the box's own padding).
+/// Returns the offset that centers a `$box`-tall box on a `$line-height`-tall line, for example as a negative margin
+/// that aligns an icon button with the first line of text without making the row taller.
+/// @param {Number | String} $line-height Line height to center on.
+/// @param {Number | String} $box Height of the box.
+/// @param {Number | String} $adjust [0] Amount to subtract from the offset, such as the box's own padding.
+/// @return {Calculation} The offset.
+/// @example scss
+///   margin-block: center-offset(1.5rem, 2.5rem); // calc((1.5rem - 2.5rem) / 2)
 @function center-offset($line-height, $box, $adjust: 0) {
   @if $adjust == 0 {
     @return calc(($line-height - $box) / 2);

@@ -1,0 +1,10 @@
+/// Applies styles only in forced colors mode, such as Windows High Contrast. Use system colors inside it.
+/// @example scss
+///   @include forced-colors {
+///     outline: solid 1px CanvasText;
+///   }
+@mixin forced-colors {
+  @media (forced-colors: active) {
+    @content;
+  }
+}

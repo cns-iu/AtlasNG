@@ -62,7 +62,7 @@ export class MultiSelectFilterPanelStyles {}
  * Multi-select filter: a label button that opens a {@link SearchList} flyout, a unique item
  * counter, a removable chip for every selected option, and an optional info button.
  *
- * From the `medium` breakpoint (960px), the search list opens in a panel beside the filter. The
+ * From the `medium` breakpoint (60em), the search list opens in a panel beside the filter. The
  * panel is as tall as its options and only scrolls when they don't fit in the viewport. In short
  * viewports, it stops shrinking at 15rem.
  * On smaller screens, the same overlay fills the screen with a title, such as `Organ filters`, the
@@ -190,7 +190,7 @@ export class MultiSelectFilter<T extends SearchListOption> {
   });
 
   /**
-   * Whether the viewport is at least as wide as the `medium` breakpoint (960px). The search list
+   * Whether the viewport is at least as wide as the `medium` breakpoint (60em). The search list
    * opens in a panel beside the filter when it is, and fills the screen when it isn't.
    */
   protected readonly wide = watchBreakpoint('medium');
