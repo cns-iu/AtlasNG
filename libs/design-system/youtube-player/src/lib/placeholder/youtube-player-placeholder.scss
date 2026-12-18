@@ -16,9 +16,10 @@
     box-shadow: inset 0 120px 90px -90px rgba(0, 0, 0, 0.8);
   }
 
+  // The fullscreen ancestor may wrap the placeholder, so `100%` isn't the screen; fullscreen has no scrollbar.
   :fullscreen & {
     min-width: 100vw;
-    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .ang-youtube-player-placeholder--image {
@@ -45,6 +46,7 @@
   .ang-youtube-player-placeholder--button {
     display: flex;
 
+    // Matches the px size of YouTube's own play button, which replaces it.
     svg {
       width: 68px;
       height: 48px;

@@ -2,46 +2,32 @@
 
 $config: (
   namespace: 'search-list',
-  tokens: (
-    background: token-utils.sys-token(surface-container-low),
-    radius: token-utils.sys-token(corner-small),
-    container-elevation: token-utils.sys-token(level2),
-    label-font: token-utils.sys-token(body-large-font),
-    label-size: token-utils.sys-token(body-large-size),
-    label-line-height: token-utils.sys-token(body-large-line-height),
-    label-weight: token-utils.sys-token(body-large-weight),
-    label-tracking: token-utils.sys-token(body-large-tracking),
-    label-color: token-utils.sys-token(on-surface),
-    count-font: token-utils.sys-token(body-small-font),
-    count-size: token-utils.sys-token(body-small-size),
-    count-line-height: token-utils.sys-token(body-small-line-height),
-    count-weight: token-utils.sys-token(body-small-weight),
-    count-tracking: token-utils.sys-token(body-small-tracking),
-    count-color: token-utils.sys-token(on-surface-variant),
-    description-font: token-utils.sys-token(body-medium-font),
-    description-size: token-utils.sys-token(body-medium-size),
-    description-line-height: token-utils.sys-token(body-medium-line-height),
-    description-weight: token-utils.sys-token(body-medium-weight),
-    description-tracking: token-utils.sys-token(body-medium-tracking),
-    description-color: token-utils.sys-token(on-surface-variant),
-    highlight-background: token-utils.sys-token(primary-container),
-    highlight-color: token-utils.sys-token(on-primary-container),
-    highlight-radius: token-utils.sys-token(corner-extra-small),
-    no-results-font: token-utils.sys-token(body-medium-font),
-    no-results-size: token-utils.sys-token(body-medium-size),
-    no-results-line-height: token-utils.sys-token(body-medium-line-height),
-    no-results-weight: token-utils.sys-token(body-medium-weight),
-    no-results-tracking: token-utils.sys-token(body-medium-tracking),
-    no-results-color: token-utils.sys-token(on-surface-variant),
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        background: token-utils.sys-token(surface-container-low),
+        radius: token-utils.sys-token(corner-small),
+        container-elevation: token-utils.sys-token(level2),
+        label-color: token-utils.sys-token(on-surface),
+        count-color: token-utils.sys-token(on-surface-variant),
+        description-color: token-utils.sys-token(on-surface-variant),
+        highlight-background: token-utils.sys-token(primary-container),
+        highlight-color: token-utils.sys-token(on-primary-container),
+        highlight-radius: token-utils.sys-token(corner-extra-small),
+        no-results-color: token-utils.sys-token(on-surface-variant),
+      ),
+      token-utils.typescale(label, body-large),
+      token-utils.typescale(count, body-small),
+      token-utils.typescale(description, body-medium),
+      token-utils.typescale(no-results, body-medium)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
 
 /// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
 @function slot($token, $fallback: null) {
-  @return token-utils.slot($token, $config, $fallback);
+  @return token-utils.slot($token, $config, $fallback: $fallback);
 }

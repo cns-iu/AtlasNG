@@ -12,7 +12,8 @@
 
   max-width: 20rem;
 
-  // Half the window always fits above or below the button, so the menu never covers it.
+  // Half the window always fits above or below the button, so the menu never covers it. The 1.5rem leaves room for
+  // the menu's 8px block padding and a gap from the viewport edge.
   .ang-kg-explorer-download-menu--scroll-area {
     @include scroll.overrides(
       (
@@ -43,14 +44,10 @@
   }
 
   .ang-kg-explorer-download-menu--option-label {
-    font: ds.sys-slot(label-large);
-    letter-spacing: ds.sys-slot(label-large-tracking);
-    color: ds.slot(option-label-color, $config);
+    @include ds.text-style(option-label, $config);
   }
 
   .ang-kg-explorer-download-menu--option-description {
-    font: ds.sys-slot(body-small);
-    letter-spacing: ds.sys-slot(body-small-tracking);
-    color: ds.slot(option-description-color, $config);
+    @include ds.text-style(option-description, $config);
   }
 }

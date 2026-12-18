@@ -22,7 +22,7 @@
       class="ang-footer--social-icons"
       role="group"
       [attr.aria-label]="text.socialsLabel"
-      [style.--ang-footer--social-icon-count]="socials.length"
+      [style.--_ang-footer-social-icon-count]="socials.length"
     >
       @for (social of socials; track $index) {
         <ang-social-media-button class="ang-footer--social-icon" [social]="social" />

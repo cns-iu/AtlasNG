@@ -1,5 +1,7 @@
+@use 'sass:map';
 @use '@angular/material' as mat;
-@use 'internal/sass-utils';
+@use 'internal/layout';
+@use 'internal/states';
 @use 'internal/token-utils';
 @use 'tokens/skip-link' as tokens;
 
@@ -15,23 +17,19 @@
   border: 0;
 
   @include mat.button-overrides(
-    (
-      text-container-height: 3.5rem,
-      text-icon-spacing: 0.75rem,
-      text-with-icon-horizontal-padding: 1.25rem,
-      text-icon-offset: 0rem,
-      text-label-text-color: token-utils.slot(label-color, tokens.$config),
-      text-label-text-font: token-utils.slot(label-font, tokens.$config),
-      text-label-text-size: token-utils.slot(label-size, tokens.$config),
-      text-label-text-weight: token-utils.slot(label-weight, tokens.$config),
-      text-label-text-tracking: token-utils.slot(label-tracking, tokens.$config),
-      text-ripple-color: sass-utils.color-with-opacity(
-          token-utils.slot(label-color, tokens.$config),
-          token-utils.sys-token(pressed-state-layer-opacity)
-        ),
-      text-state-layer-color: token-utils.slot(label-color, tokens.$config),
-      text-focus-state-layer-opacity: 0,
-      text-pressed-state-layer-opacity: 0,
+    map.merge(
+      (
+        text-container-height: 3.5rem,
+        text-icon-spacing: 0.75rem,
+        text-with-icon-horizontal-padding: 1.25rem,
+        text-icon-offset: 0rem,
+        text-label-text-color: token-utils.slot(label-color, tokens.$config),
+        text-ripple-color: states.state-color(token-utils.slot(label-color, tokens.$config), pressed),
+        text-state-layer-color: token-utils.slot(label-color, tokens.$config),
+        text-focus-state-layer-opacity: 0,
+        text-pressed-state-layer-opacity: 0,
+      ),
+      token-utils.typography-map(text-label-text, label, tokens.$config, $exclude: (line-height))
     )
   );
 
@@ -45,9 +43,7 @@
   }
 
   .ang-skip-link--icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    font-size: 1.5rem;
+    @include layout.icon-size(1.5rem);
     color: token-utils.slot(icon-color, tokens.$config);
   }
 }
@@ -74,14 +70,12 @@
     clip-path: none;
 
     // Material's focus state layer wins over its hover layer, and the link is only visible while focused
-    @media (hover: hover) {
-      &:hover {
-        background-color: color-mix(
-          in srgb,
-          token-utils.slot(label-color, tokens.$config) calc(token-utils.sys-slot(hover-state-layer-opacity) * 100%),
-          token-utils.slot(container-color, tokens.$config)
-        );
-      }
+    @include states.hover {
+      background-color: color-mix(
+        in srgb,
+        token-utils.slot(label-color, tokens.$config) calc(token-utils.sys-slot(hover-state-layer-opacity) * 100%),
+        token-utils.slot(container-color, tokens.$config)
+      );
     }
   }
 }

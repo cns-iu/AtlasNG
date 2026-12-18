@@ -1,0 +1,22 @@
+@use 'sass-utils';
+@use 'token-utils';
+
+/// Returns a color at the opacity of a Material state layer.
+/// @param {String | Color} $color A color, CSS variable name, or `var()` expression. See `color-with-opacity`.
+/// @param {String} $state Material state layer: `hover`, `focus`, `pressed`, or `dragged`.
+/// @return {String} `color-mix()` expression.
+/// @example scss
+///   state-color(--mat-sys-primary, hover)
+///   // color-mix(in srgb, var(--mat-sys-primary) calc(var(--mat-sys-hover-state-layer-opacity) * 100%), transparent)
+@function state-color($color, $state) {
+  @return sass-utils.color-with-opacity($color, token-utils.sys-token(#{$state}-state-layer-opacity));
+}
+
+// Touch devices emulate `:hover` on tap and leave it applied.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}

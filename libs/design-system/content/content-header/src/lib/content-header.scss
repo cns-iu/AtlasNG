@@ -1,25 +1,24 @@
 @use '@angular/material' as mat;
+@use 'internal/focus';
+@use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/content-header' as *;
+@use 'tokens/content-header' as tokens;
 @use 'breakpoints';
 
 // Applies the typography, icon offset, and underline offset tokens for a heading level.
 @mixin heading-level($level) {
-  $line-height: token-utils.slot(level-#{$level}-line-height, $config);
+  $line-height: token-utils.slot(level-#{$level}-line-height, tokens.$config);
+  $icon-size: token-utils.slot(icon-size, tokens.$config);
 
-  font-family: token-utils.slot(level-#{$level}-font, $config);
-  font-size: token-utils.slot(level-#{$level}-size, $config);
-  font-weight: token-utils.slot(level-#{$level}-weight, $config);
-  line-height: $line-height;
-  letter-spacing: token-utils.slot(level-#{$level}-tracking, $config);
+  @include token-utils.typography(level-#{$level}, tokens.$config);
 
   .ang-content-header--link .ang-content-header--icon {
-    margin-inline-start: token-utils.slot(level-#{$level}-icon-offset, $config);
-    transform: translateY(calc(($line-height - 24px) / 2));
+    margin-inline-start: token-utils.slot(level-#{$level}-icon-offset, tokens.$config);
+    transform: translateY(layout.center-offset($line-height, $icon-size));
   }
 
   & + .ang-content-header--underline {
-    margin-top: token-utils.slot(level-#{$level}-underline-offset, $config);
+    margin-top: token-utils.slot(level-#{$level}-underline-offset, tokens.$config);
   }
 }
 
@@ -29,7 +28,7 @@
 
   .ang-content-header--heading {
     text-wrap: balance;
-    color: token-utils.slot(color, $config);
+    color: token-utils.slot(color, tokens.$config);
 
     @for $level from 1 through 6 {
       &.ang-content-header--heading-level-#{$level} {
@@ -46,6 +45,7 @@
       text-decoration: none;
 
       .ang-content-header--icon {
+        @include layout.icon-size(token-utils.slot(icon-size, tokens.$config));
         vertical-align: top;
         visibility: hidden;
       }
@@ -58,8 +58,7 @@
       }
 
       &:focus-visible {
-        outline: solid 2px token-utils.slot(color, $config);
-        outline-offset: 1px;
+        @include focus.focus-ring(token-utils.slot(color, tokens.$config), $offset: 1px);
       }
     }
   }
@@ -67,8 +66,8 @@
   .ang-content-header--underline {
     @include mat.divider-overrides(
       (
-        color: token-utils.slot(underline-color, $config),
-        width: token-utils.slot(underline-width, $config),
+        color: token-utils.slot(underline-color, tokens.$config),
+        width: token-utils.slot(underline-width, tokens.$config),
       )
     );
   }

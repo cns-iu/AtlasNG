@@ -1,48 +1,56 @@
+@use 'sass:map';
 @use '../internal/token-utils';
+
+// Critical falls back to Material's error colors, the other levels to neutral colors.
+$_neutral-fallbacks: (
+  container: surface-container-highest,
+  color: outline,
+  tagline: on-surface,
+  body: on-surface-variant,
+);
+$_critical-fallbacks: (
+  container: error-container,
+  color: error,
+  tagline: on-error-container,
+  body: on-error-container,
+);
+$_level-tokens: ();
+
+@each $level in (info, success, warning, critical, unavailable) {
+  $fallbacks: $_neutral-fallbacks;
+  @if $level == critical {
+    $fallbacks: $_critical-fallbacks;
+  }
+
+  $_level-tokens: map.merge(
+    $_level-tokens,
+    (
+      #{$level}-container-color: token-utils.ext-sys-slot(#{$level}-container, map.get($fallbacks, container)),
+      #{$level}-color: token-utils.ext-sys-slot($level, map.get($fallbacks, color)),
+      #{$level}-tagline-color: token-utils.ext-sys-slot(on-#{$level}-container, map.get($fallbacks, tagline)),
+      #{$level}-body-color: token-utils.ext-sys-slot(on-#{$level}-container-variant, map.get($fallbacks, body))
+    )
+  );
+}
 
 $config: (
   namespace: 'notice',
-  tokens: (
-    container-shape: token-utils.sys-token(corner-extra-small),
-    tagline-font: token-utils.sys-token(title-medium-font),
-    tagline-size: token-utils.sys-token(title-medium-size),
-    tagline-weight: token-utils.sys-token(title-medium-weight),
-    tagline-line-height: token-utils.sys-token(title-medium-line-height),
-    tagline-tracking: token-utils.sys-token(title-medium-tracking),
-    body-font: token-utils.sys-token(body-large-font),
-    body-size: token-utils.sys-token(body-large-size),
-    body-weight: token-utils.sys-token(body-large-weight),
-    body-line-height: token-utils.sys-token(body-large-line-height),
-    body-tracking: token-utils.sys-token(body-large-tracking),
-    info-container-color: token-utils.ext-sys-slot(info-container, surface-container-highest),
-    info-color: token-utils.ext-sys-slot(info, outline),
-    info-tagline-color: token-utils.ext-sys-slot(on-info-container, on-surface),
-    info-body-color: token-utils.ext-sys-slot(on-info-container-variant, on-surface-variant),
-    success-container-color: token-utils.ext-sys-slot(success-container, surface-container-highest),
-    success-color: token-utils.ext-sys-slot(success, outline),
-    success-tagline-color: token-utils.ext-sys-slot(on-success-container, on-surface),
-    success-body-color: token-utils.ext-sys-slot(on-success-container-variant, on-surface-variant),
-    warning-container-color: token-utils.ext-sys-slot(warning-container, surface-container-highest),
-    warning-color: token-utils.ext-sys-slot(warning, outline),
-    warning-tagline-color: token-utils.ext-sys-slot(on-warning-container, on-surface),
-    warning-body-color: token-utils.ext-sys-slot(on-warning-container-variant, on-surface-variant),
-    critical-container-color: token-utils.ext-sys-slot(critical-container, error-container),
-    critical-color: token-utils.ext-sys-slot(critical, error),
-    critical-tagline-color: token-utils.ext-sys-slot(on-critical-container, on-error-container),
-    critical-body-color: token-utils.ext-sys-slot(on-critical-container-variant, on-error-container),
-    unavailable-container-color: token-utils.ext-sys-slot(unavailable-container, surface-container-highest),
-    unavailable-color: token-utils.ext-sys-slot(unavailable, outline),
-    unavailable-tagline-color: token-utils.ext-sys-slot(on-unavailable-container, on-surface),
-    unavailable-body-color: token-utils.ext-sys-slot(on-unavailable-container-variant, on-surface-variant),
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        container-shape: token-utils.sys-token(corner-extra-small),
+      ),
+      token-utils.typescale(tagline, title-medium),
+      token-utils.typescale(body, body-large),
+      $_level-tokens
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
 
 /// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
 @function slot($token, $fallback: null) {
-  @return token-utils.slot($token, $config, $fallback);
+  @return token-utils.slot($token, $config, $fallback: $fallback);
 }

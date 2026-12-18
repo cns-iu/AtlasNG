@@ -3,6 +3,7 @@ import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angul
 import { DecimalPipe } from '@angular/common';
 import {
   booleanAttribute,
+  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -17,7 +18,7 @@ import { MatButton, MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EventScope, provideEventScope, TrackClick } from '@atlasng/analytics';
-import { watchBreakpoint } from '@atlasng/cdk';
+import { StyleLoader, watchBreakpoint } from '@atlasng/cdk';
 import { Announce } from '@atlasng/cdk/a11y';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages, injectUnresolvedMessages, type PartialMessages } from '@atlasng/core';
@@ -43,6 +44,19 @@ const FULL_SCREEN_ORIGIN = { x: 0, y: 0 };
 const FULL_SCREEN_POSITIONS: ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'top' },
 ];
+
+/**
+ * Style-only component that adds the global search list panel rules once per application. The panel renders in an
+ * overlay pane outside {@link MultiSelectFilter}. Loaded by {@link MultiSelectFilter} through the {@link StyleLoader}.
+ */
+@Component({
+  selector: 'ang-multi-select-filter-panel-styles',
+  template: '',
+  styleUrl: './multi-select-filter-panel.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+})
+export class MultiSelectFilterPanelStyles {}
 
 /**
  * Multi-select filter: a label button that opens a {@link SearchList} flyout, a unique item
@@ -84,7 +98,6 @@ const FULL_SCREEN_POSITIONS: ConnectedPosition[] = [
   templateUrl: './multi-select-filter.html',
   styleUrl: './multi-select-filter.scss',
   providers: [provideEventScope('multi-select-filter')],
-  encapsulation: ViewEncapsulation.None,
   host: { class: 'ang-multi-select-filter' },
 })
 export class MultiSelectFilter<T extends SearchListOption> {
@@ -228,6 +241,11 @@ export class MultiSelectFilter<T extends SearchListOption> {
    * selected shows at the start of the row without scrolling it into view.
    */
   protected readonly selectedNewestFirst = computed(() => [...this.selected()].reverse());
+
+  /** Loads the search list panel styles. */
+  constructor() {
+    inject(StyleLoader).load(MultiSelectFilterPanelStyles);
+  }
 
   /**
    * Moves focus to the button that opens the search list, for example after an action outside the filter removes the

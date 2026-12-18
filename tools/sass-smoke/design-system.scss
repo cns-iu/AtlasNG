@@ -21,4 +21,37 @@
   );
 }
 
+$smoke-config: (
+  namespace: 'smoke',
+  tokens: ds.merge-tokens(
+      (
+        color: ds.sys-token(primary),
+        title-color: ds.sys-token(on-surface),
+      ),
+      ds.typescale(title, title-medium)
+    ),
+);
+
+.smoke-slot {
+  color: ds.slot(color, $smoke-config);
+  background-color: ds.slot(color, $smoke-config, $fallback: red);
+}
+
+.smoke-utils {
+  @include ds.text-style(title, $smoke-config);
+  background: ds.state-color(--mat-sys-primary, hover);
+
+  &:focus-visible {
+    @include ds.focus-ring(ds.sys-slot(primary), $offset: 2px);
+  }
+
+  @include ds.motion-safe {
+    transition: opacity 200ms;
+  }
+
+  @include ds.reduced-motion {
+    transition: none;
+  }
+}
+
 @include ds.defaults($exclude: text-selection);
