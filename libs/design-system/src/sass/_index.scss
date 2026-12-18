@@ -12,7 +12,10 @@
 @forward './typography' show prominent-weights;
 @forward './internal/sass-utils' show color-with-opacity;
 @forward './internal/token-utils' show sys-token, sys-slot, ext-token, ext-slot, ext-sys-slot, slot, typography,
-  apply-overrides;
+  text-style, typescale, merge-tokens, apply-overrides;
+@forward './internal/focus' show focus-ring;
+@forward './internal/states' show state-color;
+@forward './internal/motion' show motion-safe, reduced-motion;
 
 // Component token overrides and slots
 @forward './tokens/breadcrumbs' as breadcrumbs-* show breadcrumbs-overrides, breadcrumbs-slot;

@@ -1,4 +1,11 @@
-// px keeps the ring crisp at any font size, and WCAG 2.4.13 sets its minimum in CSS px.
+/// Draws a solid focus outline. The width is in px because WCAG 2.4.13 sets the focus indicator minimum in CSS px.
+/// @param {Color | String} $color Outline color.
+/// @param {Number} $width [2px] Outline width.
+/// @param {Number | Null} $offset [null] Outline offset.
+/// @example scss
+///   &:focus-visible {
+///     @include focus-ring(sys-slot(primary), $offset: 2px); // outline: solid 2px var(--mat-sys-primary); ...
+///   }
 @mixin focus-ring($color, $width: 2px, $offset: null) {
   outline: solid $width $color;
   outline-offset: $offset;

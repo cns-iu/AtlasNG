@@ -2,12 +2,19 @@
 
 $config: (
   namespace: 'kg-explorer-filter-drawer',
-  tokens: (
-    heading-color: ds.sys-token(on-surface),
-    heading-weight: ds.sys-token(title-medium-weight-prominent),
-    description-color: ds.sys-token(on-surface-variant),
-    filter-label-color: ds.sys-token(primary),
-  ),
+  tokens: ds.merge-tokens(
+      (
+        heading-color: ds.sys-token(on-surface),
+        description-color: ds.sys-token(on-surface-variant),
+        filter-label-color: ds.sys-token(primary),
+      ),
+      ds.typescale(heading, title-medium),
+      (
+        heading-weight: ds.sys-token(title-medium-weight-prominent),
+      ),
+      ds.typescale(description, body-medium),
+      ds.typescale(section-title, title-medium)
+    ),
 );
 
 @mixin overrides($overrides) {

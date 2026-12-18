@@ -43,14 +43,10 @@
   }
 
   .ang-kg-explorer-download-menu--option-label {
-    font: ds.sys-slot(label-large);
-    letter-spacing: ds.sys-slot(label-large-tracking);
-    color: ds.slot(option-label-color, $config);
+    @include ds.text-style(option-label, $config);
   }
 
   .ang-kg-explorer-download-menu--option-description {
-    font: ds.sys-slot(body-small);
-    letter-spacing: ds.sys-slot(body-small-tracking);
-    color: ds.slot(option-description-color, $config);
+    @include ds.text-style(option-description, $config);
   }
 }

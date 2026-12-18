@@ -19,18 +19,13 @@
 
   .ang-kg-explorer-filter-drawer--heading {
     margin: 0;
-    color: ds.slot(heading-color, $config);
-    font: ds.sys-slot(title-medium);
-    font-weight: ds.slot(heading-weight, $config);
-    letter-spacing: ds.sys-slot(title-medium-tracking);
+    @include ds.text-style(heading, $config);
     text-wrap: balance;
   }
 
   .ang-kg-explorer-filter-drawer--description {
     margin: 0;
-    color: ds.slot(description-color, $config);
-    font: ds.sys-slot(body-medium);
-    letter-spacing: ds.sys-slot(body-medium-tracking);
+    @include ds.text-style(description, $config);
   }
 
   .ang-kg-explorer-filter-drawer--sections {
@@ -56,9 +51,7 @@
     flex: 1 1 0;
     min-width: 0;
     margin: 0;
-    color: ds.slot(heading-color, $config);
-    font: ds.sys-slot(title-medium);
-    letter-spacing: ds.sys-slot(title-medium-tracking);
+    @include ds.text-style(section-title, $config, $color-token: heading-color);
     text-wrap: balance;
   }
 
