@@ -1,10 +1,5 @@
+export { LayoutContent, LayoutContentRef } from './lib/layout-content';
+export { LayoutHost, provideLayoutHost } from './lib/layout-host';
+export { LayoutInlineSlot } from './lib/layout-inline-slot';
 export { LayoutRegion } from './lib/layout-region';
-export {
-  LayoutRegionFill,
-  LayoutRegionHost,
-  LayoutRegionRef,
-  provideLayoutRegionHost,
-  type LayoutRegionFillMetadata,
-} from './lib/layout-region-host';
-export { LayoutRegionOutlet } from './lib/layout-region-outlet';
-export { LayoutRegionSlot } from './lib/layout-region-slot';
+export { LayoutSlot, LayoutSlotPriority, type LayoutSlotRef } from './lib/layout-slot';
