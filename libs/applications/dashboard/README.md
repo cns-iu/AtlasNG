@@ -41,11 +41,11 @@ Override the dashboard view's tokens with the `dashboard-view-overrides` mixin:
 }
 ```
 
-| Token                                                                  | Default                           |
-| ---------------------------------------------------------------------- | --------------------------------- |
-| `heading-color`                                                        | `on-surface`                      |
+| Token                                                                     | Default                           |
+| ------------------------------------------------------------------------- | --------------------------------- |
+| `heading-color`                                                           | `on-surface`                      |
 | `heading-font`, `heading-size`, `heading-line-height`, `heading-tracking` | `headline-small`                  |
-| `heading-weight`                                                       | `headline-small-weight-prominent` |
+| `heading-weight`                                                          | `headline-small-weight-prominent` |
 
 Read a token in your own styles with `dashboard.dashboard-view-slot($name)`, for example `color: dashboard.dashboard-view-slot(heading-color)`.
 
