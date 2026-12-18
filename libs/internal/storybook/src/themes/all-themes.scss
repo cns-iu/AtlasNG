@@ -40,12 +40,14 @@ $themes: (cns, hra, mhu, wpp);
     @include mat.theme(map.set($theme, color, theme-type, light), $overrides);
     @include ds.prominent-weights($overrides);
     @include level-colors($variables, light);
+    @include ds.viz-colors(light, map.get($variables, 'viz-colors') or ());
   }
 
   .#{$name}-dark-theme {
     @include mat.theme(map.set($theme, color, theme-type, dark), $overrides);
     @include ds.prominent-weights($overrides);
     @include level-colors($variables, dark);
+    @include ds.viz-colors(dark, map.get($variables, 'viz-colors') or ());
   }
 }
 
