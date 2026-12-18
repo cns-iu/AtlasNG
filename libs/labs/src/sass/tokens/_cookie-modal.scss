@@ -10,7 +10,7 @@ $config: (
         logo-height: 2.5rem,
         divider-color: ds.sys-token(outline-variant),
         border-color: ds.sys-token(outline-variant),
-        border-radius: ds.sys-token(corner-medium),
+        provider-card-shape: ds.sys-token(corner-medium),
         title-color: ds.sys-token(on-surface),
         description-color: ds.sys-token(on-surface-variant),
       ),

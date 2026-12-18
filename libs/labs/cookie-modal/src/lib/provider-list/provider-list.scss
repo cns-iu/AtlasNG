@@ -9,7 +9,7 @@
   .ang-provider-list--card {
     padding: 0.75rem 1rem;
     border: 1px solid slot(border-color);
-    border-radius: slot(border-radius);
+    border-radius: slot(provider-card-shape);
   }
 
   .ang-provider-list--label {
