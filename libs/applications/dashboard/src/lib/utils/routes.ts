@@ -1,48 +1,95 @@
 import type { Type } from '@angular/core';
-import type { ResolveFn, Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
+import type { BreadcrumbItem } from '@atlasng/design-system/buttons/breadcrumbs';
+import { DashboardView } from '../dashboard-view/dashboard-view';
+import { DashboardDataCoveragePage } from '../pages/data-coverage-page/data-coverage-page';
+import { DashboardGlossaryPage } from '../pages/glossary-page/glossary-page';
+import { DashboardHomePage } from '../pages/home-page/home-page';
+import { DashboardUsagePage } from '../pages/usage-page/usage-page';
 
 /** Data available to every dashboard page. */
 export interface DashboardRouteData {
-  /** Breadcrumbs of the page, from the outermost to the current page. */
-  readonly breadcrumbs: readonly { readonly label: string; readonly path: string }[];
+  /** Heading of the page, shown by `ang-dashboard-view`. */
+  readonly heading: string;
+  /** Breadcrumbs of the page: Home, the site's dashboard, then the current page. */
+  readonly breadcrumbs: readonly BreadcrumbItem[];
 }
 
-/** Component and data of a dashboard page. The helper sets the path and title. */
-export interface DashboardPageRoute<T extends DashboardRouteData = DashboardRouteData> {
-  /** Component shown at the route. */
-  readonly component: Type<unknown>;
-  /** Resolvers for the page's data, keyed by the name the data is available under. */
-  readonly resolve: { readonly [K in keyof T]: ResolveFn<T[K]> };
-}
-
-/** Pages shown by the standard dashboard routes. */
-export interface DashboardPages<T extends DashboardRouteData = DashboardRouteData> {
-  /** Landing page, shown at the base path. */
-  readonly home: DashboardPageRoute<T>;
-  /** Page shown at `data-coverage`. */
-  readonly dataCoverage: DashboardPageRoute<T>;
-  /** Page shown at `usage`. */
-  readonly usage: DashboardPageRoute<T>;
-  /** Page shown at `glossary`. */
-  readonly glossary: DashboardPageRoute<T>;
+/** Route data of a dashboard page, including the component projected into its dashboard view. */
+export interface DashboardPageRouteData extends DashboardRouteData {
+  /** Component shown as the page's content. */
+  readonly content: Type<unknown>;
 }
 
 /**
- * Creates the standard dashboard routes: the base path, `data-coverage`, `usage`, and `glossary`.
- * Paths are relative, so the routes can be used at the root of an app or as the `children` of another route.
+ * Creates the standard dashboard routes: the base path, `data-coverage`, `usage`, and `glossary`. Each route shows an
+ * `ang-dashboard-view` with the page's heading and breadcrumbs of Home / `<site> Dashboard` / page name, projects the
+ * library's page component into it, and sets a `<page> | <site>` title.
  *
- * @param site Name of the site, shown after the page name in each title.
- * @param pages Component and data resolvers of each page.
+ * @param site Name of the site, shown in each title and in the dashboard breadcrumb.
+ * @param siteUrl Link of the Home breadcrumb, such as the site's main page.
  * @returns The dashboard routes.
  */
-export function createDashboardRoutes<T extends DashboardRouteData = DashboardRouteData>(
-  site: string,
-  pages: DashboardPages<T>,
-): Routes {
+export function createDashboardRoutes(site: string, siteUrl: string): Routes {
   return [
-    { path: '', pathMatch: 'full', title: `Dashboard | ${site}`, ...pages.home },
-    { path: 'data-coverage', pathMatch: 'full', title: `Data coverage | ${site}`, ...pages.dataCoverage },
-    { path: 'usage', pathMatch: 'full', title: `Usage | ${site}`, ...pages.usage },
-    { path: 'glossary', pathMatch: 'full', title: `Glossary | ${site}`, ...pages.glossary },
+    {
+      path: '',
+      pathMatch: 'full',
+      title: `Dashboard | ${site}`,
+      component: DashboardView,
+      data: {
+        heading: 'Dashboard',
+        content: DashboardHomePage,
+        breadcrumbs: [
+          { name: 'Home', command: siteUrl },
+          { name: `${site} Dashboard`, command: '/' },
+        ],
+      },
+    },
+    {
+      path: 'data-coverage',
+      pathMatch: 'full',
+      title: `Data coverage | ${site}`,
+      component: DashboardView,
+      data: {
+        heading: 'Data coverage',
+        content: DashboardDataCoveragePage,
+        breadcrumbs: [
+          { name: 'Home', command: siteUrl },
+          { name: `${site} Dashboard`, command: '/' },
+          { name: 'Data coverage' },
+        ],
+      },
+    },
+    {
+      path: 'usage',
+      pathMatch: 'full',
+      title: `Usage | ${site}`,
+      component: DashboardView,
+      data: {
+        heading: 'Usage',
+        content: DashboardUsagePage,
+        breadcrumbs: [
+          { name: 'Home', command: siteUrl },
+          { name: `${site} Dashboard`, command: '/' },
+          { name: 'Usage' },
+        ],
+      },
+    },
+    {
+      path: 'glossary',
+      pathMatch: 'full',
+      title: `Glossary | ${site}`,
+      component: DashboardView,
+      data: {
+        heading: 'Glossary',
+        content: DashboardGlossaryPage,
+        breadcrumbs: [
+          { name: 'Home', command: siteUrl },
+          { name: `${site} Dashboard`, command: '/' },
+          { name: 'Glossary' },
+        ],
+      },
+    },
   ];
 }

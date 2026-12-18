@@ -4,8 +4,15 @@
 .ang-dashboard-view {
   display: block;
 
+  .ang-dashboard-view--header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
   .ang-dashboard-view--heading {
-    margin: 0 0 1.5rem;
+    margin: 0;
     @include ds.text-style(heading, $config);
   }
 }

@@ -1,37 +1,41 @@
-import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { screen } from '@testing-library/angular';
-import { createDashboardRoutes, type DashboardRouteData } from './routes';
-
-@Component({ template: '<p>{{ data.breadcrumbs[0].label }}</p>' })
-class Page {
-  protected readonly data = inject(ActivatedRoute).snapshot.data as DashboardRouteData;
-}
-
-function page(label: string) {
-  return { component: Page, resolve: { breadcrumbs: () => [{ label, path: '/' }] } };
-}
+import { screen, within } from '@testing-library/angular';
+import { DashboardView } from '../dashboard-view/dashboard-view';
+import { DashboardDataCoveragePage } from '../pages/data-coverage-page/data-coverage-page';
+import { DashboardGlossaryPage } from '../pages/glossary-page/glossary-page';
+import { DashboardHomePage } from '../pages/home-page/home-page';
+import { DashboardUsagePage } from '../pages/usage-page/usage-page';
+import { createDashboardRoutes } from './routes';
 
 describe('createDashboardRoutes', () => {
   it.each([
-    { url: '/', title: 'Dashboard | Test Site', label: 'Home crumb' },
-    { url: '/data-coverage', title: 'Data coverage | Test Site', label: 'Coverage crumb' },
-    { url: '/usage', title: 'Usage | Test Site', label: 'Usage crumb' },
-    { url: '/glossary', title: 'Glossary | Test Site', label: 'Glossary crumb' },
-  ])('shows the page at $url with its title and resolved data', async ({ url, title, label }) => {
-    const routes = createDashboardRoutes('Test Site', {
-      home: page('Home crumb'),
-      dataCoverage: page('Coverage crumb'),
-      usage: page('Usage crumb'),
-      glossary: page('Glossary crumb'),
+    { url: '/', page: 'Dashboard', content: DashboardHomePage, crumbs: [] },
+    { url: '/data-coverage', page: 'Data coverage', content: DashboardDataCoveragePage, crumbs: ['Data coverage'] },
+    { url: '/usage', page: 'Usage', content: DashboardUsagePage, crumbs: ['Usage'] },
+    { url: '/glossary', page: 'Glossary', content: DashboardGlossaryPage, crumbs: ['Glossary'] },
+  ])('shows the dashboard view for $url with its heading, content, title, and breadcrumbs', async (example) => {
+    const { url, page, content, crumbs } = example;
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(createDashboardRoutes('Test Site', 'https://example.com'), withComponentInputBinding()),
+      ],
     });
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
 
-    await RouterTestingHarness.create(url);
+    const harness = await RouterTestingHarness.create(url);
 
-    expect(screen.getByText(label)).toBeInTheDocument();
-    expect(document.title).toBe(title);
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(DashboardView);
+    expect(harness.routeDebugElement?.query(By.directive(content))).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: page })).toBeInTheDocument();
+    expect(document.title).toBe(`${page} | Test Site`);
+
+    const breadcrumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(within(breadcrumbs).getByRole('link', { name: 'Home' })).toHaveAttribute('href', 'https://example.com/');
+    expect(within(breadcrumbs).getByRole('link', { name: 'Test Site Dashboard' })).toHaveAttribute('href', '/');
+    for (const crumb of crumbs) {
+      expect(within(breadcrumbs).getByText(crumb)).toBeInTheDocument();
+    }
   });
 });
