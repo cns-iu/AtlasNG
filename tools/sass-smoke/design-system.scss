@@ -40,6 +40,7 @@ $smoke-config: (
 .smoke-utils {
   @include ds.text-style(title, $smoke-config);
   background: ds.state-color(--mat-sys-primary, hover);
+  margin-block: ds.center-offset(ds.sys-slot(title-medium-line-height), 2.5rem, $adjust: 0.5rem);
 
   &:focus-visible {
     @include ds.focus-ring(ds.sys-slot(primary), $offset: 2px);
