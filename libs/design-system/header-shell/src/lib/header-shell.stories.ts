@@ -148,7 +148,7 @@ export const WithHelpAndCustomHeaderActions = meta.story({
 });
 
 /**
- * Below 960px, the header hides its navigation links and shows a menu button that opens them in the local navigation
+ * Below the medium breakpoint (60em), the header hides its navigation links and shows a menu button that opens them in the local navigation
  * drawer.
  */
 export const SmallScreen = meta.story({

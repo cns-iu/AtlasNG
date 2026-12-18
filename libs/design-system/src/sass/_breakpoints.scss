@@ -14,10 +14,10 @@
 /// @type Map
 $breakpoints: (
   x-small: 0,
-  small: 600px,
-  medium: 960px,
-  large: 1280px,
-  x-large: 1920px,
+  small: 37.5em,
+  medium: 60em,
+  large: 80em,
+  x-large: 120em,
 ) !default;
 
 /// The largest named breakpoint whose mixin output also applies to print.
@@ -48,7 +48,7 @@ $_relative-breakpoint-intervals: (
 /// @returns {String} A media query condition, or an empty string when the value
 ///   covers every possible width.
 /// @example scss
-///   @media screen and #{breakpoint(medium)} { /* 960px and wider */ }
+///   @media screen and #{breakpoint(medium)} { /* 60em and wider */ }
 ///   @media screen and #{breakpoint(medium)} and #{breakpoint(large down)} {
 ///     /* Medium through large */
 ///   }
