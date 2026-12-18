@@ -1,0 +1,47 @@
+@use 'internal/motion';
+
+body.ang-cookie-banner--container {
+  overflow-y: auto;
+  padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+  scroll-padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+
+  .ang-cookie-banner {
+    position: fixed;
+  }
+}
+
+.ang-cookie-banner--container:not(body) {
+  position: relative;
+  overflow-y: hidden;
+  padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+  scroll-padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+
+  --_ang-cookie-banner-opened-offset: 175%;
+
+  .ang-cookie-banner {
+    position: absolute;
+  }
+}
+
+@include motion.motion-safe {
+  .ang-cookie-banner--container.ang-cookie-banner--opened {
+    animation: ang-cookie-banner-container-opened 1000ms ease-in forwards;
+  }
+}
+
+.ang-cookie-banner--container.ang-cookie-banner--closed {
+  padding-bottom: 0;
+  scroll-padding-bottom: 0;
+}
+
+@keyframes ang-cookie-banner-container-opened {
+  from {
+    padding-bottom: 0;
+    scroll-padding-bottom: 0;
+  }
+
+  to {
+    padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+    scroll-padding-bottom: var(--_ang-cookie-banner-spacing, 0px);
+  }
+}

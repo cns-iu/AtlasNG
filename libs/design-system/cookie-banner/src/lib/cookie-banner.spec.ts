@@ -1,4 +1,5 @@
 import { Component, signal, Type, viewChild } from '@angular/core';
+import { StyleLoader } from '@atlasng/cdk';
 import { RESIZE_OBSERVER } from '@atlasng/core';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, RenderComponentOptions, screen, waitFor, within } from '@testing-library/angular';
@@ -8,6 +9,7 @@ import {
   CookieBanner,
   CookieBannerAction,
   CookieBannerContainer,
+  CookieBannerContainerStyles,
   CookieBannerDescription,
   CookieBannerLogo,
   CookieBannerPrivacyPolicy,
@@ -240,6 +242,39 @@ describe('CookieBanner', () => {
 
     expect(screen.getByTestId('container')).toHaveClass('ang-cookie-banner--container');
     expect(document.body).not.toHaveClass('ang-cookie-banner--container');
+  });
+
+  it('loads the container styles once for several banners', async () => {
+    const styleLoader = { load: vi.fn() };
+    await render(
+      `
+        <div angCookieBannerContainer data-testid="first-container"><ang-cookie-banner /></div>
+        <div angCookieBannerContainer data-testid="second-container"><ang-cookie-banner /></div>
+      `,
+      {
+        imports: [CookieBanner, CookieBannerContainer],
+        providers: [
+          { provide: RESIZE_OBSERVER, useValue: null },
+          {
+            provide: StyleLoader,
+            useFactory: () => {
+              const loader = new StyleLoader();
+              styleLoader.load.mockImplementation((component) => loader.load(component));
+              return styleLoader;
+            },
+          },
+        ],
+      },
+    );
+
+    expect(styleLoader.load).toHaveBeenCalledTimes(2);
+    expect(styleLoader.load).toHaveBeenCalledWith(CookieBannerContainerStyles);
+    expect(screen.getByTestId('first-container')).toHaveClass('ang-cookie-banner--container');
+    expect(screen.getByTestId('second-container')).toHaveClass('ang-cookie-banner--container');
+    const styles = Array.from(document.head.querySelectorAll('style')).filter((style) =>
+      style.textContent?.includes('.ang-cookie-banner--container:not(body)'),
+    );
+    expect(styles).toHaveLength(1);
   });
 
   it('hides a banner that is initially closed and reserves no spacing', async () => {
