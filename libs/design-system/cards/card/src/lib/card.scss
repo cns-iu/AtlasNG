@@ -1,3 +1,4 @@
+@use 'internal/a11y';
 @use 'internal/focus';
 @use 'internal/layout';
 @use 'internal/token-utils';
@@ -44,6 +45,19 @@
     // Inset, because the host's `overflow: hidden` clips an outer outline.
     &:focus-visible {
       @include focus.focus-ring(token-utils.slot(focus-outline-color, tokens.$config), $offset: -2px);
+    }
+
+    // Forced colors turn the state layer into a faint background tint that doesn't show, so hover
+    // shows as an outline instead.
+    @include a11y.forced-colors {
+      &::before {
+        display: none;
+      }
+
+      &:hover:not(:focus-visible) {
+        outline: solid 1px Highlight;
+        outline-offset: -1px;
+      }
     }
   }
 
@@ -108,6 +122,12 @@
     border-radius: token-utils.slot(container-shape, tokens.$config);
     background-color: token-utils.slot(elevated-container-color, tokens.$config);
     box-shadow: token-utils.slot(elevated-container-elevation-shadow, tokens.$config);
+
+    // Forced colors drop the shadow, which is the card's only edge. An outline keeps the layout.
+    @include a11y.forced-colors {
+      outline: solid 1px CanvasText;
+      outline-offset: -1px;
+    }
 
     .ang-card--content {
       padding: token-utils.slot(content-padding, tokens.$config);

@@ -52,6 +52,10 @@ $smoke-config: (
   @include ds.reduced-motion {
     transition: none;
   }
+
+  @include ds.forced-colors {
+    outline-color: CanvasText;
+  }
 }
 
 @include ds.defaults($exclude: text-selection);

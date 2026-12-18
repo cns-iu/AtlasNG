@@ -16,6 +16,7 @@
 @forward './internal/focus' show focus-ring;
 @forward './internal/states' show state-color;
 @forward './internal/motion' show motion-safe, reduced-motion;
+@forward './internal/a11y' show forced-colors;
 
 // Component token overrides and slots
 @forward './tokens/breadcrumbs' as breadcrumbs-* show breadcrumbs-overrides, breadcrumbs-slot;
