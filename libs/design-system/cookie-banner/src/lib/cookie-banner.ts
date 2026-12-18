@@ -37,7 +37,7 @@ const OPENED_CLASS = 'ang-cookie-banner--opened';
 /** Class toggled when the banner closes to hide it immediately. */
 const CLOSED_CLASS = 'ang-cookie-banner--closed';
 /** CSS custom property used to reserve layout spacing for the banner height. */
-const SPACING_VARIABLE = '--ang-cookie-banner-spacing';
+const SPACING_VARIABLE = '--_ang-cookie-banner-spacing';
 
 /**
  * Marks projected logo content inside the cookie banner.

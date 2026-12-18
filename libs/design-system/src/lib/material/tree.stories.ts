@@ -61,8 +61,8 @@ const ANATOMY: AnatomyNode[] = [
  */
 const COMPACT_STYLES = [
   `mat-tree {
-      --mat-tree-node-min-height: 36px;
-      --mat-icon-button-state-layer-size: 28px;
+      --mat-tree-node-min-height: 2.25rem;
+      --mat-icon-button-state-layer-size: 1.75rem;
       --mat-icon-button-touch-target-display: none;
     }
   `,

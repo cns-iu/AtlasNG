@@ -42,7 +42,7 @@ $_logo-height: 3rem;
   }
 
   .ang-footer--social-icons {
-    $count: var(--ang-footer--social-icon-count, 0);
+    $count: var(--_ang-footer-social-icon-count, 0);
     $row-width: calc($count * $_social-icon-size);
 
     display: flex;

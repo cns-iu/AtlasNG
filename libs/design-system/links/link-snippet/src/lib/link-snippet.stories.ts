@@ -23,5 +23,5 @@ export const LongUrl = meta.story({
   args: {
     url: 'https://cdn.humanatlas.io/digital-objects/ref-organ/kidney-female-left/v1.3/assets/3d-vh-f-kidney-l.glb',
   },
-  decorators: [componentWrapperDecorator((story) => `<div style="max-width: 400px">${story}</div>`)],
+  decorators: [componentWrapperDecorator((story) => `<div style="max-width: 25rem">${story}</div>`)],
 });

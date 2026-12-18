@@ -15,7 +15,7 @@ import {
 } from './cookie-banner';
 
 const TOGGLE_BUTTONS = `
-  <div style="display: flex; gap: 16px; padding: 16px; border-bottom: 1px solid #1C1B1E;">
+  <div style="display: flex; gap: 1rem; padding: 1rem; border-bottom: 1px solid #1C1B1E;">
     <button matButton="filled" (click)="banner.open()">Open banner</button>
     <button matButton="filled" (click)="banner.close()">Close banner</button>
   </div>
@@ -26,7 +26,7 @@ const PRIVACY_POLICY = `
     angCookieBannerPrivacyPolicy
     href="https://example.com/privacy"
     target="_blank"
-    style="width: fit-content; height: 48px;"
+    style="width: fit-content; height: 3rem;"
   >
     Privacy policy
     <mat-icon fontIcon="arrow_right_alt" />
@@ -108,7 +108,7 @@ export const EmbeddedContainer = meta.story({
     template: `
       ${TOGGLE_BUTTONS}
 
-      <div angCookieBannerContainer style="height: 100px; border-bottom: 1px solid #1C1B1E;">
+      <div angCookieBannerContainer style="height: 6.25rem; border-bottom: 1px solid #1C1B1E;">
         <ang-cookie-banner ${argsToTemplate(args)} data-testid="cookie-banner" #banner>
           ${PRIVACY_POLICY}
         </ang-cookie-banner>
@@ -125,7 +125,7 @@ export const ScrollableContainer = meta.story({
     template: `
       <div style="max-height: 40rem; overflow-y: auto;">
         ${TOGGLE_BUTTONS}
-        <div style="height: 150vh;"></div>
+        <div style="height: 150dvh;"></div>
 
         <ang-cookie-banner ${argsToTemplate(args)} data-testid="cookie-banner" #banner>
           ${PRIVACY_POLICY}

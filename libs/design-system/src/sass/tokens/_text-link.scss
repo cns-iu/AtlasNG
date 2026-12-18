@@ -4,8 +4,8 @@ $config: (
   namespace: 'text-link',
   tokens: (
     color: token-utils.sys-token(on-surface),
-    icon-size: 24px,
-    icon-offset: 4px,
+    icon-size: 1.5rem,
+    icon-offset: 0.25rem,
   ),
 );
 

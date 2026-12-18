@@ -12,7 +12,7 @@ $config: (
         value-background-color: token-utils.sys-token(surface-container-lowest),
         stripe-color: token-utils.sys-token(surface-container-low),
         value-text-color: token-utils.sys-token(on-surface-variant),
-        cell-padding: 12px,
+        cell-padding: 0.75rem,
       ),
       token-utils.typescale(text, body-large)
     ),

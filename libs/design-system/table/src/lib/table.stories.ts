@@ -150,7 +150,7 @@ const meta = preview.meta({
   },
   render: (args) => ({
     props: args,
-    template: `<ang-table style="max-height: 320px;" ${argsToTemplate(args)} />`,
+    template: `<ang-table style="max-height: 20rem;" ${argsToTemplate(args)} />`,
   }),
 });
 
@@ -177,7 +177,7 @@ export const WithFrozenColumns = meta.story({
   },
   render: (args) => ({
     props: args,
-    template: `<ang-table style="max-height: 320px; max-width: 800px;" ${argsToTemplate(args)} />`,
+    template: `<ang-table style="max-height: 20rem; max-width: 50rem;" ${argsToTemplate(args)} />`,
   }),
 });
 
@@ -260,15 +260,15 @@ export const WithContentSizedColumns = meta.story({
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: grid; gap: 32px;">
+      <div style="display: grid; gap: 2rem;">
         <section>
           <h2>Wrapped headers (default)</h2>
-          <ang-table style="max-height: 320px;" ${argsToTemplate(args)} />
+          <ang-table style="max-height: 20rem;" ${argsToTemplate(args)} />
         </section>
 
         <section>
           <h2>One-line headers</h2>
-          <ang-table style="max-height: 320px; --ang-table-header-text-wrap: nowrap" ${argsToTemplate(args)} />
+          <ang-table style="max-height: 20rem; --ang-table-header-text-wrap: nowrap" ${argsToTemplate(args)} />
         </section>
       </div>
     `,
@@ -361,7 +361,7 @@ export const WithChips = meta.story({
   },
   render: (args) => ({
     props: args,
-    template: `<ang-table style="max-height: 480px;" ${argsToTemplate(args)} />`,
+    template: `<ang-table style="max-height: 30rem;" ${argsToTemplate(args)} />`,
   }),
 });
 
@@ -381,7 +381,7 @@ export const WithLongChips = meta.story({
   },
   render: (args) => ({
     props: args,
-    template: `<ang-table style="max-height: 480px;" ${argsToTemplate(args)} />`,
+    template: `<ang-table style="max-height: 30rem;" ${argsToTemplate(args)} />`,
   }),
 });
 
@@ -493,7 +493,7 @@ export const WithSummaryConfig = meta.type<{ args: SummaryConfigArgs }>().story(
       props: { ...args, columns, rows: MEASUREMENTS },
       template: `
         <ang-table
-          style="max-height: 480px;"
+          style="max-height: 30rem;"
           summaryRow
           [columns]="columns"
           [rows]="rows"
@@ -512,11 +512,11 @@ export const Appearances = meta.story({
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: grid; gap: 32px;">
+      <div style="display: grid; gap: 2rem;">
         @for (variant of ['striped', 'grid', 'vertical-rules', 'none']; track variant) {
           <section>
             <h2>{{ variant }}</h2>
-            <div style="height: 260px;">
+            <div style="height: 16.25rem;">
               <ang-table [appearance]="variant" [rows]="rows" [columns]="columns" />
             </div>
           </section>
@@ -527,26 +527,26 @@ export const Appearances = meta.story({
 });
 
 /** Row padding of the comfortable density. */
-const COMFORTABLE_TOKENS = ['--ang-table-cell-top-padding: 16px', '--ang-table-cell-bottom-padding: 16px'].join('; ');
+const COMFORTABLE_TOKENS = ['--ang-table-cell-top-padding: 1rem', '--ang-table-cell-bottom-padding: 1rem'].join('; ');
 
 /**
- * The comfortable density: 16px above and below the text in each row, instead of the default 12px. Set it with
- * `@include ds.table-overrides((cell-top-padding: 16px, cell-bottom-padding: 16px))`. The `header-top-padding`,
+ * The comfortable density: 1rem above and below the text in each row, instead of the default 0.75rem. Set it with
+ * `@include ds.table-overrides((cell-top-padding: 1rem, cell-bottom-padding: 1rem))`. The `header-top-padding`,
  * `header-bottom-padding`, `cell-horizontal-padding`, `cell-vertical-alignment`, `header-vertical-alignment`, and
  * `summary-row-background-color` tokens change the rest of the style the same way.
  */
 export const Comfortable = meta.story({
   render: (args) => ({
     props: args,
-    template: `<ang-table style="max-height: 480px; ${COMFORTABLE_TOKENS}" ${argsToTemplate(args)} />`,
+    template: `<ang-table style="max-height: 30rem; ${COMFORTABLE_TOKENS}" ${argsToTemplate(args)} />`,
   }),
 });
 
 /** Row padding of the compact density. */
-const COMPACT_TOKENS = ['--ang-table-cell-top-padding: 8px', '--ang-table-cell-bottom-padding: 8px'].join('; ');
+const COMPACT_TOKENS = ['--ang-table-cell-top-padding: 0.5rem', '--ang-table-cell-bottom-padding: 0.5rem'].join('; ');
 
 /**
- * The compact density, for tables that share the screen with other panes: 8px above and below the text in each row,
+ * The compact density, for tables that share the screen with other panes: 0.5rem above and below the text in each row,
  * and a summary row with the header's background. Chips, checkboxes, and buttons stay centered on the first line of
  * text.
  */
@@ -567,7 +567,7 @@ export const Compact = meta.story({
   },
   render: (args) => ({
     props: args,
-    template: `<ang-table style="max-height: 480px; ${COMPACT_TOKENS}" ${argsToTemplate(args)} />`,
+    template: `<ang-table style="max-height: 30rem; ${COMPACT_TOKENS}" ${argsToTemplate(args)} />`,
   }),
 });
 
@@ -579,7 +579,7 @@ export const Empty = meta.story({
   render: (args) => ({
     props: args,
     template: `
-      <div style="display: grid; gap: 32px;">
+      <div style="display: grid; gap: 2rem;">
         <section>
           <h2>Default empty state</h2>
           <ang-table ${argsToTemplate(args, { exclude: ['rows'] })} [rows]="[]" />
@@ -588,7 +588,7 @@ export const Empty = meta.story({
         <section>
           <h2>Projected empty state</h2>
           <ang-table ${argsToTemplate(args, { exclude: ['rows'] })} [rows]="[]">
-            <p empty-content style="padding: 32px; text-align: center;">No archived people.</p>
+            <p empty-content style="padding: 2rem; text-align: center;">No archived people.</p>
           </ang-table>
         </section>
       </div>

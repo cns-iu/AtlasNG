@@ -145,7 +145,7 @@ const COLUMN_WIDTH_ARGS = Object.keys(COLUMN_WIDTH_DEFAULTS);
 type Density = 'default' | 'comfortable' | 'compact';
 
 /** Padding on each side of every cell that the cell spacing control previews. */
-type CellSpacing = '16px' | '12px' | '8px';
+type CellSpacing = '1rem' | '0.75rem' | '0.5rem';
 
 /** Story-only args previewing the table at another density and cell spacing. */
 interface SpacingArgs {
@@ -158,8 +158,8 @@ interface SpacingArgs {
 /** Padding above and below each row's text per density. The default comes from the table view's tokens. */
 const DENSITY_PADDING: Record<Density, string | undefined> = {
   default: undefined,
-  comfortable: '16px',
-  compact: '8px',
+  comfortable: '1rem',
+  compact: '0.5rem',
 };
 
 /**
@@ -377,19 +377,19 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     config: SAMPLE_CONFIG,
     viewSettingValues: { view: 'table' },
     density: 'default',
-    cellSpacing: '8px',
+    cellSpacing: '0.5rem',
     ...COLUMN_WIDTH_DEFAULTS,
   },
   argTypes: {
     density: {
       control: 'inline-radio',
       options: ['default', 'comfortable', 'compact'],
-      description: "Padding above and below each row's text: 12px, 16px, or 8px.",
+      description: "Padding above and below each row's text: 0.75rem, 1rem, or 0.5rem.",
     },
     cellSpacing: {
       control: 'inline-radio',
-      options: ['16px', '12px', '8px'],
-      description: 'Padding on each side of every cell. KG Explorer uses 8px.',
+      options: ['1rem', '0.75rem', '0.5rem'],
+      description: 'Padding on each side of every cell. KG Explorer uses 0.5rem.',
     },
     columns: { control: false },
     ...Object.fromEntries(

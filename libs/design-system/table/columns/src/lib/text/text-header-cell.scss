@@ -13,7 +13,7 @@
   width: 100%;
   height: 100%;
   // Keeps headers without a sort arrow as tall as a one-line header with the 24px arrow.
-  min-height: calc(#{$top-padding} + 1.5rem + #{$bottom-padding});
+  min-height: calc($top-padding + 1.5rem + $bottom-padding);
   padding: $top-padding token-utils.slot(cell-horizontal-padding, tokens.$config) $bottom-padding;
 
   // Content-sized columns count only the label's longest word, so the label
@@ -77,8 +77,8 @@
   .ang-table--sort-indicator {
     color: token-utils.slot(sort-indicator-color, tokens.$config);
     transition:
-      opacity 0.2s ease-in-out,
-      transform 0.2s ease-in-out;
+      opacity motion.$duration-short-4 ease-in-out,
+      transform motion.$duration-short-4 ease-in-out;
 
     @include motion.reduced-motion {
       transition: none;

@@ -140,8 +140,8 @@ export const WithContent = meta.story({
     styles: [
       'div {display: flex; gap: 1rem;}',
       'button, mat-form-field { width: fit-content; }',
-      'ang-table { max-height: 240px; }',
-      'img { width: 750px; max-width: 100%; aspect-ratio: 16/9; object-fit: cover; }',
+      'ang-table { max-height: 15rem; }',
+      'img { width: 46.875rem; max-width: 100%; aspect-ratio: 16/9; object-fit: cover; }',
     ],
   }),
 });

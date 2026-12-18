@@ -1,10 +1,11 @@
+@use '../internal/motion';
 @use '../internal/token-utils';
 
 $config: (
   namespace: 'animated-arrow',
   tokens: (
-    offset: 4px,
-    duration: 0.2s,
+    offset: 0.25rem,
+    duration: motion.$duration-short-4,
   ),
 );
 

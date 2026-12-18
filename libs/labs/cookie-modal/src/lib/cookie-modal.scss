@@ -5,13 +5,13 @@
 .ang-cookie-modal--panel {
   @include mat.dialog-overrides(
     (
-      actions-padding: 16px 20px,
+      actions-padding: 1rem 1.25rem,
       container-color: slot(container-color),
       container-elevation-shadow: slot(container-elevation-shadow),
       container-shape: slot(container-shape),
-      container-max-width: 748px,
-      container-min-width: 320px,
-      headline-padding: 16px 20px,
+      container-max-width: 46.75rem,
+      container-min-width: 20rem,
+      headline-padding: 1rem 1.25rem,
       with-actions-content-padding: 0,
     )
   );
@@ -20,7 +20,7 @@
 .ang-cookie-modal {
   display: flex;
   flex-direction: column;
-  max-height: 100vh;
+  max-height: 100dvh;
 
   .ang-cookie-modal--header {
     display: flex;
@@ -70,15 +70,15 @@
   }
 
   .ang-cookie-modal--content {
-    margin: 16px 24px;
+    margin: 1rem 1.5rem;
   }
 
   .ang-cookie-modal--actions {
-    gap: 12px;
+    gap: 0.75rem;
   }
 
   .ang-cookie-modal--actions-action {
-    flex: 1 1 200px;
+    flex: 1 1 12.5rem;
     // Material's more specific dialog-actions rule adds an 8px start margin between buttons; `gap` spaces them.
     margin-inline-start: 0 !important;
   }
