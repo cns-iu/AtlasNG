@@ -9,4 +9,9 @@
 
 ## Dashboard View
 
-- `dashboard-view/`: `DashboardView` (`ang-dashboard-view`) is the page body. It shows its `heading` input and projects the dashboard content below it.
+- `dashboard-view/`: `DashboardView` (`ang-dashboard-view`) is the page body. Its header shows `ang-breadcrumbs` (`breadcrumbs` input) and the `heading` input; below it, the `content` component (via `NgComponentOutlet`) and any projected content.
+
+## Routes and Pages
+
+- `utils/routes.ts`: `createDashboardRoutes(site, siteUrl)` builds the `''`, `data-coverage`, `usage`, and `glossary` routes. Each uses `DashboardView` as its component, and its `data` (`heading`, `breadcrumbs`, `content`) binds to the view's inputs, which requires `withComponentInputBinding()`.
+- `pages/`: `DashboardHomePage`, `DashboardDataCoveragePage`, `DashboardUsagePage`, and `DashboardGlossaryPage` (`ang-dashboard-<page>-page`). They hold only page content and are blank for now; the routes pass them as the view's `content`, and their stories (`Applications/Dashboard/<Page> Page`) project them into `ang-dashboard-view`.
