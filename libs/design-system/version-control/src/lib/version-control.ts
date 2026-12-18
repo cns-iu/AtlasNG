@@ -1,9 +1,19 @@
-import { booleanAttribute, Component, computed, inject, input, model, output, ViewEncapsulation } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+  ViewEncapsulation,
+} from '@angular/core';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatSelect } from '@angular/material/select';
 import { provideEventScope, TrackChange } from '@atlasng/analytics';
-import { type Comparator, injectSortedGroups, toComparator } from '@atlasng/cdk';
+import { type Comparator, injectSortedGroups, StyleLoader, toComparator } from '@atlasng/cdk';
 import { IdGenerator } from '@atlasng/common';
 import { injectMessages, type PartialMessages } from '@atlasng/core';
 import { Heading } from '@atlasng/design-system/content/heading';
@@ -58,6 +68,19 @@ export interface VersionDownload<T extends VersionControlFileFormat> {
   /** File format to download. */
   format: T;
 }
+
+/**
+ * Style-only component that adds the global version select panel rules once per application. The panel renders in an
+ * overlay outside {@link VersionControl}. Loaded by {@link VersionControl} through the {@link StyleLoader}.
+ */
+@Component({
+  selector: 'ang-version-control-panel-styles',
+  template: '',
+  styleUrl: './version-control-panel.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+})
+export class VersionControlPanelStyles {}
 
 /**
  * Selects a version and requests a download of one of its file formats.
@@ -152,4 +175,9 @@ export class VersionControl<T extends VersionControlFileFormat = VersionControlF
   protected readonly resolvedMessages = injectMessages(VERSION_CONTROL_MESSAGES, {
     overrides: this.messages,
   });
+
+  /** Loads the version select panel styles. */
+  constructor() {
+    inject(StyleLoader).load(VersionControlPanelStyles);
+  }
 }

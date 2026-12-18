@@ -2,11 +2,15 @@
 
 $config: (
   namespace: 'kg-explorer-download-cell',
-  tokens: (
-    menu-container-color: ds.sys-token(surface-container),
-    option-label-color: ds.sys-token(on-surface),
-    option-description-color: ds.sys-token(on-surface-variant),
-  ),
+  tokens: ds.merge-tokens(
+      (
+        menu-container-color: ds.sys-token(surface-container),
+        option-label-color: ds.sys-token(on-surface),
+        option-description-color: ds.sys-token(on-surface-variant),
+      ),
+      ds.typescale(option-label, label-large),
+      ds.typescale(option-description, body-small)
+    ),
 );
 
 @mixin overrides($overrides) {
@@ -14,5 +18,5 @@ $config: (
 }
 
 @function slot($token, $fallback: null) {
-  @return ds.slot($token, $config, $fallback);
+  @return ds.slot($token, $config, $fallback: $fallback);
 }

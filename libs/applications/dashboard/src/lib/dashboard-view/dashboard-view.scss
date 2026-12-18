@@ -1,4 +1,4 @@
-@use 'internal/token-utils';
+@use '@atlasng/design-system' as ds;
 @use './../../sass/tokens/dashboard-view' as *;
 
 .ang-dashboard-view {
@@ -6,8 +6,6 @@
 
   .ang-dashboard-view--heading {
     margin: 0 0 1.5rem;
-    font: token-utils.sys-slot(headline-small);
-    font-weight: slot(heading-weight);
-    color: slot(heading-color);
+    @include ds.text-style(heading, $config);
   }
 }

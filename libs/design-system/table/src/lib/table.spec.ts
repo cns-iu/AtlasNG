@@ -135,7 +135,7 @@ describe('Table', () => {
     ]);
     const datatable = fixture.nativeElement.querySelector('ngx-datatable') as HTMLElement;
 
-    expect(datatable.style.getPropertyValue('--ang-table-column-tracks')).toBe('minmax(100px, 200px) max-content');
+    expect(datatable.style.getPropertyValue('--_ang-table-column-tracks')).toBe('minmax(100px, 200px) max-content');
   });
 
   it('switches appearance classes', async () => {

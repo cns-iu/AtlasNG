@@ -107,6 +107,8 @@
 /// @return {String} `var()` expression.
 /// @example scss
 ///   slot(background-color, $config) // var(--ang-footer-background-color, var(--mat-sys-surface-variant))
+///   // var(--ang-footer-background-color, var(--mat-sys-surface-variant, white))
+///   slot(background-color, $config, $fallback: white)
 @function slot($token, $tokens-config, $fallback: null) {
   $tokens: map.get($tokens-config, tokens);
   @if not map.has-key($tokens, $token) {
@@ -147,7 +149,75 @@
   letter-spacing: slot(#{$token-prefix}tracking, $tokens-config);
 }
 
-/// Sets component tokens as CSS variables on the current selector, or on `:root` at the top level. Each token file
+/// Applies a component's text color and typography tokens. See `typography`.
+/// @param {String | Null} $prefix Token name prefix.
+/// @param {Map} $tokens-config Component token config with `namespace` and `tokens`.
+/// @param {String | Null} $color-token [null] Color token name. Defaults to `<prefix>-color`, or `color` for a null
+///   `$prefix`.
+/// @example scss
+///   @include text-style(title, $config); // color: var(--ang-footer-title-color, ...), font-family: ...
+///   // color: var(--ang-footer-link-color, ...), font-family: ...
+///   @include text-style(title, $config, $color-token: link-color);
+@mixin text-style($prefix, $tokens-config, $color-token: null) {
+  @if $color-token == null and $prefix == null {
+    $color-token: color;
+  } @else if $color-token == null {
+    $color-token: #{$prefix}-color;
+  }
+
+  color: slot($color-token, $tokens-config);
+  @include typography($prefix, $tokens-config);
+}
+
+/// Merges token maps from left to right, so later maps win, for example a config's own tokens and its `typescale`
+/// tokens.
+/// @param {Map} $maps... Token maps.
+/// @return {Map} Merged token map.
+/// @example scss
+///   merge-tokens((heading-color: sys-token(on-surface)), typescale(heading, title-medium))
+@function merge-tokens($maps...) {
+  $result: ();
+  @each $map in $maps {
+    $result: map.merge($result, $map);
+  }
+
+  @return $result;
+}
+
+/// Returns a Material type style as `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens.
+/// A null `$prefix` returns the unprefixed `font`, `size`, `weight`, `line-height`, and `tracking` tokens.
+/// @param {String | Null} $prefix Token name prefix.
+/// @param {String} $style Material type style, such as `title-medium`.
+/// @return {Map} Token defaults by name.
+/// @example scss
+///   typescale(heading, title-medium) // (heading-font: --mat-sys-title-medium-font, heading-size: ..., ...)
+@function typescale($prefix, $style) {
+  $token-prefix: '';
+  @if $prefix != null {
+    $token-prefix: '#{$prefix}-';
+  }
+
+  $map: ();
+  @each $property in (font, size, weight, line-height, tracking) {
+    $map: map.set($map, #{$token-prefix}#{$property}, sys-token(#{$style}-#{$property}));
+  }
+
+  @return $map;
+}
+
+// `$exclude` drops the properties a Material component has no override token for, e.g. buttons' line-height.
+@function typography-map($mat-prefix, $prefix, $tokens-config, $exclude: ()) {
+  $map: ();
+  @each $property in (font, size, weight, line-height, tracking) {
+    @if not list.index($exclude, $property) {
+      $map: map.set($map, #{$mat-prefix}-#{$property}, slot(#{$prefix}-#{$property}, $tokens-config));
+    }
+  }
+
+  @return $map;
+}
+
+/// Sets component tokens as CSS variables on the current selector, or on `html` at the top level. Each token file
 /// wraps this as its own `overrides($overrides)`, forwarded as `<component>-overrides`. Unknown tokens are a
 /// compile-time error, and null values are skipped.
 /// @param {Map} $overrides Token values by name.

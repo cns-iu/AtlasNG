@@ -41,39 +41,13 @@ Override the dashboard view's tokens with the `dashboard-view-overrides` mixin:
 }
 ```
 
-| Token            | Default                           |
-| ---------------- | --------------------------------- |
-| `heading-color`  | `on-surface`                      |
-| `heading-weight` | `headline-small-weight-prominent` |
+| Token                                                                     | Default                           |
+| ------------------------------------------------------------------------- | --------------------------------- |
+| `heading-color`                                                           | `on-surface`                      |
+| `heading-font`, `heading-size`, `heading-line-height`, `heading-tracking` | `headline-small`                  |
+| `heading-weight`                                                          | `headline-small-weight-prominent` |
 
-## Dashboard routes
-
-`createDashboardRoutes(site, pages)` creates the standard dashboard routes from the component and data of each page. Paths
-are relative, so the routes can be used at the root of an app or as the `children` of another route.
-
-| Page           | Path            | Title                     |
-| -------------- | --------------- | ------------------------- |
-| `home`         | (base path)     | `Dashboard \| <site>`     |
-| `dataCoverage` | `data-coverage` | `Data coverage \| <site>` |
-| `usage`        | `usage`         | `Usage \| <site>`         |
-| `glossary`     | `glossary`      | `Glossary \| <site>`      |
-
-Each page needs a `component` and a `resolve` object with one resolver per key of its route data. `DashboardRouteData`
-requires `breadcrumbs`; pages can add their own keys.
-
-```ts
-import { createDashboardRoutes } from '@atlasng/dashboard';
-
-export const routes = createDashboardRoutes('My Site', {
-  home: {
-    component: HomePage,
-    resolve: { breadcrumbs: () => [{ label: 'Home', path: '/' }] },
-  },
-  dataCoverage: { component: DataCoveragePage, resolve: { breadcrumbs: dataCoverageBreadcrumbs } },
-  usage: { component: UsagePage, resolve: { breadcrumbs: usageBreadcrumbs } },
-  glossary: { component: GlossaryPage, resolve: { breadcrumbs: glossaryBreadcrumbs } },
-});
-```
+Read a token in your own styles with `dashboard.dashboard-view-slot($name)`, for example `color: dashboard.dashboard-view-slot(heading-color)`.
 
 ## Development
 

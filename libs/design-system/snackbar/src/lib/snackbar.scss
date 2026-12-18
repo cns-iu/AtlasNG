@@ -1,11 +1,17 @@
 @use '@angular/material' as mat;
 @use 'internal/token-utils';
-@use 'tokens/snackbar' as *;
+@use 'tokens/snackbar' as tokens;
 
 .ang-snackbar--panel {
+  // The overlay pane shrinks to fit the panel, so `100%` has no width to fill; the max-width keeps it on screen.
   width: 100vw;
-  max-width: min(token-utils.slot(max-width, $config), calc(100% - 1rem));
+  max-width: min(token-utils.slot(max-width, tokens.$config), calc(100% - 1rem));
   margin: 0.5rem auto;
+}
+
+// Follows `.ang-snackbar--panel` so its `margin-top` wins over the `margin` shorthand.
+.ang-snackbar--top-panel {
+  margin-top: calc(token-utils.slot(top-offset, tokens.$config) + token-utils.slot(top-gap, tokens.$config));
 }
 
 .ang-snackbar {
@@ -14,7 +20,7 @@
 
   @include mat.icon-button-overrides(
     (
-      icon-color: token-utils.slot(close-button-color, $config),
+      icon-color: token-utils.slot(close-button-color, tokens.$config),
       state-layer-size: 2rem,
     )
   );

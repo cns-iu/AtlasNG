@@ -1,6 +1,15 @@
+@use '@angular/material' as mat;
+
 // Replaces Material's chip margins with a uniform `$gap` and lets each chip's label ellipsis apply when the chip is
 // wider than the set. Include it in a selector that repeats `.mat-mdc-chip-set`: Material's chip set styles load later.
 @mixin reset($gap) {
+  // The 48px touch target overflows the set, so it catches clicks meant for whatever sits around it.
+  @include mat.chips-overrides(
+    (
+      touch-target-display: none,
+    )
+  );
+
   .mdc-evolution-chip-set__chips {
     gap: $gap;
     margin: 0;

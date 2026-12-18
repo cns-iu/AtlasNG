@@ -252,7 +252,7 @@ describe('CookieBanner', () => {
 
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
     expect(bannerElement).not.toBeVisible();
-    await waitFor(() => expect(container).toHaveStyle({ '--ang-cookie-banner-spacing': '0px' }));
+    await waitFor(() => expect(container).toHaveStyle({ '--_ang-cookie-banner-spacing': '0px' }));
     expect(container).not.toHaveClass('ang-cookie-banner--closed');
   });
 
@@ -266,7 +266,7 @@ describe('CookieBanner', () => {
 
     expect(screen.getByRole('region', { name: 'Manage your privacy preferences' })).toBeVisible();
     expect(container).toHaveClass('ang-cookie-banner--opened');
-    await waitFor(() => expect(container).toHaveStyle({ '--ang-cookie-banner-spacing': '72px' }));
+    await waitFor(() => expect(container).toHaveStyle({ '--_ang-cookie-banner-spacing': '72px' }));
   });
 
   it('works when ResizeObserver is not available', async () => {
@@ -294,7 +294,7 @@ describe('CookieBanner', () => {
 
     emitResize(72);
 
-    await waitFor(() => expect(container).toHaveStyle({ '--ang-cookie-banner-spacing': '72px' }));
+    await waitFor(() => expect(container).toHaveStyle({ '--_ang-cookie-banner-spacing': '72px' }));
   });
 
   describe('messages', () => {

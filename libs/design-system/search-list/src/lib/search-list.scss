@@ -1,11 +1,13 @@
+@use 'sass:map';
 @use '@angular/material' as mat;
+@use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/search-list' as *;
+@use 'tokens/search-list' as tokens;
 @use 'tokens/scroll-area' as scroll;
 @use 'tokens/search-highlight';
 
-$label-line-height: token-utils.slot(label-line-height, $config);
-$description-line-height: token-utils.slot(description-line-height, $config);
+$label-line-height: token-utils.slot(label-line-height, tokens.$config);
+$description-line-height: token-utils.slot(description-line-height, tokens.$config);
 $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
 
 // The component turns off view encapsulation, so these styles can reach the parts of each option
@@ -14,9 +16,9 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
   display: flex;
   flex-direction: column;
   min-width: 19.5rem;
-  border-radius: token-utils.slot(radius, $config);
-  background: token-utils.slot(background, $config);
-  box-shadow: token-utils.slot(container-elevation, $config);
+  border-radius: token-utils.slot(radius, tokens.$config);
+  background: token-utils.slot(background, tokens.$config);
+  box-shadow: token-utils.slot(container-elevation, tokens.$config);
   // Keeps the scroll area's square background inside the rounded corners.
   overflow: clip;
 
@@ -30,7 +32,7 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
 
     @include scroll.overrides(
       (
-        container-color: token-utils.slot(background, $config),
+        container-color: token-utils.slot(background, tokens.$config),
       )
     );
   }
@@ -55,8 +57,7 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
     overflow: hidden;
     margin: 0 0 0.25rem;
     overflow-wrap: anywhere;
-    color: token-utils.slot(no-results-color, $config);
-    @include token-utils.typography(no-results, $config);
+    @include token-utils.text-style(no-results, tokens.$config);
   }
 
   .ang-search-list--list {
@@ -74,9 +75,9 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
 
     @include search-highlight.overrides(
       (
-        background: token-utils.slot(highlight-background, $config),
-        color: token-utils.slot(highlight-color, $config),
-        radius: token-utils.slot(highlight-radius, $config),
+        background: token-utils.slot(highlight-background, tokens.$config),
+        color: token-utils.slot(highlight-color, tokens.$config),
+        radius: token-utils.slot(highlight-radius, tokens.$config),
       )
     );
 
@@ -112,32 +113,30 @@ $two-line-height: var(--mat-list-list-item-two-line-container-height, 4rem);
         line-height: $description-line-height;
       }
 
-      // Centers the 2.5rem checkbox on the label's line.
+      // Centers the checkbox on the label's line, whose middle is half a description line above the item's.
       .mdc-list-item__start {
-        margin-top: calc(($two-line-height - $description-line-height) / 2 - 1.25rem);
+        margin-top: layout.center-offset(
+          calc($two-line-height - $description-line-height),
+          var(--mat-checkbox-state-layer-size, 40px)
+        );
       }
     }
 
     .ang-search-list--count {
-      color: token-utils.slot(count-color, $config);
-      @include token-utils.typography(count, $config);
+      @include token-utils.text-style(count, tokens.$config);
     }
 
     @include mat.list-overrides(
-      (
-        list-item-one-line-container-height: 2.5rem,
-        list-item-label-text-color: token-utils.slot(label-color, $config),
-        list-item-label-text-font: token-utils.slot(label-font, $config),
-        list-item-label-text-size: token-utils.slot(label-size, $config),
-        list-item-label-text-line-height: token-utils.slot(label-line-height, $config),
-        list-item-label-text-weight: token-utils.slot(label-weight, $config),
-        list-item-label-text-tracking: token-utils.slot(label-tracking, $config),
-        list-item-supporting-text-color: token-utils.slot(description-color, $config),
-        list-item-supporting-text-font: token-utils.slot(description-font, $config),
-        list-item-supporting-text-size: token-utils.slot(description-size, $config),
-        list-item-supporting-text-line-height: token-utils.slot(description-line-height, $config),
-        list-item-supporting-text-weight: token-utils.slot(description-weight, $config),
-        list-item-supporting-text-tracking: token-utils.slot(description-tracking, $config),
+      map.merge(
+        (
+          list-item-one-line-container-height: 2.5rem,
+          list-item-label-text-color: token-utils.slot(label-color, tokens.$config),
+          list-item-supporting-text-color: token-utils.slot(description-color, tokens.$config),
+        ),
+        map.merge(
+          token-utils.typography-map(list-item-label-text, label, tokens.$config),
+          token-utils.typography-map(list-item-supporting-text, description, tokens.$config)
+        )
       )
     );
   }

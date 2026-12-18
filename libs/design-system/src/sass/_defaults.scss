@@ -23,6 +23,7 @@ $features: (
     mat-defaults,
     slider-defaults,
   ),
+  // Deprecated no-op, kept so existing `$include`/`$exclude` lists still compile.
   mat-snack-bar: (
     mat-defaults,
     snack-bar-defaults,

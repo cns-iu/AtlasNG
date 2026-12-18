@@ -117,7 +117,7 @@ export const LongContent = meta.story({
   },
   render: (args) => ({
     props: args,
-    template: `<div style="max-width: 480px;">${TEMPLATE}</div>`,
+    template: `<div style="max-width: 30rem;">${TEMPLATE}</div>`,
   }),
 });
 
@@ -128,8 +128,8 @@ export const Compact = meta.story({
     template: `
       <div
         style="
-          max-width: 480px;
-          --ang-description-list-cell-padding: 4px 16px;
+          max-width: 30rem;
+          --ang-description-list-cell-padding: 0.25rem 1rem;
         "
       >
         ${TEMPLATE}

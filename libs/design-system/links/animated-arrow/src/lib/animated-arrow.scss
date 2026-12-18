@@ -1,8 +1,9 @@
+@use 'internal/motion';
 @use 'internal/token-utils';
 @use 'tokens/animated-arrow' as tokens;
 
 // Reduced motion keeps the arrow in place, so the slide only exists without that preference.
-@media (prefers-reduced-motion: no-preference) {
+@include motion.motion-safe {
   .ang-animated-arrow--icon {
     transition: transform token-utils.slot(duration, tokens.$config) ease-in-out;
   }

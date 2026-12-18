@@ -1,3 +1,4 @@
+@use 'internal/layout';
 @use 'internal/token-utils';
 @use 'tokens/description-list' as tokens;
 
@@ -11,8 +12,7 @@
   gap: 1px;
   margin: 0;
   overflow: hidden;
-  border: 1px solid token-utils.slot(outline-color, tokens.$config);
-  border-radius: token-utils.slot(container-shape, tokens.$config);
+  @include layout.outlined(outline-color, container-shape, tokens.$config);
   background-color: token-utils.slot(outline-color, tokens.$config);
   @include token-utils.typography(text, tokens.$config);
 

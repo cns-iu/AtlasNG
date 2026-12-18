@@ -1,16 +1,15 @@
+@use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/results-indicator' as *;
+@use 'tokens/results-indicator' as tokens;
 
 :host {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   min-height: 3.5rem;
-  border-radius: token-utils.slot(container-shape, $config);
   padding: 0 1rem;
 
-  @include token-utils.typography(text, $config);
-  color: token-utils.slot(color, $config);
-  background-color: token-utils.slot(background-color, $config);
-  border: 1px solid token-utils.slot(border-color, $config);
+  @include token-utils.text-style(text, tokens.$config, $color-token: color);
+  background-color: token-utils.slot(background-color, tokens.$config);
+  @include layout.outlined(border-color, container-shape, tokens.$config);
 }

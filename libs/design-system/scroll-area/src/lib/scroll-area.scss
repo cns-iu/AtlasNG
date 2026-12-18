@@ -1,9 +1,10 @@
+@use 'internal/motion';
 @use 'internal/token-utils';
-@use 'tokens/scroll-area' as *;
+@use 'tokens/scroll-area' as tokens;
 
 // Edge fade toward the content, e.g. `to top`: two stacked gradients, matching the Figma overlay fade.
 @function fade-gradient($direction) {
-  $color: token-utils.slot(container-color, $config);
+  $color: token-utils.slot(container-color, tokens.$config);
 
   @return linear-gradient($direction, $color 0%, transparent 100%),
     linear-gradient($direction, $color 0%, transparent 100%);
@@ -13,16 +14,16 @@
   display: flex;
   position: relative;
   flex-direction: column;
-  background-color: token-utils.slot(container-color, $config);
+  background-color: token-utils.slot(container-color, tokens.$config);
   overflow: hidden;
 
   // ngx-scrollbar reads these public variables, which inherit into its internal elements.
-  --scrollbar-thumb-color: #{token-utils.slot(thumb-color, $config)};
-  --scrollbar-thumb-shape: #{token-utils.slot(thumb-shape, $config)};
+  --scrollbar-thumb-color: #{token-utils.slot(thumb-color, tokens.$config)};
+  --scrollbar-thumb-shape: #{token-utils.slot(thumb-shape, tokens.$config)};
   --scrollbar-track-color: transparent;
-  --scrollbar-track-shape: #{token-utils.slot(thumb-shape, $config)};
-  --scrollbar-track-thickness: #{token-utils.slot(thickness, $config)};
-  --scrollbar-container-offset: #{token-utils.slot(offset, $config)};
+  --scrollbar-track-shape: #{token-utils.slot(thumb-shape, tokens.$config)};
+  --scrollbar-track-thickness: #{token-utils.slot(thickness, tokens.$config)};
+  --scrollbar-container-offset: #{token-utils.slot(offset, tokens.$config)};
 
   > .ang-scroll-area--viewport {
     flex: 1 1 auto;
@@ -47,13 +48,13 @@
   > .ang-scroll-area--fade-top-overlay,
   > .ang-scroll-area--fade-bottom-overlay {
     inset-inline: 0;
-    height: token-utils.slot(fade-size, $config);
+    height: token-utils.slot(fade-size, tokens.$config);
   }
 
   > .ang-scroll-area--fade-start-overlay,
   > .ang-scroll-area--fade-end-overlay {
     inset-block: 0;
-    width: token-utils.slot(fade-size, $config);
+    width: token-utils.slot(fade-size, tokens.$config);
   }
 
   > .ang-scroll-area--fade-top-overlay {
@@ -92,7 +93,7 @@
     opacity: 1;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @include motion.reduced-motion {
     > .ang-scroll-area--fade {
       transition: none;
     }

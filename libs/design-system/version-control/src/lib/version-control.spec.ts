@@ -1,3 +1,4 @@
+import { StyleLoader } from '@atlasng/cdk';
 import { omitUndefined } from '@atlasng/core';
 import { provideDesignSystemMessages } from '@atlasng/design-system/i18n';
 import { render, screen, within } from '@testing-library/angular';
@@ -9,6 +10,7 @@ import {
   VersionControlFileFormat,
   VersionControlFormatsSort,
   VersionControlItem,
+  VersionControlPanelStyles,
 } from './version-control';
 
 describe('VersionControl', () => {
@@ -167,6 +169,37 @@ describe('VersionControl', () => {
     await user.click(screen.getByRole('combobox', { name: 'Version' }));
 
     expect(await screen.findByRole('listbox', { name: 'Version' })).toHaveClass('ang-version-control--version-panel');
+  });
+
+  it('loads the version select panel styles once for several controls', async () => {
+    const styleLoader = { load: vi.fn() };
+    await render(
+      `
+        <ang-version-control tagline="First" [versions]="versions" />
+        <ang-version-control tagline="Second" [versions]="versions" />
+      `,
+      {
+        imports: [VersionControl],
+        componentProperties: { versions },
+        providers: [
+          {
+            provide: StyleLoader,
+            useFactory: () => {
+              const loader = new StyleLoader();
+              styleLoader.load.mockImplementation((component) => loader.load(component));
+              return styleLoader;
+            },
+          },
+        ],
+      },
+    );
+
+    expect(styleLoader.load).toHaveBeenCalledTimes(2);
+    expect(styleLoader.load).toHaveBeenCalledWith(VersionControlPanelStyles);
+    const styles = Array.from(document.head.querySelectorAll('style')).filter((style) =>
+      style.textContent?.includes('.ang-version-control--version-panel'),
+    );
+    expect(styles).toHaveLength(1);
   });
 
   it('honors a supplied selected version', async () => {

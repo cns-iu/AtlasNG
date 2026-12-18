@@ -1,6 +1,6 @@
 @use '@angular/material' as mat;
 @use 'internal/token-utils';
-@use 'tokens/footer' as *;
+@use 'tokens/footer' as tokens;
 @use 'breakpoints';
 
 $_social-icon-size: 2.5rem;
@@ -10,7 +10,7 @@ $_logo-height: 3rem;
 .ang-footer {
   display: block;
   min-width: 20rem;
-  background: token-utils.slot(background-color, $config);
+  background: token-utils.slot(background-color, tokens.$config);
 
   .ang-footer--container {
     display: flex;
@@ -42,7 +42,7 @@ $_logo-height: 3rem;
   }
 
   .ang-footer--social-icons {
-    $count: var(--ang-footer--social-icon-count, 0);
+    $count: var(--_ang-footer-social-icon-count, 0);
     $row-width: calc($count * $_social-icon-size);
 
     display: flex;
@@ -74,18 +74,12 @@ $_logo-height: 3rem;
     text-wrap: nowrap;
 
     @include mat.button-overrides(
-      (
-        text-label-text-font: token-utils.slot(action-font, $config),
-        text-label-text-size: token-utils.slot(action-size, $config),
-        text-label-text-tracking: token-utils.slot(action-tracking, $config),
-        text-label-text-weight: token-utils.slot(action-weight, $config),
-      )
+      token-utils.typography-map(text-label-text, action, tokens.$config, $exclude: (line-height))
     );
   }
 
   .ang-footer--copyright {
-    color: token-utils.slot(copyright-color, $config);
-    @include token-utils.typography(copyright, $config);
+    @include token-utils.text-style(copyright, tokens.$config);
     align-content: center;
     text-align: center;
     text-wrap: wrap;

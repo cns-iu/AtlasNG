@@ -71,7 +71,7 @@ Filter labels in the filter menu also use `primary`. Set `--ang-kg-explorer-filt
 
 The filter menu is 320px wide, or the full width on narrower screens, and long filter chips are truncated to fit. Set `--ang-kg-explorer-table-view-drawer-width` to change its width.
 
-Table rows have 12px of padding above and below their text, the Default density, and cells have 8px on each side. Set `--ang-kg-explorer-table-view-cell-top-padding` and `--ang-kg-explorer-table-view-cell-bottom-padding` to change the row density, for example to 16px for Comfortable or 8px for Compact. Set `--ang-kg-explorer-table-view-cell-horizontal-padding` to change the cell spacing.
+Table rows have 0.75rem of padding above and below their text, the Default density, and cells have 0.5rem on each side. Set `--ang-kg-explorer-table-view-cell-top-padding` and `--ang-kg-explorer-table-view-cell-bottom-padding` to change the row density, for example to 1rem for Comfortable or 0.5rem for Compact. Set `--ang-kg-explorer-table-view-cell-horizontal-padding` to change the cell spacing.
 
 ### Data and columns
 

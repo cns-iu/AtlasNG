@@ -1,27 +1,24 @@
-@use '../internal/sass-utils';
 @use '../internal/token-utils';
 
 $config: (
   namespace: 'content-paragraph',
-  tokens: (
-    color: token-utils.sys-token(on-surface-variant),
-    font: token-utils.sys-token(body-large-font),
-    line-height: token-utils.sys-token(body-large-line-height),
-    size: token-utils.sys-token(body-large-size),
-    tracking: token-utils.sys-token(body-large-tracking),
-    weight: token-utils.sys-token(body-large-weight),
-    size-multiplier: 1.0625,
-    // Defaults to size-multiplier if not set
-    line-height-multiplier: null,
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        color: token-utils.sys-token(on-surface-variant),
+        size-multiplier: 1.0625,
+        // Defaults to size-multiplier if not set
+        line-height-multiplier: null,
+      ),
+      token-utils.typescale(null, body-large)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
 
 /// Reads one of this component's tokens as a CSS variable that falls back to its default. See `slot`.
 @function slot($token, $fallback: null) {
-  @return token-utils.slot($token, $config, $fallback);
+  @return token-utils.slot($token, $config, $fallback: $fallback);
 }

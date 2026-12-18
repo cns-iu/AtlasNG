@@ -1,0 +1,32 @@
+@use 'token-utils';
+
+// Font icons need `font-size` as well as the box size.
+@mixin icon-size($size) {
+  width: $size;
+  height: $size;
+  font-size: $size;
+}
+
+@mixin outlined($color-token, $shape-token, $tokens-config) {
+  border: 1px solid token-utils.slot($color-token, $tokens-config);
+  border-radius: token-utils.slot($shape-token, $tokens-config);
+}
+
+// Wraps an `ngSrc` image with `fill`, which needs a positioned parent.
+@mixin image-container($image-selector, $tokens-config) {
+  position: relative;
+  aspect-ratio: token-utils.slot(image-aspect-ratio, $tokens-config);
+
+  #{$image-selector} {
+    object-fit: cover;
+  }
+}
+
+// Offset that centers a `$box`-tall box on a `$line-height` line, less `$adjust` (e.g. the box's own padding).
+@function center-offset($line-height, $box, $adjust: 0) {
+  @if $adjust == 0 {
+    @return calc(($line-height - $box) / 2);
+  }
+
+  @return calc(($line-height - $box) / 2 - $adjust);
+}
