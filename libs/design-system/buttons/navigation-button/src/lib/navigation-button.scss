@@ -1,13 +1,13 @@
 @use 'internal/nav-text-button';
-@use 'tokens/navigation-button' as *;
+@use 'tokens/navigation-button' as tokens;
 
 :host {
   display: block;
   width: fit-content;
 
-  @include nav-text-button.button-overrides($config);
+  @include nav-text-button.button-overrides(tokens.$config);
 
   .ang-navigation-button--button {
-    @include nav-text-button.interactive('.ang-navigation-button--text', $config);
+    @include nav-text-button.interactive('.ang-navigation-button--text', tokens.$config);
   }
 }

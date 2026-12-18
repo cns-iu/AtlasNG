@@ -1,9 +1,9 @@
 @use 'internal/token-utils';
-@use 'tokens/overline' as *;
+@use 'tokens/overline' as tokens;
 
 :host {
   display: block;
   margin: 0;
-  @include token-utils.text-style(null, $config);
+  @include token-utils.text-style(null, tokens.$config);
   text-transform: uppercase;
 }

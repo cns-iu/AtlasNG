@@ -3,7 +3,7 @@
 @use 'breakpoints';
 @use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/table-of-contents' as *;
+@use 'tokens/table-of-contents' as tokens;
 
 :host {
   display: block;
@@ -11,15 +11,15 @@
 
   .ang-table-of-contents--nav {
     width: 100%;
-    @include layout.outlined(border-color, list-border-radius, $config);
+    @include layout.outlined(border-color, list-border-radius, tokens.$config);
     overflow: hidden;
   }
 
   .ang-table-of-contents--tagline {
     padding: 0.75rem 1rem;
-    @include token-utils.text-style(tagline, $config);
-    background: token-utils.slot(tagline-background-color, $config);
-    border-bottom: 1px solid token-utils.slot(border-color, $config);
+    @include token-utils.text-style(tagline, tokens.$config);
+    background: token-utils.slot(tagline-background-color, tokens.$config);
+    border-bottom: 1px solid token-utils.slot(border-color, tokens.$config);
   }
 
   .ang-table-of-contents--nav-list {
@@ -37,11 +37,11 @@
     width: calc(100% - #{$indent});
     margin-top: 0.25rem;
     margin-bottom: 0.25rem;
-    min-height: token-utils.slot(item-height, $config);
+    min-height: token-utils.slot(item-height, tokens.$config);
     // A single line stays at item-height; long entries wrap and grow.
     padding-block: layout.center-offset(
-      token-utils.slot(item-height, $config),
-      token-utils.slot(item-line-height, $config)
+      token-utils.slot(item-height, tokens.$config),
+      token-utils.slot(item-line-height, tokens.$config)
     );
 
     @include mat.list-overrides(
@@ -49,9 +49,9 @@
         (
           active-indicator-color: transparent,
           list-item-one-line-container-height: auto,
-          list-item-label-text-color: token-utils.slot(item-color, $config),
+          list-item-label-text-color: token-utils.slot(item-color, tokens.$config),
         ),
-        token-utils.typography-map(list-item-label-text, item, $config)
+        token-utils.typography-map(list-item-label-text, item, tokens.$config)
       )
     );
   }
@@ -66,7 +66,7 @@
     .ang-table-of-contents--item {
       @include mat.list-overrides(
         (
-          active-indicator-color: token-utils.slot(active-item-background-color, $config),
+          active-indicator-color: token-utils.slot(active-item-background-color, tokens.$config),
         )
       );
     }

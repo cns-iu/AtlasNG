@@ -1,5 +1,5 @@
 @use 'internal/token-utils';
-@use 'tokens/notice' as *;
+@use 'tokens/notice' as tokens;
 
 $variants: (info, success, warning, critical, unavailable);
 
@@ -10,7 +10,7 @@ $variants: (info, success, warning, critical, unavailable);
   gap: 1rem;
   padding: 1rem;
   border: 2px solid;
-  border-radius: token-utils.slot(container-shape, $config);
+  border-radius: token-utils.slot(container-shape, tokens.$config);
 
   .ang-notice--icon {
     flex-shrink: 0;
@@ -26,28 +26,28 @@ $variants: (info, success, warning, critical, unavailable);
   }
 
   .ang-notice--tagline {
-    @include token-utils.typography(tagline, $config);
+    @include token-utils.typography(tagline, tokens.$config);
   }
 
   .ang-notice--body {
-    @include token-utils.typography(body, $config);
+    @include token-utils.typography(body, tokens.$config);
   }
 
   @each $variant in $variants {
     &.ang-notice--variant-#{$variant} {
-      border-color: token-utils.slot(#{$variant}-color, $config);
-      background-color: token-utils.slot(#{$variant}-container-color, $config);
+      border-color: token-utils.slot(#{$variant}-color, tokens.$config);
+      background-color: token-utils.slot(#{$variant}-container-color, tokens.$config);
 
       .ang-notice--icon {
-        color: token-utils.slot(#{$variant}-color, $config);
+        color: token-utils.slot(#{$variant}-color, tokens.$config);
       }
 
       .ang-notice--tagline {
-        color: token-utils.slot(#{$variant}-tagline-color, $config);
+        color: token-utils.slot(#{$variant}-tagline-color, tokens.$config);
       }
 
       .ang-notice--body {
-        color: token-utils.slot(#{$variant}-body-color, $config);
+        color: token-utils.slot(#{$variant}-body-color, tokens.$config);
       }
     }
   }

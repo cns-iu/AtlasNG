@@ -1,7 +1,7 @@
 @use 'internal/focus';
 @use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/card' as *;
+@use 'tokens/card' as tokens;
 
 :host {
   display: flex;
@@ -28,27 +28,27 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background-color: token-utils.slot(state-layer-color, $config);
+      background-color: token-utils.slot(state-layer-color, tokens.$config);
       opacity: 0;
       pointer-events: none;
     }
 
     &:hover::before {
-      opacity: token-utils.slot(hover-state-layer-opacity, $config);
+      opacity: token-utils.slot(hover-state-layer-opacity, tokens.$config);
     }
 
     &:active::before {
-      opacity: token-utils.slot(pressed-state-layer-opacity, $config);
+      opacity: token-utils.slot(pressed-state-layer-opacity, tokens.$config);
     }
 
     // Inset, because the host's `overflow: hidden` clips an outer outline.
     &:focus-visible {
-      @include focus.focus-ring(token-utils.slot(focus-outline-color, $config), $offset: -2px);
+      @include focus.focus-ring(token-utils.slot(focus-outline-color, tokens.$config), $offset: -2px);
     }
   }
 
   .ang-card--image-container {
-    @include layout.image-container('.ang-card--image', $config);
+    @include layout.image-container('.ang-card--image', tokens.$config);
   }
 
   .ang-card--content {
@@ -66,20 +66,20 @@
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 0.5rem;
-    @include token-utils.text-style(label, $config);
+    @include token-utils.text-style(label, tokens.$config);
     text-wrap: balance;
   }
 
   .ang-card--icon {
     flex-shrink: 0;
-    width: token-utils.slot(icon-size, $config);
-    height: token-utils.slot(icon-size, $config);
+    width: token-utils.slot(icon-size, tokens.$config);
+    height: token-utils.slot(icon-size, tokens.$config);
   }
 
   .ang-card--description {
     flex-grow: 1;
     margin-bottom: 2rem;
-    @include token-utils.text-style(description, $config);
+    @include token-utils.text-style(description, tokens.$config);
   }
 
   // The margin separates the description from the action row, which linked cards don't have.
@@ -89,7 +89,7 @@
 
   .ang-card--actions {
     display: flex;
-    @include token-utils.typography(actions, $config);
+    @include token-utils.typography(actions, tokens.$config);
   }
 
   .ang-card--spacer {
@@ -105,12 +105,12 @@
   }
 
   &.ang-card--elevated {
-    border-radius: token-utils.slot(container-shape, $config);
-    background-color: token-utils.slot(elevated-container-color, $config);
-    box-shadow: token-utils.slot(elevated-container-elevation-shadow, $config);
+    border-radius: token-utils.slot(container-shape, tokens.$config);
+    background-color: token-utils.slot(elevated-container-color, tokens.$config);
+    box-shadow: token-utils.slot(elevated-container-elevation-shadow, tokens.$config);
 
     .ang-card--content {
-      padding: token-utils.slot(content-padding, $config);
+      padding: token-utils.slot(content-padding, tokens.$config);
     }
   }
 
@@ -119,16 +119,16 @@
   }
 
   &.ang-card--outlined {
-    border: 0.0625rem solid token-utils.slot(outlined-outline-color, $config);
-    border-radius: token-utils.slot(container-shape, $config);
-    background-color: token-utils.slot(outlined-container-color, $config);
+    border: 0.0625rem solid token-utils.slot(outlined-outline-color, tokens.$config);
+    border-radius: token-utils.slot(container-shape, tokens.$config);
+    background-color: token-utils.slot(outlined-container-color, tokens.$config);
 
     .ang-card--content {
-      padding: token-utils.slot(content-padding, $config);
+      padding: token-utils.slot(content-padding, tokens.$config);
     }
 
     .ang-card--description {
-      @include token-utils.typography(outlined-description, $config);
+      @include token-utils.typography(outlined-description, tokens.$config);
     }
   }
 

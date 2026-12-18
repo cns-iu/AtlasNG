@@ -2,22 +2,22 @@
 @use 'internal/focus';
 @use 'internal/layout';
 @use 'internal/token-utils';
-@use 'tokens/content-header' as *;
+@use 'tokens/content-header' as tokens;
 @use 'breakpoints';
 
 // Applies the typography, icon offset, and underline offset tokens for a heading level.
 @mixin heading-level($level) {
-  $line-height: token-utils.slot(level-#{$level}-line-height, $config);
+  $line-height: token-utils.slot(level-#{$level}-line-height, tokens.$config);
 
-  @include token-utils.typography(level-#{$level}, $config);
+  @include token-utils.typography(level-#{$level}, tokens.$config);
 
   .ang-content-header--link .ang-content-header--icon {
-    margin-inline-start: token-utils.slot(level-#{$level}-icon-offset, $config);
+    margin-inline-start: token-utils.slot(level-#{$level}-icon-offset, tokens.$config);
     transform: translateY(layout.center-offset($line-height, 24px));
   }
 
   & + .ang-content-header--underline {
-    margin-top: token-utils.slot(level-#{$level}-underline-offset, $config);
+    margin-top: token-utils.slot(level-#{$level}-underline-offset, tokens.$config);
   }
 }
 
@@ -27,7 +27,7 @@
 
   .ang-content-header--heading {
     text-wrap: balance;
-    color: token-utils.slot(color, $config);
+    color: token-utils.slot(color, tokens.$config);
 
     @for $level from 1 through 6 {
       &.ang-content-header--heading-level-#{$level} {
@@ -56,7 +56,7 @@
       }
 
       &:focus-visible {
-        @include focus.focus-ring(token-utils.slot(color, $config), $offset: 1px);
+        @include focus.focus-ring(token-utils.slot(color, tokens.$config), $offset: 1px);
       }
     }
   }
@@ -64,8 +64,8 @@
   .ang-content-header--underline {
     @include mat.divider-overrides(
       (
-        color: token-utils.slot(underline-color, $config),
-        width: token-utils.slot(underline-width, $config),
+        color: token-utils.slot(underline-color, tokens.$config),
+        width: token-utils.slot(underline-width, tokens.$config),
       )
     );
   }

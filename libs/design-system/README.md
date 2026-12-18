@@ -199,7 +199,7 @@ Each component exposes an `<component>-overrides` mixin that sets its `--ang-<co
 }
 ```
 
-The available tokens for each component are listed in its [token file](src/sass/tokens).
+The available tokens for each component are listed in its [token file](src/sass/tokens). A `typescale(<prefix>, <style>)` entry there stands for the `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens.
 
 ### Token functions
 

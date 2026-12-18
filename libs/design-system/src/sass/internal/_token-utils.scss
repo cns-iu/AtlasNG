@@ -161,6 +161,31 @@
   @include typography($prefix, $tokens-config);
 }
 
+// Merges token maps from left to right, e.g. a token file's own tokens and its `typescale` tokens.
+@function merge-tokens($maps...) {
+  $result: ();
+  @each $map in $maps {
+    $result: map.merge($result, $map);
+  }
+
+  @return $result;
+}
+
+// Returns a Material type style as `<prefix>-font`, `-size`, `-weight`, `-line-height`, and `-tracking` tokens.
+@function typescale($prefix, $style) {
+  $token-prefix: '';
+  @if $prefix != null {
+    $token-prefix: '#{$prefix}-';
+  }
+
+  $map: ();
+  @each $property in (font, size, weight, line-height, tracking) {
+    $map: map.set($map, #{$token-prefix}#{$property}, sys-token(#{$style}-#{$property}));
+  }
+
+  @return $map;
+}
+
 // `$exclude` drops the properties a Material component has no override token for, e.g. buttons' line-height.
 @function typography-map($mat-prefix, $prefix, $tokens-config, $exclude: ()) {
   $map: ();
@@ -173,7 +198,7 @@
   @return $map;
 }
 
-/// Sets component tokens as CSS variables on the current selector, or on `:root` at the top level. Each token file
+/// Sets component tokens as CSS variables on the current selector, or on `html` at the top level. Each token file
 /// wraps this as its own `overrides($overrides)`, forwarded as `<component>-overrides`. Unknown tokens are a
 /// compile-time error, and null values are skipped.
 /// @param {Map} $overrides Token values by name.

@@ -2,17 +2,15 @@
 
 $config: (
   namespace: 'youtube-player',
-  tokens: (
-    enable-request-color: token-utils.sys-token(on-surface-variant),
-    enable-request-font: token-utils.sys-token(body-medium-font),
-    enable-request-size: token-utils.sys-token(body-medium-size),
-    enable-request-weight: token-utils.sys-token(body-medium-weight),
-    enable-request-line-height: token-utils.sys-token(body-medium-line-height),
-    enable-request-tracking: token-utils.sys-token(body-medium-tracking),
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        enable-request-color: token-utils.sys-token(on-surface-variant),
+      ),
+      token-utils.typescale(enable-request, body-medium)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }

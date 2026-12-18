@@ -1,7 +1,7 @@
 @use 'internal/layout';
 @use 'internal/motion';
 @use 'internal/token-utils';
-@use 'tokens/skeleton' as *;
+@use 'tokens/skeleton' as tokens;
 
 :host {
   display: flex;
@@ -10,13 +10,13 @@
   .ang-skeleton--placeholder {
     position: relative;
     overflow: hidden;
-    background-color: token-utils.slot(container-color, $config);
+    background-color: token-utils.slot(container-color, tokens.$config);
 
     &::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, transparent, token-utils.slot(shimmer-color, $config), transparent);
+      background: linear-gradient(90deg, transparent, token-utils.slot(shimmer-color, tokens.$config), transparent);
       transform: translateX(-100%);
       animation: ang-skeleton-shimmer 1.5s ease-in-out infinite;
     }
@@ -32,7 +32,7 @@
   &.ang-skeleton--shape-text .ang-skeleton--placeholder {
     height: 0.75em;
     margin-block: layout.center-offset(1lh, 0.75em);
-    border-radius: token-utils.slot(text-shape, $config);
+    border-radius: token-utils.slot(text-shape, tokens.$config);
 
     &:last-child:not(:first-child) {
       width: 60%;
@@ -41,12 +41,12 @@
 
   &.ang-skeleton--shape-circle .ang-skeleton--placeholder {
     flex: 1;
-    border-radius: token-utils.slot(circle-shape, $config);
+    border-radius: token-utils.slot(circle-shape, tokens.$config);
   }
 
   &.ang-skeleton--shape-rect .ang-skeleton--placeholder {
     flex: 1;
-    border-radius: token-utils.slot(rect-shape, $config);
+    border-radius: token-utils.slot(rect-shape, tokens.$config);
   }
 }
 

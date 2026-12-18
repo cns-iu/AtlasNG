@@ -2,18 +2,16 @@
 
 $config: (
   namespace: 'breadcrumbs',
-  tokens: (
-    crumb-color: token-utils.sys-token(on-surface-variant),
-    separator-color: token-utils.sys-token(on-surface-variant),
-    text-font: token-utils.sys-token(body-medium-font),
-    text-size: token-utils.sys-token(body-medium-size),
-    text-weight: token-utils.sys-token(body-medium-weight),
-    text-line-height: token-utils.sys-token(body-medium-line-height),
-    text-tracking: token-utils.sys-token(body-medium-tracking),
-  ),
+  tokens: token-utils.merge-tokens(
+      (
+        crumb-color: token-utils.sys-token(on-surface-variant),
+        separator-color: token-utils.sys-token(on-surface-variant),
+      ),
+      token-utils.typescale(text, body-medium)
+    ),
 );
 
-/// Sets this component's tokens on the current selector, or on `:root` at the top level. See `apply-overrides`.
+/// Sets this component's tokens on the current selector, or on `html` at the top level. See `apply-overrides`.
 @mixin overrides($overrides) {
   @include token-utils.apply-overrides($overrides, $config);
 }
